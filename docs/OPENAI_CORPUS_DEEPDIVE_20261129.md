@@ -31,7 +31,7 @@
 | ROA01 openai-responses-api | OpenAI API 서버 창구(비공개, SDK만 공개) | Bearer 검사·오류 봉투(code/param)·Responses 생성/조회/삭제·이어쓰기·함수 강제 호출·SSE 이벤트 순서(sequence_number)·Chat 스트리밍·토큰=단어 규칙·max_output_tokens 16 미만 거부 | ✅ **AC-1283**: 오프라인 목 LLM 프로바이더로 이식(아래 §4) |
 | ROA02 chatgpt-workspace-rbac | 워크스페이스 권한(비공개) | 역할 4종·권한 합산(any-allow)·Default 상속·5분 반영·Codex 좌석 전용·SCIM 전제(검증 도메인)·**감사 로그 append-only·30일 보존·복구 불가** | ✅ **AC-1285**: 30일 보존 뷰(삭제 없음 — 우리 원장은 증거라 삭제하지 않는다, "창 밖"만 표시). RBAC 전체는 잔여(§5) |
 | ROA03 codex-cloud-environment | Codex Cloud 작업실 규칙(비공개) | 단계별 네트워크 정책·허용 도메인(같은 호스트+하위만, 유사명 거부)·메서드 제한(GET/HEAD/OPTIONS)·시크릿 placeholder+HTTPS 443 치환·12h 캐시·원본 무변경·**정책 판정 기록에 비밀 0회** | ✅ **AC-1284**: egress 정책 게이트로 이식(아래 §4). 캐시 지문·접근 관문은 잔여(§5) |
-| ROA04 chatgpt-writing-code-blocks | Canvas 후속 편집기(비공개) | 부분/전체 편집·AI 편집 Undo/Redo·미리보기 5종 판별·Python 실행(`python -I`, 시간·출력 한도)·네트워크 블록 승인 필요·`[stub:…]` 마커 | ✅ `[mock]`/stub 마커 관행만 AC-1283에 이식. 편집기·Undo는 잔여(§5) |
+| ROA04 chatgpt-writing-code-blocks | Canvas 후속 편집기(비공개) | 부분/전체 편집·AI 편집 Undo/Redo·미리보기 5종 판별·Python 실행(`python -I`, 시간·출력 한도)·네트워크 블록 승인 필요·`[stub:…]` 마커 | ✅ `[mock]`/stub 마커 관행 → AC-1283 · **Run 계약(B11~B14) → AC-1286**: `-I` 격리+명시 경로 부트스트랩·출력 64KiB 상한+truncated 플래그·타임아웃 킬 (2026-11-29 2차). 편집기·Undo는 잔여(§5) |
 
 ## 4. 이번 라운드의 통합 (구현+테스트 완료, 2026-11-29)
 
@@ -62,6 +62,6 @@
 |---|---|
 | ROA02 전체 RBAC(역할 합산·SCIM·좌석)를 우리 접근 계층에 | 사용자 2명 이상(Easy Auth 트리거와 동일) |
 | ROA03 캐시 지문(12h·무효화·시크릿 미포함)을 스캔 캐시에 | 재스캔 비용이 체감될 때 |
-| ROA04 편집 버전/Undo를 패치 승인 UX에 | 패치 레인의 후속 |
+| ROA04 편집 버전/Undo를 패치 승인 UX에 (Run 계약은 AC-1286으로 채택 완료) | 패치 레인의 후속 |
 | repos/ 246종을 우리 배치 스캔으로 실측(공급망 딥다이브 후속) | 다음 딥다이브 라운드(10종 실측은 2026-11-29 e687814 완료) |
 | 코퍼스의 형제 물질: ../Claude 짝 폴더·../산출물/OpenAI | 별도 zip/폴더 — 이번 요청 범위 밖(존재만 확인) |
