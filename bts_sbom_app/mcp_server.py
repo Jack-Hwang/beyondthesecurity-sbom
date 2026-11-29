@@ -91,6 +91,26 @@ TOOL_DEFS: List[Dict[str, Any]] = [
                                                       "project": {"type": "string"},
                                                       "use_llm": {"type": "boolean"}},
                      "required": ["question"]}},
+    {"name": "sblo_list_bom", "description": "List components in an sblo graph database with their SBOM risk fields. Do NOT use this to walk dependencies one hop at a time - use sblo_find_dependencies for the transitively resolved graph.",
+     "inputSchema": {"type": "object", "properties": {"db": {"type": "string", "description": "path to the .sblo SQLite database"}, "limit": {"type": "integer", "default": 50}}, "required": ["db"]}},
+    {"name": "sblo_search_components", "description": "Find components or entities in an sblo database by name substring (components first, then entities by kind). Do NOT use it to find subclasses or dependents - use sblo_find_dependencies with direction=dependsby.",
+     "inputSchema": {"type": "object", "properties": {"db": {"type": "string"}, "q": {"type": "string", "description": "name substring"}, "kind": {"type": "string", "description": "optional kind filter, e.g. 'py function'"}}, "required": ["db", "q"]}},
+    {"name": "sblo_find_dependencies", "description": "The resolved dependency graph of one component: forward (what it depends on) and reverse (who depends on it, the callby direction), with depth cap. For subclasses use ref_kind=derive mentally - sblo graphs are file-level.",
+     "inputSchema": {"type": "object", "properties": {"db": {"type": "string"}, "component": {"type": "string", "description": "file path or component name"}, "direction": {"type": "string", "enum": ["depends", "dependsby"], "default": "depends"}, "depth": {"type": "integer", "default": 1, "maximum": 5}}, "required": ["db", "component"]}},
+    {"name": "sblo_cycles_layers", "description": "Supply-chain architecture view: the dependency CYCLES (SCC groups - a cycle is a ship-blocker risk) and the layer assignment (leaf-first) of an sblo database. Do NOT recompute cycles by walking sblo_find_dependencies repeatedly - this reads the precomputed engine result.",
+     "inputSchema": {"type": "object", "properties": {"db": {"type": "string"}}, "required": ["db"]}},
+    {"name": "sblo_get_provenance", "description": "Git provenance of one component: authors, commit count, last hash and ISO date, days since last modification (the code-age metric). Components outside a git repo report the absence instead of zeroes.",
+     "inputSchema": {"type": "object", "properties": {"db": {"type": "string"}, "component": {"type": "string"}}, "required": ["db", "component"]}},
+    {"name": "sblo_get_violations", "description": "Run the sblo policy rules (license / version / CVE families, folder-packaged with marker tests) over the database and return violations. Read-only over the store; the CSV harness lives in sblo check.",
+     "inputSchema": {"type": "object", "properties": {"db": {"type": "string"}, "rules_dir": {"type": "string", "default": "rules"}, "tags": {"type": "string", "description": "comma-separated tag filter, e.g. 'Standard: SPDX 2.3'"}}, "required": ["db"]}},
+    {"name": "sblo_export", "description": "Export the sblo database as CycloneDX 1.6 or SPDX 2.3 JSON to a file. Write is limited to the explicit out path the caller names.",
+     "inputSchema": {"type": "object", "properties": {"db": {"type": "string"}, "format": {"type": "string", "enum": ["cdx", "spdx"], "default": "cdx"}, "out": {"type": "string"}}, "required": ["db", "out"]}},
+    {"name": "sblo_diff_bom", "description": "Diff two generated BOMs: added / removed / changed components by bom-ref, with the risk-field moves (in_cycle, sha). Do NOT use it to diff source text - SBOMs carry components, not code.",
+     "inputSchema": {"type": "object", "properties": {"old": {"type": "string"}, "new": {"type": "string"}}, "required": ["old", "new"]}},
+    {"name": "sblo_reparse_changed", "description": "Re-scan ONLY the git-uncommitted files of a root into the sblo database (the und analyze -changed / codecheck -gitfiles contract) and return the delta summary. Use after edits to refresh the SBOM cheaply.",
+     "inputSchema": {"type": "object", "properties": {"root": {"type": "string"}, "db": {"type": "string"}}, "required": ["root", "db"]}},
+    {"name": "sblo_get_tool_help", "description": "Self-describing help for the sblo tool family: what each tool is for, and the misuse-prevention pairings (what NOT to use where). Call this before exploring the sblo tools blindly.",
+     "inputSchema": {"type": "object", "properties": {}, "required": []}},
     {"name": "nl2sql", "description": "Ask the local OSV vulnerability database in natural language; read-only SELECT, capped rows, 4-state result (success/empty_result/partial_result/access_failure).",
      "inputSchema": {"type": "object", "properties": {"q": {"type": "string",
                                                             "description": "natural-language question over the vulns/pkg_map tables (see bts://nl2sql/catalog)"}},
@@ -342,6 +362,98 @@ def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[C
         if gate_note:
             out["llm_note"] = gate_note
         return out
+    # ── sblo tools (the build-based SBOM subsystem; the undmcp contract adopted) ──
+    if name.startswith("sblo_"):
+        import time as _t
+        if name == "sblo_get_tool_help":
+            return {"tools": [{"name": t["name"], "description": t["description"]} for t in TOOL_DEFS
+                              if t["name"].startswith("sblo_")],
+                    "note": "misuse-prevention guidance lives in each description - read it before calling"}
+        dbp = str(args.get("db") or "")
+        if name != "sblo_reparse_changed" and not os.path.isfile(dbp):
+            raise ValueError("sblo database not found: %r (scan first: sblo scan --root ... --db ...)" % dbp)
+        from .sblo import db as sblo_db, rules as sblo_rules, sblo_cli
+        if name == "sblo_list_bom":
+            db = sblo_db.Db(dbp)
+            lim = max(1, min(int(args.get("limit") or 50), 500))
+            rows = [dict(r) for r in db.conn.execute(
+                "SELECT c.name, c.in_cycle, c.layer, c.reach_count, f.path FROM components c "
+                "JOIN files f ON c.file_id=f.id ORDER BY c.in_cycle DESC, c.reach_count DESC LIMIT ?", (lim,))]
+            return {"components": rows, "count": len(rows)}
+        if name == "sblo_search_components":
+            db = sblo_db.Db(dbp)
+            q = "%" + str(args.get("q") or "") + "%"
+            comps = [dict(r) for r in db.conn.execute(
+                "SELECT name, in_cycle, layer FROM components WHERE name LIKE ? LIMIT 20", (q,))]
+            ents = [dict(r) for r in db.conn.execute(
+                "SELECT name, kind, longname FROM entities WHERE name LIKE ? LIMIT 20", (q,))]
+            if args.get("kind"):
+                ents = [e for e in ents if str(args.get("kind")) in e["kind"]]
+            return {"components": comps, "entities": ents}
+        if name == "sblo_find_dependencies":
+            db = sblo_db.Db(dbp)
+            comp = str(args.get("component") or "")
+            direction = str(args.get("direction") or "depends")
+            depth = max(1, min(int(args.get("depth") or 1), 5))
+            levels: List[Dict[str, Any]] = [{"level": 0, "components": [comp]}]
+            seen = {comp}
+            frontier = [comp]
+            for lvl in range(depth):
+                nxt: List[str] = []
+                for c in frontier:
+                    for dep in (db.depends(c) if direction == "depends" else db.dependsby(c)):
+                        if dep not in seen:
+                            seen.add(dep)
+                            nxt.append(dep)
+                levels.append({"level": lvl + 1, "components": sorted(nxt)})
+                frontier = nxt
+            return {"component": comp, "direction": direction, "levels": levels}
+        if name == "sblo_cycles_layers":
+            db = sblo_db.Db(dbp)
+            cycles = [dict(r) for r in db.conn.execute(
+                "SELECT c.name, c.layer, c.reach_count FROM components c WHERE c.in_cycle=1 "
+                "ORDER BY c.reach_count DESC")]
+            layer_map: Dict[Any, List[str]] = {}
+            for r in db.conn.execute(
+                    "SELECT c.layer AS layer, c.name AS name FROM components c ORDER BY c.layer"):
+                layer_map.setdefault(r["layer"], []).append(r["name"])
+            return {"cycle_components": cycles, "cycle_count": len(cycles), "layers": layer_map}
+        if name == "sblo_get_provenance":
+            db = sblo_db.Db(dbp)
+            comp = str(args.get("component") or "")
+            row = db.conn.execute(
+                "SELECT p.authors, p.commit_count, p.last_hash, p.last_iso_date, p.days_since_modified "
+                "FROM provenance p JOIN files f ON p.file_id=f.id WHERE f.path=? OR f.path LIKE ?",
+                (comp, "%" + comp)).fetchone()
+            if row is None:
+                raise ValueError("no provenance recorded for %r (outside a git repo, or not scanned)" % comp)
+            return {"component": comp, **dict(row)}
+        if name == "sblo_get_violations":
+            db = sblo_db.Db(dbp)
+            rules_dir = str(args.get("rules_dir") or "rules")
+            rules = sblo_rules.load_rules_dir(rules_dir)
+            tags = [t.strip() for t in str(args.get("tags") or "").split(",") if t.strip()] or None
+            comps = [{"name": os.path.basename(r["path"]), "file": r["path"], "version": "unknown"}
+                     for r in db.files()]
+            violations = sblo_rules.run_rules(rules, {"components": comps}, comps, tags)
+            return {"rules": len(rules), "violations": violations[:50], "total": len(violations)}
+        if name == "sblo_export":
+            class _A:
+                db = dbp
+                format = str(args.get("format") or "cdx")
+                out = str(args.get("out"))
+            sblo_cli.cmd_export(_A())
+            return {"exported": _A.out, "format": _A.format}
+        if name == "sblo_reparse_changed":
+            from .sblo.db import scan as sblo_scan
+            root = str(args.get("root") or "")
+            target = str(args.get("db") or "")
+            mod = sblo_cli._git_changed(root)
+            summary = sblo_scan(root, target, with_provenance=False)
+            return {"root": root, "changed_files": len(mod),
+                    "scan": {k: v for k, v in summary.items() if k != "db"}}
+        raise ValueError("unknown sblo tool %r" % name)
+
     raise ValueError("unknown tool %r" % name)
 
 
