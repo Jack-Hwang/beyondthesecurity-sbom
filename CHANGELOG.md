@@ -15,6 +15,7 @@ All notable changes to bts-sbom are documented here.
 - **30-day retention view (AC-1285)**: escalation.retention_view splits the ledger into within/past_retention
   without ever deleting evidence - append-only stays append-only, the boundary itself is past, unparsable
   timestamps are never silently fresh (ROA02-B17/B18's compliance-log contract, honestly adapted).
+- **LLM response cache (AC-1291)**: BTS_SBOM_LLM_CACHE=<dir> serves identical requests with neither the API key nor a daily-budget call - digest fingerprint (any input change invalidates), 12h TTL, no prompt text or secret at rest, truncated answers never cached (ROA03's cache contract - protects the live 80-calls/day budget).
 - **Clean-room test-runner hardening (AC-1286)**: generated and adopted test subprocesses now run in Python's isolated mode (-I) behind an explicit path bootstrap (work folder + declared helper dir only - nothing inherited from PYTHONPATH or the cwd) with per-stream 64 KiB output caps, an honest truncated flag, and the same hard timeout kill (ROA04's Run contract).
 - Full analysis: docs/OPENAI_CORPUS_DEEPDIVE_20261129.md (10.29 GB corpus inventory, 246 repos, 4 clean-room
   reconstruction contracts, adoption mapping + honest follow-up list).

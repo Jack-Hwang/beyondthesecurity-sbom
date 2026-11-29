@@ -19,6 +19,7 @@ from __future__ import annotations
 from . import __version__
 
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -112,6 +113,9 @@ class ChatClient:
         self.api_version = api_version or DEFAULT_AZURE_API_VERSION
         self.daily_budget = int(os.environ.get("BTS_SBOM_LLM_DAILY_BUDGET", "80")) if daily_budget is None else daily_budget
         self.min_interval = float(os.environ.get("BTS_SBOM_LLM_MIN_INTERVAL", "0") or 0)   # C68: proactive pacing (0 = off)
+        self.cache_dir = os.environ.get("BTS_SBOM_LLM_CACHE", "").strip() or None   # AC-1291: off unless the operator names a dir
+        self.cache_ttl_h = float(os.environ.get("BTS_SBOM_LLM_CACHE_TTL_H", "12"))  # the corpus's ROA03-B13 12-hour window
+        self.cache_stats = {"hits": 0, "misses": 0, "writes": 0}
         self._last_call_at: Optional[float] = None
         self.ledger = ledger
         self.calls = 0
@@ -316,8 +320,53 @@ class ChatClient:
             return not re.match(r"^(gpt-[5-9]|o\d)", self.model)
         return True
 
+    # -- response cache (AC-1291, 2026-11-29 - the course corpus's ROA03 cache contract: a 12-hour window,
+    # invalidation on ANY request-input change, and a fingerprint that is a digest so no prompt text or
+    # secret is ever written to disk). Off unless BTS_SBOM_LLM_CACHE names a directory.
+    def _cache_fp(self, system: str, user: str, max_tokens: int, json_mode: bool,
+                  temperature: Optional[float]) -> str:
+        h = hashlib.sha256()
+        for part in (self.provider, self.model, self.api_version, system, user,
+                     str(json_mode), str(max_tokens), str(temperature)):
+            h.update(part.encode("utf-8", errors="replace") + b"\x00")
+        return h.hexdigest()
+
+    def _cache_lookup(self, fp: str) -> Optional[str]:
+        if not self.cache_dir:
+            return None
+        try:
+            with open(os.path.join(self.cache_dir, fp + ".json"), "r", encoding="utf-8") as fh:
+                entry = json.load(fh)
+            if (time.time() - float(entry.get("ts", 0))) >= self.cache_ttl_h * 3600:
+                self.cache_stats["misses"] += 1
+                return None                                      # expired: a fresh provider call is the honest answer
+            self.cache_stats["hits"] += 1
+            self._log_attempt(0, "ok", None, "cache_hit")
+            return str(entry.get("answer") or "")
+        except (OSError, ValueError):
+            self.cache_stats["misses"] += 1
+            return None
+
+    def _cache_store(self, fp: str, answer: str) -> None:
+        if not self.cache_dir:
+            return
+        try:
+            os.makedirs(self.cache_dir, exist_ok=True)
+            with open(os.path.join(self.cache_dir, fp + ".json"), "w", encoding="utf-8", newline="\n") as fh:
+                # the DIGEST is the file's identity; the prompt text is never stored - no secret at rest
+                json.dump({"ts": time.time(), "answer": answer}, fh, ensure_ascii=False)
+            self.cache_stats["writes"] += 1
+        except OSError:
+            pass                                                 # a read-only cache location must not break the call
+
     def _complete(self, system: str, user: str, max_tokens: int, *, json_mode: bool,
                   temperature: Optional[float] = None) -> str:
+        fp: Optional[str] = None
+        if self.provider != "mock":                              # the echo provider is free and deterministic - no cache
+            fp = self._cache_fp(system, user, max_tokens, json_mode, temperature)
+            hit = self._cache_lookup(fp)
+            if hit is not None:
+                return hit                                       # a cache hit needs neither the key nor the budget
         if not self.available:
             raise LLMUnavailable("no API key configured (set EXAONE_API_KEY)")
         if self.calls_today() >= self.daily_budget:
@@ -400,6 +449,8 @@ class ChatClient:
         content = re.sub(r"<think>.*?</think>", "", content, flags=re.S).strip()
         if not content:
             raise LLMError("empty completion (reasoning consumed the token budget?)")
+        if fp is not None:
+            self._cache_store(fp, content)                       # only a real, complete answer is cacheable
         return content
 
     def _mock_complete(self, system: str, user: str, max_tokens: int, *, json_mode: bool) -> str:
@@ -458,4 +509,5 @@ class ChatClient:
                                  "prompt_tokens": ledger_today.get("prompt_tokens", 0),
                                  "completion_tokens": ledger_today.get("completion_tokens", 0),
                                  "cost_usd": ledger_today.get("cost_usd")},
-                "retry": self.retry_stats()}                                               # D4 §20: retry-budget health, measured
+                "retry": self.retry_stats(),                                               # D4 §20: retry-budget health, measured
+                "cache": dict(self.cache_stats, enabled=bool(self.cache_dir), ttl_h=self.cache_ttl_h)}
