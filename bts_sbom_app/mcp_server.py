@@ -36,7 +36,7 @@ import tempfile
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from . import __version__, books as booksmod, chat as chatmod, evals
+from . import __version__, books as booksmod, chat as chatmod, evals, mcp_host as mcp_host_mod
 from .cli import evidence_chunks, load_projects
 from .util import clip
 
@@ -119,6 +119,8 @@ TOOL_DEFS: List[Dict[str, Any]] = [
      "inputSchema": {"type": "object", "properties": {"old": {"type": "string"}, "new": {"type": "string"}}, "required": ["old", "new"]}},
     {"name": "sblo_reparse_changed", "description": "Re-scan ONLY the git-uncommitted files of a root into the sblo database (the und analyze -changed / codecheck -gitfiles contract) and return the delta summary. Use after edits to refresh the SBOM cheaply.",
      "inputSchema": {"type": "object", "properties": {"root": {"type": "string"}, "db": {"type": "string"}}, "required": ["root", "db"]}},
+    {"name": "sblo_arch_qa", "description": "Deterministic architecture Q&A over the sblo graph (the Understand undprompts pattern - the answer is MEASURED from the graph, not generated): questions are what_calls / who_calls / includes / included_by / cycles / layers / oldest. Do NOT guess architecture from file names - use this and ground your answer in the returned facts.",
+     "inputSchema": {"type": "object", "properties": {"db": {"type": "string"}, "question": {"type": "string", "enum": ["what_calls", "who_calls", "includes", "included_by", "cycles", "layers", "oldest"]}, "ent": {"type": "string", "description": "the function or file name (required for the per-entity questions)"}}, "required": ["db", "question"]}},
     {"name": "sblo_get_tool_help", "description": "Self-describing help for the sblo tool family: what each tool is for, and the misuse-prevention pairings (what NOT to use where). Call this before exploring the sblo tools blindly.",
      "inputSchema": {"type": "object", "properties": {}, "required": []}},
 ]
@@ -444,6 +446,10 @@ def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[C
                 out = str(args.get("out"))
             sblo_cli.cmd_export(_A())
             return {"exported": _A.out, "format": _A.format}
+        if name == "sblo_arch_qa":
+            from .sblo import qa as sblo_qa
+            db = sblo_db.Db(dbp)
+            return sblo_qa.answer(db, str(args.get("question") or ""), str(args.get("ent") or "") or None)
         if name == "sblo_reparse_changed":
             from .sblo.db import scan as sblo_scan
             root = str(args.get("root") or "")
@@ -455,6 +461,27 @@ def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[C
         raise ValueError("unknown sblo tool %r" % name)
 
     raise ValueError("unknown tool %r" % name)
+
+
+def _tools_list() -> List[Dict[str, Any]]:
+    """Our tool defs plus, when BTS_SBOM_MCP_HOST_CONFIG names a config, the EXTERNAL servers' tools under the
+    measured qualified names mcp__<server>__<tool> (RCL02). Unset, this is exactly TOOL_DEFS - byte-identical."""
+    host = mcp_host_mod.configured_host()
+    if host is None:
+        return TOOL_DEFS
+    ext = [{"name": t["name"],
+            "description": "%s (external MCP server '%s')" % (t.get("description") or t["name"], t["server"]),
+            "inputSchema": t.get("inputSchema") or {"type": "object", "properties": {}, "required": []}}
+           for t in host.tools()]
+    return TOOL_DEFS + ext
+
+
+def _host_value(host: Any, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    """One external tool call; a transport/error McpError becomes a clean tool-failure value, never a crash."""
+    try:
+        return host.call_tool(name, args)
+    except mcp_host_mod.McpError as exc:
+        raise ValueError("external tool failed: %s" % exc)
 
 
 def handle(s: Session, msg: Any, notify: Optional[Callable[[Dict[str, Any]], None]] = None) -> Optional[Dict[str, Any]]:
@@ -477,7 +504,7 @@ def handle(s: Session, msg: Any, notify: Optional[Callable[[Dict[str, Any]], Non
     if method == "notifications/initialized":
         return None
     if method == "tools/list":
-        return {"jsonrpc": "2.0", "id": mid, "result": {"tools": TOOL_DEFS}}
+        return {"jsonrpc": "2.0", "id": mid, "result": {"tools": _tools_list()}}
     if method == "resources/list":
         return {"jsonrpc": "2.0", "id": mid, "result": {"resources": RESOURCES}}
     if method == "resources/read":
@@ -517,14 +544,18 @@ def handle(s: Session, msg: Any, notify: Optional[Callable[[Dict[str, Any]], Non
     if method == "tools/call":
         name = str(params.get("name") or "")
         args = params.get("arguments") or {}
-        if name not in {t["name"] for t in TOOL_DEFS}:
+        host = mcp_host_mod.configured_host()
+        external = host is not None and name.startswith("mcp__")
+        if not external and name not in {t["name"] for t in TOOL_DEFS}:
             return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": "unknown tool %r" % name}}
         meta = params.get("_meta")
         token = meta.get("progressToken") if isinstance(meta, dict) else None
         _t0 = time.monotonic()
         outcome, value, err_head = "ok", None, ""
         try:
-            if _MCP_TIMEOUT > 0:                           # C58: a bounded call - the work itself is not cancellable
+            if external:
+                value = _host_value(host, name, args)      # RCL02 routing: qualified names go to the external server
+            elif _MCP_TIMEOUT > 0:                           # C58: a bounded call - the work itself is not cancellable
                 with concurrent.futures.ThreadPoolExecutor(max_workers=1) as _ex:
                     value = _ex.submit(_tool_result, s, name, args, notify, token).result(timeout=_MCP_TIMEOUT)
             else:

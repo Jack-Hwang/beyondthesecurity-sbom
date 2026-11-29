@@ -87,4 +87,17 @@
   // 8. the chat panel picks the mode up by class
   dock.classList.add('as-center');
   body.classList.add('ccd');
+  // 9. 단순화: 기본값 = 채팅 전면(기능 판 숨김). 사용자가 ⇄를 누르면 본다. localStorage 기억.
+  var saved = null;
+  try { saved = localStorage.getItem('bts-ccd-drawer'); } catch (e) { /* storage unavailable */ }
+  if (saved === 'show') {
+    toggle.textContent = '⇄ 판 숨기기';
+  } else {
+    body.classList.add('nodrawer');
+    center.classList.add('wide');
+    toggle.textContent = '⇄ 판 보이기';
+  }
+  toggle.addEventListener('click', function () {
+    try { localStorage.setItem('bts-ccd-drawer', body.classList.contains('nodrawer') ? 'show' : 'hide'); } catch (e) { /* */ }
+  });
 })();
