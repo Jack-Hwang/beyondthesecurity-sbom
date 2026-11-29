@@ -1,0 +1,53 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:228f1a25-a430-5de7-acb1-9862d40b2287",
+ "metadata": {
+  "timestamp": "2026-11-29T00:45:21+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:libexpat",
+   "name": "libexpat"
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "2691aff4304a6d7e053199c205620136481b9dd1"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/libexpat/libexpat"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/libexpat/libexpat"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "R_2_6_4"
+   }
+  ]
+ },
+ "components": [],
+ "dependencies": [
+  {
+   "ref": "app:libexpat",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": []
+}

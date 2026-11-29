@@ -61,7 +61,10 @@ _KERNEL_TYPES = {"u8": "uint8_t", "u16": "uint16_t", "u32": "uint32_t", "u64": "
                  "s64": "int64_t", "__u8": "uint8_t", "__u16": "uint16_t", "__u32": "uint32_t", "__u64": "uint64_t", "__s8": "int8_t",
                  "__s16": "int16_t", "__s32": "int32_t", "__s64": "int64_t", "uint": "unsigned int", "ulong": "unsigned long",
                  "ushort": "unsigned short", "uchar": "unsigned char", "__le16": "uint16_t", "__le32": "uint32_t", "__le64": "uint64_t",
-                 "__be16": "uint16_t", "__be32": "uint32_t", "__be64": "uint64_t"}
+                 "__be16": "uint16_t", "__be32": "uint32_t", "__be64": "uint64_t",
+                 # zlib's large-file offsets (zconf.h is a build-generated header absent from the git tree - measured
+                 # on the zlib untgz component 2026-11-29: the cr header used z_off64_t with no definition anywhere)
+                 "z_off64_t": "int64_t", "z_off_t": "int64_t"}
 # types the HOST libc already provides: a project header (kernel style) re-typedefs them differently, which cannot coexist with <stddef.h>/<stdint.h>
 _HOST_TYPES = {"size_t", "ssize_t", "ptrdiff_t", "off_t", "bool", "_Bool", "wchar_t", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t",
                "uint8_t", "uint16_t", "uint32_t", "uint64_t", "intptr_t", "uintptr_t", "intmax_t", "uintmax_t", "dev_t", "ino_t", "mode_t", "nlink_t",
@@ -240,6 +243,10 @@ def extract_interface_c(source_root: str, component: str) -> Dict[str, Any]:
     for f in model["functions"]:
         if not f["defined"] or f["static"] or f["kind"] not in ("function", "method", "ctor", "dtor") or f["template"]:
             continue
+        if f["name"] == "main":
+            continue   # a program entry point is the TEST HARNESS's property, not library API - declaring it in the
+                       # clean-room header collides with the generated contract test's own main (measured on the
+                       # zlib untgz component, 2026-11-29: conflicting types for 'main' killed the compile)
         cands = decl_by_name.get(f["qualified"], [])
         d = next((c for c in cands if len(c["params"]) == len(f["params"])), cands[0] if cands else None)
         src = d or f
@@ -268,6 +275,10 @@ def extract_interface_c(source_root: str, component: str) -> Dict[str, Any]:
         if t["name"] and t["name"] not in _HOST_TYPES and t["name"] not in _KERNEL_TYPES and not t["name"].startswith("__kernel") \
                 and not (t["kind"] == "typedef" and _words(t.get("target", "")) & _HOST_TYPES_ALIASES):
             by_name.setdefault(t["name"], []).append(t)
+    for t in model["types"]:                                        # the component's OWN local definitions are interface too:
+        if t["name"] and t["name"] not in _HOST_TYPES and t["name"] not in _KERNEL_TYPES:
+            by_name.setdefault(t["name"], []).insert(0, t)          # e.g. zlib untgz's struct attr_item - the generated
+                                                                    # module mallocs it, so the full definition must ship
     taken: Set[str] = set()
     work = sorted(need & set(by_name))
     depth = 0
@@ -1076,6 +1087,10 @@ def run(source_root: str, component: str, out_dir: str, *, client: Any = None, w
     src_path = os.path.join(source_root, component)
     module = os.path.splitext(os.path.basename(component))[0]
     why = why or "compliance-risky license (clean-room reimplementation)"
+    out_dir = os.path.abspath(out_dir)   # the C lane's compiler runs with cwd=work: a relative --out would make the
+                                         # source paths double-nested under it and every cc1 fatal-errored on
+                                         # 'No such file' (measured on the zlib untgz component, 2026-11-29)
+    source_root = os.path.abspath(source_root)  # same cwd trap: the oracle side compiles the ORIGINAL with cwd=work
 
     iface = extract_interface_c(source_root, component)
     res["interface"] = {"functions": [f["name"] for f in iface["functions"]], "classes": [t["name"] for t in iface["types"] if t["kind"] in ("class", "struct")],

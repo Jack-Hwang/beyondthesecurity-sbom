@@ -1,0 +1,60 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:c4000fb3-48fb-5eb9-aa9d-bd5b3e8dcbb8",
+ "metadata": {
+  "timestamp": "2026-11-29T00:45:25+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:freertos-kernel",
+   "name": "freertos-kernel",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "dbf70559b27d39c1fdb68dfb9a32140b6a6777a0"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/FreeRTOS/FreeRTOS-Kernel"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/FreeRTOS/FreeRTOS-Kernel"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "V11.1.0"
+   }
+  ]
+ },
+ "components": [],
+ "dependencies": [
+  {
+   "ref": "app:freertos-kernel",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": []
+}

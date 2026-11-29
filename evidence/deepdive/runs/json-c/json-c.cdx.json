@@ -1,0 +1,53 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:f9bb5f1c-663d-5740-a6ee-8556edf231b8",
+ "metadata": {
+  "timestamp": "2026-11-29T00:47:21+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:json-c",
+   "name": "json-c"
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "c2cbc1b5239fde12a4d657ec2ee68c9f3cb4bd7f"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/json-c/json-c"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "C:\\firebaseprojects\\beyondthesecurity-sbom\\evidence\\deepdive\\jsonc-src"
+   },
+   {
+    "name": "bts-sbom:lineage:uncommitted_changes_included",
+    "value": "False"
+   }
+  ]
+ },
+ "components": [],
+ "dependencies": [
+  {
+   "ref": "app:json-c",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": []
+}

@@ -1,0 +1,8419 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:422c6009-6887-59c0-ad6c-5b343b5d8866",
+ "metadata": {
+  "timestamp": "2026-11-29T00:45:57+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:nlohmann-json",
+   "name": "nlohmann-json",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/nlohmann/json"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/nlohmann/json"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "v3.11.3"
+   }
+  ],
+  "lifecycles": [
+   {
+    "phase": "pre-build"
+   }
+  ]
+ },
+ "components": [
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/babel@2.13.1",
+   "name": "babel",
+   "version": "2.13.1",
+   "purl": "pkg:pypi/babel@2.13.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/certifi@2023.7.22",
+   "name": "certifi",
+   "version": "2023.7.22",
+   "purl": "pkg:pypi/certifi@2023.7.22",
+   "licenses": [
+    {
+     "license": {
+      "id": "MPL-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/charset-normalizer@3.3.1",
+   "name": "charset-normalizer",
+   "version": "3.3.1",
+   "purl": "pkg:pypi/charset-normalizer@3.3.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/click@8.1.7",
+   "name": "click",
+   "version": "8.1.7",
+   "purl": "pkg:pypi/click@8.1.7",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/csscompressor@0.9.5",
+   "name": "csscompressor",
+   "version": "0.9.5",
+   "purl": "pkg:pypi/csscompressor@0.9.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/future@0.18.3",
+   "name": "future",
+   "version": "0.18.3",
+   "purl": "pkg:pypi/future@0.18.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/ghp-import@2.1.0",
+   "name": "ghp-import",
+   "version": "2.1.0",
+   "purl": "pkg:pypi/ghp-import@2.1.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/gitdb@4.0.11",
+   "name": "gitdb",
+   "version": "4.0.11",
+   "purl": "pkg:pypi/gitdb@4.0.11",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/gitpython@3.1.40",
+   "name": "gitpython",
+   "version": "3.1.40",
+   "purl": "pkg:pypi/gitpython@3.1.40",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/htmlmin@0.1.12",
+   "name": "htmlmin",
+   "version": "0.1.12",
+   "purl": "pkg:pypi/htmlmin@0.1.12",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/httplib2@0.22.0",
+   "name": "httplib2",
+   "version": "0.22.0",
+   "purl": "pkg:pypi/httplib2@0.22.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/idna@3.4",
+   "name": "idna",
+   "version": "3.4",
+   "purl": "pkg:pypi/idna@3.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/importlib-metadata@6.8.0",
+   "name": "importlib-metadata",
+   "version": "6.8.0",
+   "purl": "pkg:pypi/importlib-metadata@6.8.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/jinja2@3.1.2",
+   "name": "jinja2",
+   "version": "3.1.2",
+   "purl": "pkg:pypi/jinja2@3.1.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/joblib@1.3.2",
+   "name": "joblib",
+   "version": "1.3.2",
+   "purl": "pkg:pypi/joblib@1.3.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/jsmin@3.0.1",
+   "name": "jsmin",
+   "version": "3.0.1",
+   "purl": "pkg:pypi/jsmin@3.0.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/livereload@2.6.3",
+   "name": "livereload",
+   "version": "2.6.3",
+   "purl": "pkg:pypi/livereload@2.6.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/lunr@0.7.0.post1",
+   "name": "lunr",
+   "version": "0.7.0.post1",
+   "purl": "pkg:pypi/lunr@0.7.0.post1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/markdown@3.5",
+   "name": "markdown",
+   "version": "3.5",
+   "purl": "pkg:pypi/markdown@3.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/markdown-include@0.8.1",
+   "name": "markdown-include",
+   "version": "0.8.1",
+   "purl": "pkg:pypi/markdown-include@0.8.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-3.0-only"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/markupsafe@2.1.3",
+   "name": "markupsafe",
+   "version": "2.1.3",
+   "purl": "pkg:pypi/markupsafe@2.1.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/mergedeep@1.3.4",
+   "name": "mergedeep",
+   "version": "1.3.4",
+   "purl": "pkg:pypi/mergedeep@1.3.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/mkdocs@1.5.3",
+   "name": "mkdocs",
+   "version": "1.5.3",
+   "purl": "pkg:pypi/mkdocs@1.5.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-2-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/mkdocs-git-revision-date-localized-plugin@1.2.1",
+   "name": "mkdocs-git-revision-date-localized-plugin",
+   "version": "1.2.1",
+   "purl": "pkg:pypi/mkdocs-git-revision-date-localized-plugin@1.2.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/mkdocs-material@9.4.7",
+   "name": "mkdocs-material",
+   "version": "9.4.7",
+   "purl": "pkg:pypi/mkdocs-material@9.4.7",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/mkdocs-material-extensions@1.3",
+   "name": "mkdocs-material-extensions",
+   "version": "1.3",
+   "purl": "pkg:pypi/mkdocs-material-extensions@1.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/mkdocs-minify-plugin@0.7.1",
+   "name": "mkdocs-minify-plugin",
+   "version": "0.7.1",
+   "purl": "pkg:pypi/mkdocs-minify-plugin@0.7.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/mkdocs-redirects@1.2.1",
+   "name": "mkdocs-redirects",
+   "version": "1.2.1",
+   "purl": "pkg:pypi/mkdocs-redirects@1.2.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/mkdocs-simple-hooks@0.1.5",
+   "name": "mkdocs-simple-hooks",
+   "version": "0.1.5",
+   "purl": "pkg:pypi/mkdocs-simple-hooks@0.1.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/nltk@3.8.1",
+   "name": "nltk",
+   "version": "3.8.1",
+   "purl": "pkg:pypi/nltk@3.8.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/packaging@23.2",
+   "name": "packaging",
+   "version": "23.2",
+   "purl": "pkg:pypi/packaging@23.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/plantuml@0.3.0",
+   "name": "plantuml",
+   "version": "0.3.0",
+   "purl": "pkg:pypi/plantuml@0.3.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/plantuml-markdown@3.9.2",
+   "name": "plantuml-markdown",
+   "version": "3.9.2",
+   "purl": "pkg:pypi/plantuml-markdown@3.9.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-2-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pygments@2.16.1",
+   "name": "pygments",
+   "version": "2.16.1",
+   "purl": "pkg:pypi/pygments@2.16.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-2-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pymdown-extensions@10.3.1",
+   "name": "pymdown-extensions",
+   "version": "10.3.1",
+   "purl": "pkg:pypi/pymdown-extensions@10.3.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pyparsing@3.1.1",
+   "name": "pyparsing",
+   "version": "3.1.1",
+   "purl": "pkg:pypi/pyparsing@3.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/python-dateutil@2.8.2",
+   "name": "python-dateutil",
+   "version": "2.8.2",
+   "purl": "pkg:pypi/python-dateutil@2.8.2",
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pytz@2023.3.post1",
+   "name": "pytz",
+   "version": "2023.3.post1",
+   "purl": "pkg:pypi/pytz@2023.3.post1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pyyaml@6.0",
+   "name": "pyyaml",
+   "version": "6.0",
+   "purl": "pkg:pypi/pyyaml@6.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "tools/serve_header/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pyyaml@6.0.1",
+   "name": "pyyaml",
+   "version": "6.0.1",
+   "purl": "pkg:pypi/pyyaml@6.0.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pyyaml_env_tag@0.1",
+   "name": "pyyaml_env_tag",
+   "version": "0.1",
+   "purl": "pkg:pypi/pyyaml_env_tag@0.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/regex@2023.10.3",
+   "name": "regex",
+   "version": "2023.10.3",
+   "purl": "pkg:pypi/regex@2023.10.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/requests@2.31.0",
+   "name": "requests",
+   "version": "2.31.0",
+   "purl": "pkg:pypi/requests@2.31.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/six@1.16.0",
+   "name": "six",
+   "version": "1.16.0",
+   "purl": "pkg:pypi/six@1.16.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/smmap@5.0.1",
+   "name": "smmap",
+   "version": "5.0.1",
+   "purl": "pkg:pypi/smmap@5.0.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/tornado@6.3.3",
+   "name": "tornado",
+   "version": "6.3.3",
+   "purl": "pkg:pypi/tornado@6.3.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/tqdm@4.66.1",
+   "name": "tqdm",
+   "version": "4.66.1",
+   "purl": "pkg:pypi/tqdm@4.66.1",
+   "licenses": [
+    {
+     "expression": "MIT AND MPL-2.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/urllib3@2.0.7",
+   "name": "urllib3",
+   "version": "2.0.7",
+   "purl": "pkg:pypi/urllib3@2.0.7",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/watchdog@2.1.7",
+   "name": "watchdog",
+   "version": "2.1.7",
+   "purl": "pkg:pypi/watchdog@2.1.7",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "tools/serve_header/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/watchdog@3.0.0",
+   "name": "watchdog",
+   "version": "3.0.0",
+   "purl": "pkg:pypi/watchdog@3.0.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/zipp@3.17.0",
+   "name": "zipp",
+   "version": "3.17.0",
+   "purl": "pkg:pypi/zipp@3.17.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:conan/nlohmann_json@3.7.3",
+   "name": "nlohmann_json",
+   "version": "3.7.3",
+   "purl": "pkg:conan/nlohmann_json@3.7.3",
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/mkdocs/docs/integration/conan/Conanfile.txt"
+    }
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "ref": "app:nlohmann-json",
+   "dependsOn": [
+    "pkg:conan/nlohmann_json@3.7.3",
+    "pkg:pypi/babel@2.13.1",
+    "pkg:pypi/certifi@2023.7.22",
+    "pkg:pypi/charset-normalizer@3.3.1",
+    "pkg:pypi/click@8.1.7",
+    "pkg:pypi/csscompressor@0.9.5",
+    "pkg:pypi/future@0.18.3",
+    "pkg:pypi/ghp-import@2.1.0",
+    "pkg:pypi/gitdb@4.0.11",
+    "pkg:pypi/gitpython@3.1.40",
+    "pkg:pypi/htmlmin@0.1.12",
+    "pkg:pypi/httplib2@0.22.0",
+    "pkg:pypi/idna@3.4",
+    "pkg:pypi/importlib-metadata@6.8.0",
+    "pkg:pypi/jinja2@3.1.2",
+    "pkg:pypi/joblib@1.3.2",
+    "pkg:pypi/jsmin@3.0.1",
+    "pkg:pypi/livereload@2.6.3",
+    "pkg:pypi/lunr@0.7.0.post1",
+    "pkg:pypi/markdown-include@0.8.1",
+    "pkg:pypi/markdown@3.5",
+    "pkg:pypi/markupsafe@2.1.3",
+    "pkg:pypi/mergedeep@1.3.4",
+    "pkg:pypi/mkdocs-git-revision-date-localized-plugin@1.2.1",
+    "pkg:pypi/mkdocs-material-extensions@1.3",
+    "pkg:pypi/mkdocs-material@9.4.7",
+    "pkg:pypi/mkdocs-minify-plugin@0.7.1",
+    "pkg:pypi/mkdocs-redirects@1.2.1",
+    "pkg:pypi/mkdocs-simple-hooks@0.1.5",
+    "pkg:pypi/mkdocs@1.5.3",
+    "pkg:pypi/nltk@3.8.1",
+    "pkg:pypi/packaging@23.2",
+    "pkg:pypi/plantuml-markdown@3.9.2",
+    "pkg:pypi/plantuml@0.3.0",
+    "pkg:pypi/pygments@2.16.1",
+    "pkg:pypi/pymdown-extensions@10.3.1",
+    "pkg:pypi/pyparsing@3.1.1",
+    "pkg:pypi/python-dateutil@2.8.2",
+    "pkg:pypi/pytz@2023.3.post1",
+    "pkg:pypi/pyyaml@6.0",
+    "pkg:pypi/pyyaml@6.0.1",
+    "pkg:pypi/pyyaml_env_tag@0.1",
+    "pkg:pypi/regex@2023.10.3",
+    "pkg:pypi/requests@2.31.0",
+    "pkg:pypi/six@1.16.0",
+    "pkg:pypi/smmap@5.0.1",
+    "pkg:pypi/tornado@6.3.3",
+    "pkg:pypi/tqdm@4.66.1",
+    "pkg:pypi/urllib3@2.0.7",
+    "pkg:pypi/watchdog@2.1.7",
+    "pkg:pypi/watchdog@3.0.0",
+    "pkg:pypi/zipp@3.17.0"
+   ]
+  },
+  {
+   "ref": "pkg:conan/nlohmann_json@3.7.3",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/babel@2.13.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/certifi@2023.7.22",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/charset-normalizer@3.3.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/click@8.1.7",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/csscompressor@0.9.5",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/future@0.18.3",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/ghp-import@2.1.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/gitdb@4.0.11",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/gitpython@3.1.40",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/htmlmin@0.1.12",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/httplib2@0.22.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/idna@3.4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/importlib-metadata@6.8.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/jinja2@3.1.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/joblib@1.3.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/jsmin@3.0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/livereload@2.6.3",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/lunr@0.7.0.post1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/markdown-include@0.8.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/markdown@3.5",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/markupsafe@2.1.3",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/mergedeep@1.3.4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/mkdocs-git-revision-date-localized-plugin@1.2.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/mkdocs-material-extensions@1.3",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/mkdocs-material@9.4.7",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/mkdocs-minify-plugin@0.7.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/mkdocs-redirects@1.2.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/mkdocs-simple-hooks@0.1.5",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/mkdocs@1.5.3",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/nltk@3.8.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/packaging@23.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/plantuml-markdown@3.9.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/plantuml@0.3.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pygments@2.16.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pymdown-extensions@10.3.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pyparsing@3.1.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/python-dateutil@2.8.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pytz@2023.3.post1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pyyaml@6.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pyyaml@6.0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pyyaml_env_tag@0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/regex@2023.10.3",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/requests@2.31.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/six@1.16.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/smmap@5.0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/tornado@6.3.3",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/tqdm@4.66.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/urllib3@2.0.7",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/watchdog@2.1.7",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/watchdog@3.0.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/zipp@3.17.0",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "id": "CVE-2024-39689",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-248v-346w-9cwc"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Certifi is a curated collection of Root Certificates for validating the trustworthiness of SSL certificates while verifying the identity of TLS hosts. Certifi starting in 2021.05.30 and prior to 2024.07.4 recognized root certificates fro...",
+   "recommendation": "Upgrade certifi to 2024.7.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/certifi/python-certifi/security/advisories/GHSA-248v-346w-9cwc"
+    },
+    {
+     "url": "https://security.netapp.com/advisory/ntap-20241206-0001/"
+    },
+    {
+     "url": "https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/XpknYMPO8dI"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/certifi@2023.7.22"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-248v-346w-9cwc,PYSEC-2024-230"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6q48-6c7w-9gw2",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-6q48-6c7w-9gw2"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 9.1,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "certifi bundles emSign root CAs with compromised intermediate CA keys",
+   "recommendation": "Upgrade certifi to 2026.10.18 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/certifi/python-certifi/security/advisories/GHSA-6q48-6c7w-9gw2"
+    },
+    {
+     "url": "https://discuss.python.org/t/information-for-python-users-regarding-emudhra-emsign-ca-certificate-security-incident/109576"
+    },
+    {
+     "url": "https://emudhra.we-have-a-problem.com"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/certifi@2023.7.22"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "PYSEC-2026-4320"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-87817",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-239g-whfq-7xj9"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython: Repository content can impersonate the git directory, leading to arbitrary code execution",
+   "recommendation": "Upgrade gitpython to 3.1.60 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-239g-whfq-7xj9"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-87817"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2218"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-239g-whfq-7xj9,PYSEC-2026-3982"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-110859",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-23mf-xhv8-69c2"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.1,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython: arbitrary file read via attacker-controlled branch name in `Head.checkout()` (incomplete fix of CVE-2026-78679)",
+   "recommendation": "Upgrade gitpython to 3.2.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-23mf-xhv8-69c2"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2233"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/8da65080849a56a2fc9f3e7817bbf0524e8397d5"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-23mf-xhv8-69c2"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-78676",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-284h-m62q-gf8w"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 9.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 9.3,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython: Dormant multi-line git-config values are corrupted into live injected directives (e.g. core.hooksPath) on any unrelated GitConfigParser write, enabling RCE",
+   "recommendation": "Upgrade gitpython to 3.1.59 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-284h-m62q-gf8w"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78676"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-284h-m62q-gf8w,PYSEC-2026-3786"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-67325",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-2f96-g7mh-g2hx"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: Command Injection via git long-option prefix abbreviation bypass of CVE-2026-42215 blocklist",
+   "recommendation": "Upgrade gitpython to 3.1.51 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-2f96-g7mh-g2hx"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-67325"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2161"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-2f96-g7mh-g2hx,PYSEC-2026-3836"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-22190",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-2mqj-m65w-jghx"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.6,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Untrusted search path under some conditions on Windows allows arbitrary code execution",
+   "recommendation": "Upgrade gitpython to 3.1.41 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-2mqj-m65w-jghx"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-22190"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/1792"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-2mqj-m65w-jghx,PYSEC-2024-4"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-73620",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-3f7w-8rr8-f37f"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.1,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.2,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython: Unguarded git option forwarding in IndexFile.checkout() and TagReference.create() enables arbitrary file overwrite and arbitrary file read",
+   "recommendation": "Upgrade gitpython to 3.1.57 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-3f7w-8rr8-f37f"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2193"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/3af0c2516c5e18c829da30338614688f6b69b49c"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-3f7w-8rr8-f37f,PYSEC-2026-3949"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-69097",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-3rp5-jjmw-4wv2"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython before 3.1.53 fails to properly escape section names in git config files, allowing attackers to inject arbitrary configuration directives through malicious submodule names. Attackers can inject core.sshCommand or other dangerou...",
+   "recommendation": "Upgrade gitpython to 3.1.53 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/gitpython-before-config-injection-via-submodule-names"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-3rp5-jjmw-4wv2"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-3rp5-jjmw-4wv2,PYSEC-2026-3981"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-78679",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-3wxw-xv34-2frg"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: TagReference.create positional reference bypasses kwargs-only --file guard, enabling arbitrary file read (incomplete fix of 3af0c251)",
+   "recommendation": "Upgrade gitpython to 3.1.59 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-3wxw-xv34-2frg"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78679"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2208"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-3wxw-xv34-2frg,PYSEC-2026-3837"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-76219",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-4gmw-gg2m-w46p"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.1,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: Unguarded git read-tree option forwarding in IndexFile.from_tree/reset/merge_tree enables arbitrary file overwrite",
+   "recommendation": "Upgrade gitpython to 3.1.58 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-4gmw-gg2m-w46p"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-76219"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2204"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-4gmw-gg2m-w46p,PYSEC-2026-3838"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-73619",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-539m-9xh6-q6rr"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.1,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython before 3.1.57 contains an incomplete denylist in the unsafe_git_archive_options guard that omits --add-file and --add-virtual-file options. Attackers can supply these options to Repo.archive() to read arbitrary files from the f...",
+   "recommendation": "Upgrade gitpython to 3.1.57 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/gitpython-before-arbitrary-file-read-via-repo-archive"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-539m-9xh6-q6rr"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-539m-9xh6-q6rr,PYSEC-2026-3948"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-100689",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-59cr-6r3x-644w"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.1,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython submodule update path traversal can write outside the repository",
+   "recommendation": "Upgrade gitpython to 3.1.62 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-59cr-6r3x-644w"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2225"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/1ed0ebc2f2e74d979cdc367a4864a7731fdcc093"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-59cr-6r3x-644w"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-78678",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-5xxx-qhh7-9287"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.1,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython versions before 3.1.59 contain an incomplete denylist in the unsafe_git_revision_options guard that omits --contents and -S options, allowing attackers to read arbitrary files by passing these options to Repo.blame(). Attackers...",
+   "recommendation": "Upgrade gitpython to 3.1.59 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/gitpython-before-arbitrary-file-read-via-repo-blame"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-5xxx-qhh7-9287"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-5xxx-qhh7-9287,PYSEC-2026-3788"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-73623",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-6p8h-3wgx-97gf"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython before 3.1.54 contains an incomplete denylist in unsafe_git_clone_options that omits --template, allowing attackers to achieve arbitrary command execution during clone operations. Attackers can supply --template pointing to a d...",
+   "recommendation": "Upgrade gitpython to 3.1.54 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/gitpython-before-remote-code-execution-via-template"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-6p8h-3wgx-97gf"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-6p8h-3wgx-97gf,PYSEC-2026-3952"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-44243",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-7545-fcxq-7j24"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.1,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.8,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython reference APIs has a path traversal vulnerability that allows arbitrary file write and delete outside the repository",
+   "recommendation": "Upgrade gitpython to 3.1.48 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-7545-fcxq-7j24"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-44243"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-7545-fcxq-7j24,PYSEC-2026-2162"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-78675",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-7833-fr7j-v32q"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.4,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.6,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython: Arbitrary local file content disclosure via [include] directive in untrusted .gitmodules (SubmoduleConfigParser never disables merge_includes)",
+   "recommendation": "Upgrade gitpython to 3.1.59 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-7833-fr7j-v32q"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78675"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2211"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-7833-fr7j-v32q,PYSEC-2026-3785"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-114145",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-83vg-56qc-22m7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython validates a submodule's \".git\" path only after cloning into it (RCE)",
+   "recommendation": "Upgrade gitpython to 3.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-83vg-56qc-22m7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-114145"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2264"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-83vg-56qc-22m7"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-78677",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-8mcc-hrx5-hvxc"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython before 3.1.59 omits --separate-git-dir from unsafe_git_clone_options, allowing attackers to create arbitrary git directories outside the intended clone destination. Attackers can pass a separate_git_dir parameter to Repo.clone_...",
+   "recommendation": "Upgrade gitpython to 3.1.59 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/gitpython-before-path-traversal-via-separate-git-dir"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-8mcc-hrx5-hvxc"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-8mcc-hrx5-hvxc,PYSEC-2026-3787"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-73622",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-94p4-4cq8-9g67"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython before 3.1.55 fails to disable environment variable expansion in Remote.create() and Submodule.add() URL handling, allowing attackers to exfiltrate secrets by supplying URLs containing variable references. Attackers can craft U...",
+   "recommendation": "Upgrade gitpython to 3.1.55 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/gitpython-before-environment-variable-exfiltration-via-remote-add"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/8ac5a30519b6f4af85398b9b9d7064ff4d452da2"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-94p4-4cq8-9g67"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-94p4-4cq8-9g67,PYSEC-2026-3951"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-67323",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-956x-8gvw-wg5v"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.4,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: command injection via unguarded Git options in `Repo.archive()`, `git.ls_remote()`, and arbitrary file overwrite via `Repo.iter_commits()` / `Repo.blame()`",
+   "recommendation": "Upgrade gitpython to 3.1.51 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-956x-8gvw-wg5v"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-67323"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2163"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-956x-8gvw-wg5v,PYSEC-2026-3839"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-76218",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9rj7-rf2p-w77r"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: Unguarded git option forwarding in Repo.init enables arbitrary command execution via --template clone hooks",
+   "recommendation": "Upgrade gitpython to 3.1.58 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-9rj7-rf2p-w77r"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-76218"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2204"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9rj7-rf2p-w77r,PYSEC-2026-3840"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-110858",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-f9j4-qggq-h239"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.1,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython Remote.pull() refspec bypasses the --upload-pack unsafe-option guard, enabling arbitrary command execution",
+   "recommendation": "Upgrade gitpython to 3.2.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-f9j4-qggq-h239"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2247"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/790bb3164948625ffb043d2a162425d55923fe9a"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-f9j4-qggq-h239"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-73624",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-fjr4-x663-mwxc"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.1,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.2,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython: Arbitrary file overwrite via git diff --output argument injection in Diffable.diff (key- and value-controlled)",
+   "recommendation": "Upgrade gitpython to 3.1.54 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-fjr4-x663-mwxc"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2180"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/1d51b891d7f236044a6aa17498ec682b63dad6e6"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-fjr4-x663-mwxc,PYSEC-2026-3995"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-110855",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-fx3j-rwgx-fr94"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: separate_git_dir leaks env vars via crafted .gitmodules submodule name",
+   "recommendation": "Upgrade gitpython to 3.2.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-fx3j-rwgx-fr94"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2255"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/9349ff58ee00c9fb14d515c8e693f33b2144b238"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-fx3j-rwgx-fr94"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-87819",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-g5vv-9gxw-82hx"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: Denial of Service via catastrophic backtracking (ReDoS) in Actor.name_email_regex — commit author/committer field parsing",
+   "recommendation": "Upgrade gitpython to 3.1.60 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-g5vv-9gxw-82hx"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2215"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/751473a5f3221d6f989291cbebcc404353fd3ba8"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-g5vv-9gxw-82hx,PYSEC-2026-3984"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-110860",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gq48-pqfc-9p58"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium"
+    }
+   ],
+   "description": "GitPython: Submodule.move() follows an attacker-committed intermediate symlink outside the worktree",
+   "recommendation": "Upgrade gitpython to 3.2.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-gq48-pqfc-9p58"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2232"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/24b6f95d4b90ab1483fb601c736ac6e7c059cd61"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gq48-pqfc-9p58"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-76217",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-hh9p-6wh2-4mfc"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: Arbitrary file read via --pathspec-from-file in IndexFile.remove() and Head.checkout()",
+   "recommendation": "Upgrade gitpython to 3.1.58 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-hh9p-6wh2-4mfc"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-76217"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2204"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-hh9p-6wh2-4mfc,PYSEC-2026-3841"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-76222",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-hmq2-w58f-27jc"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.4,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.2,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython before 3.1.58 fails to validate submodule names from .gitmodules files, allowing attackers to create Git repositories at arbitrary filesystem paths outside the intended clone directory. Attackers can craft malicious repositorie...",
+   "recommendation": "Upgrade gitpython to 3.1.58 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/gitpython-before-path-traversal-via-gitmodules-submodule-name"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-hmq2-w58f-27jc"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-hmq2-w58f-27jc,PYSEC-2026-3784"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-76221",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-jm78-9fvv-mhgr"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython: git-config OPTION-name injection via =/#/whitespace bypasses name validator, enabling forged core.sshCommand/hooksPath (RCE)",
+   "recommendation": "Upgrade gitpython to 3.1.58 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-jm78-9fvv-mhgr"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2204"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/a495ccd3b547ccd60b2187215823b72a9c0188bf"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-jm78-9fvv-mhgr,PYSEC-2026-3783"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-110856",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-m64x-33q8-m5h7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython parse_actor_and_date() is vulnerable to quadratic backtracking on malformed identity lines",
+   "recommendation": "Upgrade gitpython to 3.2.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-m64x-33q8-m5h7"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2253"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/8290c98d35465a38090cdcc1b17be69967092a15"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-m64x-33q8-m5h7"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-67326",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-mv93-w799-cj2w"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython before 3.1.50 fails to validate newline characters in the section parameter of config_writer(), allowing attackers to inject arbitrary section headers into .git/config. Attackers can inject newlines to create a forged [core] se...",
+   "recommendation": "Upgrade gitpython to 3.1.50 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/gitpython-before-newline-injection-via-config-writer-section"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-mv93-w799-cj2w"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-mv93-w799-cj2w,PYSEC-2026-3980"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-73621",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-p538-c434-8v24"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython: Arbitrary file truncation via git rev-list --output argument injection in unguarded Commit.count",
+   "recommendation": "Upgrade gitpython to 3.1.56 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-p538-c434-8v24"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2184"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/38553b6fddc7f6a667cdb45a6762343a08fc72b2"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-p538-c434-8v24,PYSEC-2026-3950"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-73625",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-r9mr-m37c-5fr3"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "GitPython: Unsafe git option guard bypass via single-character kwarg value token smuggling enables arbitrary command execution",
+   "recommendation": "Upgrade gitpython to 3.1.54 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-r9mr-m37c-5fr3"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2180"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/e8d0fbf774d1f6baa3b481adfe48bd262e43b453"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-r9mr-m37c-5fr3,PYSEC-2026-3953"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-42215",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-rpm5-65cw-6hj4"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython has Command Injection via Git options bypass",
+   "recommendation": "Upgrade gitpython to 3.1.47 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-rpm5-65cw-6hj4"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-42215"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-rpm5-65cw-6hj4,PYSEC-2026-2160"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-67322",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-rwj8-pgh3-r573"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: Environment-variable exfiltration via os.path.expandvars() on Repo.clone_from() URL",
+   "recommendation": "Upgrade gitpython to 3.1.52 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-rwj8-pgh3-r573"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-67322"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2172"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-rwj8-pgh3-r573,PYSEC-2026-3842"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-44244",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-v87r-6q3f-2j67"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: Newline injection in config_writer().set_value() enables RCE via core.hooksPath",
+   "recommendation": "Upgrade gitpython to 3.1.49 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-v87r-6q3f-2j67"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-44244"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-v87r-6q3f-2j67,PYSEC-2026-2163"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-110857",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-w8jc-g24h-crhw"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython command wrappers omit unsafe protocol and option checks",
+   "recommendation": "Upgrade gitpython to 3.2.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-w8jc-g24h-crhw"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2251"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/commit/9ad28cc4c7176d22cd6181d69805058a719dd03b"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-w8jc-g24h-crhw"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-76220",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-wvpp-8hx9-p66j"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython: Unsafe git option guard bypass via split_single_char_options=False short-option token smuggling enables command execution",
+   "recommendation": "Upgrade gitpython to 3.1.58 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-wvpp-8hx9-p66j"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-76220"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/pull/2204"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-wvpp-8hx9-p66j,PYSEC-2026-3843"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-42284",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-x2qx-6953-8485"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 9.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "GitPython is a python library used to interact with Git repositories. Prior to version 3.1.47, _clone() validates multi_options as the original list, then executes shlex.split(\" \".join(multi_options)). A string like \"--branch main --conf...",
+   "recommendation": "Upgrade gitpython to 3.1.47 or later",
+   "advisories": [
+    {
+     "url": "https://www.tenable.com/cve/CVE-2026-32686"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/releases/tag/3.1.47"
+    },
+    {
+     "url": "https://github.com/gitpython-developers/GitPython/security/advisories/GHSA-x2qx-6953-8485"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/gitpython@3.1.40"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-x2qx-6953-8485,PYSEC-2026-2161"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-59939",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-j5g9-f88f-gfj3"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "httplib2: Decompression Bomb Denial of Service via Unbounded gzip/deflate Response Handling",
+   "recommendation": "Upgrade httplib2 to 0.32.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/httplib2/httplib2/security/advisories/GHSA-j5g9-f88f-gfj3"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59939"
+    },
+    {
+     "url": "https://github.com/httplib2/httplib2/commit/87581ad6cf752fe3da2090c59058261d2d00a427"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/httplib2@0.22.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-j5g9-f88f-gfj3,PYSEC-2026-3444"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-45409",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-65pc-fj4g-8rjx"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Internationalized Domain Names in Applications (IDNA): Specially crafted inputs to idna.encode() can bypass CVE-2024-3651 fix",
+   "recommendation": "Upgrade idna to 3.15 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/kjd/idna/security/advisories/GHSA-65pc-fj4g-8rjx"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-45409"
+    },
+    {
+     "url": "https://github.com/kjd/idna"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/idna@3.4"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-65pc-fj4g-8rjx,PYSEC-2026-215"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-3651",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-jjg7-2v4v-x38h"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "A vulnerability was identified in the kjd/idna library, specifically within the `idna.encode()` function, affecting version 3.6. The issue arises from the function's handling of crafted input strings, which can lead to quadratic complexi...",
+   "recommendation": "Upgrade idna to 3.7 or later",
+   "advisories": [
+    {
+     "url": "https://huntr.com/bounties/93d78d07-d791-4b39-a845-cbfabc44aadb"
+    },
+    {
+     "url": "https://huntr.com/bounties/93d78d07-d791-4b39-a845-cbfabc44aadb"
+    },
+    {
+     "url": "https://github.com/kjd/idna/commit/1d365e17e10d72d0b7876316fc7b9ca0eebdd38d"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/idna@3.4"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-jjg7-2v4v-x38h,PYSEC-2024-60"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-27516",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-cpwx-vrp4-4pq7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Jinja2 vulnerable to sandbox breakout through attr filter selecting format method",
+   "recommendation": "Upgrade jinja2 to 3.1.6 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/pallets/jinja/security/advisories/GHSA-cpwx-vrp4-4pq7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-27516"
+    },
+    {
+     "url": "https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/jinja2@3.1.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-cpwx-vrp4-4pq7,PYSEC-2026-1471"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-56201",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gmj6-6f8f-6699"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Jinja has a sandbox breakout through malicious filenames",
+   "recommendation": "Upgrade jinja2 to 3.1.5 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/pallets/jinja/security/advisories/GHSA-gmj6-6f8f-6699"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-56201"
+    },
+    {
+     "url": "https://github.com/pallets/jinja/issues/1792"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/jinja2@3.1.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gmj6-6f8f-6699,PYSEC-2026-1472"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-22195",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-h5c8-rqwp-cp95"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Jinja vulnerable to HTML attribute injection when passing user input as keys to xmlattr filter",
+   "recommendation": "Upgrade jinja2 to 3.1.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/pallets/jinja/security/advisories/GHSA-h5c8-rqwp-cp95"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-22195"
+    },
+    {
+     "url": "https://github.com/pallets/jinja/commit/716795349a41d4983a9a4771f7d883c96ea17be7"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/jinja2@3.1.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-h5c8-rqwp-cp95,PYSEC-2026-1473"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-34064",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-h75v-3vvj-5mfj"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Jinja vulnerable to HTML attribute injection when passing user input as keys to xmlattr filter",
+   "recommendation": "Upgrade jinja2 to 3.1.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/pallets/jinja/security/advisories/GHSA-h75v-3vvj-5mfj"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-34064"
+    },
+    {
+     "url": "https://github.com/pallets/jinja/commit/0668239dc6b44ef38e7a6c9f91f312fd4ca581cb"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/jinja2@3.1.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-h75v-3vvj-5mfj,PYSEC-2026-1474"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-56326",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-q2x7-8rv6-6q7h"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Jinja has a sandbox breakout through indirect reference to format method",
+   "recommendation": "Upgrade jinja2 to 3.1.5 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/pallets/jinja/security/advisories/GHSA-q2x7-8rv6-6q7h"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-56326"
+    },
+    {
+     "url": "https://github.com/pallets/jinja/commit/48b0687e05a5466a91cd5812d604fa37ad0943b4"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/jinja2@3.1.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-q2x7-8rv6-6q7h,PYSEC-2026-1475"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-69534",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-5wmx-573v-2qwq"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.5,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Python-Markdown has an Uncaught Exception",
+   "recommendation": "Upgrade markdown to 3.8.1 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-69534"
+    },
+    {
+     "url": "https://github.com/Python-Markdown/markdown/issues/1534"
+    },
+    {
+     "url": "https://github.com/Python-Markdown/markdown/pull/1535"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/markdown@3.5"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-5wmx-573v-2qwq,PYSEC-2026-89"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-73295",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-xvg9-69gf-fjrf"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Material for MkDocs: DOM XSS in search suggestions via query parameter",
+   "recommendation": "Upgrade mkdocs-material to 9.7.7 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/squidfunk/mkdocs-material/security/advisories/GHSA-xvg9-69gf-fjrf"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-73295"
+    },
+    {
+     "url": "https://github.com/squidfunk/mkdocs-material/commit/52fb6be8aafe326419f34dc94d3211e7bbfbfb25"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/mkdocs-material@9.4.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-xvg9-69gf-fjrf,PYSEC-2026-3864"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-12372",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-2jhm-w3mp-jcwr"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 3.7,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK network URL validation permits SSRF to RFC 6598 shared-address-space hosts",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-12372"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/4a820afa58810cd05049b6c6eae306694d6cfe65"
+    },
+    {
+     "url": "https://github.com/nltk/nltk"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-2jhm-w3mp-jcwr,PYSEC-2026-3955"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-79674",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-3gq4-3j92-5w49"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.8,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Corpus Reader Sandbox Bypass",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-3gq4-3j92-5w49"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-79674"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/bc007200d123c1a98d74c2eb230f5e06c53886b8"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-3gq4-3j92-5w49,PYSEC-2026-3736"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-63311",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-3gqm-fcw5-w839"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: SSRF Fail-Open in validate_network_url() via DNS Resolution Failure",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-3gqm-fcw5-w839"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-63311"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3582"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-3gqm-fcw5-w839,PYSEC-2026-3723"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129224",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-3h95-x772-4765"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Uncontrolled recursion in CCG lexicon parser causes denial of service via deeply nested category input",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-3h95-x772-4765"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129224"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3885"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-3h95-x772-4765"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-33236",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-469j-vmhf-r6v7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.1,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK has a Downloader Path Traversal Vulnerability (AFO) - Arbitrary File Overwrite",
+   "recommendation": "Upgrade nltk to 3.9.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-469j-vmhf-r6v7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33236"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/89fe2ec2c6bae6e2e7a46dad65cc34231976ed8a"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-469j-vmhf-r6v7,PYSEC-2026-2237"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129230",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-53pg-5qp8-mhvr"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Uncontrolled recursion in WordNet Synset hypernym walkers (max_depth/min_depth/hypernym_paths/hypernym_distances) causes DoS",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-53pg-5qp8-mhvr"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129230"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3895"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-53pg-5qp8-mhvr"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-62385",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-568f-pv23-39p4"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.2,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK versions before 3.10.0 contain a path traversal vulnerability in FramenetCorpusReader and NKJPCorpusReader that allows attackers to parse XML files outside the corpus root by supplying unsafe selectors or poisoned index state. Attac...",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/nltk-path-traversal-via-framenet-and-nkjp-readers"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-568f-pv23-39p4"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-568f-pv23-39p4,PYSEC-2026-3728"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-126296",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-59f9-gqg8-mqpj"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.3,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Path Traversal in save_maxent_params / load_maxent_params Allow Arbitrary File READ/WRITE",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-59f9-gqg8-mqpj"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126296"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3759"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-59f9-gqg8-mqpj"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-12259",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-5wp5-5229-5g6q"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK before 3.9.3 fails to verify file integrity after downloading packages and before extraction in the downloader module. Attackers can perform man-in-the-middle attacks or DNS poisoning to inject malicious package contents that are ex...",
+   "recommendation": "Upgrade nltk to 3.9.3 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/nltk-before-missing-post-download-integrity-verification"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-5wp5-5229-5g6q"
+    },
+    {
+     "url": "https://github.com/advisories/GHSA-5wp5-5229-5g6q"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-5wp5-5229-5g6q,CVE-2026-63310,GHSA-gf32-cmjh-8m9v,PYSEC-2026-3729,PYSEC-2026-4318"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129227",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-63wh-5r5m-wxr7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Uncontrolled recursion in Tree.fromlist causes denial of service via deeply nested list input",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-63wh-5r5m-wxr7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129227"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3885"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-63wh-5r5m-wxr7"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-0847",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-68j8-pq59-fqgm"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.6,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK has a Path Traversal issue",
+   "recommendation": "Upgrade nltk to 3.9.3 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-0847"
+    },
+    {
+     "url": "https://access.redhat.com/errata/RHSA-2026:10184"
+    },
+    {
+     "url": "https://access.redhat.com/errata/RHSA-2026:19712"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-68j8-pq59-fqgm,PYSEC-2026-98"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-12072",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-6hm5-jgcp-p838"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Natural Language Toolkit (NLTK): Path Traversal in NKJPCorpusReader leads to Arbitrary File Read and bypasses the nltk.pathsec sandbox (ENFORCE=True)",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-6hm5-jgcp-p838"
+    },
+    {
+     "url": "https://github.com/nltk/nltk"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-6hm5-jgcp-p838,PYSEC-2026-3581"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-78680",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-6hwm-xvph-95vm"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.5,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Uncontrolled search path when invoking the Graphviz 'dot' binary",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-6hwm-xvph-95vm"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78680"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/1a3cd1764ab3deb084fb66d0ffb4873717659538"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-6hwm-xvph-95vm,PYSEC-2026-3868"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-78682",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-6ww7-3frv-cqxh"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: pathsec SSRF protection can be bypassed when a proxy is configured",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-6ww7-3frv-cqxh"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78682"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/767333a005a1cd3d82d2029215f2dbe66a5844d9"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-6ww7-3frv-cqxh,PYSEC-2026-3733"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-65915",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-72r2-7mfr-5xr9"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.1,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK versions before 3.10.0 contain a logic bug in FileSystemPathPointer.open() where the sandbox validation check compares a normalized path against itself, making the security check permanently inert. Attackers can pass file:// URLs to...",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/nltk-before-arbitrary-file-read-via-filesystempathpointer"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-72r2-7mfr-5xr9"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-72r2-7mfr-5xr9,PYSEC-2026-3731"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-128134",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-7mxv-7h3q-9324"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK dot2img runs Graphviz 'dot' without the trusted-exec chokepoint, enabling local code execution via a writable PATH element",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-7mxv-7h3q-9324"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-128134"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3887"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-7mxv-7h3q-9324"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-14009",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-7p94-766c-hgjp"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 10.0,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK has a Zip Slip Vulnerability",
+   "recommendation": "Upgrade nltk to 3.9.3 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-14009"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3468"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/1056b323af6462455571302e766b67cf300aea18"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-7p94-766c-hgjp,PYSEC-2026-96"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-71408",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-848c-c2cx-j7qx"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.5,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK (Natural Language Toolkit) before version 3.9.3 contains an eval injection vulnerability in the nltk.collocations module that allows an attacker who controls command-line arguments to execute arbitrary Python code. When collocations...",
+   "recommendation": "Upgrade nltk to 3.9.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/releases/tag/3.9.3"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/66f14096d952ec8f04934f515e027534bd4eb0ac"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3465"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-848c-c2cx-j7qx,PYSEC-2026-3657"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129223",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-8846-p9w9-5frf"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Natural Language Toolkit (NLTK): Uncontrolled recursion (crash DoS) in Synset.tree()/acyclic_tree() via WordNet relation traversal",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-8846-p9w9-5frf"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129223"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/0e474a7d73c95b42aa2c792f364e4f9bf4096c56"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-8846-p9w9-5frf"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-126299",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-89p3-fcch-88ph"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Quadratic-time CPU denial of service in CCG lexicon parser (fromstring) on wide bracket bodies and operator chains",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-89p3-fcch-88ph"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126299"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3944"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-89p3-fcch-88ph"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-126303",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-8fx7-8jr8-84rv"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Unbounded CPU consumption in SteppingRecursiveDescentParser.parse() with ambiguous or self-embedding grammars",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-8fx7-8jr8-84rv"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126303"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3895"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-8fx7-8jr8-84rv"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-81726",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-8mgp-746c-j5xp"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.3,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.0,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK through 3.10.3 contains a path traversal vulnerability in model-artifact APIs that bypass pathsec enforcement by using raw file operations on caller-controlled paths. Attackers can read or write files outside allowed sandbox roots t...",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/nltk-through-3.10.3-path-traversal-via-model-artifact-apis"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-8mgp-746c-j5xp"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-8mgp-746c-j5xp,PYSEC-2026-3740"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-81725",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-8mpw-7fpc-4gqj"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.3,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Pl196xCorpusReader has quadratic ReDoS on malformed TEI blocks",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-8mpw-7fpc-4gqj"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-81725"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/7808692d451b962711005d954859bb83aabcf8fa"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-8mpw-7fpc-4gqj,PYSEC-2026-3752"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-78681",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-97qj-x29f-37w7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Entity-expansion DoS (billion laughs) via remaining raw ElementTree parses",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-97qj-x29f-37w7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78681"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/e91789c9a043296ad04912ce171c22776d45963b"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-97qj-x29f-37w7,PYSEC-2026-3748"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129221",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9ffx-rrgx-mhgx"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: ARFF_Formatter Injects Weka ARFF Schema Directives via Attacker-Controlled Class Labels",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-9ffx-rrgx-mhgx"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129221"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3768"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9ffx-rrgx-mhgx"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-12252",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9r6g-266r-89x4"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK Stanford wrapper classes execute untrusted JAR files without verification",
+   "recommendation": "Upgrade nltk to 3.9.4 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-12252"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3743"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/006f4b83d430147b067b81e2cddd226d6fa405c8"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9r6g-266r-89x4,PYSEC-2026-2085"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129234",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-cc5r-64rf-75hg"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Untrusted search path in prover9/mace4 config allows local code execution via relative binary_location",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-cc5r-64rf-75hg"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129234"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3887"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-cc5r-64rf-75hg"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-39705",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-cgvx-9447-vcch"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "ntlk unsafe deserialization vulnerability",
+   "recommendation": "Upgrade nltk to 3.9 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-39705"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/issues/2522"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/issues/3266"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-cgvx-9447-vcch,PYSEC-2024-167"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129232",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-cj8f-5fp3-6m88"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Quadratic CPU exhaustion in NLTK XMLCorpusView.read_block via deeply nested XML corpus tags",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-cj8f-5fp3-6m88"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129232"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3895"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-cj8f-5fp3-6m88"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-81724",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-cw6x-m8jw-qmrh"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.9,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK before 3.10.3 contains an uncontrolled recursion vulnerability in nltk.featstruct.FeatStructReader that allows unauthenticated attackers to cause a denial of service by supplying deeply nested feature-structure input. Attackers can ...",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/nltk-before-3.10.3-denial-of-service-via-uncontrolled-recursion"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-cw6x-m8jw-qmrh"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-cw6x-m8jw-qmrh,PYSEC-2026-3739"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129228",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-f2h2-f4fc-p978"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Uncontrolled recursion in Toolbox settings helpers causes denial of service via deeply nested input",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-f2h2-f4fc-p978"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129228"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3885"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-f2h2-f4fc-p978"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-81727",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-f794-5jv7-7672"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.1,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Downloader.download follows hardlinks and overwrites outside-root files",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-f794-5jv7-7672"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-81727"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3797"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-f794-5jv7-7672,PYSEC-2026-3741"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-12876",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-ff5c-cp5c-9wjf"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Uncontrolled resource consumption in RecursiveDescentParser via ambiguous or left-recursive grammars",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-ff5c-cp5c-9wjf"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3649"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/43aaca1b9024138421c97f970bf13ee19ac8129d"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-ff5c-cp5c-9wjf,PYSEC-2026-3869"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-12261",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-ffj6-66c4-86gw"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "A vulnerability in `nltk.downloader` in nltk/nltk versions <= 3.9.4 allows for cross-package resource and model poisoning. The downloader extracts package archives into shared namespaces such as `corpora/` and `taggers/` instead of packa...",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://huntr.com/bounties/8b8c381e-08a8-4e4f-bb46-a320c96a364f"
+    },
+    {
+     "url": "https://github.com/advisories/GHSA-ffj6-66c4-86gw"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-ffj6-66c4-86gw,PYSEC-2026-3954"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-126300",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-ffr9-mgrr-wcvr"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Quadratic CPU exhaustion in TreebankWordTokenizer.span_tokenize via list.pop(0) in quote-restore loop",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-ffr9-mgrr-wcvr"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126300"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3895"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-ffr9-mgrr-wcvr"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-12061",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-fg7f-2386-8897"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Natural Language Toolkit (NLTK): ReDoS in NLTK ReviewsCorpusReader FEATURES regex",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-fg7f-2386-8897"
+    },
+    {
+     "url": "https://github.com/nltk/nltk"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-fg7f-2386-8897,PYSEC-2026-3582"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-33230",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gfwx-w7gr-fvh7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.1,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') in nltk",
+   "recommendation": "Upgrade nltk to 3.9.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-gfwx-w7gr-fvh7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33230"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/1c3f799607eeb088cab2491dcf806ae83c29ad8f"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gfwx-w7gr-fvh7,PYSEC-2026-2235"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-126301",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gpwc-27cw-rh9r"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Quadratic CPU exhaustion in LegalitySyllableTokenizer.tokenize via unguarded onset reversal loop",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-gpwc-27cw-rh9r"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126301"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3895"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gpwc-27cw-rh9r"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-0846",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-h8wq-7xc4-p3qx"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.6,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK has Arbitrary File Read via Absolute Path Input in nltk.util.filestring()",
+   "recommendation": "Upgrade nltk to 3.9.3 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-0846"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3485"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/b2e1164bf89277f79b65406c829b99fb20ca1974"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-h8wq-7xc4-p3qx,PYSEC-2026-97"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-109956",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-j456-xh4h-cpf2"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.6,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: WekaClassifier passes an unvalidated caller-controlled model path to the weka JVM, bypassing nltk.pathsec containment",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-j456-xh4h-cpf2"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3863"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/6a17606293fe9d3ea1006f99dd3fed2e2b25d519"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-j456-xh4h-cpf2"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-128139",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-j8g8-j4j7-8j54"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: XMLCorpusView comment and CDATA parsing permits quadratic CPU denial of service",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-j8g8-j4j7-8j54"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-128139"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/9cacbb95d97eaac7debb30d6e7decbe74d2c635f"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-j8g8-j4j7-8j54"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-33231",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-jm6w-m3j8-898g"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Unauthenticated remote shutdown in nltk.app.wordnet_app",
+   "recommendation": "Upgrade nltk to 3.9.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-jm6w-m3j8-898g"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33231"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/bbaae83db86a0f49e00f5b0db44a7254c268de9b"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-jm6w-m3j8-898g,PYSEC-2026-2236"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-12243",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-m42h-3232-vpv3"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "nltk: Arbitrary File Read via Path Traversal in nltk.data.load() through Percent-Encoded Sequences",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-m42h-3232-vpv3"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-12243"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/issues/3504"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-m42h-3232-vpv3,PYSEC-2026-597"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-79675",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-m4rf-3fr8-xwx3"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 9.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 9.3,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: JVM argument injection bypass via per-call options in the NLTK Stanford wrappers (incomplete fix of CVE-2026-12841)",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-m4rf-3fr8-xwx3"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-79675"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/8fa9650b6009aacfdebbc33d2a08d32c0858ea6c"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-m4rf-3fr8-xwx3,PYSEC-2026-3749"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-62388",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-p3m8-78j2-g5p3"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Default ENFORCE=False Disables All pathsec Security Controls",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-p3m8-78j2-g5p3"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-62388"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3593"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-p3m8-78j2-g5p3,PYSEC-2026-3722"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-54293",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-p4gq-832x-fm9v"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Natural Language Toolkit (NLTK): URL-Encoded Path Traversal in nltk.data.load() Allows Arbitrary Local File Read",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-p4gq-832x-fm9v"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-54293"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3575"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-p4gq-832x-fm9v,PYSEC-2026-2078"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-79676",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-p4rw-rvv2-7xwr"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.2,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Corpus readers follow symlinks outside trusted roots despite pathsec enforcement",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-p4rw-rvv2-7xwr"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-79676"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/10d34b3f4fe3fec74b76527a409eb0acbac2e8ab"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-p4rw-rvv2-7xwr,PYSEC-2026-3737"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-128140",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-pcm8-fqjx-rvx8"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Downloader cyclic collection indices cause an infinite closure walk",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-pcm8-fqjx-rvx8"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-128140"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3767"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-pcm8-fqjx-rvx8"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129231",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-q4c8-9gwf-255x"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Quadratic-time DoS in SeekableUnicodeStreamReader.readline on an unterminated corpus line via per-iteration full-buffer rescan",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-q4c8-9gwf-255x"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129231"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3895"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-q4c8-9gwf-255x"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-12075",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-qvv7-cg9c-w4x3"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.6,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Natural Language Toolkit (NLTK): DNS-rebinding SSRF filter bypass in nltk.pathsec.urlopen (nltk.download / nltk.data.load) defeats ENFORCE mode",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-qvv7-cg9c-w4x3"
+    },
+    {
+     "url": "https://github.com/nltk/nltk"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-qvv7-cg9c-w4x3,PYSEC-2026-3583"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-72818",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-qx2g-xrx7-vfh8"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": " NLTK TweetTokenizer vulnerable to denial of service through catastrophic regex backtracking",
+   "recommendation": "Upgrade nltk to 3.10.1 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-72818"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/issues/3704"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3701"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-qx2g-xrx7-vfh8,PYSEC-2026-3870"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-126298",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-r53h-rw34-8h97"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Quadratic-time CPU denial of service in Tree.chomsky_normal_form right-factor binarization via list.pop(0)",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-r53h-rw34-8h97"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126298"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3909"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-r53h-rw34-8h97"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-70626",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-r6gq-whwq-mvg9"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.6,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.2,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK versions before 3.9.4 contain a symlink escape vulnerability in CorpusReader.open() that allows local attackers to read arbitrary files outside the corpus root. The vulnerability exists because path validation is lexical and does no...",
+   "recommendation": "Upgrade nltk to 3.9.4 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/nltk-before-symlink-escape-via-corpusreader"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-r6gq-whwq-mvg9"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-r6gq-whwq-mvg9,PYSEC-2026-3732"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-66393",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-rf74-v2fm-23pw"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK versions before 3.9.4 contain an unbounded recursion vulnerability in JSONTaggedDecoder.decode_obj() that allows attackers to cause denial of service by supplying deeply nested JSON structures. Attackers can craft JSON payloads exce...",
+   "recommendation": "Upgrade nltk to 3.9.4 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/nltk-before-denial-of-service-via-jsontaggeddecoder"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-rf74-v2fm-23pw"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-rf74-v2fm-23pw,PYSEC-2026-3724"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129222",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-rh8m-wqhc-qmrf"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Natural Language Toolkit (NLTK): Uncontrolled recursion (crash DoS) in DependencyGraph.tree()/triples()",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-rh8m-wqhc-qmrf"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129222"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3885"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-rh8m-wqhc-qmrf"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-78683",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-rhp5-r9x4-f5g2"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 9.4,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Unsafe Pickle Deserialization in TransitionParser Allows Remote Code Execution",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-rhp5-r9x4-f5g2"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78683"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3631"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-rhp5-r9x4-f5g2,PYSEC-2026-3734"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-80205",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-rrv8-h7p8-rx55"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK versions before 3.10.0 contain a regular expression denial of service vulnerability in Text.findall() and TokenSearcher.findall() methods that accept user-supplied regular expressions without validation or timeout. Attackers can sup...",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "http://www.openwall.com/lists/oss-security/2026/09/01/3"
+    },
+    {
+     "url": "https://www.vulncheck.com/advisories/nltk-before-3.10.0-redos-via-text-findall-unvalidated-regex"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-rrv8-h7p8-rx55"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-rrv8-h7p8-rx55,PYSEC-2026-3750"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-126297",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-v8f3-6phw-6mh9"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Quadratic-time CPU denial of service in ConllCorpusReader SRL instance builder via nested span rescan",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-v8f3-6phw-6mh9"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126297"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3933"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-v8f3-6phw-6mh9"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-81723",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-vp2x-qp44-57v7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 3.7,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.3,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Quadratic CPU Exhaustion in `XMLCorpusView._read_xml_fragment()`",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-vp2x-qp44-57v7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-81723"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/7808692d451b962711005d954859bb83aabcf8fa"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-vp2x-qp44-57v7,PYSEC-2026-3871"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129226",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-w3pv-xfw4-ghr7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Uncontrolled recursion in semantic-logic type parser causes denial of service via nested type strings",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-w3pv-xfw4-ghr7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129226"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3885"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-w3pv-xfw4-ghr7"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-80206",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-w3v8-gmh9-3wv7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.2,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: ReDoS in nltk.tgrep via unvalidated user-supplied regular expressions",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-w3v8-gmh9-3wv7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-80206"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/0072ea2fb8be22e038a36e887b7061bb6b9339d9"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-w3v8-gmh9-3wv7,PYSEC-2026-3751"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-81722",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-ww6m-cw3f-q94g"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "nltk PorterStemmer in versions <= 3.10.2 (fixed in 3.10.3) contains an inefficient-algorithmic-complexity denial of service in PorterStemmer.stem(). The _is_consonant() helper walks backward over the entire run of trailing 'y' characters...",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://www.vulncheck.com/advisories/nltk-porterstemmer-before-3.10.3-quadratic-time-dos"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-ww6m-cw3f-q94g"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-ww6m-cw3f-q94g,PYSEC-2026-3738"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-63312",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-x5ph-mj9p-rfr8"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: StreamBackedCorpusView Bypasses pathsec.ENFORCE - Arbitrary Local File Read",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-x5ph-mj9p-rfr8"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-63312"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3588"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-x5ph-mj9p-rfr8,PYSEC-2026-3730"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-79657",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-x99w-6fgc-pmfw"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 9.3,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "NLTK: Allowlisted pickle loaders still permit code execution in current source",
+   "recommendation": "Upgrade nltk to 3.10.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-x99w-6fgc-pmfw"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-79657"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/commit/c3e37113742a1ebeeb4f2ca58941f320f98805ea"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-x99w-6fgc-pmfw,PYSEC-2026-3735"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-129225",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-xfcv-m889-fmqg"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK: Uncontrolled recursion in DependencyGraph traversal causes denial of service via deep dependency chains",
+   "recommendation": "Upgrade nltk to 3.10.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-xfcv-m889-fmqg"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129225"
+    },
+    {
+     "url": "https://github.com/nltk/nltk/pull/3885"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-xfcv-m889-fmqg"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-12074",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-xh95-f55m-82fw"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Natural Language Toolkit (NLTK) has path traversal in FramenetCorpusReader.frame() that allows arbitrary XML file read, bypassing the nltk.pathsec sandbox (ENFORCE=True)",
+   "recommendation": "Upgrade nltk to 3.10.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/nltk/nltk/security/advisories/GHSA-xh95-f55m-82fw"
+    },
+    {
+     "url": "https://github.com/nltk/nltk"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-xh95-f55m-82fw,PYSEC-2026-3584"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-0848",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/PYSEC-2026-99"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 10.0,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "NLTK versions <=3.9.2 are vulnerable to arbitrary code execution due to improper input validation in the StanfordSegmenter module. The module dynamically loads external Java .jar files without verification or sandboxing. An attacker can ...",
+   "recommendation": "Upgrade nltk to 3.9.3 or later",
+   "advisories": [
+    {
+     "url": "https://huntr.com/bounties/08b109bb-ac24-403f-9422-1c246ce60202"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/nltk@3.8.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "PYSEC-2026-99"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-4539",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-5239-wwwm-4pmq"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 3.3,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 1.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Pygments has Regular Expression Denial of Service (ReDoS) due to Inefficient Regex for GUID Matching",
+   "recommendation": "Upgrade pygments to 2.20.0 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-4539"
+    },
+    {
+     "url": "https://github.com/pygments/pygments/issues/3058"
+    },
+    {
+     "url": "https://github.com/pygments/pygments/pull/3064"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/pygments@2.16.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-5239-wwwm-4pmq,PYSEC-2026-2987"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-46338",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-62q4-447f-wv8h"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 4.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Regression in pymdownx.snippets reintroduces sibling-prefix path traversal bypass despite restrict_base_path",
+   "recommendation": "Upgrade pymdown-extensions to 10.21.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/facelessuser/pymdown-extensions/security/advisories/GHSA-62q4-447f-wv8h"
+    },
+    {
+     "url": "https://github.com/facelessuser/pymdown-extensions/pull/2039"
+    },
+    {
+     "url": "https://github.com/facelessuser/pymdown-extensions"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/pymdown-extensions@10.3.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-62q4-447f-wv8h,PYSEC-2026-2999"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-61632",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9xwg-3r6f-jcx2"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "PyMdown Extensions: Path traversal in the b64 extension lets <img src> read files outside base_path",
+   "recommendation": "Upgrade pymdown-extensions to 11.0.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/facelessuser/pymdown-extensions/security/advisories/GHSA-9xwg-3r6f-jcx2"
+    },
+    {
+     "url": "https://github.com/facelessuser/pymdown-extensions/commit/edce35586d11a1ef78bb187bc60497fe6dbf3b64"
+    },
+    {
+     "url": "https://github.com/facelessuser/pymdown-extensions"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/pymdown-extensions@10.3.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9xwg-3r6f-jcx2,PYSEC-2026-3609"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-67422",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gm37-52c6-37mw"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "pymdown-extensions: exponential-backtracking ReDoS in caret, tilde, betterem, and magiclink inline processors",
+   "recommendation": "Upgrade pymdown-extensions to 11.0.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/facelessuser/pymdown-extensions/security/advisories/GHSA-gm37-52c6-37mw"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-67422"
+    },
+    {
+     "url": "https://github.com/facelessuser/pymdown-extensions/commit/c68498598d7b13011bb4571350b6e3612a4ce44b"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/pymdown-extensions@10.3.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gm37-52c6-37mw,PYSEC-2026-3654"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-68142",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-r6h4-mm7h-8pmq"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 2.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "PyMdown Extensions has a ReDOS bug in its Figure Capture extension",
+   "recommendation": "Upgrade pymdown-extensions to 10.16.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/facelessuser/pymdown-extensions/security/advisories/GHSA-r6h4-mm7h-8pmq"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-68142"
+    },
+    {
+     "url": "https://github.com/facelessuser/pymdown-extensions/commit/b50d15a56850ed1408a284bba81cc019c6bd72e8"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/pymdown-extensions@10.3.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-r6h4-mm7h-8pmq,PYSEC-2026-1825"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-47081",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9hjg-9r4m-mvj7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+   "recommendation": "Upgrade requests to 2.32.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/psf/requests/security/advisories/GHSA-9hjg-9r4m-mvj7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-47081"
+    },
+    {
+     "url": "https://github.com/psf/requests/pull/6965"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/requests@2.31.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9hjg-9r4m-mvj7,PYSEC-2026-1872"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-35195",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9wx4-h78v-vm56"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.6,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Requests `Session` object does not verify requests after making first request with verify=False",
+   "recommendation": "Upgrade requests to 2.32.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/psf/requests/security/advisories/GHSA-9wx4-h78v-vm56"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-35195"
+    },
+    {
+     "url": "https://github.com/psf/requests/pull/6655"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/requests@2.31.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9wx4-h78v-vm56,PYSEC-2026-1873"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-25645",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gc5v-m9x4-r6x2"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Requests is a HTTP library. Prior to version 2.33.0, the `requests.utils.extract_zipped_paths()` utility function uses a predictable filename when extracting files from zip archives into the system temporary directory. If the target file...",
+   "recommendation": "Upgrade requests to 2.33.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/psf/requests/releases/tag/v2.33.0"
+    },
+    {
+     "url": "https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2"
+    },
+    {
+     "url": "https://github.com/psf/requests/commit/66d21cb07bd6255b1280291c4fafb71803cdb3b7"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/requests@2.31.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gc5v-m9x4-r6x2,PYSEC-2026-2275"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-103261",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-3hv7-mjh2-fv65"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado: Unbounded query-string argument count allows event-loop-stalling DoS",
+   "recommendation": "Upgrade tornado to 6.5.9 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-3hv7-mjh2-fv65"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/pull/3719"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/03945136ea9746eccf61caf88edae39642e59c93"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-3hv7-mjh2-fv65"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-49853",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-3x9g-8vmp-wqvf"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.7,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado: Authorization header forwarded across cross-origin redirects in SimpleAsyncHTTPClient",
+   "recommendation": "Upgrade tornado to 6.5.6 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-3x9g-8vmp-wqvf"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-3x9g-8vmp-wqvf,PYSEC-2026-3387"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-126347",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-5cjw-f85j-cv6r"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 3.1,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado: Open redirect via triple-slash redirect paths",
+   "recommendation": "Upgrade tornado to 6.6.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-5cjw-f85j-cv6r"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-pw9p-v7r6-gx4p"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126347"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-5cjw-f85j-cv6r"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-14029",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-753j-mpmx-qq6g"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Inconsistent Interpretation of HTTP Requests ('HTTP Request/Response Smuggling') in tornado",
+   "recommendation": "Upgrade tornado to 6.4.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-753j-mpmx-qq6g"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/d65f6e71a77f53a1ff0a0dc55704be13f04eb572"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-753j-mpmx-qq6g"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-35536",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-78cv-mqj4-43f7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.2,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado has cookie attribute injection via .RequestHandler.set_cookie",
+   "recommendation": "Upgrade tornado to 6.5.5 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-78cv-mqj4-43f7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-35536"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-78cv-mqj4-43f7,GHSA-fqwm-6jpj-5wxc,PYSEC-2026-2287"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-47287",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-7cx3-6m66-7c5m"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado vulnerable to excessive logging caused by malformed multipart form data",
+   "recommendation": "Upgrade tornado to 6.5 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-7cx3-6m66-7c5m"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-47287"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/b39b892bf78fe8fea01dd45199aa88307e7162f3"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-7cx3-6m66-7c5m,PYSEC-2026-1974"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-91990",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-8423-8fgw-73vq"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "tornado: multipart split() creates huge temp list before max_parts check -> memory amplification DoS (httputil.py:34)",
+   "recommendation": "Upgrade tornado to 6.5.8 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-8423-8fgw-73vq"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/pull/3704"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/de85b3f87446e323e881bbaa3d5a74f4b76e5f05"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-8423-8fgw-73vq"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-52804",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-8w49-h785-mj3c"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado has an HTTP cookie parsing DoS vulnerability",
+   "recommendation": "Upgrade tornado to 6.4.2 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-8w49-h785-mj3c"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-52804"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/d5ba4a1695fbf7c6a3e54313262639b198291533"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-8w49-h785-mj3c,PYSEC-2026-1975"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-103263",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-c2m8-h5v5-343r"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.2,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Tornado: StaticFileHandler follows symlinks outside static root (path traversal)",
+   "recommendation": "Upgrade tornado to 6.5.9 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-c2m8-h5v5-343r"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/pull/3719"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/437ab5f76565403b3403438d2e555d11f8128d32"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-c2m8-h5v5-343r"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-67725",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-c98p-7wgm-6p64"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado: Quadratic DoS via Repeated Header Coalescing",
+   "recommendation": "Upgrade tornado to 6.5.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-c98p-7wgm-6p64"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-67725"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/771472cfdaeebc0d89a9cc46e249f8891a6b29cd"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-c98p-7wgm-6p64,PYSEC-2025-266"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-103262",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-chx6-46f5-w4vp"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "tornado: CurlAsyncHTTPClient enforces no response-size limit — decompression bomb drives unbounded memory accumulation to OOM",
+   "recommendation": "Upgrade tornado to 6.5.9 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-chx6-46f5-w4vp"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/pull/3719"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/15f056080d8e456f92cca8ad0c33e5a5480414ac"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-chx6-46f5-w4vp"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-49854",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-cx3h-4qpv-8hc9"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 3.7,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado has out-of-bounds memory access via C extension",
+   "recommendation": "Upgrade tornado to 6.5.6 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-cx3h-4qpv-8hc9"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/releases/tag/v6.5.6"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-cx3h-4qpv-8hc9,PYSEC-2026-3388"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-67726",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-jhmp-mqwm-3gq8"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado: Quadratic DoS via Crafted Multipart Parameters",
+   "recommendation": "Upgrade tornado to 6.5.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-jhmp-mqwm-3gq8"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-67726"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/771472cfdaeebc0d89a9cc46e249f8891a6b29cd"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-jhmp-mqwm-3gq8,PYSEC-2025-267"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-49855",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-mgf9-4vpg-hj56"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "tornado AsyncHTTPClient accumulates decompressed chunks without size limit (gzip bomb)",
+   "recommendation": "Upgrade tornado to 6.5.6 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-mgf9-4vpg-hj56"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-mgf9-4vpg-hj56,PYSEC-2026-3389"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-82397",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-mpf4-983q-p7j4"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": " Tornado: Urlencoded body parsing omits max_num_fields, so one request can stall the event loop",
+   "recommendation": "Upgrade tornado to 6.5.8 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-mpf4-983q-p7j4"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-82397"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/pull/3704"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-mpf4-983q-p7j4,PYSEC-2026-3928"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-116577",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-pcg2-g6cj-q92c"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado: Quadratic CPU usage when parsing HTTP headers with line folding",
+   "recommendation": "Upgrade tornado to 6.6 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-pcg2-g6cj-q92c"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-116577"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/pull/3765"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-pcg2-g6cj-q92c"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-67724",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-pr2v-jx2c-wg9f"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.1,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado is a Python web framework and asynchronous networking library. In versions 6.5.2 and below, the supplied reason phrase is used unescaped in HTTP headers (where it could be used for header injection) or in HTML in the default erro...",
+   "recommendation": "Upgrade tornado to 6.5.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/releases/tag/v6.5.3"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-pr2v-jx2c-wg9f"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/9c163aebeaad9e6e7d28bac1f33580eb00b0e421"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-pr2v-jx2c-wg9f,PYSEC-2025-265"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-91992",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-pw6j-qg29-8w7f"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.9,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado: CurlAsyncHTTPClient leaks per-request credentials on handle reuse",
+   "recommendation": "Upgrade tornado to 6.5.7 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-pw6j-qg29-8w7f"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-pw6j-qg29-8w7f"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-116578",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-pw9p-v7r6-gx4p"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 2.1,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Tornado: Open redirect in RedirectHandler via protocol-relative URLs",
+   "recommendation": "Upgrade tornado to 6.6 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-pw9p-v7r6-gx4p"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-116578"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/pull/3786"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-pw9p-v7r6-gx4p"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-31958",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-qjxf-f2mg-c6mc"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Tornado is vulnerable to DoS due to too many multipart parts",
+   "recommendation": "Upgrade tornado to 6.5.5 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-qjxf-f2mg-c6mc"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-31958"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/119a195e290c43ad2d63a2cf012c29d43d6ed839"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-qjxf-f2mg-c6mc,PYSEC-2026-140"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-115927",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-r4j5-9xpp-3985"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado: Event loop blocking and excess memory use from chunked bodies with many small chunks",
+   "recommendation": "Upgrade tornado to 6.6 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-r4j5-9xpp-3985"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-115927"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/pull/3773"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-r4j5-9xpp-3985"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-58384",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-w235-7p84-xx57"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Tornado has a CRLF injection in CurlAsyncHTTPClient headers",
+   "recommendation": "Upgrade tornado to 6.4.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tornadoweb/tornado/security/advisories/GHSA-w235-7p84-xx57"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado/commit/7786f09f84c9f3f2012c4cf3878417cb9f053669"
+    },
+    {
+     "url": "https://github.com/tornadoweb/tornado"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tornado@6.3.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-w235-7p84-xx57"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-34062",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-g7vv-2v7x-gj9p"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 3.9,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "tqdm CLI arguments injection attack",
+   "recommendation": "Upgrade tqdm to 4.66.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tqdm/tqdm/security/advisories/GHSA-g7vv-2v7x-gj9p"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-34062"
+    },
+    {
+     "url": "https://github.com/tqdm/tqdm/commit/4e613f84ed2ae029559f539464df83fa91feb316"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tqdm@4.66.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-g7vv-2v7x-gj9p,PYSEC-2026-1976"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-66471",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-2xpw-w6gg-jr37"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "urllib3 streaming API improperly handles highly compressed data",
+   "recommendation": "Upgrade urllib3 to 2.6.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-2xpw-w6gg-jr37"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-66471"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/c19571de34c47de3a766541b041637ba5f716ed7"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.0.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-2xpw-w6gg-jr37,PYSEC-2026-1994"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-37891",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-34jh-p97f-mpxf"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 4.4,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "urllib3's Proxy-Authorization request header isn't stripped during cross-origin redirects",
+   "recommendation": "Upgrade urllib3 to 2.2.2 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-34jh-p97f-mpxf"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-37891"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/40b6d1605814dd1db0a46e202d6e56f2e4c9a468"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.0.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-34jh-p97f-mpxf,PYSEC-2026-1995"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-21441",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-38jv-5279-wg99"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Decompression-bomb safeguards bypassed when following HTTP redirects (streaming API)",
+   "recommendation": "Upgrade urllib3 to 2.6.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-38jv-5279-wg99"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-21441"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/8864ac407bba8607950025e0979c4c69bc7abc7b"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.0.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-38jv-5279-wg99,PYSEC-2026-1996"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-97687",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-8988-9cw3-xx77"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.6,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "urllib3: HTTPS proxy TLS configuration may be ignored or overridden",
+   "recommendation": "Upgrade urllib3 to 2.8.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-8988-9cw3-xx77"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-97687"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/pull/5093"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.0.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-8988-9cw3-xx77,PYSEC-2026-4175"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-66418",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gm62-xv2j-4w53"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "urllib3 allows an unbounded number of links in the decompression chain",
+   "recommendation": "Upgrade urllib3 to 2.6.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-gm62-xv2j-4w53"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-66418"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/24d7b67eac89f94e11003424bcf0d8f7b72222a8"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.0.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gm62-xv2j-4w53,PYSEC-2026-1998"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-50181",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-pq67-6m6q-mj2v"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "urllib3 redirects are not disabled when retries are disabled on PoolManager instantiation",
+   "recommendation": "Upgrade urllib3 to 2.5.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-pq67-6m6q-mj2v"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-50181"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/f05b1329126d5be6de501f9d1e3e36738bc08857"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.0.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-pq67-6m6q-mj2v,PYSEC-2026-1999"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-44431",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-qccp-gfcp-xxvc"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.2,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "urllib3: Sensitive headers forwarded across origins in proxied low-level redirects",
+   "recommendation": "Upgrade urllib3 to 2.7.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-qccp-gfcp-xxvc"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-44431"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.0.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-qccp-gfcp-xxvc,PYSEC-2026-141"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-97689",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-vxq7-64xx-v4gw"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "urllib3: HTTPResponse.stream()/read_chunked() buffers an unbounded chunk-size line into memory",
+   "recommendation": "Upgrade urllib3 to 2.8.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-vxq7-64xx-v4gw"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-97689"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/cd770b059b543be29298ea5c52afb0b1b090f5ed"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.0.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-vxq7-64xx-v4gw,PYSEC-2026-4177"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-5569",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-jfmj-5v4g-7637"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.2,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "zipp Denial of Service vulnerability",
+   "recommendation": "Upgrade zipp to 3.19.1 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-5569"
+    },
+    {
+     "url": "https://github.com/jaraco/zipp/commit/fd604bd34f0343472521a36da1fbd22e793e14fd"
+    },
+    {
+     "url": "https://github.com/jaraco/zipp"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/zipp@3.17.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-jfmj-5v4g-7637,PYSEC-2026-2074"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1957 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:a3b792f2-b391-5d18-a14a-cdb83cd118b1",
+ "metadata": {
+  "timestamp": "2026-11-29T00:45:42+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:mbedtls",
+   "name": "mbedtls",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    }
+   ]
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "107ea89daaefb9867ea9121002fbbdf926780e98"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/Mbed-TLS/mbedtls"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/Mbed-TLS/mbedtls"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "v3.6.2"
+   }
+  ],
+  "lifecycles": [
+   {
+    "phase": "pre-build"
+   }
+  ]
+ },
+ "components": [
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/alabaster@0.7.13",
+   "name": "alabaster",
+   "version": "0.7.13",
+   "purl": "pkg:pypi/alabaster@0.7.13",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/babel@2.15.0",
+   "name": "babel",
+   "version": "2.15.0",
+   "purl": "pkg:pypi/babel@2.15.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/breathe@4.35.0",
+   "name": "breathe",
+   "version": "4.35.0",
+   "purl": "pkg:pypi/breathe@4.35.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/certifi@2024.7.4",
+   "name": "certifi",
+   "version": "2024.7.4",
+   "purl": "pkg:pypi/certifi@2024.7.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "MPL-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/charset-normalizer@3.3.2",
+   "name": "charset-normalizer",
+   "version": "3.3.2",
+   "purl": "pkg:pypi/charset-normalizer@3.3.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/click@8.1.7",
+   "name": "click",
+   "version": "8.1.7",
+   "purl": "pkg:pypi/click@8.1.7",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/docutils@0.20.1",
+   "name": "docutils",
+   "version": "0.20.1",
+   "purl": "pkg:pypi/docutils@0.20.1",
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/idna@3.7",
+   "name": "idna",
+   "version": "3.7",
+   "purl": "pkg:pypi/idna@3.7",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/imagesize@1.4.1",
+   "name": "imagesize",
+   "version": "1.4.1",
+   "purl": "pkg:pypi/imagesize@1.4.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/importlib-metadata@8.0.0",
+   "name": "importlib-metadata",
+   "version": "8.0.0",
+   "purl": "pkg:pypi/importlib-metadata@8.0.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/jinja2@3.1.4",
+   "name": "jinja2",
+   "version": "3.1.4",
+   "purl": "pkg:pypi/jinja2@3.1.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/markdown-it-py@3.0.0",
+   "name": "markdown-it-py",
+   "version": "3.0.0",
+   "purl": "pkg:pypi/markdown-it-py@3.0.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/markupsafe@2.1.5",
+   "name": "markupsafe",
+   "version": "2.1.5",
+   "purl": "pkg:pypi/markupsafe@2.1.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/mdurl@0.1.2",
+   "name": "mdurl",
+   "version": "0.1.2",
+   "purl": "pkg:pypi/mdurl@0.1.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/packaging@24.1",
+   "name": "packaging",
+   "version": "24.1",
+   "purl": "pkg:pypi/packaging@24.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pygments@2.18.0",
+   "name": "pygments",
+   "version": "2.18.0",
+   "purl": "pkg:pypi/pygments@2.18.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-2-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pylint@2.4.4",
+   "name": "pylint",
+   "version": "2.4.4",
+   "purl": "pkg:pypi/pylint@2.4.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-3.0-or-later"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "scripts/ci.requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pytz@2024.1",
+   "name": "pytz",
+   "version": "2024.1",
+   "purl": "pkg:pypi/pytz@2024.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pyyaml@6.0.1",
+   "name": "pyyaml",
+   "version": "6.0.1",
+   "purl": "pkg:pypi/pyyaml@6.0.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/readthedocs-cli@4",
+   "name": "readthedocs-cli",
+   "version": "4",
+   "purl": "pkg:pypi/readthedocs-cli@4",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/requests@2.32.3",
+   "name": "requests",
+   "version": "2.32.3",
+   "purl": "pkg:pypi/requests@2.32.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/rich@13.7.1",
+   "name": "rich",
+   "version": "13.7.1",
+   "purl": "pkg:pypi/rich@13.7.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/snowballstemmer@2.2.0",
+   "name": "snowballstemmer",
+   "version": "2.2.0",
+   "purl": "pkg:pypi/snowballstemmer@2.2.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/sphinx@7.1.2",
+   "name": "sphinx",
+   "version": "7.1.2",
+   "purl": "pkg:pypi/sphinx@7.1.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/sphinx-rtd-theme@2.0.0",
+   "name": "sphinx-rtd-theme",
+   "version": "2.0.0",
+   "purl": "pkg:pypi/sphinx-rtd-theme@2.0.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/sphinxcontrib-applehelp@1.0.4",
+   "name": "sphinxcontrib-applehelp",
+   "version": "1.0.4",
+   "purl": "pkg:pypi/sphinxcontrib-applehelp@1.0.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-2-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/sphinxcontrib-devhelp@1.0.2",
+   "name": "sphinxcontrib-devhelp",
+   "version": "1.0.2",
+   "purl": "pkg:pypi/sphinxcontrib-devhelp@1.0.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/sphinxcontrib-htmlhelp@2.0.1",
+   "name": "sphinxcontrib-htmlhelp",
+   "version": "2.0.1",
+   "purl": "pkg:pypi/sphinxcontrib-htmlhelp@2.0.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-2-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/sphinxcontrib-jquery@4.1",
+   "name": "sphinxcontrib-jquery",
+   "version": "4.1",
+   "purl": "pkg:pypi/sphinxcontrib-jquery@4.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/sphinxcontrib-jsmath@1.0.1",
+   "name": "sphinxcontrib-jsmath",
+   "version": "1.0.1",
+   "purl": "pkg:pypi/sphinxcontrib-jsmath@1.0.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/sphinxcontrib-qthelp@1.0.3",
+   "name": "sphinxcontrib-qthelp",
+   "version": "1.0.3",
+   "purl": "pkg:pypi/sphinxcontrib-qthelp@1.0.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/sphinxcontrib-serializinghtml@1.1.5",
+   "name": "sphinxcontrib-serializinghtml",
+   "version": "1.1.5",
+   "purl": "pkg:pypi/sphinxcontrib-serializinghtml@1.1.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/typing-extensions@4.12.2",
+   "name": "typing-extensions",
+   "version": "4.12.2",
+   "purl": "pkg:pypi/typing-extensions@4.12.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "PSF-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "registry:pypi"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/urllib3@2.2.2",
+   "name": "urllib3",
+   "version": "2.2.2",
+   "purl": "pkg:pypi/urllib3@2.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/zipp@3.19.2",
+   "name": "zipp",
+   "version": "3.19.2",
+   "purl": "pkg:pypi/zipp@3.19.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "docs/requirements.txt"
+    }
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "ref": "app:mbedtls",
+   "dependsOn": [
+    "pkg:pypi/alabaster@0.7.13",
+    "pkg:pypi/babel@2.15.0",
+    "pkg:pypi/breathe@4.35.0",
+    "pkg:pypi/certifi@2024.7.4",
+    "pkg:pypi/charset-normalizer@3.3.2",
+    "pkg:pypi/click@8.1.7",
+    "pkg:pypi/docutils@0.20.1",
+    "pkg:pypi/idna@3.7",
+    "pkg:pypi/imagesize@1.4.1",
+    "pkg:pypi/importlib-metadata@8.0.0",
+    "pkg:pypi/jinja2@3.1.4",
+    "pkg:pypi/markdown-it-py@3.0.0",
+    "pkg:pypi/markupsafe@2.1.5",
+    "pkg:pypi/mdurl@0.1.2",
+    "pkg:pypi/packaging@24.1",
+    "pkg:pypi/pygments@2.18.0",
+    "pkg:pypi/pylint@2.4.4",
+    "pkg:pypi/pytz@2024.1",
+    "pkg:pypi/pyyaml@6.0.1",
+    "pkg:pypi/readthedocs-cli@4",
+    "pkg:pypi/requests@2.32.3",
+    "pkg:pypi/rich@13.7.1",
+    "pkg:pypi/snowballstemmer@2.2.0",
+    "pkg:pypi/sphinx-rtd-theme@2.0.0",
+    "pkg:pypi/sphinx@7.1.2",
+    "pkg:pypi/sphinxcontrib-applehelp@1.0.4",
+    "pkg:pypi/sphinxcontrib-devhelp@1.0.2",
+    "pkg:pypi/sphinxcontrib-htmlhelp@2.0.1",
+    "pkg:pypi/sphinxcontrib-jquery@4.1",
+    "pkg:pypi/sphinxcontrib-jsmath@1.0.1",
+    "pkg:pypi/sphinxcontrib-qthelp@1.0.3",
+    "pkg:pypi/sphinxcontrib-serializinghtml@1.1.5",
+    "pkg:pypi/typing-extensions@4.12.2",
+    "pkg:pypi/urllib3@2.2.2",
+    "pkg:pypi/zipp@3.19.2"
+   ]
+  },
+  {
+   "ref": "pkg:pypi/alabaster@0.7.13",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/babel@2.15.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/breathe@4.35.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/certifi@2024.7.4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/charset-normalizer@3.3.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/click@8.1.7",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/docutils@0.20.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/idna@3.7",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/imagesize@1.4.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/importlib-metadata@8.0.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/jinja2@3.1.4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/markdown-it-py@3.0.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/markupsafe@2.1.5",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/mdurl@0.1.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/packaging@24.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pygments@2.18.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pylint@2.4.4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pytz@2024.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pyyaml@6.0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/readthedocs-cli@4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/requests@2.32.3",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/rich@13.7.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/snowballstemmer@2.2.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/sphinx-rtd-theme@2.0.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/sphinx@7.1.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/sphinxcontrib-applehelp@1.0.4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/sphinxcontrib-devhelp@1.0.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/sphinxcontrib-htmlhelp@2.0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/sphinxcontrib-jquery@4.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/sphinxcontrib-jsmath@1.0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/sphinxcontrib-qthelp@1.0.3",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/sphinxcontrib-serializinghtml@1.1.5",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/typing-extensions@4.12.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/urllib3@2.2.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/zipp@3.19.2",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "id": "GHSA-6q48-6c7w-9gw2",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-6q48-6c7w-9gw2"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "critical",
+     "score": 9.1,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "certifi bundles emSign root CAs with compromised intermediate CA keys",
+   "recommendation": "Upgrade certifi to 2026.10.18 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/certifi/python-certifi/security/advisories/GHSA-6q48-6c7w-9gw2"
+    },
+    {
+     "url": "https://discuss.python.org/t/information-for-python-users-regarding-emudhra-emsign-ca-certificate-security-incident/109576"
+    },
+    {
+     "url": "https://emudhra.we-have-a-problem.com"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/certifi@2024.7.4"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "PYSEC-2026-4320"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-45409",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-65pc-fj4g-8rjx"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Internationalized Domain Names in Applications (IDNA): Specially crafted inputs to idna.encode() can bypass CVE-2024-3651 fix",
+   "recommendation": "Upgrade idna to 3.15 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/kjd/idna/security/advisories/GHSA-65pc-fj4g-8rjx"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-45409"
+    },
+    {
+     "url": "https://github.com/kjd/idna"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/idna@3.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-65pc-fj4g-8rjx,PYSEC-2026-215"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-27516",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-cpwx-vrp4-4pq7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Jinja2 vulnerable to sandbox breakout through attr filter selecting format method",
+   "recommendation": "Upgrade jinja2 to 3.1.6 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/pallets/jinja/security/advisories/GHSA-cpwx-vrp4-4pq7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-27516"
+    },
+    {
+     "url": "https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/jinja2@3.1.4"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-cpwx-vrp4-4pq7,PYSEC-2026-1471"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-56201",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gmj6-6f8f-6699"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Jinja has a sandbox breakout through malicious filenames",
+   "recommendation": "Upgrade jinja2 to 3.1.5 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/pallets/jinja/security/advisories/GHSA-gmj6-6f8f-6699"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-56201"
+    },
+    {
+     "url": "https://github.com/pallets/jinja/issues/1792"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/jinja2@3.1.4"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gmj6-6f8f-6699,PYSEC-2026-1472"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-56326",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-q2x7-8rv6-6q7h"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.8,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Jinja has a sandbox breakout through indirect reference to format method",
+   "recommendation": "Upgrade jinja2 to 3.1.5 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/pallets/jinja/security/advisories/GHSA-q2x7-8rv6-6q7h"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-56326"
+    },
+    {
+     "url": "https://github.com/pallets/jinja/commit/48b0687e05a5466a91cd5812d604fa37ad0943b4"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/jinja2@3.1.4"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-q2x7-8rv6-6q7h,PYSEC-2026-1475"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-4539",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-5239-wwwm-4pmq"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 3.3,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 1.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Pygments has Regular Expression Denial of Service (ReDoS) due to Inefficient Regex for GUID Matching",
+   "recommendation": "Upgrade pygments to 2.20.0 or later",
+   "advisories": [
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-4539"
+    },
+    {
+     "url": "https://github.com/pygments/pygments/issues/3058"
+    },
+    {
+     "url": "https://github.com/pygments/pygments/pull/3064"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/pygments@2.18.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-5239-wwwm-4pmq,PYSEC-2026-2987"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-47081",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9hjg-9r4m-mvj7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+   "recommendation": "Upgrade requests to 2.32.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/psf/requests/security/advisories/GHSA-9hjg-9r4m-mvj7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-47081"
+    },
+    {
+     "url": "https://github.com/psf/requests/pull/6965"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/requests@2.32.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9hjg-9r4m-mvj7,PYSEC-2026-1872"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-25645",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gc5v-m9x4-r6x2"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Requests is a HTTP library. Prior to version 2.33.0, the `requests.utils.extract_zipped_paths()` utility function uses a predictable filename when extracting files from zip archives into the system temporary directory. If the target file...",
+   "recommendation": "Upgrade requests to 2.33.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/psf/requests/releases/tag/v2.33.0"
+    },
+    {
+     "url": "https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2"
+    },
+    {
+     "url": "https://github.com/psf/requests/commit/66d21cb07bd6255b1280291c4fafb71803cdb3b7"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/requests@2.32.3"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gc5v-m9x4-r6x2,PYSEC-2026-2275"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-66471",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-2xpw-w6gg-jr37"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "urllib3 streaming API improperly handles highly compressed data",
+   "recommendation": "Upgrade urllib3 to 2.6.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-2xpw-w6gg-jr37"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-66471"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/c19571de34c47de3a766541b041637ba5f716ed7"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-2xpw-w6gg-jr37,PYSEC-2026-1994"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-21441",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-38jv-5279-wg99"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Decompression-bomb safeguards bypassed when following HTTP redirects (streaming API)",
+   "recommendation": "Upgrade urllib3 to 2.6.3 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-38jv-5279-wg99"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-21441"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/8864ac407bba8607950025e0979c4c69bc7abc7b"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-38jv-5279-wg99,PYSEC-2026-1996"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-50182",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-48p4-8xcf-vxj5"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "urllib3 does not control redirects in browsers and Node.js",
+   "recommendation": "Upgrade urllib3 to 2.5.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-48p4-8xcf-vxj5"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-50182"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/7eb4a2aafe49a279c29b6d1f0ed0f42e9736194f"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-48p4-8xcf-vxj5,PYSEC-2026-1997"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-97687",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-8988-9cw3-xx77"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.6,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "urllib3: HTTPS proxy TLS configuration may be ignored or overridden",
+   "recommendation": "Upgrade urllib3 to 2.8.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-8988-9cw3-xx77"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-97687"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/pull/5093"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-8988-9cw3-xx77,PYSEC-2026-4175"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-66418",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gm62-xv2j-4w53"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "urllib3 allows an unbounded number of links in the decompression chain",
+   "recommendation": "Upgrade urllib3 to 2.6.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-gm62-xv2j-4w53"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-66418"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/24d7b67eac89f94e11003424bcf0d8f7b72222a8"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gm62-xv2j-4w53,PYSEC-2026-1998"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2025-50181",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-pq67-6m6q-mj2v"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "urllib3 redirects are not disabled when retries are disabled on PoolManager instantiation",
+   "recommendation": "Upgrade urllib3 to 2.5.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-pq67-6m6q-mj2v"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-50181"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/f05b1329126d5be6de501f9d1e3e36738bc08857"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-pq67-6m6q-mj2v,PYSEC-2026-1999"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-44431",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-qccp-gfcp-xxvc"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.2,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "urllib3: Sensitive headers forwarded across origins in proxied low-level redirects",
+   "recommendation": "Upgrade urllib3 to 2.7.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-qccp-gfcp-xxvc"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-44431"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-qccp-gfcp-xxvc,PYSEC-2026-141"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-97689",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-vxq7-64xx-v4gw"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.9,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "urllib3: HTTPResponse.stream()/read_chunked() buffers an unbounded chunk-size line into memory",
+   "recommendation": "Upgrade urllib3 to 2.8.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/urllib3/urllib3/security/advisories/GHSA-vxq7-64xx-v4gw"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-97689"
+    },
+    {
+     "url": "https://github.com/urllib3/urllib3/commit/cd770b059b543be29298ea5c52afb0b1b090f5ed"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-vxq7-64xx-v4gw,PYSEC-2026-4177"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-114608",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-22qq-2fwx-7p67"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.4,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "Pylint: Arbitrary code execution via pickle deserialization of the stats cache in PYLINT_HOME",
+   "recommendation": "Upgrade pylint to 4.0.9 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/pylint-dev/pylint/security/advisories/GHSA-22qq-2fwx-7p67"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-114608"
+    },
+    {
+     "url": "https://github.com/pylint-dev/pylint/commit/58c87cffca9de2b3e89aa07b89686cbc90cfea2d"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/pylint@2.4.4"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-22qq-2fwx-7p67"
+    }
+   ]
+  }
+ ]
+}
