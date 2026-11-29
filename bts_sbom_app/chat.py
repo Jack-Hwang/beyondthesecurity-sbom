@@ -26,7 +26,7 @@ import re
 import time
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from . import __version__, escalation as escmod, gaps as gapsmod, actions as actionsmod, ai, conformance, conversation, coverage as coverage_mod, fleet, licenses, pii_guard, promptreg as promptregmod, rag, sbom, triage, workspace
+from . import __version__, escalation as escmod, gaps as gapsmod, actions as actionsmod, ai, conformance, conversation, coverage as coverage_mod, fleet, licenses, pii_guard, policy_engine as policy_engine_mod, promptreg as promptregmod, rag, sbom, triage, workspace
 from .llm import ChatClient, LLMError, LLMUnavailable
 
 _ID = re.compile(r"\b(CVE-\d{4}-\d{4,}|GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}|PYSEC-\d{4}-\d+|RUSTSEC-\d{4}-\d+|GO-\d{4}-\d+)(?![A-Za-z0-9])", re.I)
@@ -914,6 +914,15 @@ def run_tool(rec: Optional[Dict[str, Any]], tool: str, args: Dict[str, Any], pro
              actions: Any = None, triage_store: Optional[Dict[str, Any]] = None,
              arch_dir: Optional[str] = None, books: Any = None, client: Any = None, db_path: Optional[str] = None) -> List[Dict[str, Any]]:
     """Execute one validated tool call -> result passages ({tool, source, lines, trust}). ``actions`` None = a read-only session."""
+    pol = policy_engine_mod.configured()
+    if pol is not None:                                        # the configured tool policy gates EVERY tool (RCL03);
+        behavior, reason, _d = policy_engine_mod.judge(tool, args, pol)   # a deny anywhere wins, hooks run first
+        if behavior == "deny":
+            return [_plain(tool, "policy:deny", ["Refused by the tool policy: %s." % reason])]
+        if behavior == "ask":
+            return [_plain(tool, "policy:ask", ["The tool policy requires explicit approval for '%s' (%s); this chat "
+                                                "turn cannot prompt mid-turn - the operator can add an allow rule "
+                                                "in the policy settings layers." % (tool, reason)])]
     if tool == "analyze_project":
         src = str(args["source"])
         if actions is None:
