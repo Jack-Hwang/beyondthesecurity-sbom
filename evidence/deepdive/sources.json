@@ -1,0 +1,52 @@
+[
+ {
+  "name": "zlib",
+  "src": "https://github.com/madler/zlib",
+  "ref": "v1.3.1"
+ },
+ {
+  "name": "libexpat",
+  "src": "https://github.com/libexpat/libexpat",
+  "ref": "R_2_6_4"
+ },
+ {
+  "name": "json-c",
+  "src": "https://github.com/json-c/json-c",
+  "ref": "json-c-0.17-20230812"
+ },
+ {
+  "name": "c-ares",
+  "src": "https://github.com/c-ares/c-ares",
+  "ref": "v1.34.4"
+ },
+ {
+  "name": "mbedtls",
+  "src": "https://github.com/Mbed-TLS/mbedtls",
+  "ref": "v3.6.2"
+ },
+ {
+  "name": "freertos-kernel",
+  "src": "https://github.com/FreeRTOS/FreeRTOS-Kernel",
+  "ref": "V11.1.0"
+ },
+ {
+  "name": "lvgl",
+  "src": "https://github.com/lvgl/lvgl",
+  "ref": "v9.2.0"
+ },
+ {
+  "name": "nlohmann-json",
+  "src": "https://github.com/nlohmann/json",
+  "ref": "v3.11.3"
+ },
+ {
+  "name": "wamr",
+  "src": "https://github.com/bytecodealliance/wasm-micro-runtime",
+  "ref": "WAMR-1.3.3"
+ },
+ {
+  "name": "curl",
+  "src": "https://github.com/curl/curl",
+  "ref": "curl-8_11_1"
+ }
+]

@@ -1,0 +1,60 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:a7f79e23-204a-5040-ab9d-556220277610",
+ "metadata": {
+  "timestamp": "2026-11-29T00:45:32+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:lvgl",
+   "name": "lvgl",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "aa7446344c6ec7631112ef031983ef24077e24d5"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/lvgl/lvgl"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/lvgl/lvgl"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "v9.2.0"
+   }
+  ]
+ },
+ "components": [],
+ "dependencies": [
+  {
+   "ref": "app:lvgl",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": []
+}

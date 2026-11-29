@@ -1,0 +1,60 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:4a6537f8-dab3-5534-a5d6-511bb4304d6e",
+ "metadata": {
+  "timestamp": "2026-11-29T00:45:20+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:c-ares",
+   "name": "c-ares",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ]
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "b82840329a4081a1f1b125e6e6b760d4e1237b52"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/c-ares/c-ares"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/c-ares/c-ares"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "v1.34.4"
+   }
+  ]
+ },
+ "components": [],
+ "dependencies": [
+  {
+   "ref": "app:c-ares",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": []
+}

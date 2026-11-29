@@ -1,0 +1,60 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:8762c5db-a5a7-5139-a693-06b26f069db8",
+ "metadata": {
+  "timestamp": "2026-11-29T00:45:52+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:curl",
+   "name": "curl",
+   "licenses": [
+    {
+     "license": {
+      "id": "curl"
+     }
+    }
+   ]
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "75a2079d5c28debb2eaa848ca9430f1fe0d7844c"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/curl/curl"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/curl/curl"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "curl-8_11_1"
+   }
+  ]
+ },
+ "components": [],
+ "dependencies": [
+  {
+   "ref": "app:curl",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": []
+}

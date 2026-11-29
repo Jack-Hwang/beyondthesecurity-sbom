@@ -1,0 +1,3122 @@
+{
+ "schema": "bts-sbom.srcscan.v1",
+ "status": "OK",
+ "root": "C:\\firebaseprojects\\beyondthesecurity-sbom\\evidence\\deepdive\\runs\\work\\curl",
+ "scanner_info": {
+  "tool": "bts-sbom-app srcscan",
+  "version": "0.6.1",
+  "started": "2026-11-29T09:48:21+09:00",
+  "path": "C:\\firebaseprojects\\beyondthesecurity-sbom\\evidence\\deepdive\\runs\\work\\curl",
+  "excluded": {
+   "skipped_dirs": [
+    ".circleci",
+    ".git",
+    ".github"
+   ],
+   "links": [],
+   "binaries": [
+    "tests/certs/EdelCurlRoot-ca.der",
+    "tests/certs/Server-localhost-firstSAN-sv.der",
+    "tests/certs/Server-localhost-firstSAN-sv.pub.der",
+    "tests/certs/Server-localhost-lastSAN-sv.der",
+    "tests/certs/Server-localhost-lastSAN-sv.pub.der",
+    "tests/certs/Server-localhost-sv.der",
+    "tests/certs/Server-localhost-sv.pub.der",
+    "tests/certs/Server-localhost.nn-sv.der",
+    "tests/certs/Server-localhost.nn-sv.pub.der",
+    "tests/certs/Server-localhost0h-sv.der",
+    "tests/certs/Server-localhost0h-sv.pub.der",
+    "tests/certs/stunnel-sv.der",
+    "tests/certs/stunnel-sv.pub.der",
+    "tests/data/test1425",
+    "tests/data/test1426",
+    "tests/data/test1531",
+    "tests/data/test1938",
+    "tests/data/test2080",
+    "tests/data/test262",
+    "tests/data/test35",
+    "tests/data/test463",
+    "tests/data/test545"
+   ],
+   "oversized": [],
+   "unreadable": []
+  },
+  "stats": {
+   "walked": 3971,
+   "text_scanned": 3948,
+   "license_files": 1,
+   "detected": 0,
+   "with_spdx": 2094,
+   "with_copyright": 2100
+  }
+ },
+ "files": [
+  {
+   "file": ".dir-locals.el",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": ".git-blame-ignore-revs",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": ".gitattributes",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": ".gitignore",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "CHANGES.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "CMake/CMakeConfigurableFile.in",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/CurlSymbolHiding.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/CurlTests.c",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindBearSSL.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindBrotli.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindCares.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindGSS.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindLibgsasl.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindLibidn2.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindLibpsl.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindLibssh.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindLibssh2.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindLibuv.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindMSH3.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindMbedTLS.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindNGHTTP2.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindNGHTTP3.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindNGTCP2.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindNettle.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindQuiche.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindRustls.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindWolfSSH.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindWolfSSL.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/FindZstd.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/Macros.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/OtherTests.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/PickyWarnings.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/Platforms/WindowsCache.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/Utilities.cmake",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/cmake_uninstall.cmake.in",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMake/curl-config.cmake.in",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "CMakeLists.txt",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "COPYING",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright AND PERMISSION NOTICE",
+    "Copyright 1996 - 2024 , Daniel Stenberg, <daniel@haxx.se>, and many",
+    "Copyright notice and this permission notice appear in all copies.",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,",
+    "Copyright holder shall not"
+   ]
+  },
+  {
+   "file": "Dockerfile",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "LICENSES/BSD-3-Clause.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright <year> <owner>.",
+    "Copyright notice, this list of conditions and the following disclaimer.",
+    "Copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with t",
+    "Copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without s",
+    "Copyright HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRA"
+   ]
+  },
+  {
+   "file": "LICENSES/BSD-4-Clause-UC.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright [various years] The Regents of the University of California. All rights reserved.",
+    "Copyright notice, this list of conditions and the following disclaimer.",
+    "Copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with t"
+   ]
+  },
+  {
+   "file": "LICENSES/ISC.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright notice and this permission notice appear in all copies."
+   ]
+  },
+  {
+   "file": "LICENSES/curl.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright AND PERMISSION NOTICE",
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, and many",
+    "Copyright notice and this permission notice appear in all copies.",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,",
+    "Copyright holder shall not"
+   ]
+  },
+  {
+   "file": "Makefile.am",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "Makefile.dist",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "README",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998, 1999 Kungliga Tekniska H\u00f6gskolan. This notice is included here to comply with the"
+   ]
+  },
+  {
+   "file": "README.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html).",
+    "Copyright 1998, 1999 Kungliga"
+   ]
+  },
+  {
+   "file": "REUSE.toml",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Text: Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright situation for files that",
+    "Copyright Text = \"Daniel Stenberg, <daniel@haxx.se>, et al.\"",
+    "Copyright information in or next to these files, prefer that"
+   ]
+  },
+  {
+   "file": "SECURITY.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "acinclude.m4",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "appveyor.sh",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "appveyor.yml",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "buildconf",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "buildconf.bat",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "configure.ac",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html.",
+    "Copyright AC_COPYRIGHT([Copyright (C) Daniel Stenberg, <daniel@haxx.se>"
+   ]
+  },
+  {
+   "file": "curl-config.in",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "docs/.gitignore",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/ALTSVC.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/BINDINGS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/BUG-BOUNTY.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/BUGS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/CIPHERS-TLS12.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/CIPHERS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/CMakeLists.txt",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "docs/CODE_OF_CONDUCT.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/CODE_REVIEW.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/CONTRIBUTE.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright When contributing with code, you agree to put your changes and new code under",
+    "Copyright of the",
+    "Copyright is still owned by the original creator(s) or",
+    "Copyright by the original author(s)."
+   ]
+  },
+  {
+   "file": "docs/CURL-DISABLE.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/CURLDOWN.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/DEPRECATE.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/DISTROS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/EARLY-RELEASE.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/ECH.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/EXPERIMENTAL.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/FEATURES.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/GOVERNANCE.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright s in the project are owned by the individuals and organizations"
+   ]
+  },
+  {
+   "file": "docs/HELP-US.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/HISTORY.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/HSTS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/HTTP-COOKIES.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/HTTP3.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/INSTALL-CMAKE.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/INSTALL.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/INTERNALS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/IPFS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/MAIL-ETIQUETTE.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/MANUAL.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/Makefile.am",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "docs/README.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/RELEASE-PROCEDURE.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/ROADMAP.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/RUSTLS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/SECURITY-ADVISORY.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/SPONSORS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/SSL-PROBLEMS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/SSLCERTS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/THANKS-filter",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "docs/TheArtOfHttpScripting.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/URL-SYNTAX.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/VERSIONS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/VULN-DISCLOSURE-POLICY.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/.gitignore",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/CMakeLists.txt",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/MANPAGE.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright line)"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/Makefile.am",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/Makefile.inc",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_AUTHORS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_BUGS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_DESCRIPTION.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_ENVIRONMENT.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_EXITCODES.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_FILES.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_GLOBBING.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_NAME.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_OPTIONS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_OUTPUT.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_PROGRESS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_PROTOCOLS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_PROXYPREFIX.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_SEEALSO.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_SYNOPSIS.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_URL.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_VARIABLES.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_VERSION.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/_WWW.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al. -->"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/abstract-unix-socket.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/alt-svc.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/anyauth.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/append.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/aws-sigv4.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/basic.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ca-native.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/cacert.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/capath.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/cert-status.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/cert-type.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/cert.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ciphers.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/compressed-ssh.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/compressed.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/config.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/connect-timeout.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/connect-to.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/continue-at.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/cookie-jar.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/cookie.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/create-dirs.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/create-file-mode.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/crlf.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/crlfile.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/curves.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/data-ascii.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/data-binary.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/data-raw.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/data-urlencode.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/data.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/delegation.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/digest.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/disable-eprt.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/disable-epsv.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/disable.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/disallow-username-in-url.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/dns-interface.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/dns-ipv4-addr.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/dns-ipv6-addr.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/dns-servers.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/doh-cert-status.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/doh-insecure.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/doh-url.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/dump-ca-embed.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/dump-header.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ech.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/egd-file.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/engine.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/etag-compare.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/etag-save.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/expect100-timeout.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/fail-early.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/fail-with-body.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/fail.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/false-start.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/form-escape.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/form-string.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/form.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-account.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-alternative-to-user.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-create-dirs.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-method.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-pasv.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-port.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-pret.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-skip-pasv-ip.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-ssl-ccc-mode.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-ssl-ccc.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ftp-ssl-control.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/get.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/globoff.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/happy-eyeballs-timeout-ms.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/haproxy-clientip.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/haproxy-protocol.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/head.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/header.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/help.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/hostpubmd5.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/hostpubsha256.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/hsts.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/http0.9.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/http1.0.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/http1.1.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/http2-prior-knowledge.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/http2.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/http3-only.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/http3.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ignore-content-length.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/insecure.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/interface.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ip-tos.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ipfs-gateway.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Mark Gaiser, <markg85@gmail.com>"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ipv4.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ipv6.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/json.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/junk-session-cookies.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/keepalive-cnt.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/keepalive-time.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/key-type.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/key.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/krb.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/libcurl.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/limit-rate.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/list-only.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/local-port.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/location-trusted.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/location.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/login-options.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/mail-auth.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/mail-from.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/mail-rcpt-allowfails.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/mail-rcpt.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/mainpage.idx",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al.",
+    "Copyright .html."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/manual.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/max-filesize.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/max-redirs.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/max-time.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/metalink.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/mptcp.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Dorian Craps, <dorian.craps@student.vinci.be>"
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/negotiate.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/netrc-file.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/netrc-optional.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/netrc.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/next.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/no-alpn.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/no-buffer.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/no-clobber.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/no-keepalive.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/no-npn.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/no-progress-meter.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/no-sessionid.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/noproxy.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ntlm-wb.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/ntlm.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/oauth2-bearer.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/output-dir.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/output.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/parallel-immediate.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/parallel-max.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/parallel.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/pass.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/path-as-is.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/pinnedpubkey.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/post301.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/post302.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/post303.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/preproxy.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/progress-bar.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proto-default.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proto-redir.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proto.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-anyauth.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-basic.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-ca-native.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-cacert.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-capath.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-cert-type.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-cert.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-ciphers.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-crlfile.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-digest.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-header.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-http2.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-insecure.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-key-type.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-key.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-negotiate.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-ntlm.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-pass.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-pinnedpubkey.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-service-name.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-ssl-allow-beast.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-ssl-auto-client-cert.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  },
+  {
+   "file": "docs/cmdline-opts/proxy-tls13-ciphers.md",
+   "license": "",
+   "spdx": [
+    "curl"
+   ],
+   "copyrights": [
+    "Copyright Daniel Stenberg, <daniel@haxx.se>, et al."
+   ]
+  }
+ ],
+ "files_truncated": 1800,
+ "honesty": [
+  "SPDX tags and copyright lines are what a file SAYS, not a legal conclusion; detection names come from the shared detection table",
+  "read-only and bounded: files over the cap are listed, never hidden; binaries are not parsed here (binscan is its own pass)"
+ ]
+}

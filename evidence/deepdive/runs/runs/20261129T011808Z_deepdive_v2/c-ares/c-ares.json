@@ -1,0 +1,2216 @@
+{
+ "schema": "bts-sbom.project.v1",
+ "name": "c-ares",
+ "source": "https://github.com/c-ares/c-ares",
+ "ref": "v1.34.9",
+ "components": [],
+ "vulns": [],
+ "plans": [],
+ "license": {
+  "stats": {
+   "by_source": {},
+   "resolved": 0,
+   "total": 0,
+   "unmapped_raw": {},
+   "remote_lookups": 0,
+   "cache_hits": 0,
+   "offline": false,
+   "extra_registries": true,
+   "resolved_rate": null,
+   "net": {
+    "requests": 0,
+    "failures": 0
+   }
+  },
+  "project_license": "MIT",
+  "project_license_source": "root license file",
+  "tree": {
+   "project_license": "MIT",
+   "project_license_source": "root license file",
+   "license_files": [
+    {
+     "file": "LICENSE.md",
+     "depth": 0,
+     "license": "MIT",
+     "detected": true
+    }
+   ],
+   "vendored": [],
+   "spdx_header_counts": {
+    "MIT": 170,
+    "BSD-3-Clause": 3
+   },
+   "source_files_scanned": 174
+  },
+  "policy": []
+ },
+ "arch": {
+  "stack": {
+   "languages": {
+    "c": {
+     "files": 142,
+     "loc": 51672
+    },
+    "cpp": {
+     "files": 26,
+     "loc": 19816
+    }
+   },
+   "files": 168,
+   "loc": 71488
+  },
+  "graph": {
+   "modules": 168,
+   "nodes_in_graph": 167,
+   "import_edges": 293,
+   "cycles": [],
+   "cycle_count": 0,
+   "modules_in_cycles": 0,
+   "tangle_ratio": 0.0,
+   "layers": {
+    "0": 32,
+    "1": 4,
+    "2": 7,
+    "3": 4,
+    "4": 24,
+    "5": 2,
+    "6": 94
+   },
+   "max_depth": 6,
+   "fan_in_top": [
+    [
+     "src/lib/ares_private.h",
+     94
+    ],
+    [
+     "test/ares-test.h",
+     24
+    ],
+    [
+     "test/dns-proto.h",
+     23
+    ],
+    [
+     "include/ares_nameser.h",
+     15
+    ],
+    [
+     "src/lib/ares_inet_net_pton.h",
+     12
+    ]
+   ],
+   "fan_out_top": [
+    [
+     "src/lib/ares_private.h",
+     27
+    ],
+    [
+     "test/ares-test.cc",
+     11
+    ],
+    [
+     "src/tools/adig.c",
+     9
+    ],
+    [
+     "test/ares-test-internal.cc",
+     7
+    ],
+    [
+     "src/tools/ahost.c",
+     6
+    ]
+   ],
+   "unstable_hubs": [],
+   "languages_analysed": [
+    "c",
+    "cpp"
+   ],
+   "languages_without_import_analysis": [],
+   "nodes": 167
+  },
+  "clusters": [
+   {
+    "domain": "src/lib",
+    "modules": 126,
+    "internal_edges": 183,
+    "outbound": 14,
+    "inbound": 24,
+    "cohesion": 0.83,
+    "extraction_candidate": true
+   },
+   {
+    "domain": "test",
+    "modules": 33,
+    "internal_edges": 49,
+    "outbound": 29,
+    "inbound": 0,
+    "cohesion": 0.63,
+    "extraction_candidate": true
+   },
+   {
+    "domain": "include",
+    "modules": 5,
+    "internal_edges": 2,
+    "outbound": 0,
+    "inbound": 32,
+    "cohesion": 0.06,
+    "extraction_candidate": false
+   },
+   {
+    "domain": "src/tools",
+    "modules": 4,
+    "internal_edges": 3,
+    "outbound": 13,
+    "inbound": 0,
+    "cohesion": 0.19,
+    "extraction_candidate": false
+   }
+  ],
+  "history": {
+   "commits": 200,
+   "shallow": true
+  },
+  "notes": [
+   "shallow clone: hotspots/coupling use only the last 200 commits",
+   "code intel: 168 files of other languages were not function-analysed (Python-only lane)",
+   "code intel: dead-code exclusions: main/cli/run/setup/teardown, dunders, test_*, decorated functions (frameworks register them implicitly)",
+   "code intel: no Python functions found - function-level lane is empty, not zero-risk"
+  ],
+  "hotspots": [
+   {
+    "file": "src/lib/ares_process.c",
+    "commits": 25,
+    "churn": 2804,
+    "loc": 1935,
+    "complexity": 302,
+    "score": 99.4
+   },
+   {
+    "file": "test/ares-test-mock.cc",
+    "commits": 18,
+    "churn": 5878,
+    "loc": 5783,
+    "complexity": 216,
+    "score": 98.2
+   },
+   {
+    "file": "src/lib/str/ares_buf.c",
+    "commits": 11,
+    "churn": 1643,
+    "loc": 1516,
+    "complexity": 285,
+    "score": 94.1
+   },
+   {
+    "file": "test/ares-test-internal.cc",
+    "commits": 23,
+    "churn": 2363,
+    "loc": 2346,
+    "complexity": 117,
+    "score": 94.0
+   },
+   {
+    "file": "test/ares-test.cc",
+    "commits": 11,
+    "churn": 1463,
+    "loc": 1358,
+    "complexity": 165,
+    "score": 90.1
+   },
+   {
+    "file": "src/tools/adig.c",
+    "commits": 8,
+    "churn": 2477,
+    "loc": 1576,
+    "complexity": 233,
+    "score": 87.7
+   },
+   {
+    "file": "src/lib/ares_update_servers.c",
+    "commits": 9,
+    "churn": 1474,
+    "loc": 1407,
+    "complexity": 195,
+    "score": 87.2
+   },
+   {
+    "file": "src/lib/ares_sysconfig_files.c",
+    "commits": 10,
+    "churn": 1143,
+    "loc": 862,
+    "complexity": 138,
+    "score": 85.0
+   },
+   {
+    "file": "src/lib/ares_getaddrinfo.c",
+    "commits": 9,
+    "churn": 885,
+    "loc": 812,
+    "complexity": 154,
+    "score": 83.9
+   },
+   {
+    "file": "src/lib/record/ares_dns_parse.c",
+    "commits": 7,
+    "churn": 1435,
+    "loc": 1358,
+    "complexity": 190,
+    "score": 83.2
+   }
+  ],
+  "coupling": {
+   "pairs": [
+    {
+     "a": "src/lib/dsa/ares_slist.c",
+     "b": "src/lib/dsa/ares_slist.h",
+     "shared": 3,
+     "jaccard": 1.0,
+     "hidden": false
+    },
+    {
+     "a": "test/ares-test.cc",
+     "b": "test/ares-test.h",
+     "shared": 7,
+     "jaccard": 0.78,
+     "hidden": false
+    },
+    {
+     "a": "src/lib/ares_socket.c",
+     "b": "src/lib/ares_socket.h",
+     "shared": 6,
+     "jaccard": 0.75,
+     "hidden": true
+    },
+    {
+     "a": "src/lib/ares_query.c",
+     "b": "src/lib/ares_search.c",
+     "shared": 3,
+     "jaccard": 0.75,
+     "hidden": true
+    },
+    {
+     "a": "src/lib/include/ares_str.h",
+     "b": "src/lib/str/ares_str.c",
+     "shared": 3,
+     "jaccard": 0.75,
+     "hidden": false
+    },
+    {
+     "a": "src/lib/ares_conn.c",
+     "b": "src/lib/ares_socket.h",
+     "shared": 6,
+     "jaccard": 0.67,
+     "hidden": true
+    },
+    {
+     "a": "src/lib/ares_query.c",
+     "b": "src/lib/ares_send.c",
+     "shared": 3,
+     "jaccard": 0.6,
+     "hidden": true
+    },
+    {
+     "a": "src/lib/ares_conn.c",
+     "b": "src/lib/ares_socket.c",
+     "shared": 6,
+     "jaccard": 0.55,
+     "hidden": true
+    },
+    {
+     "a": "src/lib/ares_process.c",
+     "b": "test/ares-test-mock.cc",
+     "shared": 13,
+     "jaccard": 0.52,
+     "hidden": true
+    },
+    {
+     "a": "src/lib/record/ares_dns_parse.c",
+     "b": "test/ares-test-parse.cc",
+     "shared": 4,
+     "jaccard": 0.5,
+     "hidden": true
+    }
+   ],
+   "hidden_dependencies": 20,
+   "pairs_total": 25
+  },
+  "runtime_eol": [],
+  "modernization": [
+   {
+    "kind": "refactor_hotspot",
+    "priority": "medium",
+    "target": "src/lib/ares_process.c",
+    "why": "changed in 25 commits, 1935 LOC, complexity 302 (hotspot score 99.4)"
+   },
+   {
+    "kind": "refactor_hotspot",
+    "priority": "medium",
+    "target": "test/ares-test-mock.cc",
+    "why": "changed in 18 commits, 5783 LOC, complexity 216 (hotspot score 98.2)"
+   },
+   {
+    "kind": "refactor_hotspot",
+    "priority": "medium",
+    "target": "src/lib/str/ares_buf.c",
+    "why": "changed in 11 commits, 1516 LOC, complexity 285 (hotspot score 94.1)"
+   },
+   {
+    "kind": "make_dependency_explicit",
+    "priority": "low",
+    "target": "src/lib/ares_socket.c <-> src/lib/ares_socket.h",
+    "why": "co-changed 6 times (jaccard 0.75) with no import between them"
+   },
+   {
+    "kind": "extraction_candidate",
+    "priority": "low",
+    "target": "src/lib",
+    "why": "cohesion 0.83, 126 modules, only 24 inbound edges"
+   },
+   {
+    "kind": "extraction_candidate",
+    "priority": "low",
+    "target": "test",
+    "why": "cohesion 0.63, 33 modules, only 0 inbound edges"
+   }
+  ],
+  "code": {
+   "language": "python",
+   "functions": [],
+   "dead_code": [],
+   "clones": [],
+   "classes": [],
+   "call_edges": [],
+   "metrics": {
+    "functions": 0,
+    "truncated": false,
+    "avg_complexity": 0.0,
+    "max_complexity": null,
+    "dead_count": 0,
+    "clone_groups": 0,
+    "resolved_calls": 0,
+    "unknown_calls": 0
+   },
+   "deep": {
+    "call_chains": {
+     "longest_depth": 0,
+     "longest": [],
+     "cycles": 0,
+     "cycle_examples": []
+    },
+    "hierarchy": {
+     "classes": [],
+     "max_dit": 0,
+     "roots": 0
+    },
+    "file_deps": {
+     "edges": 0,
+     "cycles": 0,
+     "cycle_examples": [],
+     "top_coupled": []
+    },
+    "variables": {
+     "module_vars": 0,
+     "top_shared": []
+    },
+    "entities": {
+     "modules": 0,
+     "classes": 0,
+     "methods": 0,
+     "functions": 0,
+     "module_vars": 0,
+     "imports": 0
+    },
+    "snapshot_entities": 0
+   },
+   "notes": [
+    "168 files of other languages were not function-analysed (Python-only lane)",
+    "dead-code exclusions: main/cli/run/setup/teardown, dunders, test_*, decorated functions (frameworks register them implicitly)"
+   ]
+  },
+  "edges": [
+   [
+    "include/ares.h",
+    "include/ares_dns_record.h"
+   ],
+   [
+    "include/ares.h",
+    "include/ares_version.h"
+   ],
+   [
+    "src/lib/ares_addrinfo2hostent.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_addrinfo_localhost.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_android.c",
+    "src/lib/ares_android.h"
+   ],
+   [
+    "src/lib/ares_android.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_cancel.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_close_sockets.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_conn.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_conn.h",
+    "src/lib/ares_socket.h"
+   ],
+   [
+    "src/lib/ares_cookie.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_data.c",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "src/lib/ares_data.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_destroy.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_destroy.c",
+    "src/lib/event/ares_event.h"
+   ],
+   [
+    "src/lib/ares_free_hostent.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_free_string.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_freeaddrinfo.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_getaddrinfo.c",
+    "include/ares_dns.h"
+   ],
+   [
+    "src/lib/ares_getaddrinfo.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/lib/ares_getaddrinfo.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_getenv.c",
+    "src/lib/ares_getenv.h"
+   ],
+   [
+    "src/lib/ares_getenv.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_gethostbyaddr.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/lib/ares_gethostbyaddr.c",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "src/lib/ares_gethostbyaddr.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_gethostbyname.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/lib/ares_gethostbyname.c",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "src/lib/ares_gethostbyname.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_getnameinfo.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/lib/ares_getnameinfo.c",
+    "src/lib/ares_ipv6.h"
+   ],
+   [
+    "src/lib/ares_getnameinfo.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_hosts_file.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_init.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/lib/ares_init.c",
+    "src/lib/ares_android.h"
+   ],
+   [
+    "src/lib/ares_init.c",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "src/lib/ares_init.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_init.c",
+    "src/lib/event/ares_event.h"
+   ],
+   [
+    "src/lib/ares_library_init.c",
+    "src/lib/ares_android.h"
+   ],
+   [
+    "src/lib/ares_library_init.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_metrics.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_options.c",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "src/lib/ares_options.c",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "src/lib/ares_options.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_parse_into_addrinfo.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "include/ares.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/ares_conn.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/ares_getenv.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/ares_ipv6.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/ares_setup.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/ares_socket.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/dsa/ares_slist.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_array.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_buf.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_htable_asvp.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_htable_dict.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_htable_strvp.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_htable_szvp.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_htable_vpstr.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_htable_vpvp.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_llist.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_mem.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/include/ares_str.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/record/ares_dns_multistring.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/record/ares_dns_private.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/str/ares_strsplit.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/util/ares_iface_ips.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/util/ares_math.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/util/ares_rand.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/util/ares_threads.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/util/ares_time.h"
+   ],
+   [
+    "src/lib/ares_private.h",
+    "src/lib/util/ares_uri.h"
+   ],
+   [
+    "src/lib/ares_process.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_qcache.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_query.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_search.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_send.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/lib/ares_send.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_set_socket_functions.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_setup.h",
+    "src/lib/config-win32.h"
+   ],
+   [
+    "src/lib/ares_socket.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_sortaddrinfo.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_strerror.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_sysconfig.c",
+    "src/lib/ares_android.h"
+   ],
+   [
+    "src/lib/ares_sysconfig.c",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "src/lib/ares_sysconfig.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_sysconfig_files.c",
+    "src/lib/ares_android.h"
+   ],
+   [
+    "src/lib/ares_sysconfig_files.c",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "src/lib/ares_sysconfig_files.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_sysconfig_mac.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_sysconfig_win.c",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "src/lib/ares_sysconfig_win.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_timeout.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_update_servers.c",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "src/lib/ares_update_servers.c",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "src/lib/ares_update_servers.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/ares_version.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_array.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_array.c",
+    "src/lib/include/ares_array.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable.c",
+    "src/lib/dsa/ares_htable.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable.c",
+    "src/lib/include/ares_llist.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_asvp.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_asvp.c",
+    "src/lib/dsa/ares_htable.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_asvp.c",
+    "src/lib/include/ares_htable_asvp.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_dict.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_dict.c",
+    "src/lib/dsa/ares_htable.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_dict.c",
+    "src/lib/include/ares_htable_dict.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_strvp.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_strvp.c",
+    "src/lib/dsa/ares_htable.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_strvp.c",
+    "src/lib/include/ares_htable_strvp.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_szvp.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_szvp.c",
+    "src/lib/dsa/ares_htable.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_szvp.c",
+    "src/lib/include/ares_htable_szvp.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_vpstr.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_vpstr.c",
+    "src/lib/dsa/ares_htable.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_vpstr.c",
+    "src/lib/include/ares_htable_vpstr.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_vpvp.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_vpvp.c",
+    "src/lib/dsa/ares_htable.h"
+   ],
+   [
+    "src/lib/dsa/ares_htable_vpvp.c",
+    "src/lib/include/ares_htable_vpvp.h"
+   ],
+   [
+    "src/lib/dsa/ares_llist.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_llist.c",
+    "src/lib/include/ares_llist.h"
+   ],
+   [
+    "src/lib/dsa/ares_slist.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/dsa/ares_slist.c",
+    "src/lib/dsa/ares_slist.h"
+   ],
+   [
+    "src/lib/event/ares_event_configchg.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/event/ares_event_configchg.c",
+    "src/lib/event/ares_event.h"
+   ],
+   [
+    "src/lib/event/ares_event_epoll.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/event/ares_event_epoll.c",
+    "src/lib/event/ares_event.h"
+   ],
+   [
+    "src/lib/event/ares_event_kqueue.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/event/ares_event_kqueue.c",
+    "src/lib/event/ares_event.h"
+   ],
+   [
+    "src/lib/event/ares_event_poll.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/event/ares_event_poll.c",
+    "src/lib/event/ares_event.h"
+   ],
+   [
+    "src/lib/event/ares_event_select.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/event/ares_event_select.c",
+    "src/lib/event/ares_event.h"
+   ],
+   [
+    "src/lib/event/ares_event_thread.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/event/ares_event_thread.c",
+    "src/lib/event/ares_event.h"
+   ],
+   [
+    "src/lib/event/ares_event_wake_pipe.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/event/ares_event_wake_pipe.c",
+    "src/lib/event/ares_event.h"
+   ],
+   [
+    "src/lib/event/ares_event_win32.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/event/ares_event_win32.c",
+    "src/lib/event/ares_event.h"
+   ],
+   [
+    "src/lib/event/ares_event_win32.c",
+    "src/lib/event/ares_event_win32.h"
+   ],
+   [
+    "src/lib/include/ares_array.h",
+    "include/ares.h"
+   ],
+   [
+    "src/lib/include/ares_buf.h",
+    "include/ares.h"
+   ],
+   [
+    "src/lib/include/ares_buf.h",
+    "src/lib/include/ares_array.h"
+   ],
+   [
+    "src/lib/inet_net_pton.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/lib/inet_net_pton.c",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "src/lib/inet_net_pton.c",
+    "src/lib/ares_ipv6.h"
+   ],
+   [
+    "src/lib/inet_net_pton.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/inet_ntop.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/lib/inet_ntop.c",
+    "src/lib/ares_ipv6.h"
+   ],
+   [
+    "src/lib/inet_ntop.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_create_query.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_expand_name.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/lib/legacy/ares_expand_name.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_expand_string.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/lib/legacy/ares_expand_string.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_fds.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_getsock.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_a_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_aaaa_reply.c",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_aaaa_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_caa_reply.c",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_caa_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_mx_reply.c",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_mx_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_naptr_reply.c",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_naptr_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_ns_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_ptr_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_soa_reply.c",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_soa_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_srv_reply.c",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_srv_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_txt_reply.c",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_txt_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_uri_reply.c",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "src/lib/legacy/ares_parse_uri_reply.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/record/ares_dns_mapping.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/record/ares_dns_multistring.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/record/ares_dns_multistring.c",
+    "src/lib/record/ares_dns_private.h"
+   ],
+   [
+    "src/lib/record/ares_dns_multistring.h",
+    "src/lib/include/ares_buf.h"
+   ],
+   [
+    "src/lib/record/ares_dns_name.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/record/ares_dns_parse.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/record/ares_dns_record.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/record/ares_dns_write.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/str/ares_buf.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/str/ares_buf.c",
+    "src/lib/include/ares_buf.h"
+   ],
+   [
+    "src/lib/str/ares_str.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/str/ares_str.c",
+    "src/lib/include/ares_str.h"
+   ],
+   [
+    "src/lib/str/ares_strsplit.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/util/ares_iface_ips.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/util/ares_math.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/util/ares_math.h",
+    "src/lib/ares_setup.h"
+   ],
+   [
+    "src/lib/util/ares_rand.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/util/ares_threads.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/util/ares_timeval.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/util/ares_uri.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/lib/util/ares_uri.c",
+    "src/lib/util/ares_uri.h"
+   ],
+   [
+    "src/lib/windows_port.c",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "src/tools/adig.c",
+    "include/ares.h"
+   ],
+   [
+    "src/tools/adig.c",
+    "include/ares_dns.h"
+   ],
+   [
+    "src/tools/adig.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "src/tools/adig.c",
+    "src/lib/ares_setup.h"
+   ],
+   [
+    "src/tools/adig.c",
+    "src/lib/include/ares_array.h"
+   ],
+   [
+    "src/tools/adig.c",
+    "src/lib/include/ares_buf.h"
+   ],
+   [
+    "src/tools/adig.c",
+    "src/lib/include/ares_mem.h"
+   ],
+   [
+    "src/tools/adig.c",
+    "src/lib/include/ares_str.h"
+   ],
+   [
+    "src/tools/adig.c",
+    "src/tools/ares_getopt.h"
+   ],
+   [
+    "src/tools/ahost.c",
+    "include/ares.h"
+   ],
+   [
+    "src/tools/ahost.c",
+    "include/ares_dns.h"
+   ],
+   [
+    "src/tools/ahost.c",
+    "src/lib/ares_ipv6.h"
+   ],
+   [
+    "src/tools/ahost.c",
+    "src/lib/ares_setup.h"
+   ],
+   [
+    "src/tools/ahost.c",
+    "src/lib/include/ares_str.h"
+   ],
+   [
+    "src/tools/ahost.c",
+    "src/tools/ares_getopt.h"
+   ],
+   [
+    "src/tools/ares_getopt.c",
+    "src/tools/ares_getopt.h"
+   ],
+   [
+    "test/ares-fuzz.c",
+    "include/ares.h"
+   ],
+   [
+    "test/ares-test-ai.h",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-fuzz-name.c",
+    "include/ares.h"
+   ],
+   [
+    "test/ares-test-fuzz-name.c",
+    "include/ares_nameser.h"
+   ],
+   [
+    "test/ares-test-fuzz.c",
+    "include/ares.h"
+   ],
+   [
+    "test/ares-test-fuzz.c",
+    "src/lib/include/ares_buf.h"
+   ],
+   [
+    "test/ares-test-fuzz.c",
+    "src/lib/include/ares_mem.h"
+   ],
+   [
+    "test/ares-test-init.cc",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "test/ares-test-init.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-internal.cc",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "test/ares-test-internal.cc",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "test/ares-test-internal.cc",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "test/ares-test-internal.cc",
+    "src/lib/dsa/ares_htable.h"
+   ],
+   [
+    "test/ares-test-internal.cc",
+    "src/lib/str/ares_strsplit.h"
+   ],
+   [
+    "test/ares-test-internal.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-internal.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-live.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-main.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-misc.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-misc.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-mock-ai.cc",
+    "test/ares-test-ai.h"
+   ],
+   [
+    "test/ares-test-mock-ai.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-mock-et.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-mock-et.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-mock.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-mock.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-ns.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-a.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-a.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-aaaa.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-aaaa.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-caa.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-caa.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-mx.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-mx.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-naptr.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-naptr.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-ns.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-ns.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-ptr.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-ptr.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-soa-any.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-soa-any.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-soa.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-soa.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-srv.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-srv.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-txt.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-txt.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse-uri.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse-uri.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test-parse.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test-parse.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "include/ares.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "include/ares_dns.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "include/ares_nameser.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "src/lib/ares_data.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "src/lib/ares_inet_net_pton.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "src/lib/ares_private.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "src/lib/ares_setup.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "src/lib/str/ares_strsplit.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "test/ares-test-ai.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/ares-test.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares-test.h",
+    "include/ares_nameser.h"
+   ],
+   [
+    "test/ares-test.h",
+    "src/lib/ares_setup.h"
+   ],
+   [
+    "test/ares-test.h",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/ares_queryloop.c",
+    "include/ares.h"
+   ],
+   [
+    "test/dns-dump.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/dns-proto-test.cc",
+    "test/ares-test.h"
+   ],
+   [
+    "test/dns-proto-test.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/dns-proto.cc",
+    "include/ares.h"
+   ],
+   [
+    "test/dns-proto.cc",
+    "include/ares_dns.h"
+   ],
+   [
+    "test/dns-proto.cc",
+    "src/lib/ares_setup.h"
+   ],
+   [
+    "test/dns-proto.cc",
+    "test/dns-proto.h"
+   ],
+   [
+    "test/dns-proto.h",
+    "include/ares.h"
+   ],
+   [
+    "test/dns-proto.h",
+    "include/ares_nameser.h"
+   ],
+   [
+    "test/dns-proto.h",
+    "src/lib/ares_setup.h"
+   ]
+  ]
+ },
+ "sectors": {
+  "defense": {
+   "schema": "bts-sector-report-1",
+   "sector": "dod",
+   "sector_title": "EO 14028 · CISA attestation · DoD Software Pathway",
+   "requirements": [
+    {
+     "id": "DOD-01",
+     "title": "SBOM automation evidenced (generator/creator tool declared)",
+     "basis": "EO 14028 (2021-05-12) · CISA self-attestation common form · DoD Software Pathway — SBOM automation",
+     "verdict": "pass",
+     "detail": "SBOM generator tool declared in metadata.tools (1 tool(s))",
+     "evidence": {
+      "creators": [],
+      "metadata_tools": 1
+     }
+    },
+    {
+     "id": "DOD-02",
+     "title": "VEX triage evidence (statements present)",
+     "basis": "EO 14028 (2021-05-12) · CISA self-attestation common form · DoD Software Pathway · CISA VEX companion guidance",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    },
+    {
+     "id": "DOD-03",
+     "title": "Supplier fields declared per component",
+     "basis": "EO 14028 (2021-05-12) · CISA self-attestation common form · DoD Software Pathway · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA"
+     }
+    },
+    {
+     "id": "DOD-04",
+     "title": "NTIA minimum elements (CISA attestation form basis)",
+     "basis": "EO 14028 (2021-05-12) · CISA self-attestation common form · DoD Software Pathway · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA",
+      "reason": "the SBOM lists no components, so no element can be scored"
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 1,
+    "not_evidence": 2
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "defense"
+  },
+  "automotive": {
+   "schema": "bts-sector-report-1",
+   "sector": "r155",
+   "sector_title": "UNECE R155 CSMS / R156 SUMS",
+   "requirements": [
+    {
+     "id": "R155-01",
+     "title": "RXSWIN identification present in SBOM metadata",
+     "basis": "UNECE R155 (CSMS) / R156 (SUMS) — full new-type coverage 2027 — RXSWIN software identification",
+     "verdict": "gap",
+     "detail": "no rxswin marker found in document-level metadata/properties/annotations/comment",
+     "evidence": {
+      "locations_scanned": [
+       "comment",
+       "metadata.properties"
+      ],
+      "rxswin_found_in": []
+     }
+    },
+    {
+     "id": "R155-02",
+     "title": "Component inventory (NTIA minimum elements)",
+     "basis": "UNECE R155 (CSMS) / R156 (SUMS) — full new-type coverage 2027 · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA",
+      "reason": "the SBOM lists no components, so no element can be scored"
+     }
+    },
+    {
+     "id": "R155-03",
+     "title": "Vulnerability monitoring evidence (VEX statements)",
+     "basis": "UNECE R155 (CSMS) / R156 (SUMS) — full new-type coverage 2027 — CSMS supply-chain vulnerability monitoring",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    },
+    {
+     "id": "R155-04",
+     "title": "Update impact-analysis evidence (dependency graph)",
+     "basis": "UNECE R155 (CSMS) / R156 (SUMS) — full new-type coverage 2027 — SUMS update impact analysis",
+     "verdict": "pass",
+     "detail": "dependency graph present (0 SPDX relationships / 1 CycloneDX dependency entries)",
+     "evidence": {
+      "relationships": 0,
+      "dependencies": 1,
+      "format": "CycloneDX"
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 2,
+    "not_evidence": 1
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "automotive"
+  },
+  "medical": {
+   "schema": "bts-sector-report-1",
+   "sector": "fda",
+   "sector_title": "FDA FD&C §524B + 2025-06 final guidance (cyber devices)",
+   "requirements": [
+    {
+     "id": "FDA-01",
+     "title": "Machine-readable SBOM (NTIA-cited SPDX/CycloneDX)",
+     "basis": "FD&C Act §524B (2023-03) — premarket cyber-device submission",
+     "verdict": "pass",
+     "detail": "CycloneDX document declared (1.5)",
+     "evidence": {
+      "format": "CycloneDX",
+      "declared": "1.5"
+     }
+    },
+    {
+     "id": "FDA-02",
+     "title": "NTIA minimum elements satisfied",
+     "basis": "FD&C Act §524B (2023-03) — premarket cyber-device submission · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA",
+      "reason": "the SBOM lists no components, so no element can be scored"
+     }
+    },
+    {
+     "id": "FDA-03",
+     "title": "Supplier declared per component",
+     "basis": "FD&C Act §524B (2023-03) — premarket cyber-device submission · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA"
+     }
+    },
+    {
+     "id": "FDA-04",
+     "title": "Support status + end-of-support date per component (2025-06 NEW)",
+     "basis": "FDA final guidance 'Cybersecurity in Medical Devices' (2025-06) — support status + end-of-support date per component",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components — end-of-support coverage cannot be measured",
+     "evidence": {
+      "components": 0
+     }
+    },
+    {
+     "id": "FDA-05",
+     "title": "Known vulnerabilities documented (VEX statements)",
+     "basis": "FD&C Act §524B (2023-03) — premarket cyber-device submission",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 1,
+    "not_evidence": 3
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "medical"
+  },
+  "finance": {
+   "schema": "bts-sector-report-1",
+   "sector": "finance",
+   "sector_title": "금융보안원 OSS 안내서 · KISA SW 공급망 가이드라인",
+   "requirements": [
+    {
+     "id": "FIN-01",
+     "title": "License inventory completeness (0 NOASSERTION)",
+     "basis": "금융보안원 「금융분야 OSS 활용·관리 안내서」 · KISA SW 공급망 보안 가이드라인 — OSS 라이선스 고지·관리",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components — license inventory cannot be measured",
+     "evidence": {
+      "components": 0
+     }
+    },
+    {
+     "id": "FIN-02",
+     "title": "CVE matching coverage (VEX document present)",
+     "basis": "금융보안원 「금융분야 OSS 활용·관리 안내서」 · KISA SW 공급망 보안 가이드라인 — 취약점 관리",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    },
+    {
+     "id": "FIN-03",
+     "title": "SBOM maintenance evidence (document timestamp)",
+     "basis": "금융보안원 「금융분야 OSS 활용·관리 안내서」 · KISA SW 공급망 보안 가이드라인 — SBOM 관리·갱신",
+     "verdict": "pass",
+     "detail": "document timestamp present (metadata.timestamp)",
+     "evidence": {
+      "creationInfo.created": null,
+      "metadata.timestamp": "2026-11-29T01:18:16+00:00"
+     }
+    },
+    {
+     "id": "FIN-04",
+     "title": "Supplier + version fields declared (NTIA)",
+     "basis": "금융보안원 「금융분야 OSS 활용·관리 안내서」 · KISA SW 공급망 보안 가이드라인 · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA"
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 1,
+    "not_evidence": 2
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "finance"
+  },
+  "maritime": {
+   "schema": "bts_sbom_app-sector-report-1",
+   "sector": "maritime",
+   "sector_title": "IACS UR E26/E27 SBOM evidence (DRAFT)",
+   "draft": true,
+   "requirements": [
+    {
+     "id": "MAR-01",
+     "title": "Machine-readable software inventory declared (SPDX/CycloneDX)",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "pass",
+     "detail": "CycloneDX document declared",
+     "evidence": {
+      "format": "CycloneDX"
+     }
+    },
+    {
+     "id": "MAR-02",
+     "title": "Name + version recorded for every software component",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components",
+     "evidence": {
+      "components": 0
+     }
+    },
+    {
+     "id": "MAR-03",
+     "title": "Supplier identified per component (>=80%)",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components",
+     "evidence": {
+      "components": 0
+     }
+    },
+    {
+     "id": "MAR-04",
+     "title": "Vulnerability-management evidence (VEX statements)",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "gap",
+     "detail": "VEX document with 0 statement(s)",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0
+     }
+    },
+    {
+     "id": "MAR-05",
+     "title": "No unaddressed critical/high vulnerabilities",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "pass",
+     "detail": "0 critical/high finding(s) without a fixed/not_affected statement",
+     "evidence": {
+      "open_critical_high": 0,
+      "ids": []
+     }
+    },
+    {
+     "id": "MAR-06",
+     "title": "Support status / end-of-support per component",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "not_evidence",
+     "detail": "no end-of-support input provided",
+     "evidence": {
+      "eol_present": false
+     }
+    },
+    {
+     "id": "MAR-07",
+     "title": "License inventory complete",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components",
+     "evidence": {
+      "components": 0
+     }
+    }
+   ],
+   "summary": {
+    "pass": 2,
+    "gap": 1,
+    "not_evidence": 4
+   },
+   "verdict": "gaps",
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence - never an inferred or fabricated pass."
+  },
+  "cra": {
+   "schema": "bts-sector-report-1",
+   "sector": "cra",
+   "sector_title": "EU Cyber Resilience Act (Regulation (EU) 2024/2847)",
+   "requirements": [
+    {
+     "id": "CRA-01",
+     "title": "Machine-readable SBOM format declared (SPDX/CycloneDX)",
+     "basis": "EU Cyber Resilience Act (Regulation (EU) 2024/2847), Annex I — full application 2027-12-11",
+     "verdict": "pass",
+     "detail": "CycloneDX document declared (1.5)",
+     "evidence": {
+      "format": "CycloneDX",
+      "declared": "1.5"
+     }
+    },
+    {
+     "id": "CRA-02",
+     "title": "Component inventory complete (NTIA minimum elements)",
+     "basis": "EU Cyber Resilience Act (Regulation (EU) 2024/2847), Annex I — full application 2027-12-11 · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA",
+      "reason": "the SBOM lists no components, so no element can be scored"
+     }
+    },
+    {
+     "id": "CRA-03",
+     "title": "Supplier coverage per component (>=80%)",
+     "basis": "EU Cyber Resilience Act (Regulation (EU) 2024/2847), Annex I — full application 2027-12-11 · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA"
+     }
+    },
+    {
+     "id": "CRA-04",
+     "title": "Vulnerability-handling evidence (VEX statements)",
+     "basis": "EU Cyber Resilience Act (Regulation (EU) 2024/2847), Annex I — full application 2027-12-11 — Art. 13-14 vulnerability handling; reporting from 2026-09-11",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    },
+    {
+     "id": "CRA-05",
+     "title": "End-of-support dates declared per component",
+     "basis": "EU Cyber Resilience Act (Regulation (EU) 2024/2847), Annex I — full application 2027-12-11 — support-period disclosure for the product and its components",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components — end-of-support coverage cannot be measured",
+     "evidence": {
+      "components": 0
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 1,
+    "not_evidence": 3
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "cra"
+  },
+  "robot": {
+   "schema": "bts-sector-report-1",
+   "sector": "robot",
+   "sector_title": "KISA 로봇 보안모델 · ISO 10218-1:2025 · CRA overlap",
+   "requirements": [
+    {
+     "id": "ROB-01",
+     "title": "Component vulnerability check (VEX statements)",
+     "basis": "KISA 로봇 보안모델·체크리스트 · ISO 10218-1:2025 · EU CRA overlap — 구성요소 취약점 점검",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    },
+    {
+     "id": "ROB-02",
+     "title": "Component inventory (NTIA minimum elements)",
+     "basis": "KISA 로봇 보안모델·체크리스트 · ISO 10218-1:2025 · EU CRA overlap · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA",
+      "reason": "the SBOM lists no components, so no element can be scored"
+     }
+    },
+    {
+     "id": "ROB-03",
+     "title": "CRA-overlap readiness (format + end-of-support coverage)",
+     "basis": "KISA 로봇 보안모델·체크리스트 · ISO 10218-1:2025 · EU CRA overlap — ISO 10218-1:2025 security-evaluation mapping onto CRA Annex I",
+     "verdict": "not_evidence",
+     "detail": "end-of-support input absent — CRA overlap readiness cannot be measured (format check: pass)",
+     "evidence": {
+      "format": "CycloneDX",
+      "eol_source": null
+     }
+    },
+    {
+     "id": "ROB-04",
+     "title": "Machine-readable SBOM format declared",
+     "basis": "KISA 로봇 보안모델·체크리스트 · ISO 10218-1:2025 · EU CRA overlap — machine-readable component documentation",
+     "verdict": "pass",
+     "detail": "CycloneDX document declared (1.5)",
+     "evidence": {
+      "format": "CycloneDX",
+      "declared": "1.5"
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 1,
+    "not_evidence": 2
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "robot"
+  }
+ },
+ "patch": {
+  "status": "not_requested",
+  "approved": false
+ },
+ "proposals": {
+  "source": "deterministic",
+  "model": "",
+  "items": [
+   {
+    "title": "src/lib 도메인 분리 후보",
+    "action": "extract_module",
+    "refs": [
+     "src/lib"
+    ],
+    "target_version": null,
+    "rationale": "응집도 0.83, 유입 의존 24개로 점진적 분리(strangler) 후보",
+    "risk": "low"
+   }
+  ],
+  "summary": "",
+  "dropped": {},
+  "llm_note": "no LLM client configured",
+  "cached": false,
+  "cache_key": "35462666303e950f7b5a",
+  "prompt_version": "ai-v2"
+ },
+ "sbom_check": {
+  "cyclonedx_errors": [],
+  "cyclonedx_valid": true,
+  "ref_integrity": {
+   "affects": 0,
+   "resolved": 0,
+   "rate": 1.0
+  },
+  "spdx_errors": [],
+  "spdx_valid": true,
+  "components": 0,
+  "vulnerabilities": 0
+ },
+ "engine": {
+  "core": "0.6.1",
+  "sources": [],
+  "unsupported": [],
+  "status": {
+   "sources": 0,
+   "packages": 0,
+   "queried_online": 0,
+   "mode": "online",
+   "unqueried": 0,
+   "version_unresolved": 0,
+   "network_fallback_offline": 0
+  },
+  "adjustments": {
+   "duplicate_findings_merged": 0,
+   "ruby_platform_variants_merged": 0,
+   "go_sum_only_dropped": 0
+  },
+  "data_status": "empty_project",
+  "vulnerability_presence": "unknown",
+  "notes": []
+ },
+ "error": null,
+ "timings": {
+  "prepare": 2.32,
+  "analyze": 0.01,
+  "core_version": 0.0,
+  "licenses": 0.01,
+  "license_tree": 0.06,
+  "plan": 0.0,
+  "spdx": 0.0,
+  "spdx_validate": 0.0,
+  "sectors": 0.0,
+  "conformance": 0.0,
+  "sbom": 0.0,
+  "supply_chain": 0.0,
+  "arch": 1.68,
+  "proposals": 0.0,
+  "changes": 0.0
+ },
+ "stage_errors": {},
+ "_last_ok_stage": "changes",
+ "path": "evidence/deepdive/runs\\work\\c-ares",
+ "kind": "git",
+ "lineage": {
+  "commit": "bc91829cce983a35ec01f5dbc05465858a3df469",
+  "remote": "https://github.com/c-ares/c-ares",
+  "branch": "HEAD",
+  "source": "https://github.com/c-ares/c-ares",
+  "ref": "v1.34.9"
+ },
+ "plan_summary": {
+  "plans": 0,
+  "upgrade": 0,
+  "no_fix": 0,
+  "verified_clean": 0,
+  "verified_dirty": 0,
+  "unverified": 0,
+  "major_bumps": 0
+ },
+ "conformance": {
+  "schema": "bts-sbom.conformance.v1",
+  "status": "NO_DATA",
+  "reason": "the SBOM lists no components, so no element can be scored"
+ },
+ "supply_chain": [],
+ "elapsed_s": 4.1,
+ "metrics": {
+  "components": 0,
+  "vulns": 0,
+  "severity": {},
+  "license_resolved": 0,
+  "license_total": 0,
+  "license_resolved_rate": null,
+  "license_sources": {},
+  "plans": 0,
+  "plans_upgrade": 0,
+  "plans_verified_clean": 0,
+  "plans_unverified": 0,
+  "sbom_ref_rate": 1.0,
+  "cyclonedx_valid": true,
+  "spdx_valid": true,
+  "patch_status": "not_requested",
+  "patch_applied_components": 0,
+  "patch_rescan_fixed": 0,
+  "patch_estimated_fixed": 0,
+  "arch_edges": 293,
+  "arch_cycles": 0,
+  "proposal_source": "deterministic",
+  "stage_errors": 0,
+  "elapsed_s": 4.1
+ },
+ "artifacts": {
+  "cdx": "evidence/deepdive/runs\\runs\\20261129T011808Z_deepdive_v2\\c-ares\\c-ares.cdx.json",
+  "spdx": "evidence/deepdive/runs\\runs\\20261129T011808Z_deepdive_v2\\c-ares\\c-ares.spdx.json",
+  "vex": "evidence/deepdive/runs\\runs\\20261129T011808Z_deepdive_v2\\c-ares\\c-ares.vex.json"
+ }
+}

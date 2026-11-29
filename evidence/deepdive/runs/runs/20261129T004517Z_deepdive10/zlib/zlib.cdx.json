@@ -1,0 +1,53 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:6708e9a8-0d4e-5792-ab7e-e92dcfa1cc37",
+ "metadata": {
+  "timestamp": "2026-11-29T00:45:20+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:zlib",
+   "name": "zlib"
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/madler/zlib"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/madler/zlib"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "v1.3.1"
+   }
+  ]
+ },
+ "components": [],
+ "dependencies": [
+  {
+   "ref": "app:zlib",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": []
+}

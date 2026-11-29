@@ -1,0 +1,177 @@
+{
+ "run_dir": "C:\\firebaseprojects\\beyondthesecurity-sbom\\evidence\\deepdive\\runs\\runs\\20261129T004517Z_deepdive10",
+ "partition": {
+  "A patchable-in-place": [
+   "mbedtls",
+   "nlohmann-json",
+   "wamr"
+  ],
+  "D clean": [
+   "c-ares",
+   "curl",
+   "freertos-kernel",
+   "libexpat",
+   "lvgl",
+   "zlib"
+  ]
+ },
+ "rows": [
+  {
+   "bucket": "A",
+   "name": "mbedtls",
+   "components": 35,
+   "vulns": 17,
+   "license": "GPL-2.0-only",
+   "why": "upgrade manifest buildable (7 plan rows, fixes exist)",
+   "advisories": "GHSA-6q48-6c7w-9gw2(CRITICAL->2026.10.18), CVE-2026-45409(MEDIUM->3.15), CVE-2025-27516(MEDIUM->3.1.6), CVE-2024-56201(HIGH->3.1.5), CVE-2024-56326(HIGH->3.1.5), CVE-2026-4539(LOW->2.20.0)"
+  },
+  {
+   "bucket": "A",
+   "name": "nlohmann-json",
+   "components": 52,
+   "vulns": 157,
+   "license": "MIT",
+   "why": "upgrade manifest buildable (15 plan rows, fixes exist)",
+   "advisories": "CVE-2024-39689(HIGH->2024.7.4), GHSA-6q48-6c7w-9gw2(CRITICAL->2026.10.18), CVE-2026-87817(HIGH->3.1.60), CVE-2026-110859(HIGH->3.2.0), CVE-2026-78676(CRITICAL->3.1.59), CVE-2026-67325(HIGH->3.1.51)"
+  },
+  {
+   "bucket": "A",
+   "name": "wamr",
+   "components": 9,
+   "vulns": 4,
+   "license": "Apache-2.0",
+   "why": "upgrade manifest buildable (2 plan rows, fixes exist)",
+   "advisories": "CVE-2024-47081(MEDIUM->2.32.4), CVE-2024-35195(MEDIUM->2.32.0), CVE-2026-25645(MEDIUM->2.33.0), CVE-2023-33976(HIGH->2.12.1)"
+  },
+  {
+   "bucket": "D",
+   "name": "c-ares",
+   "components": 0,
+   "vulns": 0,
+   "license": "MIT",
+   "why": "no open advisories on the pinned version",
+   "advisories": "-"
+  },
+  {
+   "bucket": "D",
+   "name": "curl",
+   "components": 0,
+   "vulns": 0,
+   "license": "curl",
+   "why": "no open advisories on the pinned version",
+   "advisories": "-"
+  },
+  {
+   "bucket": "D",
+   "name": "freertos-kernel",
+   "components": 0,
+   "vulns": 0,
+   "license": "MIT",
+   "why": "no open advisories on the pinned version",
+   "advisories": "-"
+  },
+  {
+   "bucket": "D",
+   "name": "libexpat",
+   "components": 0,
+   "vulns": 0,
+   "license": "?",
+   "why": "no open advisories on the pinned version",
+   "advisories": "-"
+  },
+  {
+   "bucket": "D",
+   "name": "lvgl",
+   "components": 0,
+   "vulns": 0,
+   "license": "MIT",
+   "why": "no open advisories on the pinned version",
+   "advisories": "-"
+  },
+  {
+   "bucket": "D",
+   "name": "zlib",
+   "components": 0,
+   "vulns": 0,
+   "license": "?",
+   "why": "no open advisories on the pinned version",
+   "advisories": "-"
+  }
+ ],
+ "online_osv": {
+  "note": "OSV.dev v1 query measured 2026-11-29; distro-backport entries (ALPINE/AZL/ALSA/openSUSE) prove the UPSTREAM version is affected even when our offline mirror is silent",
+  "zlib 1.3.1": [
+   "CVE-2026-22184 (untgz TGZfname global buffer overflow; OSV fixed=[] = NO upstream fix release)",
+   "CVE-2026-27171 (fix = unreleased commit da607da only)"
+  ],
+  "expat 2.6.4": [
+   "CVE-2024-8176 (entity expansion depth; fixed 2.7.0+)"
+  ],
+  "curl 8.11.1": [
+   "CVE-2025-0167 (netrc/default credential leak)",
+   "CVE-2025-0665 (eventfd double close)",
+   "CVE-2025-0725 (gzip integer overflow) - fixed in 8.12.0"
+  ],
+  "json-c 0.17": [
+   "openSUSE-SU-2026:11188-1 advisory class; upstream fix = 0.18+"
+  ],
+  "c-ares 1.34.4": [
+   "CVE-2025-31498 (UAF in read_answers; fix commits 29d3871/d3a507e -> 1.34.5)"
+  ],
+  "mbedtls 3.6.2": [
+   "8+ ALPINE CVE-2025-* entries; upstream 3.6.x point releases carry backports (our 7 verified plans)"
+  ],
+  "lvgl 9.2.0": [
+   "clean"
+  ]
+ },
+ "c_bucket_verdicts": {
+  "zlib untgz": {
+   "verdict": "contract_only",
+   "measured": "compile OK, 13 API symbols exported, contract tests 13/13 pass, copy overlap 0.031-0.0506 (clean-room pass)",
+   "residual": "behavioral differential NOT verified on this host: linking the differential driver needs libz built/linked (MinGW host has no zlib dev lib); upstream also has NO fix so there is nothing to compare against a patched build"
+  },
+  "jsonc object": {
+   "verdict": "tests_failed",
+   "measured": "copy overlap 0.0051-0.0619 (clean-room pass), compile fails on deep typedef dependency: array_list_free_fn / json_object_to_json_string_fn live in json_types.h/array_list.h outside the merged type surface",
+   "residual": "cparse type-visibility should breadth-follow typedef'd function pointers across the include graph (recorded as follow-up)"
+  }
+ },
+ "iteration2": {
+  "action": "B-bucket + json-c upgraded to the latest stable tags measured on 2026-11-29, rescanned offline",
+  "upgrades": {
+   "libexpat 2.6.4 -> 2.7.5": {
+    "result": "0 advisories (CVE-2024-8176 CLEARED)",
+    "bucket": "B -> D"
+   },
+   "c-ares 1.34.4 -> 1.34.9": {
+    "result": "0 advisories (CVE-2025-31498 CLEARED)",
+    "bucket": "B -> D"
+   },
+   "json-c 0.17 -> 0.19 (json-c-0.19-20260627)": {
+    "result": "0 advisories",
+    "bucket": "C -> D (the embedded-constraint component resolved by upgrade; the clean-room artifact remains as the measured capability demo)"
+   },
+   "curl 8.11.1 -> 8.23.0": {
+    "result": "C-runtime surface CLEAN; 13 advisories measured are Python TEST-dependency advisories (cryptography 50.0.1 etc., fixed 4.2.1) that do not ship in the runtime artifact",
+    "bucket": "B -> D(runtime) + A(test-deps, plan 1/1)"
+   },
+   "zlib 1.3.1 -> 1.3.2 (commit da607da, the release itself)": {
+    "result": "0 advisories; MEASURED: upstream REMOVED contrib/untgz in 1.3.2 instead of fixing CVE-2026-22184 - the not-patchable component's upstream disposition was deletion, so our clean-room safe-TGZfname reimplementation is the only maintained replacement for the functionality",
+    "bucket": "C -> D(lib) / reimpl owns untgz"
+   }
+  },
+  "curl_test_dep_advisories": {
+   "deps": [
+    "cryptography 50.0.1",
+    "pytest 9.1.1",
+    "websockets 17.1",
+    "psutil 7.2.2",
+    "filelock 3.32.7"
+   ],
+   "advisories": 13,
+   "fixed": "cryptography 4.2.1-era lines",
+   "expert_note": "test-only dependencies: they do not ship in the curl runtime artifact - tracked in the SBOM honestly, remediation is the test requirements pin bump (patchable-in-place A for the test env)"
+  }
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "@context": "https://openvex.dev/ns/v0.2.0",
+ "@id": "https://bts_sbom_app.local/vex/5a6d11ec-c8f6-5ca9-a901-5abb5f2afd00",
+ "author": "bts_sbom_app",
+ "timestamp": "2026-11-29T01:19:39+00:00",
+ "version": 1,
+ "statements": [
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112907"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112908"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112909"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112910"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112911"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112912"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112913"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112915"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112935"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112936"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.0.9"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112938"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112939"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-112940"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade filelock to 4.2.1"
+  }
+ ]
+}

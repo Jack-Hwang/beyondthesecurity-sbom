@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DirectedGraph xmlns="http://schemas.microsoft.com/vs/2009/dgml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Title="Reimplementation of json_object.c" Kind="bts-sbom.arch-map.v1" Layout="Sugiyama" GraphDirection="TopToBottom">
+  <Nodes>
+    <Node Id="(root)" Label="(root)" Group="Expanded" />
+    <Node Id="assert.h" Label="assert.h" />
+    <Node Id="json_object" Label="json_object" />
+    <Node Id="limits.h" Label="limits.h" />
+    <Node Id="math.h" Label="math.h" />
+    <Node Id="stddef.h" Label="stddef.h" />
+    <Node Id="stdio.h" Label="stdio.h" />
+    <Node Id="stdlib.h" Label="stdlib.h" />
+    <Node Id="string.h" Label="string.h" />
+  </Nodes>
+  <Links>
+    <Link Source="(root)" Target="assert.h" Category="Contains" />
+    <Link Source="(root)" Target="json_object" Category="Contains" />
+    <Link Source="(root)" Target="limits.h" Category="Contains" />
+    <Link Source="(root)" Target="math.h" Category="Contains" />
+    <Link Source="(root)" Target="stddef.h" Category="Contains" />
+    <Link Source="(root)" Target="stdio.h" Category="Contains" />
+    <Link Source="(root)" Target="stdlib.h" Category="Contains" />
+    <Link Source="(root)" Target="string.h" Category="Contains" />
+    <Link Source="json_object" Target="assert.h" />
+    <Link Source="json_object" Target="limits.h" />
+    <Link Source="json_object" Target="math.h" />
+    <Link Source="json_object" Target="stddef.h" />
+    <Link Source="json_object" Target="stdio.h" />
+    <Link Source="json_object" Target="stdlib.h" />
+    <Link Source="json_object" Target="string.h" />
+  </Links>
+  <Categories>
+    <Category Id="Contains" Label="Contains" IsContainment="True" />
+    <Category Id="Hotspot" Label="Hotspot" Background="#FF5A2D" />
+    <Category Id="Cycle" Label="Cycle edge" Stroke="#FF2A00" StrokeDashArray="4 2" />
+  </Categories>
+</DirectedGraph>

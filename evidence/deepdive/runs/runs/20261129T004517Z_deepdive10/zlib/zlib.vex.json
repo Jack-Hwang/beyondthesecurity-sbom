@@ -1,0 +1,8 @@
+{
+ "@context": "https://openvex.dev/ns/v0.2.0",
+ "@id": "https://bts_sbom_app.local/vex/924a8b37-ccd9-5239-ae2e-f8e1f6083a3c",
+ "author": "bts_sbom_app",
+ "timestamp": "2026-11-29T00:45:20+00:00",
+ "version": 1,
+ "statements": []
+}

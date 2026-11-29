@@ -1,0 +1,182 @@
+{
+ "spdxVersion": "SPDX-2.3",
+ "dataLicense": "CC0-1.0",
+ "SPDXID": "SPDXRef-DOCUMENT",
+ "name": "wamr",
+ "documentNamespace": "https://bts-sbom.local/spdx/d43d7df9-c768-59f0-97ec-13f1e8e808fd",
+ "creationInfo": {
+  "created": "2026-11-29T00:45:50Z",
+  "creators": [
+   "Tool: bts-sbom-0.6.1"
+  ]
+ },
+ "packages": [
+  {
+   "name": "@types/node",
+   "SPDXID": "SPDXRef-Package--types-node-000",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "NOASSERTION",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "14.x",
+   "supplier": "NOASSERTION",
+   "comment": "empty license declaration"
+  },
+  {
+   "name": "assemblyscript",
+   "SPDXID": "SPDXRef-Package-assemblyscript-001",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "Apache-2.0",
+   "licenseDeclared": "Apache-2.0",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "0.17.4",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "binaryen",
+   "SPDXID": "SPDXRef-Package-binaryen-002",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "Apache-2.0",
+   "licenseDeclared": "Apache-2.0",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "98.0.0-nightly.20201109",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "ctypesgen",
+   "SPDXID": "SPDXRef-Package-ctypesgen-003",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-2-Clause",
+   "licenseDeclared": "BSD-2-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "1.1.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "github.com/stretchr/testify",
+   "SPDXID": "SPDXRef-Package-github.com-stretchr-testify-004",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "v1.7.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "long",
+   "SPDXID": "SPDXRef-Package-long-005",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "Apache-2.0",
+   "licenseDeclared": "Apache-2.0",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "4.0.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "prettier",
+   "SPDXID": "SPDXRef-Package-prettier-006",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.5.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "requests",
+   "SPDXID": "SPDXRef-Package-requests-007",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "Apache-2.0",
+   "licenseDeclared": "Apache-2.0",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.31.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "tensorflow",
+   "SPDXID": "SPDXRef-Package-tensorflow-008",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "Apache-2.0",
+   "licenseDeclared": "Apache-2.0",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.11.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  }
+ ],
+ "relationships": [
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package--types-node-000"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-assemblyscript-001"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-binaryen-002"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-ctypesgen-003"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-github.com-stretchr-testify-004"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-long-005"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-prettier-006"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-requests-007"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-tensorflow-008"
+  }
+ ],
+ "documentDescribes": [
+  "SPDXRef-Package--types-node-000",
+  "SPDXRef-Package-assemblyscript-001",
+  "SPDXRef-Package-binaryen-002",
+  "SPDXRef-Package-ctypesgen-003",
+  "SPDXRef-Package-github.com-stretchr-testify-004",
+  "SPDXRef-Package-long-005",
+  "SPDXRef-Package-prettier-006",
+  "SPDXRef-Package-requests-007",
+  "SPDXRef-Package-tensorflow-008"
+ ],
+ "comment": "Generated offline by bts-sbom from verified scan evidence; provenance fields not asserted; DROPPED unmatched relationships: wamr -> @types/node, wamr -> assemblyscript, wamr -> ctypesgen, wamr -> github.com/stretchr/testify, wamr -> prettier, wamr -> requests, wamr -> tensorflow"
+}

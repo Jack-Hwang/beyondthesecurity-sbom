@@ -1,0 +1,1445 @@
+{
+ "schema": "bts-sbom.srcscan.v1",
+ "status": "OK",
+ "root": "C:\\firebaseprojects\\beyondthesecurity-sbom\\evidence\\deepdive\\runs\\work\\libexpat",
+ "scanner_info": {
+  "tool": "bts-sbom-app srcscan",
+  "version": "0.6.1",
+  "started": "2026-11-29T09:48:11+09:00",
+  "path": "C:\\firebaseprojects\\beyondthesecurity-sbom\\evidence\\deepdive\\runs\\work\\libexpat",
+  "excluded": {
+   "skipped_dirs": [
+    ".git",
+    ".github"
+   ],
+   "links": [],
+   "binaries": [],
+   "oversized": [
+    "expat/lib/xmlparse.c",
+    "expat/tests/basic_tests.c",
+    "testdata/largefiles/aaaaaa_attr.xml",
+    "testdata/largefiles/aaaaaa_cdata.xml",
+    "testdata/largefiles/aaaaaa_comment.xml",
+    "testdata/largefiles/aaaaaa_tag.xml",
+    "testdata/largefiles/aaaaaa_text.xml",
+    "testdata/largefiles/nes96.xml",
+    "testdata/largefiles/ns_att_test.xml",
+    "testdata/largefiles/recset.xml",
+    "testdata/largefiles/wordnet_glossary-20010201.rdf"
+   ],
+   "unreadable": []
+  },
+  "stats": {
+   "walked": 181,
+   "text_scanned": 168,
+   "license_files": 2,
+   "detected": 0,
+   "with_spdx": 0,
+   "with_copyright": 124
+  }
+ },
+ "files": [
+  {
+   "file": ".ci.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017 Rolf Eike Beer <eike@sf-mail.de>",
+    "Copyright 2019 Mohammed Khajapasha <mohammed.khajapasha@intel.com>",
+    "Copyright 2019 Manish, Kumar <manish3.kumar@intel.com>",
+    "Copyright 2019 Philippe Antoine <contact@catenacyber.fr>"
+   ]
+  },
+  {
+   "file": "COPYING",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper",
+    "Copyright 2001-2022 Expat maintainers",
+    "Copyright notice and this permission notice shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY"
+   ]
+  },
+  {
+   "file": "appveyor.yml",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017 Jos\u00e9 Guti\u00e9rrez de la Concha <jose@zeroc.com>",
+    "Copyright 2017-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017 Franek Korta <fkorta@gmail.com>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/.clang-format",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2019 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/CMakeLists.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2010 Patrick Spendrin <ps_ml@gmx.de>",
+    "Copyright 2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2016 Sergei Nikulov <sergey.nikulov@gmail.com>",
+    "Copyright 2016 Bj\u00f6rn Lindahl <bjorn.lindahl@foi.se>"
+   ]
+  },
+  {
+   "file": "expat/COPYING",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper",
+    "Copyright 2001-2022 Expat maintainers",
+    "Copyright notice and this permission notice shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY"
+   ]
+  },
+  {
+   "file": "expat/Makefile.am",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2018 KangLin <kl222@126.com>",
+    "Copyright 2022 Johnny Jazeix <jazeix@gmail.com>",
+    "Copyright 2023 Sony Corporation / Snild Dolkow <snild@sony.com>",
+    "Copyright 2024 Alexander Bluhm <alexander.bluhm@gmx.net>"
+   ]
+  },
+  {
+   "file": "expat/apply-clang-format.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2019-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2022 Rosen Penev <rosenp@gmail.com>",
+    "Copyright 2024 Dag-Erling Sm\u00f8rgrav <des@des.dev>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/apply-clang-tidy.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/buildconf.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017-2022 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2018 Marco Maggi <marco.maggi-ipsu@poste.it>",
+    "Copyright 2024 Dag-Erling Sm\u00f8rgrav <des@des.dev>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/clean_coverage.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright 2018 Marco Maggi <marco.maggi-ipsu@poste.it>",
+    "Copyright 2019 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/cmake/expat-config.cmake.in",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2019 Expat development team",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/cmake/mingw-toolchain.cmake",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2019 Expat development team",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/configure-ac-style.md",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright go to the next line, with the first character indented 2 spaces more"
+   ]
+  },
+  {
+   "file": "expat/configure.ac",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2000-2005 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2001-2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2006-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/conftools/ax-append-compile-flags.m4",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2011 Maarten Bosmans <mkbosmans@gmail.com>",
+    "Copyright notice"
+   ]
+  },
+  {
+   "file": "expat/conftools/ax-append-flag.m4",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2008 Guido U. Draheim <guidod@gmx.de>",
+    "Copyright 2011 Maarten Bosmans <mkbosmans@gmail.com>",
+    "Copyright notice"
+   ]
+  },
+  {
+   "file": "expat/conftools/ax-append-link-flags.m4",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2011 Maarten Bosmans <mkbosmans@gmail.com>",
+    "Copyright notice"
+   ]
+  },
+  {
+   "file": "expat/conftools/ax-check-compile-flag.m4",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2008 Guido U. Draheim <guidod@gmx.de>",
+    "Copyright 2011 Maarten Bosmans <mkbosmans@gmail.com>",
+    "Copyright 2020 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright owner"
+   ]
+  },
+  {
+   "file": "expat/conftools/ax-check-link-flag.m4",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2008 Guido U. Draheim <guidod@gmx.de>",
+    "Copyright 2011 Maarten Bosmans <mkbosmans@gmail.com>",
+    "Copyright notice"
+   ]
+  },
+  {
+   "file": "expat/conftools/ax-cxx-compile-stdcxx-11.m4",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2008 Benjamin Kosnik <bkoz@redhat.com>",
+    "Copyright 2012 Zack Weinberg <zackw@panix.com>",
+    "Copyright 2013 Roy Stogner <roystgnr@ices.utexas.edu>",
+    "Copyright 2014, 2015 Google Inc.",
+    "Copyright 2015 Paul Norman <penorman@mac.com>"
+   ]
+  },
+  {
+   "file": "expat/conftools/ax-cxx-compile-stdcxx.m4",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2008 Benjamin Kosnik <bkoz@redhat.com>",
+    "Copyright 2012 Zack Weinberg <zackw@panix.com>",
+    "Copyright 2013 Roy Stogner <roystgnr@ices.utexas.edu>",
+    "Copyright 2014, 2015 Google Inc.",
+    "Copyright 2015 Paul Norman <penorman@mac.com>"
+   ]
+  },
+  {
+   "file": "expat/conftools/ax-require-defined.m4",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2014 Mike Frysinger <vapier@gentoo.org>",
+    "Copyright notice"
+   ]
+  },
+  {
+   "file": "expat/conftools/expatcfg-compiler-supports-visibility.m4",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2018 The Expat Authors.",
+    "Copyright #   notice and this  notice are preserved.  This file  is offered as-is,"
+   ]
+  },
+  {
+   "file": "expat/conftools/get-version.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2017 Kerin Millar <kfm@plushkava.net>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/coverage.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2018 Marco Maggi <marco.maggi-ipsu@poste.it>",
+    "Copyright 2019 Mohammed Khajapasha <mohammed.khajapasha@intel.com>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/distribute.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2018-2019 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/doc/Makefile.am",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017 Stephen Groat <stephen@groat.us>",
+    "Copyright 2017 Joe Orton <jorton@redhat.com>",
+    "Copyright 2024 Tomas Korbar <tkorbar@redhat.com>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/doc/reference.html",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2000-2004 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2002-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2017-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017 Jakub Wilk <jwilk@jwilk.net>"
+   ]
+  },
+  {
+   "file": "expat/doc/style.css",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2000-2004 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2021 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/doc/xmlwf.xml",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001 Scott Bronson <bronson@rinspin.com>",
+    "Copyright 2002-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2009 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2016 Ardo van Rangelrooij <ardo@debian.org>"
+   ]
+  },
+  {
+   "file": "expat/examples/Makefile.am",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017-2022 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2020 Jeffrey Walton <noloader@gmail.com>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/examples/element_declarations.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2001-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2004-2006 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/examples/elements.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2001-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2004-2006 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/examples/outline.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2001-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2006 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/fix-xmltest-log.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2019-2022 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2024 Dag-Erling Sm\u00f8rgrav <des@des.dev>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/fuzz/xml_parse_fuzzer.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2016 The Android Open Source Project"
+   ]
+  },
+  {
+   "file": "expat/fuzz/xml_parsebuffer_fuzzer.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2016 The Android Open Source Project"
+   ]
+  },
+  {
+   "file": "expat/gennmtab/gennmtab.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/lib/Makefile.am",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017 Tomasz K\u0142oczko <kloczek@fedoraproject.org>",
+    "Copyright 2019 David Loffredo <loffredo@steptools.com>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/lib/ascii.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1999-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2007 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/lib/asciitab.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/lib/expat.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2000-2005 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2001-2002 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2002-2016 Karl Waclawek <karl@waclawek.net>"
+   ]
+  },
+  {
+   "file": "expat/lib/expat_external.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2000-2004 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2001-2002 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2002-2006 Karl Waclawek <karl@waclawek.net>"
+   ]
+  },
+  {
+   "file": "expat/lib/iasciitab.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/lib/internal.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2002-2006 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2018 Yury Gribov <tetra2005@gmail.com>"
+   ]
+  },
+  {
+   "file": "expat/lib/latin1tab.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/lib/nametab.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/lib/utf8tab.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/lib/winconfig.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2017-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2023 Orgad Shaneh <orgad.shaneh@audiocodes.com>"
+   ]
+  },
+  {
+   "file": "expat/lib/xmlrole.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2002-2006 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2002-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>"
+   ]
+  },
+  {
+   "file": "expat/lib/xmlrole.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2017-2024 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/lib/xmltok.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2001-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2002 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2002-2016 Karl Waclawek <karl@waclawek.net>"
+   ]
+  },
+  {
+   "file": "expat/lib/xmltok.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2002-2005 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/lib/xmltok_impl.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2002-2016 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/lib/xmltok_impl.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2017-2019 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/lib/xmltok_ns.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2002-2006 Karl Waclawek <karl@waclawek.net>"
+   ]
+  },
+  {
+   "file": "expat/qa.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2016-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2019 Philippe Antoine <contact@catenacyber.fr>",
+    "Copyright 2019 Hanno B\u00f6ck <hanno@gentoo.org>",
+    "Copyright 2024 Alexander Bluhm <alexander.bluhm@gmx.net>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/run.sh.in",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017-2022 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/test-driver-wrapper.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2019 Jeffrey Walton <noloader@gmail.com>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/Makefile.am",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017-2022 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright 2020 Jeffrey Walton <noloader@gmail.com>",
+    "Copyright 2024 Dag-Erling Sm\u00f8rgrav <des@des.dev>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/tests/acc_tests.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/acc_tests.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/acc_tests_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/alloc_tests.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2023 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/alloc_tests.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/alloc_tests_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/basic_tests.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/basic_tests_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/benchmark/Makefile.am",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2020 Jeffrey Walton <noloader@gmail.com>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/benchmark/benchmark.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2003-2006 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2017-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/tests/chardata.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2004 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2016 Gilles Espinasse <g.esp@free.fr>",
+    "Copyright 2016-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017 Joe Orton <jorton@redhat.com>"
+   ]
+  },
+  {
+   "file": "expat/tests/chardata.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2004 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/chardata_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/common.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/common.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/common_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/dummy.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/dummy.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/dummy_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/handlers.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/handlers.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/handlers_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/memcheck.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright 2017-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2022 Sean McBride <sean@rogue-research.com>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/memcheck.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/memcheck_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/minicheck.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2016-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright 2018 Marco Maggi <marco.maggi-ipsu@poste.it>",
+    "Copyright 2019 David Loffredo <loffredo@steptools.com>"
+   ]
+  },
+  {
+   "file": "expat/tests/minicheck.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2006-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2022 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright 2023-2024 Sony Corporation / Snild Dolkow <snild@sony.com>"
+   ]
+  },
+  {
+   "file": "expat/tests/minicheck_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/misc_tests.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2024 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/misc_tests.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/misc_tests_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/ns_tests.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2023 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/ns_tests.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/ns_tests_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/nsalloc_tests.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2023 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/nsalloc_tests.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/nsalloc_tests_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/runtests.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001-2006 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2003 Greg Stein <gstein@users.sourceforge.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>",
+    "Copyright 2005-2012 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2023 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/tests/runtests_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2005 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2017-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/structdata.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright 2017-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2022 Sean McBride <sean@rogue-research.com>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/structdata.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/structdata_cxx.cpp",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/udiffer.py",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright 2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/tests/xmltest.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2004 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2002 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2008-2019 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/win32/build_expat_iss.bat",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2019-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/win32/expat.iss",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2001 Tim Peters <tim.peters@gmail.com>",
+    "Copyright 2001-2005 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2006-2017 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2007-2024 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2022 Johnny Jazeix <jazeix@gmail.com>"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/Makefile.am",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2017-2021 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/codepage.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2005-2006 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2019 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/codepage.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2016-2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/ct.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2016-2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/filemap.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2016-2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/readfilemap.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2001-2004 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2002-2009 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2017 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/unixfilemap.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2001-2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2006 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2017 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/win32filemap.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2016-2022 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2022 Martin Ettl <ettl.martin78@googlemail.com>"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/xmlfile.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2004-2006 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/xmlfile.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2005 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2016-2023 Sebastian Pipping <sebastian@pipping.org>"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/xmlmime.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2016-2018 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2018 Marco Maggi <marco.maggi-ipsu@poste.it>",
+    "Copyright notice and this permission notice  shall be included"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/xmlmime.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2002 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2016-2017 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/xmltchar.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2016-2021 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2017 Rhodri James <rhodri@wildebeest.org.uk>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/xmlwf.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997-2000 Thai Open Source Software Center Ltd",
+    "Copyright 2000 Clark Cooper <coopercc@users.sourceforge.net>",
+    "Copyright 2001-2003 Fred L. Drake, Jr. <fdrake@users.sourceforge.net>",
+    "Copyright 2004-2009 Karl Waclawek <karl@waclawek.net>",
+    "Copyright 2005-2007 Steven Solie <steven@solie.ca>"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/xmlwf_helpgen.py",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2019-2023 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright 2021 Tim Bray <tbray@textuality.com>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "expat/xmlwf/xmlwf_helpgen.sh",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2019-2021 Sebastian Pipping <sebastian@pipping.org>",
+    "Copyright notice and this permission notice  shall be included",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM,"
+   ]
+  },
+  {
+   "file": "testdata/largefiles/README.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright there)"
+   ]
+  }
+ ],
+ "files_truncated": 0,
+ "honesty": [
+  "SPDX tags and copyright lines are what a file SAYS, not a legal conclusion; detection names come from the shared detection table",
+  "read-only and bounded: files over the cap are listed, never hidden; binaries are not parsed here (binscan is its own pass)"
+ ]
+}

@@ -61,7 +61,10 @@ _KERNEL_TYPES = {"u8": "uint8_t", "u16": "uint16_t", "u32": "uint32_t", "u64": "
                  "s64": "int64_t", "__u8": "uint8_t", "__u16": "uint16_t", "__u32": "uint32_t", "__u64": "uint64_t", "__s8": "int8_t",
                  "__s16": "int16_t", "__s32": "int32_t", "__s64": "int64_t", "uint": "unsigned int", "ulong": "unsigned long",
                  "ushort": "unsigned short", "uchar": "unsigned char", "__le16": "uint16_t", "__le32": "uint32_t", "__le64": "uint64_t",
-                 "__be16": "uint16_t", "__be32": "uint32_t", "__be64": "uint64_t"}
+                 "__be16": "uint16_t", "__be32": "uint32_t", "__be64": "uint64_t",
+                 # zlib's large-file offsets (zconf.h is a build-generated header absent from the git tree - measured
+                 # on the zlib untgz component 2026-11-29: the cr header used z_off64_t with no definition anywhere)
+                 "z_off64_t": "int64_t", "z_off_t": "int64_t"}
 # types the HOST libc already provides: a project header (kernel style) re-typedefs them differently, which cannot coexist with <stddef.h>/<stdint.h>
 _HOST_TYPES = {"size_t", "ssize_t", "ptrdiff_t", "off_t", "bool", "_Bool", "wchar_t", "time_t", "clock_t", "int8_t", "int16_t", "int32_t", "int64_t",
                "uint8_t", "uint16_t", "uint32_t", "uint64_t", "intptr_t", "uintptr_t", "intmax_t", "uintmax_t", "dev_t", "ino_t", "mode_t", "nlink_t",
@@ -115,10 +118,11 @@ def toolchain() -> Dict[str, Optional[str]]:
 
 def _run(cmd: List[str], cwd: Optional[str] = None, timeout: float = COMPILE_TIMEOUT) -> Dict[str, Any]:
     try:
-        # LC_ALL=C: the repair loop reads gcc diagnostics with ASCII-quote patterns; under a UTF-8 locale (CI runners: LANG=C.UTF-8) gcc prints curly quotes
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
-                           env=dict(os.environ, LC_ALL="C", LANGUAGE="C"))
-        return {"rc": p.returncode, "out": (p.stdout or ""), "err": (p.stderr or ""), "timeout": False}
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+        # Linux gcc prints Unicode quotes unconditionally since gcc 8 ('u16', expected ';') - the repair
+        # loop's patterns match ASCII, so normalize at the single capture point (measured on CI 2026-11-28)
+        err = (p.stderr or "").replace(chr(0x2018), "'").replace(chr(0x2019), "'")
+        return {"rc": p.returncode, "out": (p.stdout or ""), "err": err, "timeout": False}
     except subprocess.TimeoutExpired as exc:
         return {"rc": None, "out": "", "err": "timeout after %ds" % int(timeout), "timeout": True}
     except OSError as exc:
@@ -239,6 +243,10 @@ def extract_interface_c(source_root: str, component: str) -> Dict[str, Any]:
     for f in model["functions"]:
         if not f["defined"] or f["static"] or f["kind"] not in ("function", "method", "ctor", "dtor") or f["template"]:
             continue
+        if f["name"] == "main":
+            continue   # a program entry point is the TEST HARNESS's property, not library API - declaring it in the
+                       # clean-room header collides with the generated contract test's own main (measured on the
+                       # zlib untgz component, 2026-11-29: conflicting types for 'main' killed the compile)
         cands = decl_by_name.get(f["qualified"], [])
         d = next((c for c in cands if len(c["params"]) == len(f["params"])), cands[0] if cands else None)
         src = d or f
@@ -267,6 +275,10 @@ def extract_interface_c(source_root: str, component: str) -> Dict[str, Any]:
         if t["name"] and t["name"] not in _HOST_TYPES and t["name"] not in _KERNEL_TYPES and not t["name"].startswith("__kernel") \
                 and not (t["kind"] == "typedef" and _words(t.get("target", "")) & _HOST_TYPES_ALIASES):
             by_name.setdefault(t["name"], []).append(t)
+    for t in model["types"]:                                        # the component's OWN local definitions are interface too:
+        if t["name"] and t["name"] not in _HOST_TYPES and t["name"] not in _KERNEL_TYPES:
+            by_name.setdefault(t["name"], []).insert(0, t)          # e.g. zlib untgz's struct attr_item - the generated
+                                                                    # module mallocs it, so the full definition must ship
     taken: Set[str] = set()
     work = sorted(need & set(by_name))
     depth = 0
@@ -670,6 +682,20 @@ def _repair_prelude(errors: str, prelude: Dict[str, Any]) -> bool:
         else:
             continue                                                # a real project type we cannot invent: not repairable here
         changed = True
+    # `__rcode static int f(...)`: an unknown marker word in front of a declaration reads as "expected ';' before 'static'" - the word that ends
+    # just before the reported column is the marker (measured on Linux CI 2026-11-28: the system <linux/types.h> shadowed the fixture's u16 and
+    # THIS shape - not "unknown type name" - was what exhausted every attempt; MinGW passes by the header-absent path instead)
+    for m in re.finditer(r"^(.+?):(\d+):(\d+): error: expected [^\n]*? before '(\w+)'", errors, re.M):
+        try:
+            with open(m.group(1), "r", encoding="utf-8", errors="replace") as fh:
+                line = fh.read().split("\n")[int(m.group(2)) - 1]
+        except (OSError, IndexError):
+            continue
+        words = re.findall(r"[A-Za-z_]\w*", line[:max(0, int(m.group(3)) - 1)])
+        word = words[-1] if words else ""
+        if word and word not in _C_KEYWORDS and word not in prelude["empty"] and word not in prelude["typedefs"] and (word.startswith("__") or word.isupper()):
+            prelude["empty"].add(word)
+            changed = True
     # `#if CONFIG_IS_ENABLED(FOO)` with the macro undefined: "missing binary operator before token '('" - the offending line names the macro
     for m in re.finditer(r"^(.+?):(\d+):(\d+): error: missing binary operator before token '\('", errors, re.M):
         try:
@@ -1070,6 +1096,10 @@ def run(source_root: str, component: str, out_dir: str, *, client: Any = None, w
     src_path = os.path.join(source_root, component)
     module = os.path.splitext(os.path.basename(component))[0]
     why = why or "compliance-risky license (clean-room reimplementation)"
+    out_dir = os.path.abspath(out_dir)   # the C lane's compiler runs with cwd=work: a relative --out would make the
+                                         # source paths double-nested under it and every cc1 fatal-errored on
+                                         # 'No such file' (measured on the zlib untgz component, 2026-11-29)
+    source_root = os.path.abspath(source_root)  # same cwd trap: the oracle side compiles the ORIGINAL with cwd=work
 
     iface = extract_interface_c(source_root, component)
     res["interface"] = {"functions": [f["name"] for f in iface["functions"]], "classes": [t["name"] for t in iface["types"] if t["kind"] in ("class", "struct")],
@@ -1200,7 +1230,11 @@ def run(source_root: str, component: str, out_dir: str, *, client: Any = None, w
                 dr = run_differential(tc, iface, orig["obj"], os.path.join(work, module + ext), hdr_path, work, header_name)
                 oracle["differential"] = dr
             else:
-                oracle["differential"] = {"ran": False, "reason": orig.get("reason", "original not built")}
+                # carry the compiler's own words into the differential record: the verdict reason
+                # interpolates dr["reason"] and the tail-join reads dr["log"] - dropping them here is
+                # how the generic "could not be compiled standalone" hid the real cause (measured on CI)
+                oracle["differential"] = {"ran": False, "reason": orig.get("reason", "original not built"),
+                                          "log": orig.get("log") or ([orig.get("err")] if orig.get("err") else [])}
         ad_ran = bool(oracle.get("adopted", {}).get("ran"))
         ad_ok = oracle.get("adopted", {}).get("ok")
         dr = oracle.get("differential") or {}
@@ -1226,8 +1260,11 @@ def run(source_root: str, component: str, out_dir: str, *, client: Any = None, w
             verdict = "ok"
         else:
             verdict = "contract_only"
-            res["reason"] = "compiled and exports its API, but no oracle was available (%s) - behaviour is NOT verified" % (
-                (dr.get("reason") or "no upstream tests and no differential") if dr else "no upstream tests")
+            reason = (dr.get("reason") or "no upstream tests and no differential") if dr else "no upstream tests"
+            logtail = " / ".join([x for x in (dr.get("log") or []) if x][-2:])   # the compiler's own words: WHY standalone failed
+            if logtail:
+                reason += " | compile tail: " + logtail
+            res["reason"] = "compiled and exports its API, but no oracle was available (%s) - behaviour is NOT verified" % reason
         break
 
     if verdict == "ok" and publish_dest:

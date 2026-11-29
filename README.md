@@ -8,14 +8,97 @@ detects typosquatting / dependency-confusion / homoglyph supply-chain attacks,
 and checks your documents against the requirements of six regulatory sectors —
 in one dependency-free Python package.
 
+![BTS-SBOM workbench — project sidebar, 4-stage scan strip (Input → Configure → Analyze → Results), and the always-present assistant dock with suggestion chips](docs/assets/demo_scan.png)
+
+*The workbench (`bts-sbom-app serve`): scan a repo or folder, watch the stages stream live, then ask the
+dock assistant — 27 chat tools from vulnerability triage to Code Intel, effectful patches gated behind a
+human approval chain. Full evaluator guide: [`readme.txt`](readme.txt).*
+
 **Zero third-party runtime dependencies.** Everything runs on the Python
 standard library (Python >= 3.10). The package can prove it:
 
 ```console
 $ python -m bts_sbom selfsbom
-{ "bomFormat": "CycloneDX", ... "dependencies": [{ "ref": "pkg:pypi/bts-sbom@0.6.0", "dependsOn": [] }],
+{ "bomFormat": "CycloneDX", ... "dependencies": [{ "ref": "pkg:pypi/bts-sbom@0.6.1", "dependsOn": [] }],
   "compositions": [{ "aggregate": "complete", ... }] }
 ```
+
+## Features · 기능 | Install · 설치 | Manual · 매뉴얼 — English & 한국어
+
+### Features (English)
+
+| Area | What it does |
+|---|---|
+| SBOM | SPDX 2.3 + CycloneDX generation from manifests/lockfiles — NTIA minimum elements scored |
+| Vulnerabilities | OSV.dev scan (online or honest offline cache), OpenVEX emit/validate (fail-closed) |
+| Reachability | Function-level reachability for C/C++ — an incomplete call graph is never read as safe |
+| Supply chain | Typosquatting / dependency-confusion / homoglyph detection |
+| Compliance | 6-sector reports (EU CRA · FDA 524B · UNECE R155/R156 · EO 14028 · 금융 OSS · robot/ISO 10218) + NTIA/CISA/CRA/BSI conformance |
+| Governance | Policy gate (CI exit codes) · govgate 6 gates · secret scan (never prints values) · audit samples |
+| Architecture | Legacy arch analysis · Code Intel (call graph, complexity, dead code, clones) · UML/Diagrams |
+| Clean room | Reimplementation workbench: interface spec → new code → copy gate (≤0.05) → oracle tests |
+| Assistant | Grounded chat, 27 tools, effectful patches gated behind a human approval chain (HITL) |
+| Ops | Incident response (SLA, 4 report kinds, IoC lookup) · nl2sql over scan evidence · book KB (15 books) · MCP server |
+
+Scale (measured 2026-11-29): 8 core + 39 service subcommands · 101 modules · 1,349 tests passed · version 0.6.1.
+
+### 기능 (한국어)
+
+| 영역 | 하는 일 |
+|---|---|
+| SBOM | manifest/lockfile에서 SPDX 2.3 + CycloneDX 생성 — NTIA 최소 요소 채점 |
+| 취약점 | OSV.dev 스캔(온라인 또는 정직한 오프라인 캐시), OpenVEX 생성·검증(fail-closed) |
+| 도달가능성 | C/C++ 함수 수준 도달가능성 — 불완전한 콜그래프는 안전으로 읽지 않음 |
+| 공급망 | 오타스쿼팅 / 의존성 혼동 / 호모글리프 공격 탐지 |
+| 규제 준수 | 6개 섹터 리포트(EU CRA · FDA 524B · UNECE R155/R156 · EO 14028 · 금융 OSS · 로봇/ISO 10218) + NTIA/CISA/CRA/BSI 적합성 검사 |
+| 거버넌스 | 정책 게이트(CI 종료 코드) · govgate 6게이트 · 시크릿 스캔(값은 절대 출력 안 함) · 감사 표본 |
+| 아키텍처 | 레거시 아키텍처 분석 · Code Intel(콜그래프·순환복잡도·데드코드·클론) · UML/다이어그램 |
+| 클린룸 | 재구현 워크벤치: 인터페이스 명세 → 신규 코드 → 카피 게이트(≤0.05) → 오라클 테스트 |
+| 어시스턴트 | 근거 기반 챗, 27개 도구, 효과 있는 패치는 사람 승인 체인(HITL) 뒤에 |
+| 운영 | 침해사고 대응(SLA·보고서 4종·IoC 조회) · 스캔 증거 위 nl2sql · 책 KB(15권) · MCP 서버 |
+
+규모(2026-11-29 실측): 코어 8 + 서비스 39 서브커맨드 · 모듈 101 · 테스트 1,349 통과 · 버전 0.6.1.
+
+### Install (English)
+
+```console
+$ git clone https://github.com/Jack-Hwang/beyondthesecurity-sbom.git
+$ cd beyondthesecurity-sbom && pip install -e .
+$ python -m bts_sbom selfsbom                      # proof: zero dependencies
+$ python -m bts_sbom_app serve --port 8800         # web console at http://127.0.0.1:8800
+```
+
+Full guide with Docker and Azure: **[docs/INSTALLATION_EN.md](docs/INSTALLATION_EN.md)**.
+
+### 설치 (한국어)
+
+```console
+$ git clone https://github.com/Jack-Hwang/beyondthesecurity-sbom.git
+$ cd beyondthesecurity-sbom && pip install -e .
+$ python -m bts_sbom selfsbom                      # 증명: 의존성 0
+$ python -m bts_sbom_app serve --port 8800         # 웹 콘솔 http://127.0.0.1:8800
+```
+
+Docker·Azure 포함 전체 가이드: **[docs/INSTALLATION_KO.md](docs/INSTALLATION_KO.md)**.
+
+### Manual & guides (English)
+
+| Document | Purpose |
+|---|---|
+| [docs/MANUAL_EN.md](docs/MANUAL_EN.md) | User manual — every CLI subcommand, web console tour, approval chain, gates |
+| [docs/UPDATES_EN.md](docs/UPDATES_EN.md) | Date-based update history with measured numbers |
+| [CHANGELOG.md](CHANGELOG.md) | Release-level changelog |
+| [docs/WORKFLOW.md](docs/WORKFLOW.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) | End-to-end workflow · operations runbook |
+
+### 매뉴얼·가이드 (한국어)
+
+| 문서 | 용도 |
+|---|---|
+| [docs/MANUAL_KO.md](docs/MANUAL_KO.md) | 사용자 매뉴얼 — CLI 서브커맨드 전체, 웹 콘솔 안내, 승인 체인, 게이트 |
+| [docs/UPDATES_KO.md](docs/UPDATES_KO.md) | 측정 수치가 함께 있는 날짜 단위 업데이트 내역 |
+| [CHANGELOG.md](CHANGELOG.md) | 릴리스 단위 변경 내역 |
+| [docs/WORKFLOW.md](docs/WORKFLOW.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) | 엔드투엔드 워크플로 · 운영 런북 |
+| [`readme.txt`](readme.txt) | 평가자용 5분 데모 가이드(한국어) |
 
 ## Screenshots
 
@@ -46,6 +129,19 @@ library only, binds to localhost and shows what BTS-SBOM did not compute as abse
 _The screenshots show a demo workspace of three small projects pinned to old dependency versions (captured 2026-11-21). The advisories are real
 [OSV.dev](https://osv.dev) results for those versions at that time; the project names and the decisions in the VEX screenshot are illustrative._
 
+## What's new in 0.6.1 — GitOps deploy lane + secretless CI + public evaluator access
+
+- **Blue/green + rollback + drift gate, measured live (AC-1272/1273)**: scripts/gitops_deploy.py drives
+  ACA revision traffic with a smoke that asserts the served revision, rolls back from a ledger (flip
+  while the previous revision lives, rebuild from the recorded image otherwise), and diffs the committed
+  applied YAML against the live app without ever printing env values.
+- **CI image lane with no stored secrets**: GitHub OIDC federation -> build -> Trivy CRITICAL=0 gate ->
+  ACR push with rollback tag rotation (latest -> previous, v<version> + sha-<commit>).
+- **ubuntu CI green** after five measured runner-environment repairs (Linux gcc's Unicode quotes
+  normalized in both parsers among them).
+- **Open to evaluators**: the access-token wall was removed by owner decision (the re-enable is one
+  az call); patches still need the HITL approval chain and the LLM spend stays under the daily ledger.
+
 ## What's new in 0.6.0 — course re-analysis shipped + CRA compliance + incident response + governance/chat ops
 
 - **Metanet course re-analysis, shipped (AC-1100..1263)**: all 37 course documents re-read in 27 agent
@@ -54,7 +150,7 @@ _The screenshots show a demo workspace of three small projects pinned to old dep
   the KISA incident-response lane (SLA stage machine, 4 report builders, IoC cross-check), governance
   evidence (approval ledger, overridable policy), and chat-turn operations (cancel / SSE heartbeat /
   trace_id).
-- **A2UI-style cards on 19 of 27 chat tools**, the approval chain measured live on Azure behind Easy Auth,
+- **A2UI-style cards on 19 of 27 chat tools**, the approval chain measured live on Azure (the access-token gate was later removed by owner decision for direct evaluator access),
   and the oracle-honesty round in the clean-room lane (FunctionTestCase suites run; mimeparse measured
   14 -> 4 of 29 legacy failures, reproduced twice).
 - **Azure operations**: ACR pulls via system-assigned managed identity (admin user OFF), a nightly drift
@@ -343,6 +439,21 @@ such a scan ends as `parse_failed` / presence `unknown` with an "unsupported on 
 The separate `bts_sbom_app` package is broader: it can call LG EXAONE (opt-in, needs a key, daily-budget ledger) and ships a
 stdlib HTTP service (`bts-sbom-app serve`) with **no authentication** that must stay on localhost.
 
+> **Security posture — why "no auth, localhost only" is deliberate.** The local server is a developer
+> workbench; the risky paths are gated separately, not by an unshipped login form:
+> - **Effectful patches** run only through the HITL approval chain — analyse → plan + 16-hex approval
+>   token → apply in an **isolated work copy** → 12-hex confirm code → recorded ledger row. The chain
+>   was measured live (stale token refused, source-boundary refusal, 80.7 s isolated apply).
+> - **Deployed instances** set `BTS_SBOM_ACCESS_TOKEN`: every request but `/healthz`·`/readyz` must then
+>   present the 256-bit token (`bts-sbom-app access-token` prints one; Basic / Bearer / X-BTS-Token).
+> - **The Azure deployment** (`deploy/azure/`) served behind the app's own access-token gate until
+>   **2026-11-28, when the gate was removed by owner decision** so evaluators open the app directly
+>   (re-enable with one `az containerapp update --set-env-vars BTS_SBOM_ACCESS_TOKEN=...` call);
+>   effectful patches still require the approval chain's token, and images are pulled via a
+>   system-assigned **managed identity** with the ACR admin account disabled.
+> - **Planned**: OIDC authentication for the local server, so the localhost rule stays a dev default,
+>   never the production story. Details: `docs/AZURE_DEPLOYMENT.md`, `docs/AZURE_IDENTITY.md`.
+
 ## 한국어 요약 (KO)
 
 **bts-sbom**은 규제 섹터별 SBOM/SCA 도구 모음입니다 — EU CRA · FDA 524B ·
@@ -356,10 +467,11 @@ UNECE R155/R156 · EO 14028 · 금융 OSS 가이드 · 로봇/ISO 10218.
   않고 `not_evidence`로 정직 표기됩니다.
 * **서드파티 런타임 의존성 0개** (표준 라이브러리만 사용, Python >= 3.10).
   `python -m bts_sbom selfsbom`로 자기 자신의 SBOM을 생성해 증명합니다.
-* **엔드투엔드 워크플로** (`bts_sbom_app/`, 명령 `bts-sbom-app`, 0.2.0): BTS-SBOM 코어 위에 얹은 상위 기능 — 라이선스 자동 식별(다중 모델 카운슬 포함),
-  취약점 리포트, 승인형 패치(재스캔 검증, 회귀 시 되돌림), 레거시 아키텍처 분석, LG EXAONE 제안, 근거 기반 RAG 챗봇(도구 20종, `--actions` 로 승인형
-  분석·패치·VEX 기록), SBOM 규제 적합도·차이 알림·fail-closed OpenVEX·포트폴리오 조회, 레포 컨텍스트 팩, 웹 콘솔(페이지에서 EXAONE 키 연결).
-  자세한 내용과 한계는 [docs/WORKFLOW.md](docs/WORKFLOW.md).
+* **엔드투엔드 워크플로** (`bts_sbom_app/`, 명령 `bts-sbom-app`, 서브커맨드 39종): BTS-SBOM 코어 위에 얹은 상위 기능 — 라이선스 자동 식별(다중 모델 카운슬 포함),
+  취약점 리포트, 승인형 패치(재스캔 검증, 회귀 시 되돌림), 레거시 아키텍처 분석, 근거 기반 RAG 챗봇(도구 27종, `--actions` 로 승인형
+  분석·패치·VEX 기록), SBOM 규제 적합도·차이 알림·fail-closed OpenVEX·포트폴리오 조회, 레포 컨텍스트 팩, 웹 콘솔(CCD 클라이언트형 레이아웃·
+  Code Intel·클린룸 워크벤치·다이어그램·사고 대응 판). 자세한 내용과 한계는 [docs/WORKFLOW.md](docs/WORKFLOW.md),
+  한국어 매뉴얼은 [docs/MANUAL_KO.md](docs/MANUAL_KO.md).
 
 ```console
 $ pip install bts-sbom

@@ -1,0 +1,17 @@
+{
+ "spdxVersion": "SPDX-2.3",
+ "dataLicense": "CC0-1.0",
+ "SPDXID": "SPDXRef-DOCUMENT",
+ "name": "zlib",
+ "documentNamespace": "https://bts-sbom.local/spdx/f1a68108-cf03-52f4-b6e3-677e350d65c3",
+ "creationInfo": {
+  "created": "2026-11-29T00:45:20Z",
+  "creators": [
+   "Tool: bts-sbom-0.6.1"
+  ]
+ },
+ "packages": [],
+ "relationships": [],
+ "documentDescribes": [],
+ "comment": "Generated offline by bts-sbom from verified scan evidence; provenance fields not asserted"
+}

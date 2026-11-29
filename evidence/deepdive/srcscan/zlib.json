@@ -1,0 +1,1068 @@
+{
+ "schema": "bts-sbom.srcscan.v1",
+ "status": "OK",
+ "root": "C:\\firebaseprojects\\beyondthesecurity-sbom\\evidence\\deepdive\\runs\\work\\zlib",
+ "scanner_info": {
+  "tool": "bts-sbom-app srcscan",
+  "version": "0.6.1",
+  "started": "2026-11-29T09:48:10+09:00",
+  "path": "C:\\firebaseprojects\\beyondthesecurity-sbom\\evidence\\deepdive\\runs\\work\\zlib",
+  "excluded": {
+   "skipped_dirs": [
+    ".git",
+    ".github"
+   ],
+   "links": [],
+   "binaries": [
+    "zlib.3.pdf",
+    "contrib/blast/test.pk",
+    "contrib/dotzlib/DotZLib.chm",
+    "contrib/puff/zeros.raw"
+   ],
+   "oversized": [
+    "crc32.h",
+    "doc/crc-doc.1.0.pdf"
+   ],
+   "unreadable": []
+  },
+  "stats": {
+   "walked": 254,
+   "text_scanned": 246,
+   "license_files": 2,
+   "detected": 1,
+   "with_spdx": 0,
+   "with_copyright": 116
+  }
+ },
+ "files": [
+  {
+   "file": "LICENSE",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright notice:",
+    "Copyright 1995-2022 Jean-loup Gailly and Mark Adler"
+   ]
+  },
+  {
+   "file": "Makefile.in",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Jean-loup Gailly, Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "README",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright notice:",
+    "Copyright 1995-2024 Jean-loup Gailly and Mark Adler"
+   ]
+  },
+  {
+   "file": "adler32.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2011 , 2016 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "amiga/Makefile.pup",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998 by Andreas R. Kleinert"
+   ]
+  },
+  {
+   "file": "amiga/Makefile.sas",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright Jean-loup Gailly"
+   ]
+  },
+  {
+   "file": "compress.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2005 , 2014, 2016 Jean-loup Gailly, Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "contrib/ada/buffer_demo.adb",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2004 Dmitriy Anisimkov                 --"
+   ]
+  },
+  {
+   "file": "contrib/ada/mtest.adb",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2003 Dmitriy Anisimkov                 --"
+   ]
+  },
+  {
+   "file": "contrib/ada/read.adb",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2003 Dmitriy Anisimkov                 --"
+   ]
+  },
+  {
+   "file": "contrib/ada/test.adb",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2003 Dmitriy Anisimkov                 --"
+   ]
+  },
+  {
+   "file": "contrib/ada/zlib-streams.adb",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2003 Dmitriy Anisimkov                 --"
+   ]
+  },
+  {
+   "file": "contrib/ada/zlib-streams.ads",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2003 Dmitriy Anisimkov                 --"
+   ]
+  },
+  {
+   "file": "contrib/ada/zlib-thin.adb",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2003 Dmitriy Anisimkov                 --"
+   ]
+  },
+  {
+   "file": "contrib/ada/zlib-thin.ads",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2003 Dmitriy Anisimkov                 --"
+   ]
+  },
+  {
+   "file": "contrib/ada/zlib.adb",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2004 Dmitriy Anisimkov                 --"
+   ]
+  },
+  {
+   "file": "contrib/ada/zlib.ads",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2004 Dmitriy Anisimkov                   --"
+   ]
+  },
+  {
+   "file": "contrib/blast/blast.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2003, 2012 , 2013 Mark Adler",
+    "Copyright notice in blast.h"
+   ]
+  },
+  {
+   "file": "contrib/blast/blast.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2003, 2012 , 2013 Mark Adler"
+   ]
+  },
+  {
+   "file": "contrib/delphi/ZLib.pas",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997 ,99 Borland Corporation       }"
+   ]
+  },
+  {
+   "file": "contrib/delphi/readme.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997 ,99 Borland Corp.,"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/DotZLib/AssemblyInfo.cs",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright (\"(c) 2004 by Henrik Ravn\")]"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/DotZLib/ChecksumImpl.cs",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright Henrik Ravn 2004"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/DotZLib/CircularBuffer.cs",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright Henrik Ravn 2004"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/DotZLib/CodecBase.cs",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright Henrik Ravn 2004"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/DotZLib/Deflater.cs",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright Henrik Ravn 2004"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/DotZLib/DotZLib.cs",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright Henrik Ravn 2004"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/DotZLib/GZipStream.cs",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright Henrik Ravn 2004"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/DotZLib/Inflater.cs",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright Henrik Ravn 2004"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/DotZLib/UnitTests.cs",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright Copyright Henrik Ravn 2004"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/LICENSE_1_0.txt",
+   "license": "BSL-1.0",
+   "spdx": [],
+   "copyrights": [
+    "Copyright notices in the Software and this entire statement, including",
+    "Copyright HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE"
+   ]
+  },
+  {
+   "file": "contrib/dotzlib/readme.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright Henrik Ravn 2004"
+   ]
+  },
+  {
+   "file": "contrib/gcc_gvmat64/gvmat64.S",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2010 Jean-loup Gailly, Brian Raiter and Gilles Vollant."
+   ]
+  },
+  {
+   "file": "contrib/infback9/infback9.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2008 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "contrib/infback9/infback9.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2003 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "contrib/infback9/inflate9.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2003 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "contrib/infback9/inftree9.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Mark Adler",
+    "Copyright notice in zlib.h",
+    "Copyright [] =",
+    "Copyright 1995-2024 Mark Adler \"",
+    "Copyright string in the executable of your product."
+   ]
+  },
+  {
+   "file": "contrib/infback9/inftree9.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2008 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "contrib/iostream2/zstream.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1997",
+    "Copyright notice appear in all copies and",
+    "Copyright notice and this permission notice appear"
+   ]
+  },
+  {
+   "file": "contrib/minizip/MiniZip64_info.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 - by Gilles Vollant - version 1.1 64 bits from Mathias Svensson"
+   ]
+  },
+  {
+   "file": "contrib/minizip/crypt.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2005 Gilles Vollant",
+    "Copyright ^ (b)) & 0xff))) ^ ((c) >> 8))",
+    "Copyright )"
+   ]
+  },
+  {
+   "file": "contrib/minizip/ioapi.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 Gilles Vollant (minizip) ( http://www.winimage.com/zLibDll/minizip.html )",
+    "Copyright 2009-2010 Mathias Svensson ( http://result42.com )"
+   ]
+  },
+  {
+   "file": "contrib/minizip/ioapi.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 Gilles Vollant (minizip) ( http://www.winimage.com/zLibDll/minizip.html )",
+    "Copyright 2009-2010 Mathias Svensson ( http://result42.com )"
+   ]
+  },
+  {
+   "file": "contrib/minizip/iowin32.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 Gilles Vollant (minizip) ( http://www.winimage.com/zLibDll/minizip.html )",
+    "Copyright 2009-2010 Mathias Svensson ( http://result42.com )"
+   ]
+  },
+  {
+   "file": "contrib/minizip/iowin32.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 Gilles Vollant (minizip) ( http://www.winimage.com/zLibDll/minizip.html )",
+    "Copyright 2009-2010 Mathias Svensson ( http://result42.com )"
+   ]
+  },
+  {
+   "file": "contrib/minizip/miniunz.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 Gilles Vollant (minizip) ( http://www.winimage.com/zLibDll/minizip.html )",
+    "Copyright 2007-2008 Even Rouault",
+    "Copyright 2009-2010 Mathias Svensson ( http://result42.com )"
+   ]
+  },
+  {
+   "file": "contrib/minizip/minizip.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 Gilles Vollant (minizip) ( http://www.winimage.com/zLibDll/minizip.html )",
+    "Copyright 2007-2008 Even Rouault",
+    "Copyright 2009-2010 Mathias Svensson ( http://result42.com )"
+   ]
+  },
+  {
+   "file": "contrib/minizip/unzip.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 Gilles Vollant (minizip) ( http://www.winimage.com/zLibDll/minizip.html )",
+    "Copyright 2007-2008 Even Rouault",
+    "Copyright 2009-2010 Mathias Svensson ( http://result42.com )",
+    "Copyright 1990-2000 Info-ZIP.  All rights reserved.",
+    "Copyright 1998 - 2010 Gilles Vollant, Even Rouault, Mathias Svensson"
+   ]
+  },
+  {
+   "file": "contrib/minizip/unzip.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 Gilles Vollant (minizip) ( http://www.winimage.com/zLibDll/minizip.html )",
+    "Copyright 2007-2008 Even Rouault",
+    "Copyright 2009-2010 Mathias Svensson ( http://result42.com )"
+   ]
+  },
+  {
+   "file": "contrib/minizip/zip.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 Gilles Vollant (minizip) ( http://www.winimage.com/zLibDll/minizip.html )",
+    "Copyright 2009-2010 Mathias Svensson ( http://result42.com )",
+    "Copyright [] =\" zip 1.01 Copyright 1998-2004 Gilles Vollant - http://www.winimage.com/zLibDll\""
+   ]
+  },
+  {
+   "file": "contrib/minizip/zip.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1998-2010 Gilles Vollant (minizip) ( http://www.winimage.com/zLibDll/minizip.html )",
+    "Copyright 2009-2010 Mathias Svensson ( http://result42.com )"
+   ]
+  },
+  {
+   "file": "contrib/nuget/nuget.csproj",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright >(C) 1995-2024 Jean-loup Gailly and Mark Adler</Copyright>"
+   ]
+  },
+  {
+   "file": "contrib/pascal/example.pas",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2003 Jean-loup Gailly.",
+    "Copyright notice in zlib.h",
+    "Copyright 1998 by Jacques Nomssi Nzali.",
+    "Copyright notice in readme.txt",
+    "Copyright 2003 by Cosmin Truta."
+   ]
+  },
+  {
+   "file": "contrib/pascal/readme.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2003 Jean-loup Gailly and Mark Adler.",
+    "Copyright 1998 by Bob Dellaca.",
+    "Copyright 2003 by Cosmin Truta.",
+    "Copyright 1995-2003 by Jean-loup Gailly.",
+    "Copyright 1998,1999 ,2000 by Jacques Nomssi Nzali."
+   ]
+  },
+  {
+   "file": "contrib/pascal/zlibpas.pas",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2003 Cosmin Truta.",
+    "Copyright notice in readme.txt"
+   ]
+  },
+  {
+   "file": "contrib/puff/puff.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2013 Mark Adler",
+    "Copyright notice in puff.h"
+   ]
+  },
+  {
+   "file": "contrib/puff/puff.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2013 Mark Adler, all rights reserved"
+   ]
+  },
+  {
+   "file": "contrib/puff/pufftest.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2002-2013 Mark Adler",
+    "Copyright notice in puff.h"
+   ]
+  },
+  {
+   "file": "contrib/vstudio/vc10/zlib.rc",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright \", \"(C) 1995-2024 Jean-loup Gailly & Mark Adler\\0\""
+   ]
+  },
+  {
+   "file": "contrib/vstudio/vc11/zlib.rc",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright \", \"(C) 1995-2024 Jean-loup Gailly & Mark Adler\\0\""
+   ]
+  },
+  {
+   "file": "contrib/vstudio/vc12/zlib.rc",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright \", \"(C) 1995-2024 Jean-loup Gailly & Mark Adler\\0\""
+   ]
+  },
+  {
+   "file": "contrib/vstudio/vc14/zlib.rc",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright \", \"(C) 1995-2024 Jean-loup Gailly & Mark Adler\\0\""
+   ]
+  },
+  {
+   "file": "contrib/vstudio/vc17/zlib.rc",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright \", \"(C) 1995-2024 Jean-loup Gailly & Mark Adler\\0\""
+   ]
+  },
+  {
+   "file": "contrib/vstudio/vc9/zlib.rc",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright \", \"(C) 1995-2024 Jean-loup Gailly & Mark Adler\\0\""
+   ]
+  },
+  {
+   "file": "crc32.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2022 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "deflate.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Jean-loup Gailly and Mark Adler",
+    "Copyright notice in zlib.h",
+    "Copyright [] =",
+    "Copyright 1995-2024 Jean-loup Gailly and Mark Adler \"",
+    "Copyright string in the executable of your product."
+   ]
+  },
+  {
+   "file": "deflate.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Jean-loup Gailly",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "doc/rfc1950.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1996 L. Peter Deutsch and Jean-Loup Gailly",
+    "Copyright notice and this notice are preserved, and that any"
+   ]
+  },
+  {
+   "file": "doc/rfc1951.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1996 L. Peter Deutsch",
+    "Copyright notice and this notice are preserved, and that any"
+   ]
+  },
+  {
+   "file": "doc/rfc1952.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1996 L. Peter Deutsch",
+    "Copyright notice and this notice are preserved, and that any"
+   ]
+  },
+  {
+   "file": "examples/enough.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2007, 2008 , 2012, 2018 Mark Adler"
+   ]
+  },
+  {
+   "file": "examples/fitblk.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright ed -- provided to the public domain"
+   ]
+  },
+  {
+   "file": "examples/gun.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2003, 2005 , 2008, 2010, 2012 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "examples/gzappend.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2003, 2012 Mark Adler, all rights reserved",
+    "Copyright to help"
+   ]
+  },
+  {
+   "file": "examples/gzjoin.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004, 2005 , 2012 Mark Adler, all rights reserved"
+   ]
+  },
+  {
+   "file": "examples/gzlog.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004, 2008 , 2012, 2016, 2019 Mark Adler, all rights reserved",
+    "Copyright notice in gzlog.h"
+   ]
+  },
+  {
+   "file": "examples/gzlog.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004, 2008 , 2012 Mark Adler, all rights reserved"
+   ]
+  },
+  {
+   "file": "examples/gznorm.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2018 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "examples/zlib_how.html",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004-2023 Mark Adler.  -->",
+    "Copyright ed -- provided to the public domain"
+   ]
+  },
+  {
+   "file": "examples/zpipe.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright ed -- provided to the public domain"
+   ]
+  },
+  {
+   "file": "examples/zran.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2005, 2012 , 2018, 2023 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "examples/zran.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2005, 2012 , 2018, 2023 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "gzclose.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004, 2010 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "gzguts.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004-2024 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "gzlib.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004-2024 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "gzread.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004-2017 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "gzwrite.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2004-2019 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "infback.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2022 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "inffast.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2017 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "inffast.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2003 , 2010 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "inflate.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2022 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "inflate.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2019 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "inftrees.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Mark Adler",
+    "Copyright notice in zlib.h",
+    "Copyright [] =",
+    "Copyright 1995-2024 Mark Adler \"",
+    "Copyright string in the executable of your product."
+   ]
+  },
+  {
+   "file": "inftrees.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2005 , 2010 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "msdos/Makefile.dj2",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-1998 Jean-loup Gailly.",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "msdos/Makefile.emx",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-1998 Jean-loup Gailly.",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "old/Makefile.emx",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-1998 Jean-loup Gailly.",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "old/os2/Makefile.os2",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "qnx/package.qpg",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright >No License</QPM:ReleaseCopyright>"
+   ]
+  },
+  {
+   "file": "test/example.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2006 , 2011, 2016 Jean-loup Gailly",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "test/infcover.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 2011, 2016 Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "test/minigzip.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2006 , 2010, 2011, 2016 Jean-loup Gailly",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "trees.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Jean-loup Gailly",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "uncompr.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2003 , 2010, 2014, 2016 Jean-loup Gailly, Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "win32/Makefile.gcc",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2003 Jean-loup Gailly.",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "win32/Makefile.msc",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2017 Jean-loup Gailly and Mark Adler"
+   ]
+  },
+  {
+   "file": "win32/README-WIN32.txt",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright notice:",
+    "Copyright 1995-2017 Jean-loup Gailly and Mark Adler"
+   ]
+  },
+  {
+   "file": "win32/zlib1.rc",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright \",\t\"(C) 1995-2022 Jean-loup Gailly & Mark Adler\\0\""
+   ]
+  },
+  {
+   "file": "zconf.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Jean-loup Gailly, Mark Adler",
+    "Copyright notice in zlib.h",
+    "Copyright z_deflate_copyright"
+   ]
+  },
+  {
+   "file": "zconf.h.cmakein",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Jean-loup Gailly, Mark Adler",
+    "Copyright notice in zlib.h",
+    "Copyright z_deflate_copyright"
+   ]
+  },
+  {
+   "file": "zconf.h.in",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Jean-loup Gailly, Mark Adler",
+    "Copyright notice in zlib.h",
+    "Copyright z_deflate_copyright"
+   ]
+  },
+  {
+   "file": "zlib.3",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Jean-loup Gailly and Mark Adler"
+   ]
+  },
+  {
+   "file": "zlib.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Jean-loup Gailly and Mark Adler"
+   ]
+  },
+  {
+   "file": "zlib.map",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright"
+   ]
+  },
+  {
+   "file": "zutil.c",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2017 Jean-loup Gailly",
+    "Copyright notice in zlib.h"
+   ]
+  },
+  {
+   "file": "zutil.h",
+   "license": "",
+   "spdx": [],
+   "copyrights": [
+    "Copyright 1995-2024 Jean-loup Gailly, Mark Adler",
+    "Copyright notice in zlib.h"
+   ]
+  }
+ ],
+ "files_truncated": 0,
+ "honesty": [
+  "SPDX tags and copyright lines are what a file SAYS, not a legal conclusion; detection names come from the shared detection table",
+  "read-only and bounded: files over the cap are listed, never hidden; binaries are not parsed here (binscan is its own pass)"
+ ]
+}

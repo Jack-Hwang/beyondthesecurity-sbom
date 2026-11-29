@@ -1,0 +1,3648 @@
+{
+ "schema": "bts-sbom.srcscan.v1",
+ "status": "OK",
+ "root": "C:\\firebaseprojects\\beyondthesecurity-sbom\\evidence\\deepdive\\runs\\work\\freertos-kernel",
+ "scanner_info": {
+  "tool": "bts-sbom-app srcscan",
+  "version": "0.6.1",
+  "started": "2026-11-29T09:48:13+09:00",
+  "path": "C:\\firebaseprojects\\beyondthesecurity-sbom\\evidence\\deepdive\\runs\\work\\freertos-kernel",
+  "excluded": {
+   "skipped_dirs": [
+    ".git",
+    ".github"
+   ],
+   "links": [],
+   "binaries": [],
+   "oversized": [
+    "tasks.c",
+    "portable/Common/mpu_wrappers_v2.c",
+    "portable/GCC/ARM7_AT91SAM7S/AT91SAM7X256.h",
+    "portable/GCC/ARM7_AT91SAM7S/ioat91sam7x256.h",
+    "portable/IAR/AtmelSAM7S64/AT91SAM7X128.h",
+    "portable/IAR/AtmelSAM7S64/AT91SAM7X128_inc.h",
+    "portable/IAR/AtmelSAM7S64/AT91SAM7X256.h",
+    "portable/IAR/AtmelSAM7S64/AT91SAM7X256_inc.h"
+   ],
+   "unreadable": []
+  },
+  "stats": {
+   "walked": 788,
+   "text_scanned": 778,
+   "license_files": 2,
+   "detected": 2,
+   "with_spdx": 690,
+   "with_copyright": 699
+  }
+ },
+ "files": [
+  {
+   "file": "LICENSE.md",
+   "license": "MIT",
+   "spdx": [],
+   "copyrights": [
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+   ]
+  },
+  {
+   "file": "croutine.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "event_groups.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "examples/cmake_example/main.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "examples/coverity/FreeRTOSConfig.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "examples/template_configuration/FreeRTOSConfig.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/FreeRTOS.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/StackMacros.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/atomic.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/croutine.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/deprecated_definitions.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/event_groups.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/list.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/message_buffer.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/mpu_prototypes.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/mpu_syscall_numbers.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/mpu_wrappers.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/newlib-freertos.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/picolibc-freertos.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/portable.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/projdefs.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/queue.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/semphr.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/stack_macros.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/stdint.readme",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/stream_buffer.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/task.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "include/timers.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "list.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/copy_files.py",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM23/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM23/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM23/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM23_NTZ/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM23_NTZ/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM23_NTZ/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM33/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM33/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM33/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM33_NTZ/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM33_NTZ/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM33_NTZ/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM35P/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM55/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/GCC/ARM_CM85/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM23/mpu_wrappers_v2_asm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM23/portasm.s",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM23/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM23_NTZ/mpu_wrappers_v2_asm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM23_NTZ/portasm.s",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM23_NTZ/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM33/mpu_wrappers_v2_asm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM33/portasm.s",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM33/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM33_NTZ/mpu_wrappers_v2_asm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM33_NTZ/portasm.s",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM33_NTZ/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM35P/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM55/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portable/IAR/ARM_CM85/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/context/portable/GCC/ARM_CM23/secure_context_port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/context/portable/GCC/ARM_CM33/secure_context_port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/context/portable/IAR/ARM_CM23/secure_context_port_asm.s",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/context/portable/IAR/ARM_CM33/secure_context_port_asm.s",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/context/secure_context.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/context/secure_context.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/heap/secure_heap.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/heap/secure_heap.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/init/secure_init.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/init/secure_init.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/ARMv8M/secure/macros/secure_port_macros.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/BCC/16BitDOS/Flsh186/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/BCC/16BitDOS/Flsh186/prtmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/BCC/16BitDOS/PC/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/BCC/16BitDOS/PC/prtmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/BCC/16BitDOS/common/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/BCC/16BitDOS/common/portcomn.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/ARM_CM3/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/ARM_CM3/portasm.asm",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/ARM_CM3/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/ARM_CM4F/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/ARM_CM4F/portasm.asm",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/ARM_CM4F/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/ARM_Cortex-R4/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/ARM_Cortex-R4/portASM.asm",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/ARM_Cortex-R4/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/MSP430X/data_model.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/MSP430X/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/MSP430X/portext.asm",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CCS/MSP430X/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CodeWarrior/ColdFire_V1/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CodeWarrior/ColdFire_V1/portasm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CodeWarrior/ColdFire_V1/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CodeWarrior/ColdFire_V2/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CodeWarrior/ColdFire_V2/portasm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CodeWarrior/ColdFire_V2/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CodeWarrior/HCS12/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/CodeWarrior/HCS12/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/Common/mpu_wrappers.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_AT91FR40008/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_AT91FR40008/portISR.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_AT91FR40008/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_AT91SAM7S/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_AT91SAM7S/portISR.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_AT91SAM7S/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_LPC2000/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_LPC2000/portISR.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_LPC2000/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_LPC23xx/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_LPC23xx/portISR.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM7_LPC23xx/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_AARCH64/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_AARCH64/portASM.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_AARCH64/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_AARCH64_SRE/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_AARCH64_SRE/portASM.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_AARCH64_SRE/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CA9/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CA9/portASM.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CA9/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM0/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM0/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM0/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM0/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM0/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/non_secure/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/non_secure/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/non_secure/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/secure/secure_context.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/secure/secure_context.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/secure/secure_context_port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/secure/secure_heap.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/secure/secure_heap.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/secure/secure_init.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/secure/secure_init.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23/secure/secure_port_macros.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23_NTZ/non_secure/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23_NTZ/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23_NTZ/non_secure/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23_NTZ/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23_NTZ/non_secure/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM23_NTZ/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM3/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM3/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/non_secure/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/non_secure/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/non_secure/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/secure/secure_context.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/secure/secure_context.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/secure/secure_context_port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/secure/secure_heap.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/secure/secure_heap.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/secure/secure_init.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/secure/secure_init.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33/secure/secure_port_macros.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33_NTZ/non_secure/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33_NTZ/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33_NTZ/non_secure/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33_NTZ/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33_NTZ/non_secure/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM33_NTZ/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/non_secure/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/non_secure/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/non_secure/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/secure/secure_context.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/secure/secure_context.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/secure/secure_context_port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/secure/secure_heap.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/secure/secure_heap.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/secure/secure_init.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/secure/secure_init.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P/secure/secure_port_macros.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P_NTZ/non_secure/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P_NTZ/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P_NTZ/non_secure/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P_NTZ/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P_NTZ/non_secure/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM35P_NTZ/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM3_MPU/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM3_MPU/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM3_MPU/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM4F/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM4F/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM4_MPU/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM4_MPU/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM4_MPU/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/non_secure/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/non_secure/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/non_secure/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/secure/secure_context.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/secure/secure_context.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/secure/secure_context_port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/secure/secure_heap.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/secure/secure_heap.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/secure/secure_init.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/secure/secure_init.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55/secure/secure_port_macros.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55_NTZ/non_secure/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55_NTZ/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55_NTZ/non_secure/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55_NTZ/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55_NTZ/non_secure/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM55_NTZ/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM7/r0p1/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM7/r0p1/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/non_secure/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/non_secure/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/non_secure/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/secure/secure_context.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/secure/secure_context.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/secure/secure_context_port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/secure/secure_heap.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/secure/secure_heap.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/secure/secure_init.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/secure/secure_init.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85/secure/secure_port_macros.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85_NTZ/non_secure/mpu_wrappers_v2_asm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85_NTZ/non_secure/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85_NTZ/non_secure/portasm.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85_NTZ/non_secure/portasm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85_NTZ/non_secure/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CM85_NTZ/non_secure/portmacrocommon.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CR5/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CR5/portASM.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CR5/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CRx_MPU/mpu_wrappers_v2_asm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2024 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CRx_MPU/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2024 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CRx_MPU/portASM.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2024 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CRx_MPU/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2024 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CRx_MPU/portmacro_asm.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2024 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CRx_No_GIC/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CRx_No_GIC/portASM.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ARM_CRx_No_GIC/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ATMega323/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ATMega323/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/AVR32_UC3/exception.S",
+   "license": "",
+   "spdx": [
+    "MIT AND BSD-3-Clause"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER",
+    "Copyright 2007 , Atmel Corporation All rights reserved.",
+    "Copyright notice,"
+   ]
+  },
+  {
+   "file": "portable/GCC/AVR32_UC3/port.c",
+   "license": "",
+   "spdx": [
+    "MIT AND BSD-3-Clause"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER",
+    "Copyright 2007 , Atmel Corporation All rights reserved.",
+    "Copyright notice,"
+   ]
+  },
+  {
+   "file": "portable/GCC/AVR32_UC3/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT AND BSD-3-Clause"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER",
+    "Copyright 2007 , Atmel Corporation All rights reserved.",
+    "Copyright notice,"
+   ]
+  },
+  {
+   "file": "portable/GCC/CORTUS_APS3/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/CORTUS_APS3/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ColdFire_V2/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ColdFire_V2/portasm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/ColdFire_V2/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/H8S2329/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/H8S2329/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/HCS12/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/HCS12/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/IA32_flat/ISR_Support.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/IA32_flat/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/IA32_flat/portASM.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/IA32_flat/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MSP430F449/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MSP430F449/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlaze/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlaze/portasm.s",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlaze/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlazeV8/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlazeV8/port_exceptions.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlazeV8/portasm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlazeV8/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlazeV9/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlazeV9/port_exceptions.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlazeV9/portasm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/MicroBlazeV9/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/NiosII/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/NiosII/port_asm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/NiosII/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/PPC405_Xilinx/FPU_Macros.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/PPC405_Xilinx/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/PPC405_Xilinx/portasm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/PPC405_Xilinx/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/PPC440_Xilinx/FPU_Macros.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/PPC440_Xilinx/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/PPC440_Xilinx/portasm.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/PPC440_Xilinx/portmacro.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/RISC-V/chip_specific_extensions/Pulpino_Vega_RV32M1RM/freertos_risc_v_chip_specific_extensions.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/RISC-V/chip_specific_extensions/RISCV_MTIME_CLINT_no_extensions/freertos_risc_v_chip_specific_extensions.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/RISC-V/chip_specific_extensions/RISCV_no_extensions/freertos_risc_v_chip_specific_extensions.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/RISC-V/chip_specific_extensions/RV32I_CLINT_no_extensions/freertos_risc_v_chip_specific_extensions.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/RISC-V/port.c",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/RISC-V/portASM.S",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  },
+  {
+   "file": "portable/GCC/RISC-V/portContext.h",
+   "license": "",
+   "spdx": [
+    "MIT"
+   ],
+   "copyrights": [
+    "Copyright 2021 Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+    "Copyright notice and this permission notice shall be included in all",
+    "Copyright HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
+   ]
+  }
+ ],
+ "files_truncated": 399,
+ "honesty": [
+  "SPDX tags and copyright lines are what a file SAYS, not a legal conclusion; detection names come from the shared detection table",
+  "read-only and bounded: files over the cap are listed, never hidden; binaries are not parsed here (binscan is its own pass)"
+ ]
+}

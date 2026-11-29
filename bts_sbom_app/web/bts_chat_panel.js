@@ -128,6 +128,7 @@
   var llmLab = el('label', { 'class': 'bts-cd-llm', title: llmChk.title }, [llmChk, document.createTextNode(' LLM')]);
   var sendBtn = el('button', { type: 'button', 'class': 'run', id: 'chatDockSend', text: '\u27A4 보내기' });
   var clearBtn = el('button', { type: 'button', 'class': 'bts-cd-clear', id: 'chatDockClear', title: '이 프로젝트의 대화를 지운다', text: '\u232B' });
+  clearBtn.setAttribute('aria-label', '이 프로젝트의 대화 지우기');   // icon-only button: the accessible name cannot ride on the glyph (ui-ux audit)
   var inputRow = el('div', { 'class': 'bts-cd-input' }, [input, clearBtn, llmLab, sendBtn]);
   /* a chatbot answers conversationally: the LLM lane turns on by itself whenever a client is configured,
      and the toggle's state is stated next to the input so "raw tool dump" turns are never a surprise */
@@ -151,7 +152,13 @@
   function setBar() {
     bar.textContent = '';
     var mark = el('span', { 'class': 'bts-cd-mark', text: '\uD83D\uDCAC SBOM 어시스턴트' });
-    var status = el('span', { 'class': 'bts-cd-status', text: busy ? '응답 생성 중…' : (open ? '' : '클릭해서 열기') });
+    var status = el('span', { 'class': 'bts-cd-status' });
+    if (busy) {
+      status.textContent = '응답 생성 중…';
+      status.appendChild(el('span', { 'class': 'bts-streaming', text: '\u258D' }));   // the CCD streaming caret
+    } else {
+      status.textContent = open ? '' : '클릭해서 열기';
+    }
     bar.appendChild(mark);
     bar.appendChild(status);
     bar.appendChild(el('span', { 'class': 'bts-cd-caret', text: open ? '\u25BC' : '\u25B2' }));
@@ -228,6 +235,15 @@
     msgs.appendChild(emptyHint());
   });
   document.addEventListener('bts:project', function (e) { followProject(e && e.detail); });
+  document.addEventListener('bts:chat-new', function (e) {           // the CCD center header's ＋ 새 대화
+    var key = e && e.detail && e.detail.key;
+    if (!key || key === shownKey) {
+      msgs.textContent = '';
+      msgs.appendChild(emptyHint());
+      saveShown();
+      scrollEnd();
+    }
+  });
 
   /* ---------- rendering ---------- */
   function userLine(text) {
@@ -245,6 +261,11 @@
   function answerHtml(fin) {
     // the final event carries the whole answer contract - render it like U.renderChatAnswer does for /api/chat
     var h = '<div class="bts-chat-out" aria-live="polite">' + esc((fin.found ? '' : '[not found] ') + (fin.answer || '')) + '</div>';
+    if (fin.degraded) {
+      // D1 §22: the downgrade signal travels WITH the result - badge it, and let the note say exactly what degraded
+      h += '<div class="bts-chat-degraded" title="' + esc(fin.llm_note || 'degraded turn') + '">⚠ 저하 모드 — ' +
+        esc(fin.llm_note || 'this turn did not run on the standard model path') + '</div>';
+    }
     h += '<div class="bts-chat-src">source: ' + esc(fin.answer_source) + ' · citation accuracy: ' + esc(fin.citation_accuracy) +
       ' · routing: ' + esc(fin.routing || 'n/a') + (fin.routing_note ? ' · ' + esc(fin.routing_note) : '') + '</div>';
     var tops = fin.retrieval_top || [];
@@ -363,12 +384,48 @@
   }
   function approveRow(token) {
     var row = el('div', { 'class': 'bts-cd-approve' });
-    row.appendChild(el('span', { text: '승인 대기 토큰: ' }));
-    row.appendChild(el('code', { text: token }));
+    row.appendChild(el('span', { 'class': 'bts-cd-approve-title', text: '승인 대기 — 사람이 결정합니다 (권한 프롬프트)' }));
+    row.appendChild(el('span', { text: '화면에 본 플랜의 다이제스트: ' }));
+    row.appendChild(el('code', { 'class': 'bts-cd-token', text: token }));
     var btn = el('button', { type: 'button', 'class': 'run', text: '\u2713 이 토큰으로 승인' });
+    btn.setAttribute('aria-label', '화면에 본 패치 계획을 이 토큰으로 승인');
     btn.addEventListener('click', function () { send('계획 적용 승인 ' + token); });
     row.appendChild(btn);
-    row.appendChild(el('span', { 'class': 'sub', text: '승인은 사람이 - 서버가 --chat-actions로 열렸을 때만 실제 적용된다' }));
+    var deny = el('button', { type: 'button', 'class': 'bts-cd-deny', text: '\u2715 기각' });
+    deny.setAttribute('aria-label', '이 플랜을 기각하고 적용하지 않음');
+    deny.addEventListener('click', function () {
+      Array.prototype.forEach.call(row.querySelectorAll('button'), function (b) { b.disabled = true; });
+      send('이 플랜은 기각합니다. 적용하지 마세요. 대신 가장 위험한 취약점 1건의 수정 방향만 요약해 주세요.');
+    });
+    row.appendChild(deny);
+    row.appendChild(el('div', { 'class': 'sub', text: '승인 토큰 = 화면에 본 플랜의 다이제스트 - 플랜이 바뀌면 토큰은 무효가 됩니다. 서버가 --chat-actions로 열렸을 때만 실제 적용되고, 시도 전부가 감사 대장에 남습니다.' }));
+    return row;
+  }
+
+  function feedbackRow(traceId) {
+    /* C76: one vote per turn, recorded by trace id. The verdict goes to the ledger; the buttons go away -
+       the answer itself is untouched either way (feedback never rewrites what was said). */
+    var row = el('div', { 'class': 'bts-cd-fb' });
+    var done = false;
+    function vote(v) {
+      if (done) { return; }
+      done = true;
+      fetch('/api/chat/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trace_id: traceId, verdict: v }) }).catch(function () {});
+      Array.prototype.forEach.call(row.querySelectorAll('button'), function (b) { b.disabled = true; });
+      row.appendChild(el('span', { 'class': 'sub', text: ' 피드백 기록 (' + v + ') - 감사합니다.' }));
+    }
+    var up = el('button', { type: 'button', 'class': 'bts-cd-fb-b', text: '\ud83d\udc4d' });
+    up.setAttribute('aria-label', '이 답변이 도움이 되었다고 기록');
+    up.title = '도움이 되었다';
+    up.addEventListener('click', function () { vote('up'); });
+    var down = el('button', { type: 'button', 'class': 'bts-cd-fb-b', text: '\ud83d\udc4e' });
+    down.setAttribute('aria-label', '이 답변이 도움이 되지 않았다고 기록');
+    down.title = '도움이 되지 않았다';
+    down.addEventListener('click', function () { vote('down'); });
+    row.appendChild(up);
+    row.appendChild(down);
+    row.appendChild(el('span', { 'class': 'sub', text: '이 답변 어땠나요?' }));
     return row;
   }
 
@@ -408,6 +465,9 @@
       setBar();
       if (fin) {
         answerBox.innerHTML = answerHtml(fin);
+        if (fin.trace_id) {                             // C76: the turn's own thumbs - the human signal the system never had
+          answerBox.appendChild(feedbackRow(fin.trace_id));
+        }
         if (pendingToken) { answerBox.appendChild(approveRow(pendingToken)); }   // the approval outlives the final render
         renderDiagramsIn(answerBox);                    // draw the turn's diagrams (ADR-0024)
         var summ = el('summary', { text: '활동 보기 (' + actBox.querySelectorAll('.bts-cd-act').length + ')' });

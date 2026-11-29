@@ -1,0 +1,1801 @@
+{
+ "schema": "bts-sbom.project.v1",
+ "name": "libexpat",
+ "source": "https://github.com/libexpat/libexpat",
+ "ref": "R_2_7_5",
+ "components": [],
+ "vulns": [],
+ "plans": [],
+ "license": {
+  "stats": {
+   "by_source": {},
+   "resolved": 0,
+   "total": 0,
+   "unmapped_raw": {},
+   "remote_lookups": 0,
+   "cache_hits": 0,
+   "offline": false,
+   "extra_registries": true,
+   "resolved_rate": null,
+   "net": {
+    "requests": 1,
+    "failures": 0
+   }
+  },
+  "project_license": "",
+  "project_license_source": "",
+  "tree": {
+   "project_license": "",
+   "project_license_source": "",
+   "license_files": [
+    {
+     "file": "COPYING",
+     "depth": 0,
+     "license": "",
+     "detected": false,
+     "excerpt": "Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper\nCopyright (c) 2001-2025 Expat maintainers\n\nPermission is hereby granted, free of charge, to any person obtaining\na copy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be included\nin all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\nTORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE\nSOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+    },
+    {
+     "file": "expat/COPYING",
+     "depth": 1,
+     "license": "",
+     "detected": false,
+     "excerpt": "Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper\nCopyright (c) 2001-2025 Expat maintainers\n\nPermission is hereby granted, free of charge, to any person obtaining\na copy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be included\nin all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\nTORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE\nSOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+    }
+   ],
+   "vendored": [
+    {
+     "file": "expat/COPYING",
+     "depth": 1,
+     "license": "",
+     "detected": false,
+     "excerpt": "Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper\nCopyright (c) 2001-2025 Expat maintainers\n\nPermission is hereby granted, free of charge, to any person obtaining\na copy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be included\nin all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\nTORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE\nSOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+    }
+   ],
+   "spdx_header_counts": {},
+   "source_files_scanned": 99
+  },
+  "policy": []
+ },
+ "arch": {
+  "stack": {
+   "languages": {
+    "c": {
+     "files": 66,
+     "loc": 38786
+    },
+    "cpp": {
+     "files": 15,
+     "loc": 933
+    },
+    "python": {
+     "files": 2,
+     "loc": 247
+    }
+   },
+   "files": 83,
+   "loc": 39966
+  },
+  "graph": {
+   "modules": 83,
+   "nodes_in_graph": 76,
+   "import_edges": 148,
+   "cycles": [],
+   "cycle_count": 0,
+   "modules_in_cycles": 0,
+   "tangle_ratio": 0.0,
+   "layers": {
+    "0": 26,
+    "1": 6,
+    "2": 11,
+    "3": 10,
+    "4": 13,
+    "5": 10
+   },
+   "max_depth": 5,
+   "fan_in_top": [
+    [
+     "expat/lib/expat.h",
+     21
+    ],
+    [
+     "expat/lib/internal.h",
+     16
+    ],
+    [
+     "expat/tests/minicheck.h",
+     12
+    ],
+    [
+     "expat/tests/common.h",
+     10
+    ],
+    [
+     "expat/tests/handlers.h",
+     8
+    ]
+   ],
+   "fan_out_top": [
+    [
+     "expat/lib/xmltok.c",
+     12
+    ],
+    [
+     "expat/tests/runtests.c",
+     10
+    ],
+    [
+     "expat/tests/basic_tests.c",
+     9
+    ],
+    [
+     "expat/tests/misc_tests.c",
+     8
+    ],
+    [
+     "expat/tests/alloc_tests.c",
+     7
+    ]
+   ],
+   "unstable_hubs": [],
+   "languages_analysed": [
+    "c",
+    "cpp",
+    "python"
+   ],
+   "languages_without_import_analysis": [],
+   "nodes": 76
+  },
+  "clusters": [
+   {
+    "domain": "expat/tests",
+    "modules": 43,
+    "internal_edges": 71,
+    "outbound": 26,
+    "inbound": 0,
+    "cohesion": 0.73,
+    "extraction_candidate": true
+   },
+   {
+    "domain": "expat/lib",
+    "modules": 19,
+    "internal_edges": 26,
+    "outbound": 0,
+    "inbound": 38,
+    "cohesion": 0.41,
+    "extraction_candidate": false
+   },
+   {
+    "domain": "expat/xmlwf",
+    "modules": 14,
+    "internal_edges": 13,
+    "outbound": 7,
+    "inbound": 0,
+    "cohesion": 0.65,
+    "extraction_candidate": true
+   },
+   {
+    "domain": "expat/examples",
+    "modules": 3,
+    "internal_edges": 0,
+    "outbound": 0,
+    "inbound": 0,
+    "cohesion": null,
+    "extraction_candidate": false
+   },
+   {
+    "domain": "expat/fuzz",
+    "modules": 3,
+    "internal_edges": 0,
+    "outbound": 5,
+    "inbound": 0,
+    "cohesion": 0.0,
+    "extraction_candidate": false
+   },
+   {
+    "domain": "expat/gennmtab",
+    "modules": 1,
+    "internal_edges": 0,
+    "outbound": 0,
+    "inbound": 0,
+    "cohesion": null,
+    "extraction_candidate": false
+   }
+  ],
+  "history": {
+   "commits": 400,
+   "shallow": true
+  },
+  "notes": [
+   "shallow clone: hotspots/coupling use only the last 400 commits",
+   "code intel: 81 files of other languages were not function-analysed (Python-only lane)",
+   "code intel: dead-code exclusions: main/cli/run/setup/teardown, dunders, test_*, decorated functions (frameworks register them implicitly)",
+   "code intel: 2 Python functions analysed, max complexity 2 (_read_lines), 0 dead, 0 clone group(s); other languages stay at module-level analysis"
+  ],
+  "hotspots": [
+   {
+    "file": "expat/lib/xmlparse.c",
+    "commits": 67,
+    "churn": 1870,
+    "loc": 9268,
+    "complexity": 2090,
+    "score": 100.0
+   },
+   {
+    "file": "expat/tests/basic_tests.c",
+    "commits": 18,
+    "churn": 435,
+    "loc": 6543,
+    "complexity": 773,
+    "score": 89.2
+   },
+   {
+    "file": "expat/tests/alloc_tests.c",
+    "commits": 8,
+    "churn": 291,
+    "loc": 2391,
+    "complexity": 354,
+    "score": 65.2
+   },
+   {
+    "file": "expat/xmlwf/xmlwf.c",
+    "commits": 9,
+    "churn": 34,
+    "loc": 1328,
+    "complexity": 183,
+    "score": 60.5
+   },
+   {
+    "file": "expat/lib/expat.h",
+    "commits": 12,
+    "churn": 82,
+    "loc": 1092,
+    "complexity": 110,
+    "score": 59.9
+   },
+   {
+    "file": "expat/tests/misc_tests.c",
+    "commits": 18,
+    "churn": 401,
+    "loc": 836,
+    "complexity": 95,
+    "score": 59.3
+   },
+   {
+    "file": "expat/tests/handlers.c",
+    "commits": 8,
+    "churn": 66,
+    "loc": 1991,
+    "complexity": 272,
+    "score": 59.3
+   },
+   {
+    "file": "expat/fuzz/xml_lpm_fuzzer.cpp",
+    "commits": 19,
+    "churn": 420,
+    "loc": 467,
+    "complexity": 43,
+    "score": 57.1
+   },
+   {
+    "file": "expat/lib/xmltok.c",
+    "commits": 4,
+    "churn": 8,
+    "loc": 1673,
+    "complexity": 274,
+    "score": 37.9
+   },
+   {
+    "file": "expat/tests/nsalloc_tests.c",
+    "commits": 4,
+    "churn": 38,
+    "loc": 1570,
+    "complexity": 114,
+    "score": 35.7
+   }
+  ],
+  "coupling": {
+   "pairs": [
+    {
+     "a": "expat/fuzz/xml_parse_fuzzer.c",
+     "b": "expat/fuzz/xml_parsebuffer_fuzzer.c",
+     "shared": 3,
+     "jaccard": 1.0,
+     "hidden": true
+    },
+    {
+     "a": "expat/xmlwf/xmlwf.c",
+     "b": "expat/xmlwf/xmlwf_helpgen.py",
+     "shared": 6,
+     "jaccard": 0.75,
+     "hidden": true
+    },
+    {
+     "a": "expat/lib/xmlrole.c",
+     "b": "expat/lib/xmltok.c",
+     "shared": 3,
+     "jaccard": 0.75,
+     "hidden": true
+    },
+    {
+     "a": "expat/lib/expat.h",
+     "b": "expat/lib/xmlparse.c",
+     "shared": 10,
+     "jaccard": 0.67,
+     "hidden": false
+    },
+    {
+     "a": "expat/lib/expat.h",
+     "b": "expat/tests/misc_tests.c",
+     "shared": 8,
+     "jaccard": 0.57,
+     "hidden": false
+    },
+    {
+     "a": "expat/tests/handlers.c",
+     "b": "expat/tests/handlers.h",
+     "shared": 4,
+     "jaccard": 0.5,
+     "hidden": false
+    },
+    {
+     "a": "expat/xmlwf/xmlfile.c",
+     "b": "expat/xmlwf/xmlwf.c",
+     "shared": 4,
+     "jaccard": 0.5,
+     "hidden": true
+    },
+    {
+     "a": "expat/lib/xmlparse.c",
+     "b": "expat/tests/misc_tests.c",
+     "shared": 8,
+     "jaccard": 0.47,
+     "hidden": true
+    },
+    {
+     "a": "expat/tests/basic_tests.c",
+     "b": "expat/tests/handlers.h",
+     "shared": 4,
+     "jaccard": 0.44,
+     "hidden": false
+    },
+    {
+     "a": "expat/tests/basic_tests.c",
+     "b": "expat/tests/handlers.c",
+     "shared": 4,
+     "jaccard": 0.36,
+     "hidden": true
+    }
+   ],
+   "hidden_dependencies": 6,
+   "pairs_total": 10
+  },
+  "runtime_eol": [],
+  "modernization": [
+   {
+    "kind": "refactor_hotspot",
+    "priority": "medium",
+    "target": "expat/lib/xmlparse.c",
+    "why": "changed in 67 commits, 9268 LOC, complexity 2090 (hotspot score 100.0)"
+   },
+   {
+    "kind": "refactor_hotspot",
+    "priority": "medium",
+    "target": "expat/tests/basic_tests.c",
+    "why": "changed in 18 commits, 6543 LOC, complexity 773 (hotspot score 89.2)"
+   },
+   {
+    "kind": "refactor_hotspot",
+    "priority": "medium",
+    "target": "expat/tests/alloc_tests.c",
+    "why": "changed in 8 commits, 2391 LOC, complexity 354 (hotspot score 65.2)"
+   },
+   {
+    "kind": "make_dependency_explicit",
+    "priority": "low",
+    "target": "expat/fuzz/xml_parse_fuzzer.c <-> expat/fuzz/xml_parsebuffer_fuzzer.c",
+    "why": "co-changed 3 times (jaccard 1.0) with no import between them"
+   },
+   {
+    "kind": "make_dependency_explicit",
+    "priority": "low",
+    "target": "expat/xmlwf/xmlwf.c <-> expat/xmlwf/xmlwf_helpgen.py",
+    "why": "co-changed 6 times (jaccard 0.75) with no import between them"
+   },
+   {
+    "kind": "make_dependency_explicit",
+    "priority": "low",
+    "target": "expat/lib/xmlrole.c <-> expat/lib/xmltok.c",
+    "why": "co-changed 3 times (jaccard 0.75) with no import between them"
+   },
+   {
+    "kind": "extraction_candidate",
+    "priority": "low",
+    "target": "expat/tests",
+    "why": "cohesion 0.73, 43 modules, only 0 inbound edges"
+   },
+   {
+    "kind": "extraction_candidate",
+    "priority": "low",
+    "target": "expat/xmlwf",
+    "why": "cohesion 0.65, 14 modules, only 0 inbound edges"
+   }
+  ],
+  "code": {
+   "language": "python",
+   "functions": [
+    {
+     "id": "expat/tests/udiffer.py::_read_lines",
+     "name": "_read_lines",
+     "cls": null,
+     "file": "expat/tests/udiffer.py",
+     "line": 37,
+     "params": 1,
+     "loc": 7,
+     "sloc": 7,
+     "complexity": 2,
+     "complexity_modified": 2,
+     "complexity_strict": 2,
+     "decisions": 1,
+     "path_count": 2,
+     "essential": 1,
+     "knots": 1,
+     "nesting": 3,
+     "eloc": 7,
+     "count_line": 7,
+     "count_line_code": 7,
+     "count_line_comment": 0,
+     "count_line_blank": 0,
+     "ratio_comment_to_code": 0.0,
+     "stmt_total": 5,
+     "stmt_decl": 0,
+     "stmt_exe": 5,
+     "stmt_empty": 0,
+     "stmt_assigns": 0,
+     "returns": 2,
+     "breaks": 0,
+     "continues": 0,
+     "halstead": {
+      "n": 6,
+      "N": 13,
+      "volume": 33.6,
+      "difficulty": 0.0,
+      "effort": 0.0
+     },
+     "decorators": 0,
+     "gvar_reads": 0,
+     "gvar_writes": 0,
+     "fan_in": 2,
+     "fan_out": 0,
+     "count_input": 2,
+     "count_output": 0
+    },
+    {
+     "id": "expat/tests/udiffer.py::main",
+     "name": "main",
+     "cls": null,
+     "file": "expat/tests/udiffer.py",
+     "line": 46,
+     "params": 0,
+     "loc": 14,
+     "sloc": 12,
+     "complexity": 2,
+     "complexity_modified": 2,
+     "complexity_strict": 2,
+     "decisions": 1,
+     "path_count": 2,
+     "essential": 1,
+     "knots": 0,
+     "nesting": 2,
+     "eloc": 12,
+     "count_line": 14,
+     "count_line_code": 12,
+     "count_line_comment": 0,
+     "count_line_blank": 2,
+     "ratio_comment_to_code": 0.0,
+     "stmt_total": 10,
+     "stmt_decl": 0,
+     "stmt_exe": 10,
+     "stmt_empty": 0,
+     "stmt_assigns": 5,
+     "returns": 0,
+     "breaks": 0,
+     "continues": 0,
+     "halstead": {
+      "n": 20,
+      "N": 45,
+      "volume": 194.5,
+      "difficulty": 1.1,
+      "effort": 214.0
+     },
+     "decorators": 0,
+     "gvar_reads": 4,
+     "gvar_writes": 0,
+     "fan_in": 0,
+     "fan_out": 2,
+     "count_input": 4,
+     "count_output": 2
+    }
+   ],
+   "dead_code": [],
+   "clones": [],
+   "classes": [],
+   "call_edges": [
+    [
+     "expat/tests/udiffer.py::main",
+     "expat/tests/udiffer.py::_read_lines"
+    ],
+    [
+     "expat/tests/udiffer.py::main",
+     "expat/tests/udiffer.py::_read_lines"
+    ]
+   ],
+   "metrics": {
+    "functions": 2,
+    "truncated": false,
+    "avg_complexity": 2.0,
+    "max_complexity": {
+     "name": "_read_lines",
+     "file": "expat/tests/udiffer.py",
+     "cc": 2
+    },
+    "dead_count": 0,
+    "clone_groups": 0,
+    "resolved_calls": 2,
+    "unknown_calls": 12
+   },
+   "deep": {
+    "call_chains": {
+     "longest_depth": 2,
+     "longest": [
+      "main",
+      "_read_lines"
+     ],
+     "cycles": 0,
+     "cycle_examples": []
+    },
+    "hierarchy": {
+     "classes": [],
+     "max_dit": 0,
+     "roots": 0
+    },
+    "file_deps": {
+     "edges": 0,
+     "cycles": 0,
+     "cycle_examples": [],
+     "top_coupled": []
+    },
+    "variables": {
+     "module_vars": 14,
+     "top_shared": [
+      {
+       "file": "expat/xmlwf/xmlwf_helpgen.py",
+       "vars": 11
+      },
+      {
+       "file": "expat/tests/udiffer.py",
+       "vars": 3
+      }
+     ]
+    },
+    "entities": {
+     "modules": 2,
+     "classes": 0,
+     "methods": 0,
+     "functions": 2,
+     "module_vars": 14,
+     "imports": 5
+    },
+    "snapshot_entities": 2
+   },
+   "notes": [
+    "81 files of other languages were not function-analysed (Python-only lane)",
+    "dead-code exclusions: main/cli/run/setup/teardown, dunders, test_*, decorated functions (frameworks register them implicitly)"
+   ]
+  },
+  "edges": [
+   [
+    "expat/fuzz/xml_lpm_fuzzer.cpp",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/fuzz/xml_parse_fuzzer.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/fuzz/xml_parse_fuzzer.c",
+    "expat/lib/siphash.h"
+   ],
+   [
+    "expat/fuzz/xml_parsebuffer_fuzzer.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/fuzz/xml_parsebuffer_fuzzer.c",
+    "expat/lib/siphash.h"
+   ],
+   [
+    "expat/lib/expat.h",
+    "expat/lib/expat_external.h"
+   ],
+   [
+    "expat/lib/internal.h",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/lib/xmlparse.c",
+    "expat/lib/ascii.h"
+   ],
+   [
+    "expat/lib/xmlparse.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/lib/xmlparse.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/lib/xmlparse.c",
+    "expat/lib/siphash.h"
+   ],
+   [
+    "expat/lib/xmlparse.c",
+    "expat/lib/winconfig.h"
+   ],
+   [
+    "expat/lib/xmlparse.c",
+    "expat/lib/xmlrole.h"
+   ],
+   [
+    "expat/lib/xmlparse.c",
+    "expat/lib/xmltok.h"
+   ],
+   [
+    "expat/lib/xmlrole.c",
+    "expat/lib/ascii.h"
+   ],
+   [
+    "expat/lib/xmlrole.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/lib/xmlrole.c",
+    "expat/lib/winconfig.h"
+   ],
+   [
+    "expat/lib/xmlrole.c",
+    "expat/lib/xmlrole.h"
+   ],
+   [
+    "expat/lib/xmlrole.h",
+    "expat/lib/xmltok.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/ascii.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/asciitab.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/iasciitab.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/latin1tab.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/nametab.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/utf8tab.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/winconfig.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/xmltok.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/xmltok_impl.c"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/xmltok_impl.h"
+   ],
+   [
+    "expat/lib/xmltok.c",
+    "expat/lib/xmltok_ns.c"
+   ],
+   [
+    "expat/tests/acc_tests.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/acc_tests.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/tests/acc_tests.c",
+    "expat/tests/acc_tests.h"
+   ],
+   [
+    "expat/tests/acc_tests.c",
+    "expat/tests/chardata.h"
+   ],
+   [
+    "expat/tests/acc_tests.c",
+    "expat/tests/common.h"
+   ],
+   [
+    "expat/tests/acc_tests.c",
+    "expat/tests/handlers.h"
+   ],
+   [
+    "expat/tests/acc_tests.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/acc_tests_cxx.cpp",
+    "expat/tests/acc_tests.c"
+   ],
+   [
+    "expat/tests/alloc_tests.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/alloc_tests.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/tests/alloc_tests.c",
+    "expat/tests/alloc_tests.h"
+   ],
+   [
+    "expat/tests/alloc_tests.c",
+    "expat/tests/common.h"
+   ],
+   [
+    "expat/tests/alloc_tests.c",
+    "expat/tests/dummy.h"
+   ],
+   [
+    "expat/tests/alloc_tests.c",
+    "expat/tests/handlers.h"
+   ],
+   [
+    "expat/tests/alloc_tests.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/alloc_tests_cxx.cpp",
+    "expat/tests/alloc_tests.c"
+   ],
+   [
+    "expat/tests/basic_tests.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/basic_tests.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/tests/basic_tests.c",
+    "expat/lib/siphash.h"
+   ],
+   [
+    "expat/tests/basic_tests.c",
+    "expat/tests/basic_tests.h"
+   ],
+   [
+    "expat/tests/basic_tests.c",
+    "expat/tests/common.h"
+   ],
+   [
+    "expat/tests/basic_tests.c",
+    "expat/tests/dummy.h"
+   ],
+   [
+    "expat/tests/basic_tests.c",
+    "expat/tests/handlers.h"
+   ],
+   [
+    "expat/tests/basic_tests.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/basic_tests.c",
+    "expat/tests/structdata.h"
+   ],
+   [
+    "expat/tests/basic_tests_cxx.cpp",
+    "expat/tests/basic_tests.c"
+   ],
+   [
+    "expat/tests/benchmark/benchmark.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/chardata.c",
+    "expat/tests/chardata.h"
+   ],
+   [
+    "expat/tests/chardata.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/chardata.h",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/chardata_cxx.cpp",
+    "expat/tests/chardata.c"
+   ],
+   [
+    "expat/tests/common.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/common.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/tests/common.c",
+    "expat/tests/chardata.h"
+   ],
+   [
+    "expat/tests/common.c",
+    "expat/tests/common.h"
+   ],
+   [
+    "expat/tests/common.c",
+    "expat/tests/handlers.h"
+   ],
+   [
+    "expat/tests/common.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/common.h",
+    "expat/tests/chardata.h"
+   ],
+   [
+    "expat/tests/common.h",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/common_cxx.cpp",
+    "expat/tests/common.c"
+   ],
+   [
+    "expat/tests/dummy.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/dummy.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/tests/dummy.c",
+    "expat/tests/common.h"
+   ],
+   [
+    "expat/tests/dummy.c",
+    "expat/tests/dummy.h"
+   ],
+   [
+    "expat/tests/dummy_cxx.cpp",
+    "expat/tests/dummy.c"
+   ],
+   [
+    "expat/tests/handlers.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/handlers.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/tests/handlers.c",
+    "expat/tests/chardata.h"
+   ],
+   [
+    "expat/tests/handlers.c",
+    "expat/tests/common.h"
+   ],
+   [
+    "expat/tests/handlers.c",
+    "expat/tests/handlers.h"
+   ],
+   [
+    "expat/tests/handlers.c",
+    "expat/tests/structdata.h"
+   ],
+   [
+    "expat/tests/handlers.h",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/handlers_cxx.cpp",
+    "expat/tests/handlers.c"
+   ],
+   [
+    "expat/tests/memcheck.c",
+    "expat/tests/memcheck.h"
+   ],
+   [
+    "expat/tests/memcheck_cxx.cpp",
+    "expat/tests/memcheck.c"
+   ],
+   [
+    "expat/tests/minicheck.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/tests/minicheck.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/minicheck_cxx.cpp",
+    "expat/tests/minicheck.c"
+   ],
+   [
+    "expat/tests/misc_tests.c",
+    "expat/lib/ascii.h"
+   ],
+   [
+    "expat/tests/misc_tests.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/misc_tests.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/tests/misc_tests.c",
+    "expat/tests/common.h"
+   ],
+   [
+    "expat/tests/misc_tests.c",
+    "expat/tests/handlers.h"
+   ],
+   [
+    "expat/tests/misc_tests.c",
+    "expat/tests/memcheck.h"
+   ],
+   [
+    "expat/tests/misc_tests.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/misc_tests.c",
+    "expat/tests/misc_tests.h"
+   ],
+   [
+    "expat/tests/misc_tests_cxx.cpp",
+    "expat/tests/misc_tests.c"
+   ],
+   [
+    "expat/tests/ns_tests.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/ns_tests.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/tests/ns_tests.c",
+    "expat/tests/common.h"
+   ],
+   [
+    "expat/tests/ns_tests.c",
+    "expat/tests/dummy.h"
+   ],
+   [
+    "expat/tests/ns_tests.c",
+    "expat/tests/handlers.h"
+   ],
+   [
+    "expat/tests/ns_tests.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/ns_tests.c",
+    "expat/tests/ns_tests.h"
+   ],
+   [
+    "expat/tests/ns_tests_cxx.cpp",
+    "expat/tests/ns_tests.c"
+   ],
+   [
+    "expat/tests/nsalloc_tests.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/nsalloc_tests.c",
+    "expat/tests/common.h"
+   ],
+   [
+    "expat/tests/nsalloc_tests.c",
+    "expat/tests/dummy.h"
+   ],
+   [
+    "expat/tests/nsalloc_tests.c",
+    "expat/tests/handlers.h"
+   ],
+   [
+    "expat/tests/nsalloc_tests.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/nsalloc_tests.c",
+    "expat/tests/nsalloc_tests.h"
+   ],
+   [
+    "expat/tests/nsalloc_tests_cxx.cpp",
+    "expat/tests/nsalloc_tests.c"
+   ],
+   [
+    "expat/tests/runtests.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/runtests.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/tests/runtests.c",
+    "expat/tests/acc_tests.h"
+   ],
+   [
+    "expat/tests/runtests.c",
+    "expat/tests/alloc_tests.h"
+   ],
+   [
+    "expat/tests/runtests.c",
+    "expat/tests/basic_tests.h"
+   ],
+   [
+    "expat/tests/runtests.c",
+    "expat/tests/common.h"
+   ],
+   [
+    "expat/tests/runtests.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/runtests.c",
+    "expat/tests/misc_tests.h"
+   ],
+   [
+    "expat/tests/runtests.c",
+    "expat/tests/ns_tests.h"
+   ],
+   [
+    "expat/tests/runtests.c",
+    "expat/tests/nsalloc_tests.h"
+   ],
+   [
+    "expat/tests/runtests_cxx.cpp",
+    "expat/tests/runtests.c"
+   ],
+   [
+    "expat/tests/structdata.c",
+    "expat/tests/minicheck.h"
+   ],
+   [
+    "expat/tests/structdata.c",
+    "expat/tests/structdata.h"
+   ],
+   [
+    "expat/tests/structdata.h",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/tests/structdata_cxx.cpp",
+    "expat/tests/structdata.c"
+   ],
+   [
+    "expat/xmlwf/codepage.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/xmlwf/codepage.c",
+    "expat/xmlwf/codepage.h"
+   ],
+   [
+    "expat/xmlwf/readfilemap.c",
+    "expat/xmlwf/filemap.h"
+   ],
+   [
+    "expat/xmlwf/readfilemap.c",
+    "expat/xmlwf/xmltchar.h"
+   ],
+   [
+    "expat/xmlwf/unixfilemap.c",
+    "expat/xmlwf/filemap.h"
+   ],
+   [
+    "expat/xmlwf/unixfilemap.c",
+    "expat/xmlwf/xmltchar.h"
+   ],
+   [
+    "expat/xmlwf/win32filemap.c",
+    "expat/xmlwf/filemap.h"
+   ],
+   [
+    "expat/xmlwf/xmlfile.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/xmlwf/xmlfile.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/xmlwf/xmlfile.c",
+    "expat/lib/winconfig.h"
+   ],
+   [
+    "expat/xmlwf/xmlfile.c",
+    "expat/xmlwf/filemap.h"
+   ],
+   [
+    "expat/xmlwf/xmlfile.c",
+    "expat/xmlwf/xmlfile.h"
+   ],
+   [
+    "expat/xmlwf/xmlfile.c",
+    "expat/xmlwf/xmltchar.h"
+   ],
+   [
+    "expat/xmlwf/xmlmime.c",
+    "expat/xmlwf/xmlmime.h"
+   ],
+   [
+    "expat/xmlwf/xmltchar.h",
+    "expat/lib/expat_external.h"
+   ],
+   [
+    "expat/xmlwf/xmlwf.c",
+    "expat/lib/expat.h"
+   ],
+   [
+    "expat/xmlwf/xmlwf.c",
+    "expat/lib/internal.h"
+   ],
+   [
+    "expat/xmlwf/xmlwf.c",
+    "expat/xmlwf/codepage.h"
+   ],
+   [
+    "expat/xmlwf/xmlwf.c",
+    "expat/xmlwf/xmlfile.h"
+   ],
+   [
+    "expat/xmlwf/xmlwf.c",
+    "expat/xmlwf/xmltchar.h"
+   ]
+  ]
+ },
+ "sectors": {
+  "defense": {
+   "schema": "bts-sector-report-1",
+   "sector": "dod",
+   "sector_title": "EO 14028 · CISA attestation · DoD Software Pathway",
+   "requirements": [
+    {
+     "id": "DOD-01",
+     "title": "SBOM automation evidenced (generator/creator tool declared)",
+     "basis": "EO 14028 (2021-05-12) · CISA self-attestation common form · DoD Software Pathway — SBOM automation",
+     "verdict": "pass",
+     "detail": "SBOM generator tool declared in metadata.tools (1 tool(s))",
+     "evidence": {
+      "creators": [],
+      "metadata_tools": 1
+     }
+    },
+    {
+     "id": "DOD-02",
+     "title": "VEX triage evidence (statements present)",
+     "basis": "EO 14028 (2021-05-12) · CISA self-attestation common form · DoD Software Pathway · CISA VEX companion guidance",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    },
+    {
+     "id": "DOD-03",
+     "title": "Supplier fields declared per component",
+     "basis": "EO 14028 (2021-05-12) · CISA self-attestation common form · DoD Software Pathway · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA"
+     }
+    },
+    {
+     "id": "DOD-04",
+     "title": "NTIA minimum elements (CISA attestation form basis)",
+     "basis": "EO 14028 (2021-05-12) · CISA self-attestation common form · DoD Software Pathway · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA",
+      "reason": "the SBOM lists no components, so no element can be scored"
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 1,
+    "not_evidence": 2
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "defense"
+  },
+  "automotive": {
+   "schema": "bts-sector-report-1",
+   "sector": "r155",
+   "sector_title": "UNECE R155 CSMS / R156 SUMS",
+   "requirements": [
+    {
+     "id": "R155-01",
+     "title": "RXSWIN identification present in SBOM metadata",
+     "basis": "UNECE R155 (CSMS) / R156 (SUMS) — full new-type coverage 2027 — RXSWIN software identification",
+     "verdict": "gap",
+     "detail": "no rxswin marker found in document-level metadata/properties/annotations/comment",
+     "evidence": {
+      "locations_scanned": [
+       "comment",
+       "metadata.properties"
+      ],
+      "rxswin_found_in": []
+     }
+    },
+    {
+     "id": "R155-02",
+     "title": "Component inventory (NTIA minimum elements)",
+     "basis": "UNECE R155 (CSMS) / R156 (SUMS) — full new-type coverage 2027 · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA",
+      "reason": "the SBOM lists no components, so no element can be scored"
+     }
+    },
+    {
+     "id": "R155-03",
+     "title": "Vulnerability monitoring evidence (VEX statements)",
+     "basis": "UNECE R155 (CSMS) / R156 (SUMS) — full new-type coverage 2027 — CSMS supply-chain vulnerability monitoring",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    },
+    {
+     "id": "R155-04",
+     "title": "Update impact-analysis evidence (dependency graph)",
+     "basis": "UNECE R155 (CSMS) / R156 (SUMS) — full new-type coverage 2027 — SUMS update impact analysis",
+     "verdict": "pass",
+     "detail": "dependency graph present (0 SPDX relationships / 1 CycloneDX dependency entries)",
+     "evidence": {
+      "relationships": 0,
+      "dependencies": 1,
+      "format": "CycloneDX"
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 2,
+    "not_evidence": 1
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "automotive"
+  },
+  "medical": {
+   "schema": "bts-sector-report-1",
+   "sector": "fda",
+   "sector_title": "FDA FD&C §524B + 2025-06 final guidance (cyber devices)",
+   "requirements": [
+    {
+     "id": "FDA-01",
+     "title": "Machine-readable SBOM (NTIA-cited SPDX/CycloneDX)",
+     "basis": "FD&C Act §524B (2023-03) — premarket cyber-device submission",
+     "verdict": "pass",
+     "detail": "CycloneDX document declared (1.5)",
+     "evidence": {
+      "format": "CycloneDX",
+      "declared": "1.5"
+     }
+    },
+    {
+     "id": "FDA-02",
+     "title": "NTIA minimum elements satisfied",
+     "basis": "FD&C Act §524B (2023-03) — premarket cyber-device submission · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA",
+      "reason": "the SBOM lists no components, so no element can be scored"
+     }
+    },
+    {
+     "id": "FDA-03",
+     "title": "Supplier declared per component",
+     "basis": "FD&C Act §524B (2023-03) — premarket cyber-device submission · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA"
+     }
+    },
+    {
+     "id": "FDA-04",
+     "title": "Support status + end-of-support date per component (2025-06 NEW)",
+     "basis": "FDA final guidance 'Cybersecurity in Medical Devices' (2025-06) — support status + end-of-support date per component",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components — end-of-support coverage cannot be measured",
+     "evidence": {
+      "components": 0
+     }
+    },
+    {
+     "id": "FDA-05",
+     "title": "Known vulnerabilities documented (VEX statements)",
+     "basis": "FD&C Act §524B (2023-03) — premarket cyber-device submission",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 1,
+    "not_evidence": 3
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "medical"
+  },
+  "finance": {
+   "schema": "bts-sector-report-1",
+   "sector": "finance",
+   "sector_title": "금융보안원 OSS 안내서 · KISA SW 공급망 가이드라인",
+   "requirements": [
+    {
+     "id": "FIN-01",
+     "title": "License inventory completeness (0 NOASSERTION)",
+     "basis": "금융보안원 「금융분야 OSS 활용·관리 안내서」 · KISA SW 공급망 보안 가이드라인 — OSS 라이선스 고지·관리",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components — license inventory cannot be measured",
+     "evidence": {
+      "components": 0
+     }
+    },
+    {
+     "id": "FIN-02",
+     "title": "CVE matching coverage (VEX document present)",
+     "basis": "금융보안원 「금융분야 OSS 활용·관리 안내서」 · KISA SW 공급망 보안 가이드라인 — 취약점 관리",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    },
+    {
+     "id": "FIN-03",
+     "title": "SBOM maintenance evidence (document timestamp)",
+     "basis": "금융보안원 「금융분야 OSS 활용·관리 안내서」 · KISA SW 공급망 보안 가이드라인 — SBOM 관리·갱신",
+     "verdict": "pass",
+     "detail": "document timestamp present (metadata.timestamp)",
+     "evidence": {
+      "creationInfo.created": null,
+      "metadata.timestamp": "2026-11-29T01:19:48+00:00"
+     }
+    },
+    {
+     "id": "FIN-04",
+     "title": "Supplier + version fields declared (NTIA)",
+     "basis": "금융보안원 「금융분야 OSS 활용·관리 안내서」 · KISA SW 공급망 보안 가이드라인 · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA"
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 1,
+    "not_evidence": 2
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "finance"
+  },
+  "maritime": {
+   "schema": "bts_sbom_app-sector-report-1",
+   "sector": "maritime",
+   "sector_title": "IACS UR E26/E27 SBOM evidence (DRAFT)",
+   "draft": true,
+   "requirements": [
+    {
+     "id": "MAR-01",
+     "title": "Machine-readable software inventory declared (SPDX/CycloneDX)",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "pass",
+     "detail": "CycloneDX document declared",
+     "evidence": {
+      "format": "CycloneDX"
+     }
+    },
+    {
+     "id": "MAR-02",
+     "title": "Name + version recorded for every software component",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components",
+     "evidence": {
+      "components": 0
+     }
+    },
+    {
+     "id": "MAR-03",
+     "title": "Supplier identified per component (>=80%)",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components",
+     "evidence": {
+      "components": 0
+     }
+    },
+    {
+     "id": "MAR-04",
+     "title": "Vulnerability-management evidence (VEX statements)",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "gap",
+     "detail": "VEX document with 0 statement(s)",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0
+     }
+    },
+    {
+     "id": "MAR-05",
+     "title": "No unaddressed critical/high vulnerabilities",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "pass",
+     "detail": "0 critical/high finding(s) without a fixed/not_affected statement",
+     "evidence": {
+      "open_critical_high": 0,
+      "ids": []
+     }
+    },
+    {
+     "id": "MAR-06",
+     "title": "Support status / end-of-support per component",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "not_evidence",
+     "detail": "no end-of-support input provided",
+     "evidence": {
+      "eol_present": false
+     }
+    },
+    {
+     "id": "MAR-07",
+     "title": "License inventory complete",
+     "basis": "IACS UR E26 (ship cyber resilience) / UR E27 (onboard systems and equipment), applicable to new-builds contracted on or after 2024-07-01; IMO MSC.428(98); IEC 62443-4-1/4-2 references - DRAFT checklist pending maritime-expert review",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components",
+     "evidence": {
+      "components": 0
+     }
+    }
+   ],
+   "summary": {
+    "pass": 2,
+    "gap": 1,
+    "not_evidence": 4
+   },
+   "verdict": "gaps",
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence - never an inferred or fabricated pass."
+  },
+  "cra": {
+   "schema": "bts-sector-report-1",
+   "sector": "cra",
+   "sector_title": "EU Cyber Resilience Act (Regulation (EU) 2024/2847)",
+   "requirements": [
+    {
+     "id": "CRA-01",
+     "title": "Machine-readable SBOM format declared (SPDX/CycloneDX)",
+     "basis": "EU Cyber Resilience Act (Regulation (EU) 2024/2847), Annex I — full application 2027-12-11",
+     "verdict": "pass",
+     "detail": "CycloneDX document declared (1.5)",
+     "evidence": {
+      "format": "CycloneDX",
+      "declared": "1.5"
+     }
+    },
+    {
+     "id": "CRA-02",
+     "title": "Component inventory complete (NTIA minimum elements)",
+     "basis": "EU Cyber Resilience Act (Regulation (EU) 2024/2847), Annex I — full application 2027-12-11 · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA",
+      "reason": "the SBOM lists no components, so no element can be scored"
+     }
+    },
+    {
+     "id": "CRA-03",
+     "title": "Supplier coverage per component (>=80%)",
+     "basis": "EU Cyber Resilience Act (Regulation (EU) 2024/2847), Annex I — full application 2027-12-11 · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA"
+     }
+    },
+    {
+     "id": "CRA-04",
+     "title": "Vulnerability-handling evidence (VEX statements)",
+     "basis": "EU Cyber Resilience Act (Regulation (EU) 2024/2847), Annex I — full application 2027-12-11 — Art. 13-14 vulnerability handling; reporting from 2026-09-11",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    },
+    {
+     "id": "CRA-05",
+     "title": "End-of-support dates declared per component",
+     "basis": "EU Cyber Resilience Act (Regulation (EU) 2024/2847), Annex I — full application 2027-12-11 — support-period disclosure for the product and its components",
+     "verdict": "not_evidence",
+     "detail": "SBOM lists no components — end-of-support coverage cannot be measured",
+     "evidence": {
+      "components": 0
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 1,
+    "not_evidence": 3
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "cra"
+  },
+  "robot": {
+   "schema": "bts-sector-report-1",
+   "sector": "robot",
+   "sector_title": "KISA 로봇 보안모델 · ISO 10218-1:2025 · CRA overlap",
+   "requirements": [
+    {
+     "id": "ROB-01",
+     "title": "Component vulnerability check (VEX statements)",
+     "basis": "KISA 로봇 보안모델·체크리스트 · ISO 10218-1:2025 · EU CRA overlap — 구성요소 취약점 점검",
+     "verdict": "gap",
+     "detail": "VEX document present but contains 0 statements",
+     "evidence": {
+      "vex_present": true,
+      "statements": 0,
+      "vulnerabilities": 0,
+      "total": 0
+     }
+    },
+    {
+     "id": "ROB-02",
+     "title": "Component inventory (NTIA minimum elements)",
+     "basis": "KISA 로봇 보안모델·체크리스트 · ISO 10218-1:2025 · EU CRA overlap · NTIA Minimum Elements for an SBOM (2021)",
+     "verdict": "not_evidence",
+     "detail": "no scorable SBOM inventory: the SBOM lists no components, so no element can be scored",
+     "evidence": {
+      "ntia_status": "NO_DATA",
+      "reason": "the SBOM lists no components, so no element can be scored"
+     }
+    },
+    {
+     "id": "ROB-03",
+     "title": "CRA-overlap readiness (format + end-of-support coverage)",
+     "basis": "KISA 로봇 보안모델·체크리스트 · ISO 10218-1:2025 · EU CRA overlap — ISO 10218-1:2025 security-evaluation mapping onto CRA Annex I",
+     "verdict": "not_evidence",
+     "detail": "end-of-support input absent — CRA overlap readiness cannot be measured (format check: pass)",
+     "evidence": {
+      "format": "CycloneDX",
+      "eol_source": null
+     }
+    },
+    {
+     "id": "ROB-04",
+     "title": "Machine-readable SBOM format declared",
+     "basis": "KISA 로봇 보안모델·체크리스트 · ISO 10218-1:2025 · EU CRA overlap — machine-readable component documentation",
+     "verdict": "pass",
+     "detail": "CycloneDX document declared (1.5)",
+     "evidence": {
+      "format": "CycloneDX",
+      "declared": "1.5"
+     }
+    }
+   ],
+   "verdict": "gaps",
+   "summary": {
+    "pass": 1,
+    "gap": 1,
+    "not_evidence": 2
+   },
+   "honesty": "Every verdict is computed only from the supplied SBOM/VEX/EOL documents; a requirement whose evidence is absent is not_evidence — never an inferred or fabricated pass. Measured percentages and counts are in each row's evidence so a reviewer can apply a stricter bar.",
+   "industry": "robot"
+  }
+ },
+ "patch": {
+  "status": "not_requested",
+  "approved": false
+ },
+ "proposals": {
+  "source": "deterministic",
+  "model": "",
+  "items": [
+   {
+    "title": "expat/tests 도메인 분리 후보",
+    "action": "extract_module",
+    "refs": [
+     "expat/tests"
+    ],
+    "target_version": null,
+    "rationale": "응집도 0.73, 유입 의존 0개로 점진적 분리(strangler) 후보",
+    "risk": "low"
+   }
+  ],
+  "summary": "",
+  "dropped": {},
+  "llm_note": "no LLM client configured",
+  "cached": false,
+  "cache_key": "3ca884ab4b326082fc39",
+  "prompt_version": "ai-v2"
+ },
+ "sbom_check": {
+  "cyclonedx_errors": [],
+  "cyclonedx_valid": true,
+  "ref_integrity": {
+   "affects": 0,
+   "resolved": 0,
+   "rate": 1.0
+  },
+  "spdx_errors": [],
+  "spdx_valid": true,
+  "components": 0,
+  "vulnerabilities": 0
+ },
+ "engine": {
+  "core": "0.6.1",
+  "sources": [],
+  "unsupported": [],
+  "status": {
+   "sources": 0,
+   "packages": 0,
+   "queried_online": 0,
+   "mode": "online",
+   "unqueried": 0,
+   "version_unresolved": 0,
+   "network_fallback_offline": 0
+  },
+  "adjustments": {
+   "duplicate_findings_merged": 0,
+   "ruby_platform_variants_merged": 0,
+   "go_sum_only_dropped": 0
+  },
+  "data_status": "empty_project",
+  "vulnerability_presence": "unknown",
+  "notes": []
+ },
+ "error": null,
+ "timings": {
+  "prepare": 3.13,
+  "analyze": 0.01,
+  "core_version": 0.0,
+  "licenses": 0.01,
+  "license_tree": 0.04,
+  "plan": 0.0,
+  "spdx": 0.0,
+  "spdx_validate": 0.0,
+  "sectors": 0.0,
+  "conformance": 0.0,
+  "sbom": 0.0,
+  "supply_chain": 0.0,
+  "arch": 0.62,
+  "proposals": 0.0,
+  "changes": 0.0
+ },
+ "stage_errors": {},
+ "_last_ok_stage": "changes",
+ "path": "evidence/deepdive/runs\\work\\libexpat",
+ "kind": "git",
+ "lineage": {
+  "commit": "f31adfd584b7f6c50bbf4d22eb928538ffc9145a",
+  "remote": "https://github.com/libexpat/libexpat",
+  "branch": "HEAD",
+  "source": "https://github.com/libexpat/libexpat",
+  "ref": "R_2_7_5"
+ },
+ "plan_summary": {
+  "plans": 0,
+  "upgrade": 0,
+  "no_fix": 0,
+  "verified_clean": 0,
+  "verified_dirty": 0,
+  "unverified": 0,
+  "major_bumps": 0
+ },
+ "conformance": {
+  "schema": "bts-sbom.conformance.v1",
+  "status": "NO_DATA",
+  "reason": "the SBOM lists no components, so no element can be scored"
+ },
+ "supply_chain": [],
+ "elapsed_s": 3.8,
+ "metrics": {
+  "components": 0,
+  "vulns": 0,
+  "severity": {},
+  "license_resolved": 0,
+  "license_total": 0,
+  "license_resolved_rate": null,
+  "license_sources": {},
+  "plans": 0,
+  "plans_upgrade": 0,
+  "plans_verified_clean": 0,
+  "plans_unverified": 0,
+  "sbom_ref_rate": 1.0,
+  "cyclonedx_valid": true,
+  "spdx_valid": true,
+  "patch_status": "not_requested",
+  "patch_applied_components": 0,
+  "patch_rescan_fixed": 0,
+  "patch_estimated_fixed": 0,
+  "arch_edges": 148,
+  "arch_cycles": 0,
+  "proposal_source": "deterministic",
+  "stage_errors": 0,
+  "elapsed_s": 3.8
+ },
+ "artifacts": {
+  "cdx": "evidence/deepdive/runs\\runs\\20261129T011928Z_deepdive_v2b\\libexpat\\libexpat.cdx.json",
+  "spdx": "evidence/deepdive/runs\\runs\\20261129T011928Z_deepdive_v2b\\libexpat\\libexpat.spdx.json",
+  "vex": "evidence/deepdive/runs\\runs\\20261129T011928Z_deepdive_v2b\\libexpat\\libexpat.vex.json"
+ }
+}

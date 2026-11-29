@@ -1,0 +1,57 @@
+{
+ "@context": "https://openvex.dev/ns/v0.2.0",
+ "@id": "https://bts_sbom_app.local/vex/320accc4-7c9f-51d5-ae51-44113db41f31",
+ "author": "bts_sbom_app",
+ "timestamp": "2026-11-29T00:45:50+00:00",
+ "version": 1,
+ "statements": [
+  {
+   "vulnerability": {
+    "name": "CVE-2024-47081"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/requests@2.31.0"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade requests to 2.32.4"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2024-35195"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/requests@2.31.0"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade requests to 2.32.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-25645"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/requests@2.31.0"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade requests to 2.33.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2023-33976"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/tensorflow@2.11.1"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade tensorflow to 2.12.1"
+  }
+ ]
+}

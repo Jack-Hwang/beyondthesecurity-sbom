@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DirectedGraph xmlns="http://schemas.microsoft.com/vs/2009/dgml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Title="Reimplementation of contrib/untgz/untgz.c" Kind="bts-sbom.arch-map.v1" Layout="Sugiyama" GraphDirection="TopToBottom">
+  <Nodes>
+    <Node Id="(root)" Label="(root)" Group="Expanded" />
+    <Node Id="sys" Label="sys" Group="Expanded" />
+    <Node Id="direct.h" Label="direct.h" />
+    <Node Id="errno.h" Label="errno.h" />
+    <Node Id="io.h" Label="io.h" />
+    <Node Id="stdio.h" Label="stdio.h" />
+    <Node Id="stdlib.h" Label="stdlib.h" />
+    <Node Id="string.h" Label="string.h" />
+    <Node Id="sys/stat.h" Label="sys/stat.h" />
+    <Node Id="time.h" Label="time.h" />
+    <Node Id="unistd.h" Label="unistd.h" />
+    <Node Id="untgz" Label="untgz" />
+    <Node Id="utime.h" Label="utime.h" />
+    <Node Id="windows.h" Label="windows.h" />
+  </Nodes>
+  <Links>
+    <Link Source="(root)" Target="direct.h" Category="Contains" />
+    <Link Source="(root)" Target="errno.h" Category="Contains" />
+    <Link Source="(root)" Target="io.h" Category="Contains" />
+    <Link Source="(root)" Target="stdio.h" Category="Contains" />
+    <Link Source="(root)" Target="stdlib.h" Category="Contains" />
+    <Link Source="(root)" Target="string.h" Category="Contains" />
+    <Link Source="sys" Target="sys/stat.h" Category="Contains" />
+    <Link Source="(root)" Target="time.h" Category="Contains" />
+    <Link Source="(root)" Target="unistd.h" Category="Contains" />
+    <Link Source="(root)" Target="untgz" Category="Contains" />
+    <Link Source="(root)" Target="utime.h" Category="Contains" />
+    <Link Source="(root)" Target="windows.h" Category="Contains" />
+    <Link Source="untgz" Target="direct.h" />
+    <Link Source="untgz" Target="errno.h" />
+    <Link Source="untgz" Target="io.h" />
+    <Link Source="untgz" Target="stdio.h" />
+    <Link Source="untgz" Target="stdlib.h" />
+    <Link Source="untgz" Target="string.h" />
+    <Link Source="untgz" Target="sys/stat.h" />
+    <Link Source="untgz" Target="time.h" />
+    <Link Source="untgz" Target="unistd.h" />
+    <Link Source="untgz" Target="utime.h" />
+    <Link Source="untgz" Target="windows.h" />
+  </Links>
+  <Categories>
+    <Category Id="Contains" Label="Contains" IsContainment="True" />
+    <Category Id="Hotspot" Label="Hotspot" Background="#FF5A2D" />
+    <Category Id="Cycle" Label="Cycle edge" Stroke="#FF2A00" StrokeDashArray="4 2" />
+  </Categories>
+</DirectedGraph>

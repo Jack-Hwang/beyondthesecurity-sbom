@@ -1,0 +1,213 @@
+{
+ "@context": "https://openvex.dev/ns/v0.2.0",
+ "@id": "https://bts_sbom_app.local/vex/4c706397-89b7-57da-accd-7e1f45c92597",
+ "author": "bts_sbom_app",
+ "timestamp": "2026-11-29T00:45:42+00:00",
+ "version": 1,
+ "statements": [
+  {
+   "vulnerability": {
+    "name": "GHSA-6q48-6c7w-9gw2"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/certifi@2024.7.4"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade certifi to 2026.10.18"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-45409"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/idna@3.7"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade idna to 3.15"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2025-27516"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/jinja2@3.1.4"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade jinja2 to 3.1.6"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2024-56201"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/jinja2@3.1.4"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade jinja2 to 3.1.5"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2024-56326"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/jinja2@3.1.4"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade jinja2 to 3.1.5"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-4539"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/pygments@2.18.0"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade pygments to 2.20.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2024-47081"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/requests@2.32.3"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade requests to 2.32.4"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-25645"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/requests@2.32.3"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade requests to 2.33.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2025-66471"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade urllib3 to 2.6.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-21441"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade urllib3 to 2.6.3"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2025-50182"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade urllib3 to 2.5.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-97687"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade urllib3 to 2.8.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2025-66418"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade urllib3 to 2.6.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2025-50181"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade urllib3 to 2.5.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-44431"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade urllib3 to 2.7.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-97689"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/urllib3@2.2.2"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade urllib3 to 2.8.0"
+  },
+  {
+   "vulnerability": {
+    "name": "CVE-2026-114608"
+   },
+   "products": [
+    {
+     "@id": "pkg:pypi/pylint@2.4.4"
+    }
+   ],
+   "status": "affected",
+   "action_statement": "Upgrade pylint to 4.0.9"
+  }
+ ]
+}

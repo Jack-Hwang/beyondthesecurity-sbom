@@ -52,7 +52,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from . import __version__, access, cra_api, escalation as escmod, actions as actionsmod, arch_api, books, books_api, chat as chatmod, chat_stream, conformance, console, conversation, coverage, engine, events, evals, fleet, incidents as incidentsmod, licenses, oss_api, pipeline, rag, report, sbom, selfcheck, triage as triagemod, workspace
+from . import __version__, access, cra_api, escalation as escmod, actions as actionsmod, arch_api, books, books_api, chat as chatmod, chat_stream, conformance, console, conversation, coverage, engine, events, evals, feedback as feedback_mod, fleet, incidents as incidentsmod, licenses, oss_api, pipeline, rag, report, sbom, selfcheck, triage as triagemod, workspace
 from .cli import evidence_chunks, load_projects, project_records
 from .llm import ChatClient
 from .util import clip, read_json, write_json
@@ -137,12 +137,17 @@ def _annotate_budget_note(res: Any, client: "ChatClient") -> None:
     the tier is back to 'ok'."""
     if not isinstance(res, dict):
         return
+    # D1 §22 (course 5-4): the degradation signal travels WITH the result - any turn carrying an llm_note caveat
+    # (provider refusal, extractive fallback, budget pressure) is stamped degraded=True so the UI can badge it
+    # without parsing prose. A silent downgrade is the failure mode this exists to prevent.
+    res["degraded"] = bool(res.get("llm_note"))
     tier = client.budget_tier()
     if tier == "ok":
         return
     note = "LLM daily budget %s (%d/%d calls today)" % (tier, client.calls_today(), client.daily_budget)
     existing = res.get("llm_note") or ""
     res["llm_note"] = (existing + " | " + note) if existing else note
+    res["degraded"] = True
 
 
 def _prune_buses(buses: Dict[str, "events.EventBus"], keep: int) -> int:
@@ -223,7 +228,8 @@ class State:
         self._chat_hits_lock = threading.Lock()
         if cfg:
             os.environ["BTS_SBOM_LLM_CONFIG"] = cfg
-        self.client = ChatClient.from_env(ledger=os.path.join(root, "evidence", ".llm_ledger.json"))
+        ledger = os.environ.get("BTS_SBOM_LLM_LEDGER") or os.path.join(root, "evidence", ".llm_ledger.json")
+        self.client = ChatClient.from_env(ledger=ledger)     # on a scale-to-zero deployment point this at the evidence volume,
         self.startup_client = self.client                    # a disconnect falls back to what the process was started with
         if not self.client.available:                        # the key entered in the web console survives a restart (evidence/.llm_config.json);
             saved = self.saved_llm_config()                  # an explicit startup configuration (env / --llm-config) still wins over the saved file
@@ -231,7 +237,7 @@ class State:
             if key:                                                               # console/earlier versions wrote (user-test 2026-11-22)
                 base = str(saved.get("base_url") or saved.get("azure_base_url") or "")
                 model = str(saved.get("model") or saved.get("azure_deployment") or saved.get("azure_model") or "")
-                self.client = ChatClient.from_config(key, base, model, ledger=os.path.join(root, "evidence", ".llm_ledger.json"),
+                self.client = ChatClient.from_config(key, base, model, ledger=ledger,
                                                      api_version=str(saved.get("azure_api_version") or "") or None)
         self.triage_path = os.path.join(evidence, ".triage.json")
         self._books_cache: Optional[Tuple[Optional[Tuple[int, int]], Any]] = None   # ((mtime_ns, size) of registry.json, rag.Index)
@@ -700,6 +706,15 @@ def make_handler(st: State):
                 self._send(code, obj, ctype, headers)
             return True
 
+        def _feedback(self, method: str, path: str, q: Dict[str, Any], body: Dict[str, Any]) -> bool:
+            """The chat-feedback lane (feedback.py, C76/C66); False when the path is not one of its routes."""
+            hit = feedback_mod.route(method, path, q, body, self.headers, st, bind=tuple(self.server.server_address[:2]))
+            if hit is None:
+                return False
+            code, obj = hit
+            self._send(code, obj)
+            return True
+
         def _serve_events(self, jid: str, q: Dict[str, Any]) -> None:
             """GET /api/jobs/<jid>/events as text/event-stream. Unknown job -> plain 404 JSON (never a stream).
             Resumes after ``Last-Event-ID`` (header takes precedence over ``?after=``); heartbeats keep an idle
@@ -756,7 +771,11 @@ def make_handler(st: State):
                 rel = urllib.parse.unquote(path[len("/static/"):])
                 return self._file(files[rel]) if rel in files else self._send(404, {"error": "not found"})
             if path == "/healthz":
-                return self._send(200, {"ok": True})
+                # the serving revision name: ACA injects CONTAINER_APP_REVISION (measured 2026-11-28 -
+                # K_REVISION is Cloud Run's variable and stays absent here); the blue/green smoke asserts
+                # THIS field, so a traffic shift is verified against the revision that actually answers.
+                rev = os.environ.get("CONTAINER_APP_REVISION") or os.environ.get("K_REVISION") or "local"
+                return self._send(200, {"ok": True, "revision": rev})
             if path == "/readyz":
                 failed = readyz_checks(st)
                 return self._send(503 if failed else 200, {"ready": not failed, "failed": failed})
@@ -858,9 +877,14 @@ def make_handler(st: State):
                 fns = ((rec.get("arch") or {}).get("code") or {}).get("functions") or []
                 if not fns:
                     return self._send(404, {"error": "this project has no function-level analysis (Python-only lane)"})
-                head = "name,file,line,complexity,nesting,loc,sloc,fan_in,fan_out"
-                rows = "\n".join(",".join(str(f.get(k)) for k in
-                                          ("name", "file", "line", "complexity", "nesting", "loc", "sloc", "fan_in", "fan_out"))
+                head = "name,file,line,complexity,essential,knots,decisions,path_count,nesting,eloc,loc,sloc,halstead_volume,halstead_effort,fan_in,fan_out,gvar_reads,gvar_writes"
+                rows = "\n".join(",".join(str((f.get("halstead") or {}).get("volume") if k == "halstead_volume"
+                                          else (f.get("halstead") or {}).get("effort") if k == "halstead_effort"
+                                          else f.get(k))
+                                          for k in ("name", "file", "line", "complexity", "essential", "knots",
+                                                    "decisions", "path_count", "nesting", "eloc", "loc", "sloc",
+                                                    "halstead_volume", "halstead_effort", "fan_in", "fan_out",
+                                                    "gvar_reads", "gvar_writes"))
                                  for f in fns)
                 return self._send(200, head + "\n" + rows, "text/csv",
                                   {"Content-Disposition": 'attachment; filename="%s-code-metrics.csv"' % rec.get("name", "project")})
@@ -881,6 +905,23 @@ def make_handler(st: State):
                 if bf is None:
                     return self._send(404, {"error": "unknown function %r in this project's code intel" % fname})
                 return self._send(200, bf)
+            if path.startswith("/api/code-dossier/"):
+                hit = st.project(urllib.parse.unquote(path[len("/api/code-dossier/"):]))
+                if hit is None:
+                    return self._send(404, {"error": "unknown project"})
+                folder, rec = hit
+                code = (rec.get("arch") or {}).get("code") or {}
+                fname = (q.get("function") or [""])[0].strip()
+                if not fname:
+                    return self._send(400, {"error": "function required (?function=<name>)"})
+                try:
+                    from . import code_intel as _ci
+                    ds = _ci.dossier(code, fname)
+                except ImportError:
+                    ds = None
+                if ds is None:
+                    return self._send(404, {"error": "unknown entity %r in this project's code intel" % fname})
+                return self._send(200, ds)
             if path == "/api/ui/catalog":                            # A2UI-style card-catalog negotiation (docs/A2UI_INTEGRATION.md)
                 from . import ui_cards as _uic
                 return self._send(200, {"catalog": _uic.catalog_doc()})
@@ -933,6 +974,8 @@ def make_handler(st: State):
             if self._cra("GET", path, q, {}):
                 return
             if self._incidents("GET", path, q, {}):
+                return
+            if self._feedback("GET", path, q, {}):
                 return
             self._send(404, {"error": "not found"})
 
@@ -1074,12 +1117,17 @@ def make_handler(st: State):
                 release = self._chat_admit()                # C10: concurrency cap + per-caller rate limit
                 if release is None:
                     return
+                t0 = time.monotonic()
                 try:
                     res = st.bot(trace_id=self._cid, actor=_caller_id(self)) \
                         .ask(q, project=b.get("project"), use_llm=bool(b.get("use_llm")))
                 finally:
                     release()
                 _annotate_budget_note(res, st.client)        # C33: budget tier -> the existing llm_note field
+                res["latency_ms"] = int((time.monotonic() - t0) * 1000)   # C86: the non-stream reader's full-turn latency
+                feedback_mod.record_turn(st.evidence, self._cid, answer_source=res.get("answer_source") or "",
+                                         degraded=bool(res.get("degraded")), found=res.get("found"),
+                                         status=res.get("status") or "")   # C76: the review-queue population (metadata only, never the text)
                 return self._send(200, res)
             if path == "/api/chat/stream":
                 q = str(b.get("question") or "").strip()
@@ -1119,9 +1167,18 @@ def make_handler(st: State):
                     beat_t = threading.Thread(target=beat, daemon=True)
                     beat_t.start()
 
+                    t0 = time.monotonic()                      # C86: TTFT (first flushed SSE event) + full-turn duration,
+                    first_at = [None]                          # measured here where the reader's experience actually happens
+                    last_ev = [{}]
+
                     def sink(ev: Dict[str, Any]) -> None:      # live flush per event; a gone reader must not fail the turn
+                        if first_at[0] is None:
+                            first_at[0] = time.monotonic()
                         if ev.get("kind") == "final":
                             _annotate_budget_note(ev, st.client)    # C33
+                            ev["ttft_ms"] = int((first_at[0] - t0) * 1000)
+                            ev["duration_ms"] = int((time.monotonic() - t0) * 1000)
+                            last_ev[0] = ev
                         _w(chat_stream.format_stream_sse(ev).encode("utf-8"))
 
                     try:
@@ -1132,6 +1189,10 @@ def make_handler(st: State):
                     finally:
                         stop_beat.set()
                         beat_t.join(timeout=2)
+                        fin = last_ev[0]                       # C76: the turn existed - metadata only, never the text
+                        feedback_mod.record_turn(st.evidence, self._cid, answer_source=fin.get("answer_source") or "",
+                                                 degraded=bool(fin.get("degraded")), found=fin.get("found"),
+                                                 status=fin.get("status") or "streamed")
                 finally:
                     release()
                 return
@@ -1227,6 +1288,8 @@ def make_handler(st: State):
             if self._books("POST", path, {}, b):
                 return
             if self._incidents("POST", path, {}, b):
+                return
+            if self._feedback("POST", path, {}, b):
                 return
             if self._cra("POST", path, {}, b):
                 return

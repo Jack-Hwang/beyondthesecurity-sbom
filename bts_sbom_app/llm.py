@@ -18,6 +18,7 @@ floor is 1024 and ``reasoning_effort`` is sent as "low".
 from __future__ import annotations
 from . import __version__
 
+import datetime
 import json
 import os
 import re
@@ -110,10 +111,14 @@ class ChatClient:
         self.provider = provider
         self.api_version = api_version or DEFAULT_AZURE_API_VERSION
         self.daily_budget = int(os.environ.get("BTS_SBOM_LLM_DAILY_BUDGET", "80")) if daily_budget is None else daily_budget
+        self.min_interval = float(os.environ.get("BTS_SBOM_LLM_MIN_INTERVAL", "0") or 0)   # C68: proactive pacing (0 = off)
+        self._last_call_at: Optional[float] = None
         self.ledger = ledger
         self.calls = 0
         self.errors: List[str] = []
         self.usage = {"prompt_tokens": 0, "completion_tokens": 0}
+        self.attempt_log: List[Dict[str, Any]] = []      # D4 §20: every attempt is recorded - what happened, and why it was retried or not
+        self._ATTEMPT_CAP = 200                          # bounded: this is a health signal, not an audit journal (escalations.py owns that role)
 
     # -- configuration
     @classmethod
@@ -229,6 +234,32 @@ class ChatClient:
         d[day] = entry
         write_json(self.ledger, d)
 
+    def _log_attempt(self, attempt: int, outcome: str, status: Optional[int], reason: str) -> None:
+        """D4 §20: every transport attempt is recorded - which attempt, what happened, the HTTP status and WHY it was
+        retried or refused (429_retry_after / 429_day_limit / 5xx_transient / http_4xx / network_lost). The ledger is
+        in-memory and bounded: it is a health signal for :meth:`retry_stats`, not an audit journal."""
+        self.attempt_log.append({"at": datetime.datetime.now().isoformat(timespec="seconds"),
+                                 "attempt": attempt, "outcome": outcome, "status": status, "reason": reason})
+        if len(self.attempt_log) > self._ATTEMPT_CAP:
+            del self.attempt_log[: len(self.attempt_log) - self._ATTEMPT_CAP]
+
+    def retry_stats(self) -> Dict[str, Any]:
+        """The course's retry-budget health signal (week 5 lesson 3: a spiking retry rate is a PROMPT/transport
+        smell, so it is measured, not guessed): attempts, completions, retried attempts with reasons, hard failures,
+        and the retry rate over completed calls. Empty log -> an honest zero shape, never a made-up ratio."""
+        log = self.attempt_log
+        retried = [e for e in log if e["outcome"] == "retried"]
+        failed = [e for e in log if e["outcome"] == "failed"]
+        by_reason: Dict[str, int] = {}
+        for e in retried + failed:
+            by_reason[e["reason"]] = by_reason.get(e["reason"], 0) + 1
+        attempts = len(log)
+        completions = sum(1 for e in log if e["outcome"] == "ok")
+        return {"attempts": attempts, "completions": completions, "retried": len(retried), "failures": len(failed),
+                "retry_rate": round(len(retried) / attempts, 3) if attempts else None,
+                "by_reason": dict(sorted(by_reason.items(), key=lambda kv: -kv[1])),
+                "recent_errors": list(self.errors[-3:])}
+
     def _record_usage(self, prompt_tokens: int, completion_tokens: int) -> None:
         """C48: add this completion's tokens to both the in-run counter (self.usage) and today's ledger entry,
         accumulating the estimated USD cost for a priced model (stays None for an unpriced one)."""
@@ -255,13 +286,32 @@ class ChatClient:
         write_json(self.ledger, d)
 
     # -- call
-    def complete(self, system: str, user: str, max_tokens: int = 2048, *, json_mode: bool = False) -> str:
+    def complete(self, system: str, user: str, max_tokens: int = 2048, *, json_mode: bool = False,
+                 temperature: Optional[float] = None) -> str:
         """One request in flight at a time: parallel batch workers sharing this client would otherwise trip the provider's
-        'service is busy' 429 (measured: 2 of 10 projects lost their proposals that way)."""
+        'service is busy' 429 (measured: 2 of 10 projects lost their proposals that way). With ``min_interval`` set
+        (BTS_SBOM_LLM_MIN_INTERVAL, C68) the client ALSO paces proactively - the wait happens before the request is
+        built, instead of after a 429 has already been spent."""
         with self._lock:
-            return self._complete(system, user, max_tokens, json_mode=json_mode)
+            if self.min_interval > 0 and self._last_call_at is not None:
+                wait = self.min_interval - (time.monotonic() - self._last_call_at)
+                if wait > 0:
+                    SLEEP(wait)                            # C68: pace BEFORE spending a call, not after a refusal
+            out = self._complete(system, user, max_tokens, json_mode=json_mode, temperature=temperature)
+            self._last_call_at = time.monotonic()
+            return out
 
-    def _complete(self, system: str, user: str, max_tokens: int, *, json_mode: bool) -> str:
+    def _accepts_temperature(self) -> bool:
+        """Reasoning models ignore/reject sampling temperature - their ``reasoning_effort`` is the control. Sending
+        temperature there would 400 the request (or be silently ignored), so the client refuses to send it."""
+        if self.provider == "exaone":
+            return False
+        if self.provider == "azure":
+            return not re.match(r"^(gpt-[5-9]|o\d)", self.model)
+        return True
+
+    def _complete(self, system: str, user: str, max_tokens: int, *, json_mode: bool,
+                  temperature: Optional[float] = None) -> str:
         if not self.available:
             raise LLMUnavailable("no API key configured (set EXAONE_API_KEY)")
         if self.calls_today() >= self.daily_budget:
@@ -270,6 +320,10 @@ class ChatClient:
                 {"role": "user", "content": user}]
         floor = 2048 if self.provider == "azure" else FLOOR_TOKENS
         body: Dict[str, Any] = {"messages": msgs, "max_tokens": max(max_tokens, floor)}
+        if json_mode and temperature is None:
+            temperature = 0.2                              # C49: structured/extraction output wants a low sampling temperature -
+        if temperature is not None and self._accepts_temperature():   # a default at the client, so every JSON call site inherits it
+            body["temperature"] = temperature
         if self.provider == "azure":
             # Azure OpenAI: the deployment rides in the URL, auth is the api-key header. gpt-5+/o* reasoning
             # deployments require max_completion_tokens and burn completion tokens on reasoning, so the floor is
@@ -292,24 +346,33 @@ class ChatClient:
         status, text, resp_headers = 0, "", {}
         for attempt in range(2):
             self._bump()                  # every network attempt counts against the provider's day limit, failures included
-            status, text, resp_headers = self._post(url, headers, body)
+            try:
+                status, text, resp_headers = self._post(url, headers, body)
+            except Exception as exc:      # D1 §21: a network loss is an attempt too - recorded, then raised honestly
+                self._log_attempt(attempt, "failed", None, "network_lost")
+                raise
             if status == 429:
                 low = text.lower()
                 if any(w in low for w in ("day", "daily", "quota", "limit exceeded")) or attempt == 1:
+                    self._log_attempt(attempt, "failed", status, "429_day_limit")
                     self.errors.append("HTTP 429: " + text[:160])
                     raise LLMUnavailable("provider rate/day limit (HTTP 429): " + text[:200].replace(self.api_key, "***"))
                 # C15: honour the provider's own Retry-After when it sends one (net._retry_after_seconds caps it
                 # at 30s), falling back to the fixed wait only when the header is absent or unparseable.
+                self._log_attempt(attempt, "retried", status, "429_retry_after")
                 retry_after = _retry_after_seconds(resp_headers)
                 SLEEP(retry_after if retry_after is not None else wait)
                 continue
             if status >= 500 and attempt == 0:
+                self._log_attempt(attempt, "retried", status, "5xx_transient")
                 SLEEP(wait)
                 continue
             break
         if status >= 400:
+            self._log_attempt(attempt, "failed", status, "http_%d" % status)
             self.errors.append("HTTP %s" % status)
             raise LLMError("HTTP %s: %s" % (status, text[:200].replace(self.api_key, "***")))
+        self._log_attempt(attempt, "ok", status, "completed")
         try:
             data = json.loads(text)
             choice0 = (data.get("choices") or [{}])[0]
@@ -362,4 +425,5 @@ class ChatClient:
                 "ledger_today": {"calls": ledger_today.get("calls", 0),                    # C48
                                  "prompt_tokens": ledger_today.get("prompt_tokens", 0),
                                  "completion_tokens": ledger_today.get("completion_tokens", 0),
-                                 "cost_usd": ledger_today.get("cost_usd")}}
+                                 "cost_usd": ledger_today.get("cost_usd")},
+                "retry": self.retry_stats()}                                               # D4 §20: retry-budget health, measured

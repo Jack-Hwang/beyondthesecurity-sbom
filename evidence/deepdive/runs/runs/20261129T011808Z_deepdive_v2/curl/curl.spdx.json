@@ -1,0 +1,128 @@
+{
+ "spdxVersion": "SPDX-2.3",
+ "dataLicense": "CC0-1.0",
+ "SPDXID": "SPDXRef-DOCUMENT",
+ "name": "curl",
+ "documentNamespace": "https://bts-sbom.local/spdx/377b3904-4e71-5711-9218-9d016bd9a0c8",
+ "creationInfo": {
+  "created": "2026-11-29T01:18:18Z",
+  "creators": [
+   "Tool: bts-sbom-0.6.1"
+  ]
+ },
+ "packages": [
+  {
+   "name": "cryptography",
+   "SPDXID": "SPDXRef-Package-cryptography-000",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "Apache-2.0 OR BSD-3-Clause",
+   "licenseDeclared": "Apache-2.0 OR BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "50.0.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "filelock",
+   "SPDXID": "SPDXRef-Package-filelock-001",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "3.32.7",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "psutil",
+   "SPDXID": "SPDXRef-Package-psutil-002",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "7.2.2",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "pytest",
+   "SPDXID": "SPDXRef-Package-pytest-003",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "9.1.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "pytest-xdist",
+   "SPDXID": "SPDXRef-Package-pytest-xdist-004",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "3.8.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "websockets",
+   "SPDXID": "SPDXRef-Package-websockets-005",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "17.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  }
+ ],
+ "relationships": [
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-cryptography-000"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-filelock-001"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-psutil-002"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-pytest-003"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-pytest-xdist-004"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-websockets-005"
+  }
+ ],
+ "documentDescribes": [
+  "SPDXRef-Package-cryptography-000",
+  "SPDXRef-Package-filelock-001",
+  "SPDXRef-Package-psutil-002",
+  "SPDXRef-Package-pytest-003",
+  "SPDXRef-Package-pytest-xdist-004",
+  "SPDXRef-Package-websockets-005"
+ ],
+ "comment": "Generated offline by bts-sbom from verified scan evidence; provenance fields not asserted; DROPPED unmatched relationships: curl -> cryptography, curl -> filelock, curl -> psutil, curl -> pytest, curl -> pytest-xdist, curl -> websockets"
+}

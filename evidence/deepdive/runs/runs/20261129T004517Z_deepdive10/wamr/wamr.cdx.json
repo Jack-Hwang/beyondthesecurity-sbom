@@ -1,0 +1,540 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:4259e09f-05e2-5a43-abee-cb7736396c03",
+ "metadata": {
+  "timestamp": "2026-11-29T00:45:50+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:wamr",
+   "name": "wamr",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ]
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "3f5e2bd23bcb8eb3767c8e17789c6a2e3e912a08"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/bytecodealliance/wasm-micro-runtime"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/bytecodealliance/wasm-micro-runtime"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "WAMR-1.3.3"
+   }
+  ],
+  "lifecycles": [
+   {
+    "phase": "pre-build"
+   }
+  ]
+ },
+ "components": [
+  {
+   "type": "library",
+   "bom-ref": "pkg:golang/github.com/stretchr/testify@v1.7.0",
+   "name": "github.com/stretchr/testify",
+   "version": "v1.7.0",
+   "purl": "pkg:golang/github.com/stretchr/testify@v1.7.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "language-bindings/go/go.mod"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "language-bindings/go/go.sum"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/ctypesgen@1.1.1",
+   "name": "ctypesgen",
+   "version": "1.1.1",
+   "purl": "pkg:pypi/ctypesgen@1.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-2-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "language-bindings/python/wamr-api/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/requests@2.31.0",
+   "name": "requests",
+   "version": "2.31.0",
+   "purl": "pkg:pypi/requests@2.31.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "build-scripts/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/tensorflow@2.11.1",
+   "name": "tensorflow",
+   "version": "2.11.1",
+   "purl": "pkg:pypi/tensorflow@2.11.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "core/iwasm/libraries/wasi-nn/test/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:npm/@types/node@14.x",
+   "name": "@types/node",
+   "version": "14.x",
+   "purl": "pkg:npm/@types/node@14.x",
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "test-tools/wamr-ide/VSCode-Extension/package.json"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:npm/assemblyscript@0.17.4",
+   "name": "assemblyscript",
+   "version": "0.17.4",
+   "purl": "pkg:npm/assemblyscript@0.17.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:scope",
+     "value": "{'dev': True, 'optional': False}"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "assembly-script/package-lock.json"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:npm/binaryen@98.0.0-nightly.20201109",
+   "name": "binaryen",
+   "version": "98.0.0-nightly.20201109",
+   "purl": "pkg:npm/binaryen@98.0.0-nightly.20201109",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "transitive"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:scope",
+     "value": "{'dev': True, 'optional': False}"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "assembly-script/package-lock.json"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:npm/long@4.0.0",
+   "name": "long",
+   "version": "4.0.0",
+   "purl": "pkg:npm/long@4.0.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "transitive"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:scope",
+     "value": "{'dev': True, 'optional': False}"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "assembly-script/package-lock.json"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:npm/prettier@2.5.1",
+   "name": "prettier",
+   "version": "2.5.1",
+   "purl": "pkg:npm/prettier@2.5.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "test-tools/wamr-ide/VSCode-Extension/package.json"
+    }
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "ref": "app:wamr",
+   "dependsOn": [
+    "pkg:golang/github.com/stretchr/testify@v1.7.0",
+    "pkg:npm/@types/node@14.x",
+    "pkg:npm/assemblyscript@0.17.4",
+    "pkg:npm/prettier@2.5.1",
+    "pkg:pypi/ctypesgen@1.1.1",
+    "pkg:pypi/requests@2.31.0",
+    "pkg:pypi/tensorflow@2.11.1"
+   ]
+  },
+  {
+   "ref": "pkg:golang/github.com/stretchr/testify@v1.7.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/@types/node@14.x",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/assemblyscript@0.17.4",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/binaryen@98.0.0-nightly.20201109",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/long@4.0.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:npm/prettier@2.5.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/ctypesgen@1.1.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/requests@2.31.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/tensorflow@2.11.1",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "id": "CVE-2024-47081",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9hjg-9r4m-mvj7"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+   "recommendation": "Upgrade requests to 2.32.4 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/psf/requests/security/advisories/GHSA-9hjg-9r4m-mvj7"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-47081"
+    },
+    {
+     "url": "https://github.com/psf/requests/pull/6965"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/requests@2.31.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9hjg-9r4m-mvj7,PYSEC-2026-1872"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2024-35195",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9wx4-h78v-vm56"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.6,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Requests `Session` object does not verify requests after making first request with verify=False",
+   "recommendation": "Upgrade requests to 2.32.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/psf/requests/security/advisories/GHSA-9wx4-h78v-vm56"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-35195"
+    },
+    {
+     "url": "https://github.com/psf/requests/pull/6655"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/requests@2.31.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9wx4-h78v-vm56,PYSEC-2026-1873"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-25645",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gc5v-m9x4-r6x2"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "Requests is a HTTP library. Prior to version 2.33.0, the `requests.utils.extract_zipped_paths()` utility function uses a predictable filename when extracting files from zip archives into the system temporary directory. If the target file...",
+   "recommendation": "Upgrade requests to 2.33.0 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/psf/requests/releases/tag/v2.33.0"
+    },
+    {
+     "url": "https://github.com/psf/requests/security/advisories/GHSA-gc5v-m9x4-r6x2"
+    },
+    {
+     "url": "https://github.com/psf/requests/commit/66d21cb07bd6255b1280291c4fafb71803cdb3b7"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/requests@2.31.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gc5v-m9x4-r6x2,PYSEC-2026-2275"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2023-33976",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-gjh7-xx4r-x345"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.5,
+     "method": "CVSSv31"
+    },
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 8.7,
+     "method": "CVSSv4"
+    }
+   ],
+   "description": "TensorFlow has segfault in array_ops.upper_bound",
+   "recommendation": "Upgrade tensorflow to 2.12.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tensorflow/tensorflow/security/advisories/GHSA-gjh7-xx4r-x345"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-33976"
+    },
+    {
+     "url": "https://github.com/tensorflow/tensorflow/commit/6fa05df43b00038b048f4f0e51ef522da6532fec"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/tensorflow@2.11.1"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-gjh7-xx4r-x345,BIT-tensorflow-2023-33976,PYSEC-2026-1962,PYSEC-2026-3190,PYSEC-2026-3331"
+    }
+   ]
+  }
+ ]
+}

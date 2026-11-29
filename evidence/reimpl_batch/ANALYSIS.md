@@ -64,3 +64,45 @@ after-position assertion always sees the backslash it just consumed) - now unit-
 
 Batch impact: FunctionTestCase-style oracles across the dataset now grade honestly; the 31 'ok' verdicts
 were contract-only evidence and stay so until each is re-run - no verdict is retroactively upgraded here.
+
+## Metrics-envelope round (2026-11-28 night, AC-1279): plateau confirmed at 4
+
+The Understand-catalog behavioral envelope (per-function complexity/essential/statements/eLOC/Halstead
+volume from the recovered 140-metric catalog) now rides the clean-room SPEC channel next to the UML
+design view - numbers only, wall-2 honesty test-enforced. Live mimeparse with the envelope: **4 of 29
+legacy failures, best attempt 2** - identical to the pre-envelope baseline (e2e4/e2e5). Three
+configurations now converge on 4: the remaining cases (the legacy q=2 clamp, the two level-param rows,
+the wildcard best_match label) need the legacy oracle's EXAMPLES, not more shape information. Next
+levers: oracle example rows through the spec channel (measured once already - counterproductive at full
+table, untested bounded), or a different deployment model for one attempt.
+
+## Targeted-example round (2026-11-28 night, AC-1280): the plateau is MODEL-bound
+
+The retry feedback now carries the FAIL blocks' exact (function, args, expected) pairs - the failing
+rows only, capped at eight, prompt budget 800->1200. Live mimeparse: **4 of 29 remain, best attempt 3**
+- identical to every previous configuration. Four configurations (plain feedback / best-of-N / metrics
+envelope / targeted examples) all converge on exactly 4: with assertion lines, shape facts AND exact
+input-output pairs all delivered, the residual 4 cases (the legacy q=2 clamp, the two level-param rows,
+the wildcard best_match label) are beyond gpt-5-mini's reach in this prompt family. The lever was
+implemented and measured honestly; the next lever is a stronger deployment model for one attempt, not
+more prompt engineering.
+
+## Model-upgrade ladder (2026-11-28 night): 4 -> 3 -> 1
+
+All levers held constant (targeted examples + metrics envelope + best-of-N); only the deployment moved:
+
+| deployment | attempts | legacy failures (of 29) | what it fixed |
+|---|---|---|---|
+| gpt-5-mini (baseline, all four prompt configurations) | 4-8 | **4** | - |
+| **gpt-5.1** (GlobalStandard cap 3, e2e9) | 4 | **3** | the wildcard best_match label row ('image/*') |
+| **gpt-6-luna** (e2e10) | 6 | **1** | the wildcard label + one more; closest ever |
+| gpt-6-luna (e2e11, variance) | 6 | 2 | - |
+| gpt-6-luna (e2e12, variance) | 8 | 2 | - |
+
+The plateau was model-bound exactly as the targeted-example round concluded: gpt-5.1 solved the
+wildcard case immediately; gpt-6-luna reached 1/29. The stubborn survivors across runs are the
+double-wildcard tie-break row (best_match([['image/*','application/xml'],'image/*']) must return
+'image/*') and occasionally the text/html quality-tie row. Publish stays gated at verdict "ok"
+(zero failures) per the honest doctrine - 1/29 with the case named is still compatibility_failed.
+Deployments left in place for the lane: gpt-5-1 and gpt-6-luna (GlobalStandard, capacity 3 K-TPM each,
+PAYG - idle costs nothing); the LIVE app still serves gpt-5-mini until an owner decision switches it.

@@ -1,0 +1,650 @@
+{
+ "spdxVersion": "SPDX-2.3",
+ "dataLicense": "CC0-1.0",
+ "SPDXID": "SPDXRef-DOCUMENT",
+ "name": "mbedtls",
+ "documentNamespace": "https://bts-sbom.local/spdx/fc4cb7ff-559a-592e-9f8c-58eaa797784f",
+ "creationInfo": {
+  "created": "2026-11-29T00:45:42Z",
+  "creators": [
+   "Tool: bts-sbom-0.6.1"
+  ]
+ },
+ "packages": [
+  {
+   "name": "alabaster",
+   "SPDXID": "SPDXRef-Package-alabaster-000",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "0.7.13",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "babel",
+   "SPDXID": "SPDXRef-Package-babel-001",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.15.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "breathe",
+   "SPDXID": "SPDXRef-Package-breathe-002",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "4.35.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "certifi",
+   "SPDXID": "SPDXRef-Package-certifi-003",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MPL-2.0",
+   "licenseDeclared": "MPL-2.0",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2024.7.4",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "charset-normalizer",
+   "SPDXID": "SPDXRef-Package-charset-normalizer-004",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "3.3.2",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "click",
+   "SPDXID": "SPDXRef-Package-click-005",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "8.1.7",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "docutils",
+   "SPDXID": "SPDXRef-Package-docutils-006",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "NOASSERTION",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "0.20.1",
+   "supplier": "NOASSERTION",
+   "comment": "empty license declaration"
+  },
+  {
+   "name": "idna",
+   "SPDXID": "SPDXRef-Package-idna-007",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "3.7",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "imagesize",
+   "SPDXID": "SPDXRef-Package-imagesize-008",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "1.4.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "importlib-metadata",
+   "SPDXID": "SPDXRef-Package-importlib-metadata-009",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "Apache-2.0",
+   "licenseDeclared": "Apache-2.0",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "8.0.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "jinja2",
+   "SPDXID": "SPDXRef-Package-jinja2-010",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "3.1.4",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "markdown-it-py",
+   "SPDXID": "SPDXRef-Package-markdown-it-py-011",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "3.0.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "markupsafe",
+   "SPDXID": "SPDXRef-Package-markupsafe-012",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.1.5",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "mdurl",
+   "SPDXID": "SPDXRef-Package-mdurl-013",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "0.1.2",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "packaging",
+   "SPDXID": "SPDXRef-Package-packaging-014",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "Apache-2.0",
+   "licenseDeclared": "Apache-2.0",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "24.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "pygments",
+   "SPDXID": "SPDXRef-Package-pygments-015",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-2-Clause",
+   "licenseDeclared": "BSD-2-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.18.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "pylint",
+   "SPDXID": "SPDXRef-Package-pylint-016",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "GPL-3.0-or-later",
+   "licenseDeclared": "GPL-3.0-or-later",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.4.4",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "pytz",
+   "SPDXID": "SPDXRef-Package-pytz-017",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2024.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "pyyaml",
+   "SPDXID": "SPDXRef-Package-pyyaml-018",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "6.0.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "readthedocs-cli",
+   "SPDXID": "SPDXRef-Package-readthedocs-cli-019",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "4",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "requests",
+   "SPDXID": "SPDXRef-Package-requests-020",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "Apache-2.0",
+   "licenseDeclared": "Apache-2.0",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.32.3",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "rich",
+   "SPDXID": "SPDXRef-Package-rich-021",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "13.7.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "snowballstemmer",
+   "SPDXID": "SPDXRef-Package-snowballstemmer-022",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.2.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "sphinx",
+   "SPDXID": "SPDXRef-Package-sphinx-023",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "7.1.2",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "sphinx-rtd-theme",
+   "SPDXID": "SPDXRef-Package-sphinx-rtd-theme-024",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.0.0",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "sphinxcontrib-applehelp",
+   "SPDXID": "SPDXRef-Package-sphinxcontrib-applehelp-025",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-2-Clause",
+   "licenseDeclared": "BSD-2-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "1.0.4",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "sphinxcontrib-devhelp",
+   "SPDXID": "SPDXRef-Package-sphinxcontrib-devhelp-026",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "1.0.2",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "sphinxcontrib-htmlhelp",
+   "SPDXID": "SPDXRef-Package-sphinxcontrib-htmlhelp-027",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-2-Clause",
+   "licenseDeclared": "BSD-2-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.0.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "sphinxcontrib-jquery",
+   "SPDXID": "SPDXRef-Package-sphinxcontrib-jquery-028",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "4.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "sphinxcontrib-jsmath",
+   "SPDXID": "SPDXRef-Package-sphinxcontrib-jsmath-029",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "1.0.1",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "sphinxcontrib-qthelp",
+   "SPDXID": "SPDXRef-Package-sphinxcontrib-qthelp-030",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "1.0.3",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "sphinxcontrib-serializinghtml",
+   "SPDXID": "SPDXRef-Package-sphinxcontrib-serializinghtml-031",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "1.1.5",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "typing-extensions",
+   "SPDXID": "SPDXRef-Package-typing-extensions-032",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "PSF-2.0",
+   "licenseDeclared": "PSF-2.0",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "4.12.2",
+   "supplier": "NOASSERTION",
+   "comment": "license source: registry:pypi"
+  },
+  {
+   "name": "urllib3",
+   "SPDXID": "SPDXRef-Package-urllib3-033",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "2.2.2",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  },
+  {
+   "name": "zipp",
+   "SPDXID": "SPDXRef-Package-zipp-034",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "versionInfo": "3.19.2",
+   "supplier": "NOASSERTION",
+   "comment": "license source: deps.dev"
+  }
+ ],
+ "relationships": [
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-alabaster-000"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-babel-001"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-breathe-002"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-certifi-003"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-charset-normalizer-004"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-click-005"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-docutils-006"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-idna-007"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-imagesize-008"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-importlib-metadata-009"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-jinja2-010"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-markdown-it-py-011"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-markupsafe-012"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-mdurl-013"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-packaging-014"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-pygments-015"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-pylint-016"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-pytz-017"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-pyyaml-018"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-readthedocs-cli-019"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-requests-020"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-rich-021"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-snowballstemmer-022"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-sphinx-023"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-sphinx-rtd-theme-024"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-sphinxcontrib-applehelp-025"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-sphinxcontrib-devhelp-026"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-sphinxcontrib-htmlhelp-027"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-sphinxcontrib-jquery-028"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-sphinxcontrib-jsmath-029"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-sphinxcontrib-qthelp-030"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-sphinxcontrib-serializinghtml-031"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-typing-extensions-032"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-urllib3-033"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relationshipType": "DESCRIBES",
+   "relatedSpdxElement": "SPDXRef-Package-zipp-034"
+  }
+ ],
+ "documentDescribes": [
+  "SPDXRef-Package-alabaster-000",
+  "SPDXRef-Package-babel-001",
+  "SPDXRef-Package-breathe-002",
+  "SPDXRef-Package-certifi-003",
+  "SPDXRef-Package-charset-normalizer-004",
+  "SPDXRef-Package-click-005",
+  "SPDXRef-Package-docutils-006",
+  "SPDXRef-Package-idna-007",
+  "SPDXRef-Package-imagesize-008",
+  "SPDXRef-Package-importlib-metadata-009",
+  "SPDXRef-Package-jinja2-010",
+  "SPDXRef-Package-markdown-it-py-011",
+  "SPDXRef-Package-markupsafe-012",
+  "SPDXRef-Package-mdurl-013",
+  "SPDXRef-Package-packaging-014",
+  "SPDXRef-Package-pygments-015",
+  "SPDXRef-Package-pylint-016",
+  "SPDXRef-Package-pytz-017",
+  "SPDXRef-Package-pyyaml-018",
+  "SPDXRef-Package-readthedocs-cli-019",
+  "SPDXRef-Package-requests-020",
+  "SPDXRef-Package-rich-021",
+  "SPDXRef-Package-snowballstemmer-022",
+  "SPDXRef-Package-sphinx-023",
+  "SPDXRef-Package-sphinx-rtd-theme-024",
+  "SPDXRef-Package-sphinxcontrib-applehelp-025",
+  "SPDXRef-Package-sphinxcontrib-devhelp-026",
+  "SPDXRef-Package-sphinxcontrib-htmlhelp-027",
+  "SPDXRef-Package-sphinxcontrib-jquery-028",
+  "SPDXRef-Package-sphinxcontrib-jsmath-029",
+  "SPDXRef-Package-sphinxcontrib-qthelp-030",
+  "SPDXRef-Package-sphinxcontrib-serializinghtml-031",
+  "SPDXRef-Package-typing-extensions-032",
+  "SPDXRef-Package-urllib3-033",
+  "SPDXRef-Package-zipp-034"
+ ],
+ "comment": "Generated offline by bts-sbom from verified scan evidence; provenance fields not asserted; DROPPED unmatched relationships: mbedtls -> alabaster, mbedtls -> babel, mbedtls -> breathe, mbedtls -> certifi, mbedtls -> charset-normalizer, mbedtls -> click, mbedtls -> docutils, mbedtls -> idna, mbedtls -> imagesize, mbedtls -> importlib-metadata"
+}
