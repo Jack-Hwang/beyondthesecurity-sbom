@@ -52,7 +52,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from . import __version__, access, cra_api, escalation as escmod, actions as actionsmod, arch_api, books, books_api, chat as chatmod, chat_stream, conformance, console, conversation, coverage, engine, events, evals, feedback as feedback_mod, fleet, incidents as incidentsmod, licenses, oss_api, pipeline, rag, report, sbom, selfcheck, triage as triagemod, workspace
+from . import __version__, access, cra_api, escalation as escmod, actions as actionsmod, arch_api, books, books_api, chat as chatmod, chat_stream, conformance, console, conversation, coverage, engine, events, evals, feedback as feedback_mod, fleet, incidents as incidentsmod, licenses, messages_api as messages_api_mod, oss_api, pipeline, rag, report, sbom, selfcheck, triage as triagemod, workspace
 from .cli import evidence_chunks, load_projects, project_records
 from .llm import ChatClient
 from .util import clip, read_json, write_json
@@ -715,6 +715,84 @@ def make_handler(st: State):
             self._send(code, obj)
             return True
 
+        def _v1_envelope(self, status: int, etype: str, message: str, rid: str) -> None:
+            self._send(status, {"type": "error", "error": {"type": etype, "message": message}}, headers={"request-id": rid})
+
+        def _v1_version_check(self) -> Optional[Tuple[int, Dict[str, str]]]:
+            """Messages-API contract: `anthropic-version` is required on every /v1 call (corpus RCL01 measured)."""
+            if not self.headers.get("anthropic-version"):
+                return (400, {"type": "error", "error": {"type": "invalid_request_error",
+                                                         "message": "anthropic-version: header is required"}})
+            return None
+
+        def _v1_models(self, path: str, q: Dict[str, List[str]]) -> None:
+            """GET /v1/models[-/{id}]: OUR engine models only - the surface never claims Claude models."""
+            rid = messages_api_mod.new_request_id()
+            ver = self._v1_version_check()
+            if ver:
+                return self._send(ver[0], ver[1], headers={"request-id": rid})
+            try:
+                if path == "/v1/models":
+                    return self._send(200, messages_api_mod.list_models(), headers={"request-id": rid})
+                return self._send(200, messages_api_mod.get_model(urllib.parse.unquote(path[len("/v1/models/"):])),
+                                  headers={"request-id": rid})
+            except messages_api_mod.ApiError as e:
+                self._send(e.status, e.body(), headers={"request-id": rid})
+
+        def _send_sse_frames(self, frames: List[Tuple[str, Dict[str, Any]]], rid: str) -> None:
+            """The measured SSE wire format: event: NAME / data: JSON / blank line, one flush per frame."""
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("request-id", rid)
+            self.end_headers()
+            for name, data in frames:
+                self.wfile.write(("event: %s\ndata: %s\n\n" % (name, json.dumps(data, ensure_ascii=False))).encode("utf-8"))
+                self.wfile.flush()
+
+        def _v1_messages(self, path: str, b: Dict[str, Any]) -> None:
+            """Claude Messages API-compatible surface (Claude.zip corpus round): the WIRE contract is the
+            corpus's clean-room render; the ANSWER is our REAL chat engine - a Claude SDK client pointed at
+            this service performs actual supply-chain analysis. The response carries bts_engine/bts_answer_source
+            naming what actually answered - the surface never claims to BE Claude."""
+            rid = messages_api_mod.new_request_id()
+            ver = self._v1_version_check()
+            if ver:
+                return self._send(ver[0], ver[1], headers={"request-id": rid})
+            try:
+                if path == "/v1/messages/count_tokens":
+                    return self._send(200, messages_api_mod.count_tokens(b), headers={"request-id": rid})
+                if path != "/v1/messages":
+                    return self._send(404, {"type": "error", "error": {"type": "not_found_error",
+                                                                       "message": "Not Found: POST %s" % path}},
+                                      headers={"request-id": rid})
+                req = messages_api_mod.parse_request(b)
+            except messages_api_mod.ApiError as e:
+                return self._send(e.status, e.body(), headers={"request-id": rid})
+            release = self._chat_admit()
+            if release is None:
+                return self._send(529, {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}},
+                                  headers={"request-id": rid, "Retry-After": "5"})
+            try:
+                project = (b.get("metadata") or {}).get("bts_project") or b.get("project")
+                res = st.bot(trace_id=self._cid, actor=_caller_id(self)) \
+                    .ask(req["question"], project=project, use_llm=True)
+            finally:
+                release()
+            engine_name = "deterministic"
+            try:
+                engine_name = st.client.describe().get("model") or engine_name
+            except Exception:                                      # noqa: BLE001 - the describe must never break the turn
+                pass
+            msg = messages_api_mod.build_message(req, res.get("answer") or "", engine_name, res.get("answer_source") or "")
+            feedback_mod.record_turn(st.evidence, self._cid, answer_source=msg["bts_answer_source"],
+                                     degraded=bool(res.get("degraded")), found=res.get("found"),
+                                     status=res.get("status") or "")            # the review-queue population
+            if req["stream"]:
+                self._send_sse_frames(messages_api_mod.stream_events(msg), rid)
+            else:
+                self._send(200, msg, headers={"request-id": rid})
+
         def _serve_events(self, jid: str, q: Dict[str, Any]) -> None:
             """GET /api/jobs/<jid>/events as text/event-stream. Unknown job -> plain 404 JSON (never a stream).
             Resumes after ``Last-Event-ID`` (header takes precedence over ``?after=``); heartbeats keep an idle
@@ -766,6 +844,10 @@ def make_handler(st: State):
                 return
             if path in ("/", "/index.html"):
                 return self._file(os.path.join(WEB_DIR, "index.html"))
+            if path == "/v1/models":
+                return self._v1_models(path, q)
+            if path.startswith("/v1/models/"):
+                return self._v1_models(path, q)
             if path.startswith("/static/"):
                 files = static_files()
                 rel = urllib.parse.unquote(path[len("/static/"):])
@@ -1109,6 +1191,8 @@ def make_handler(st: State):
                     return self._send(404, {"error": "unknown escalation"})
                 except ValueError as exc:
                     return self._send(400, {"error": str(exc)})
+            if path.startswith("/v1/"):
+                return self._v1_messages(path, b)
             if path == "/api/chat":
                 q = str(b.get("question") or "").strip()
                 bad = _question_error(q)                    # C72: empty or over MAX_QUESTION_CHARS -> 400
