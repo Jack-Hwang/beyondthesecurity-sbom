@@ -156,9 +156,12 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                 name_ids.setdefault(child.name, eid)
                 ea += 1
                 for c in ast.walk(child):
-                    if isinstance(c, ast.Call) and isinstance(c.func, ast.Name):
-                        db.add_ref(eid, "call", None, c.func.id, file_id, getattr(c, "lineno", None))
-                        ra += 1
+                    if isinstance(c, ast.Call):
+                        fname = (c.func.id if isinstance(c.func, ast.Name)
+                                 else getattr(c.func, "attr", None))   # b.fb() -> the attr spelling
+                        if fname:
+                            db.add_ref(eid, "call", None, fname, file_id, getattr(c, "lineno", None))
+                            ra += 1
                 walk(child, longname + ".")
             elif isinstance(child, ast.ClassDef):
                 longname = prefix + child.name
@@ -190,10 +193,45 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
 
 
 def _c_file_edges(rel: str, full: str, file_id: int, db: Db) -> int:
-    """C/C++ include-level edges only (honest bound: full C parsing is the undcwork job this lane
-    does not ship). Each #include "local" becomes a dependency ref to the sibling/header file name."""
+    """C/C++ dependency extraction (deep tier): #include edges plus function definitions, #define
+    macros and global variables as entities via the cparse real parser; call edges from function
+    bodies; a bounded regex fallback for files cparse refuses."""
     mod_ent = db.add_entity(os.path.basename(rel), rel, "c file", "c", file_id)
     edges = 0
+    try:
+        from .. import cparse
+        model = cparse.parse_file(full)
+        has_fns = bool(model.get("functions"))
+    except Exception:
+        has_fns = False
+    if has_fns:
+        for f in (model.get("functions") or []):
+            if f.get("defined"):
+                db.add_entity(f["name"], rel + "::" + f["name"], "c function", "c", file_id,
+                              f.get("line"), typetext=f.get("type", ""))
+        for m in (model.get("macros") or []):
+            db.add_entity(m["name"], rel + "::" + m["name"], "c define", "c", file_id,
+                          m.get("line"), value=(m.get("value") or "")[:200])
+        for v in (model.get("variables") or []):
+            if not v.get("static"):
+                db.add_entity(v["name"], rel + "::" + v["name"], "c variable", "c", file_id,
+                              v.get("line"), typetext=v.get("type", ""))
+        for inc in (model.get("includes") or []):
+            inc_s = inc if isinstance(inc, str) else (inc.get("name") or inc.get("path") or str(inc))
+            db.add_ref(mod_ent, "include", None, str(inc_s), file_id)
+            edges += 1
+        for f in (model.get("functions") or []):
+            if not f.get("defined"):
+                continue
+            frow = db.conn.execute("SELECT id FROM entities WHERE longname=?",
+                                   (rel + "::" + f["name"],)).fetchone()
+            if not frow:
+                continue
+            for callee in (f.get("calls") or []):
+                db.add_ref(frow[0], "call", None, callee, file_id, f.get("line"))
+                edges += 1
+        return edges
+    # regex fallback: includes only
     with open(full, "r", encoding="utf-8", errors="replace") as fh:
         for i, ln in enumerate(fh):
             s = ln.strip()
@@ -314,3 +352,48 @@ def scan(root: str, db_path: str, *, max_files: int = 4000, with_provenance: boo
         progress({"event": "scan_done", "files": walked, "cycles": cycle_files, "layers": len(layers)})
     return {"files": walked, "cycle_files": cycle_files, "layers": len(layers),
             "components": len(all_files), "db": db_path}
+
+
+def arch_facts_for_spec(source_root: str, component: str, max_facts: int = 20) -> Dict[str, Any]:
+    import tempfile
+    """The architecture facts of ONE C/C++ component's source tree for the clean-room spec channel:
+    the component's direct includes/dependents, the dependency layer it sits in, cycle membership,
+    and the sibling function inventory - numbers and names only, never implementation text. Returns
+    {} when the tree yields nothing (a standalone file with no neighbours is honestly empty)."""
+    dbp = os.path.join(tempfile.mkdtemp(prefix="sblo_spec_"), "arch.sblo")
+    try:
+        scan(source_root, dbp, with_provenance=False)
+        db = Db(dbp)
+        comp_file_id = _file_id(db, component) if hasattr(db, '_file_id') else None
+        # look up the component by name
+        row = db.conn.execute("SELECT id, path FROM files WHERE path LIKE ? ORDER BY LENGTH(path) LIMIT 1",
+                              ("%/" + component,)).fetchone()
+        if row is None:
+            row = db.conn.execute("SELECT id, path FROM files WHERE path=? ", (component,)).fetchone()
+        if row is None:
+            return {}
+        fid = row["id"]
+        comp = db.conn.execute("SELECT * FROM components WHERE file_id=?", (fid,)).fetchone()
+        deps = db.depends(row["path"])
+        depsby = db.dependsby(row["path"])
+        fn_count = db.conn.execute(
+            "SELECT COUNT(*) AS n FROM entities e JOIN files f ON e.file_id=f.id "
+            "WHERE f.path=? AND e.kind='c function'", (row["path"],)).fetchone()["n"]
+        facts: Dict[str, Any] = {
+            "component": row["path"],
+            "direct_includes": deps[:8],
+            "direct_dependents": depsby[:8],
+            "function_count": fn_count,
+        }
+        if comp:
+            facts["layer"] = comp["layer"]
+            facts["in_cycle"] = bool(comp["in_cycle"])
+            facts["reach_count"] = comp["reach_count"]
+        return facts
+    except Exception:
+        return {}
+    finally:
+        try:
+            os.remove(dbp)
+        except OSError:
+            pass

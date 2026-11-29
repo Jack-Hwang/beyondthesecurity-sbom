@@ -1117,6 +1117,29 @@ def run(source_root: str, component: str, out_dir: str, *, client: Any = None, w
         section = reimpl.patterns_section(pack)
         if section:
             spec = spec + "\n\n" + section
+    # the sblo architecture facts (dependency layer, cycles, neighbours) ride the spec channel as
+    # structural context - the same rule as the UML design view and the metrics envelope
+    try:
+        from .sblo.db import arch_facts_for_spec
+        af = arch_facts_for_spec(source_root, component)
+        if af:
+            spec += ("\n\n## Architecture context (measured from the source tree)\n\n"
+                     "These numbers describe the component's position in the dependency graph -\n"
+                     "structure facts, not implementation text.\n\n"
+                     "- dependency layer: %s\n"
+                     "- in a dependency cycle: %s\n"
+                     "- function count (this file): %s\n"
+                     "- forward reach (transitive dependents): %s\n" % (
+                         af.get("layer", "?"),
+                         "yes" if af.get("in_cycle") else "no",
+                         af.get("function_count", "?"),
+                         af.get("reach_count", "?")))
+            if af.get("direct_includes"):
+                spec += "- includes: %s\n" % ", ".join(af["direct_includes"][:5])
+            if af.get("direct_dependents"):
+                spec += "- depended on by: %s\n" % ", ".join(af["direct_dependents"][:5])
+    except Exception:
+        pass                                               # arch facts are enrichment, never a blocker
     dgml = arch_map.to_dgml("Reimplementation of %s" % component, sorted({module, *iface["imports"]}), [(module, d) for d in iface["imports"]])
     spec_path, dgml_path, hdr_path = (os.path.join(out_dir, n) for n in ("spec.md", "dependencies.dgml", header_name))
     _write(spec_path, spec)
