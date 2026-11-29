@@ -1,0 +1,22 @@
+[
+ {
+  "name": "curl",
+  "src": "https://github.com/curl/curl",
+  "ref": "curl-8_23_0"
+ },
+ {
+  "name": "libexpat",
+  "src": "https://github.com/libexpat/libexpat",
+  "ref": "R_2_7_5"
+ },
+ {
+  "name": "c-ares",
+  "src": "https://github.com/c-ares/c-ares",
+  "ref": "v1.34.9"
+ },
+ {
+  "name": "json-c",
+  "src": "https://github.com/json-c/json-c",
+  "ref": "json-c-0.19-20260627"
+ }
+]

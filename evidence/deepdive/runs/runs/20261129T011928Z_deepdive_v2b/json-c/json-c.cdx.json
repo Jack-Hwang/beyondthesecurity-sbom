@@ -1,0 +1,53 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:f9bb5f1c-663d-5740-a6ee-8556edf231b8",
+ "metadata": {
+  "timestamp": "2026-11-29T01:19:53+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:json-c",
+   "name": "json-c"
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "aa716cd8d663c976b99b0f30f102ee1d8ef63146"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/json-c/json-c"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/json-c/json-c"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "json-c-0.19-20260627"
+   }
+  ]
+ },
+ "components": [],
+ "dependencies": [
+  {
+   "ref": "app:json-c",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": []
+}

@@ -1,0 +1,201 @@
+{
+ "schema": "bts-sbom.batch.v1",
+ "tag": "deepdive_v2",
+ "generated_at": "2026-11-29T01:18:24+00:00",
+ "settings": {
+  "offline": false,
+  "online_license": true,
+  "license_extra_registries": true,
+  "use_llm": true,
+  "lang": "ko",
+  "arch_online": false,
+  "engine_opts": {
+   "dedupe": true,
+   "merge_ruby_platforms": true,
+   "go_mvs": true
+  }
+ },
+ "core": {
+  "version": "0.6.1",
+  "path": "C:\\firebaseprojects\\beyondthesecurity-sbom"
+ },
+ "llm": null,
+ "net": {
+  "requests": 7,
+  "failures": 0,
+  "last_error": "",
+  "short_circuited": 0,
+  "empty": 0,
+  "partial": 0
+ },
+ "elapsed_s": 16.1,
+ "summary": {
+  "projects": 4,
+  "errors": 1,
+  "project_success_rate": 0.75,
+  "status": "partial_success",
+  "failed_sources": [
+   {
+    "id": "aaf0d707",
+    "name": "json-c",
+    "error": "git clone failed: Cloning into 'evidence/deepdive/runs\\work\\json-c'...\nfatal: Remote branch 0.19 not found in upstream origin"
+   }
+  ],
+  "components": 6,
+  "vulns": 13,
+  "severity": {
+   "LOW": 3,
+   "MEDIUM": 9,
+   "HIGH": 1
+  },
+  "license_resolved_rate": 1.0,
+  "license_sources": {
+   "deps.dev": 6
+  },
+  "sbom_ref_rate": 1.0,
+  "cyclonedx_valid_rate": 1.0,
+  "spdx_valid_rate": 1.0,
+  "plans_upgrade": 1,
+  "plans_verified_clean": 1,
+  "plan_verified_rate": 1.0,
+  "patch": {
+   "projects_patched": 0,
+   "projects_with_plans": 0,
+   "projects_applied": 0,
+   "vulns_before": 0,
+   "rescan_fixed": 0,
+   "estimated_fixed": 0,
+   "rescan_fix_rate": null,
+   "stop_reasons": {}
+  },
+  "fix_applied_rate": null,
+  "arch_coverage": 1.0,
+  "analysis_s_avg": 8.6,
+  "stage_errors": 0,
+  "proposals": {
+   "exaone": 0,
+   "deterministic": 3,
+   "kept": 0,
+   "dropped": 0,
+   "repaired": 0,
+   "keep_rate": null
+  }
+ },
+ "projects": [
+  {
+   "name": "curl",
+   "id": "71e8e95f",
+   "error": null,
+   "metrics": {
+    "components": 6,
+    "vulns": 13,
+    "severity": {
+     "LOW": 3,
+     "MEDIUM": 9,
+     "HIGH": 1
+    },
+    "license_resolved": 6,
+    "license_total": 6,
+    "license_resolved_rate": 1.0,
+    "license_sources": {
+     "deps.dev": 6
+    },
+    "plans": 1,
+    "plans_upgrade": 1,
+    "plans_verified_clean": 1,
+    "plans_unverified": 0,
+    "sbom_ref_rate": 1.0,
+    "cyclonedx_valid": true,
+    "spdx_valid": true,
+    "patch_status": "not_requested",
+    "patch_applied_components": 0,
+    "patch_rescan_fixed": 0,
+    "patch_estimated_fixed": 0,
+    "arch_edges": 3111,
+    "arch_cycles": 2,
+    "proposal_source": "deterministic",
+    "stage_errors": 0,
+    "elapsed_s": 16.0,
+    "proposal_kept": 4,
+    "proposal_dropped": 0,
+    "proposal_repaired": 0
+   },
+   "stage_errors": {}
+  },
+  {
+   "name": "libexpat",
+   "id": "5574cb9a",
+   "error": null,
+   "metrics": {
+    "components": 0,
+    "vulns": 0,
+    "severity": {},
+    "license_resolved": 0,
+    "license_total": 0,
+    "license_resolved_rate": null,
+    "license_sources": {},
+    "plans": 0,
+    "plans_upgrade": 0,
+    "plans_verified_clean": 0,
+    "plans_unverified": 0,
+    "sbom_ref_rate": 1.0,
+    "cyclonedx_valid": true,
+    "spdx_valid": true,
+    "patch_status": "not_requested",
+    "patch_applied_components": 0,
+    "patch_rescan_fixed": 0,
+    "patch_estimated_fixed": 0,
+    "arch_edges": 148,
+    "arch_cycles": 0,
+    "proposal_source": "deterministic",
+    "stage_errors": 0,
+    "elapsed_s": 5.6,
+    "proposal_kept": 1,
+    "proposal_dropped": 0,
+    "proposal_repaired": 0
+   },
+   "stage_errors": {}
+  },
+  {
+   "name": "c-ares",
+   "id": "9f0f94e9",
+   "error": null,
+   "metrics": {
+    "components": 0,
+    "vulns": 0,
+    "severity": {},
+    "license_resolved": 0,
+    "license_total": 0,
+    "license_resolved_rate": null,
+    "license_sources": {},
+    "plans": 0,
+    "plans_upgrade": 0,
+    "plans_verified_clean": 0,
+    "plans_unverified": 0,
+    "sbom_ref_rate": 1.0,
+    "cyclonedx_valid": true,
+    "spdx_valid": true,
+    "patch_status": "not_requested",
+    "patch_applied_components": 0,
+    "patch_rescan_fixed": 0,
+    "patch_estimated_fixed": 0,
+    "arch_edges": 293,
+    "arch_cycles": 0,
+    "proposal_source": "deterministic",
+    "stage_errors": 0,
+    "elapsed_s": 4.1,
+    "proposal_kept": 1,
+    "proposal_dropped": 0,
+    "proposal_repaired": 0
+   },
+   "stage_errors": {}
+  },
+  {
+   "name": "json-c",
+   "id": "aaf0d707",
+   "error": "git clone failed: Cloning into 'evidence/deepdive/runs\\work\\json-c'...\nfatal: Remote branch 0.19 not found in upstream origin",
+   "metrics": null,
+   "stage_errors": {}
+  }
+ ]
+}

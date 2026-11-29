@@ -1,0 +1,797 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "serialNumber": "urn:uuid:37ca2444-9788-5091-ac6e-5bc704d71a9a",
+ "metadata": {
+  "timestamp": "2026-11-29T01:19:39+00:00",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "bts_sbom_app",
+     "version": "0.6.1"
+    }
+   ]
+  },
+  "component": {
+   "type": "application",
+   "bom-ref": "app:curl",
+   "name": "curl",
+   "licenses": [
+    {
+     "license": {
+      "id": "curl"
+     }
+    }
+   ]
+  },
+  "properties": [
+   {
+    "name": "bts-sbom:lineage:commit",
+    "value": "3163ec065643ba20709f190111f42c3e1fe95273"
+   },
+   {
+    "name": "bts-sbom:lineage:remote",
+    "value": "https://github.com/curl/curl"
+   },
+   {
+    "name": "bts-sbom:lineage:branch",
+    "value": "HEAD"
+   },
+   {
+    "name": "bts-sbom:lineage:source",
+    "value": "https://github.com/curl/curl"
+   },
+   {
+    "name": "bts-sbom:lineage:ref",
+    "value": "curl-8_23_0"
+   }
+  ],
+  "lifecycles": [
+   {
+    "phase": "pre-build"
+   }
+  ]
+ },
+ "components": [
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/cryptography@50.0.1",
+   "name": "cryptography",
+   "version": "50.0.1",
+   "purl": "pkg:pypi/cryptography@50.0.1",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR BSD-3-Clause"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "tests/http/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/filelock@3.32.7",
+   "name": "filelock",
+   "version": "3.32.7",
+   "purl": "pkg:pypi/filelock@3.32.7",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "tests/http/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/psutil@7.2.2",
+   "name": "psutil",
+   "version": "7.2.2",
+   "purl": "pkg:pypi/psutil@7.2.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "tests/http/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pytest@9.1.1",
+   "name": "pytest",
+   "version": "9.1.1",
+   "purl": "pkg:pypi/pytest@9.1.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "tests/http/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/pytest-xdist@3.8.0",
+   "name": "pytest-xdist",
+   "version": "3.8.0",
+   "purl": "pkg:pypi/pytest-xdist@3.8.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "tests/http/requirements.txt"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:pypi/websockets@17.1",
+   "name": "websockets",
+   "version": "17.1",
+   "purl": "pkg:pypi/websockets@17.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:relationship",
+     "value": "direct"
+    },
+    {
+     "name": "bts-sbom:license-source",
+     "value": "deps.dev"
+    },
+    {
+     "name": "bts-sbom:manifest",
+     "value": "tests/http/requirements.txt"
+    }
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "ref": "app:curl",
+   "dependsOn": [
+    "pkg:pypi/cryptography@50.0.1",
+    "pkg:pypi/filelock@3.32.7",
+    "pkg:pypi/psutil@7.2.2",
+    "pkg:pypi/pytest-xdist@3.8.0",
+    "pkg:pypi/pytest@9.1.1",
+    "pkg:pypi/websockets@17.1"
+   ]
+  },
+  {
+   "ref": "pkg:pypi/cryptography@50.0.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/filelock@3.32.7",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/psutil@7.2.2",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pytest-xdist@3.8.0",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/pytest@9.1.1",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:pypi/websockets@17.1",
+   "dependsOn": []
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "id": "CVE-2026-112907",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-567q-5qvw-pf92"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 2.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: On Windows an oplock on a soft lock's marker holds SoftFileLock.acquire() past its timeout and blocks the stale break",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-567q-5qvw-pf92"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/835"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/commit/e1e825b1992f69fb6b346dc395d5ae4893536c0a"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-567q-5qvw-pf92"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112908",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-6627-m3xw-93mp"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: StrictSoftFileLock creates its claim directories without the lock mode, so another local user with a write bit on them can end a live hold",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-6627-m3xw-93mp"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/839"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/commit/bfa066d65a1ba9106f86ee9d027f7588b9c77e03"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-6627-m3xw-93mp"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112909",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-69hj-f68j-2879"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.1,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: UnixFileLock truncates and chmods any regular file another user renames or hard-links onto the lock path",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-69hj-f68j-2879"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112909"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/835"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-69hj-f68j-2879"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112910",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-8mx5-7m5m-r77g"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: WindowsFileLock ignores mode: a 0o600 lock file and the ReadWriteLock database inherit the directory ACL",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-8mx5-7m5m-r77g"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/835"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/commit/e1e825b1992f69fb6b346dc395d5ae4893536c0a"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-8mx5-7m5m-r77g"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112911",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9c4x-gm8v-wgc4"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: StrictSoftFileLock and SoftReadWriteLock adopt a protocol directory another user created first, losing mutual exclusion",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-9c4x-gm8v-wgc4"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112911"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/839"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9c4x-gm8v-wgc4"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112912",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9j6q-wvj5-jgjg"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 2.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: Symlink swap during SoftFileLock's writability check leaks whether a path exists and is writable by the lock taker",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-9j6q-wvj5-jgjg"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112912"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/835"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9j6q-wvj5-jgjg"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112913",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-9vhv-jxww-xfm5"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "low",
+     "score": 3.3,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: ReadWriteLock on Windows acts on SQLite side files another local user places beside its database",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-9vhv-jxww-xfm5"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/834"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/commit/5e3f2ec0c5fb17cb2635b60b2b68bc63ab81ca2d"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-9vhv-jxww-xfm5"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112915",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-cwqr-hh33-gh44"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.5,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock ReadWriteLock: a crafted lock database makes every acquire stall or hang regardless of timeout",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-cwqr-hh33-gh44"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112915"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/834"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-cwqr-hh33-gh44"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112935",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-fq56-3cx3-fjxp"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 4.7,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: SoftFileLock stale-lock break removes a live lock file on a reused inode number and admits two holders",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-fq56-3cx3-fjxp"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112935"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/843"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-fq56-3cx3-fjxp"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112936",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-j8f7-rjxc-mr56"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 6.1,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: ReadWriteLock follows a symlink at the lock path into SQLite",
+   "recommendation": "Upgrade filelock to 4.0.9 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-j8f7-rjxc-mr56"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112936"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/commit/4d45e83caf7e31f9a12fb44526bdc07f70114f04"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-j8f7-rjxc-mr56"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112938",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-m462-7rxw-wvpg"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 5.8,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: StrictSoftFileLock follows a symbolic link swapped in at <path>.filelock and creates claim files in a directory another local user chooses",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-m462-7rxw-wvpg"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/839"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/commit/bfa066d65a1ba9106f86ee9d027f7588b9c77e03"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-m462-7rxw-wvpg"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112939",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-rfpc-qcw5-3pc4"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "medium",
+     "score": 4.7,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock: SoftFileLock removes a live holder's marker when another user forges the PID in a writable marker",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-rfpc-qcw5-3pc4"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112939"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/836"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-rfpc-qcw5-3pc4"
+    }
+   ]
+  },
+  {
+   "id": "CVE-2026-112940",
+   "source": {
+    "name": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-v4x8-3wr5-3wq8"
+   },
+   "ratings": [
+    {
+     "source": {
+      "name": "OSV"
+     },
+     "severity": "high",
+     "score": 7.1,
+     "method": "CVSSv31"
+    }
+   ],
+   "description": "filelock ReadWriteLock: SQLite reopens the lock database by name, so a planted symlink or journal file makes the lock user's process overwrite or unlink its own files",
+   "recommendation": "Upgrade filelock to 4.2.1 or later",
+   "advisories": [
+    {
+     "url": "https://github.com/tox-dev/filelock/security/advisories/GHSA-v4x8-3wr5-3wq8"
+    },
+    {
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112940"
+    },
+    {
+     "url": "https://github.com/tox-dev/filelock/pull/834"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "pkg:pypi/filelock@3.32.7"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bts-sbom:aliases",
+     "value": "GHSA-v4x8-3wr5-3wq8"
+    }
+   ]
+  }
+ ]
+}
