@@ -7,9 +7,9 @@ AC: BSA-AC-1287 (the graph store: schema, scan, SCC cycles as the in_cycle risk 
 layers seeded with pure leaves and isolated components, reachability),
 AC: BSA-AC-1288 (buildspy, the toolchain cfg grammar, git provenance on a real temp repo),
 AC: BSA-AC-1289 (the rule engine with markers, the CLI end-to-end, the MCP sblo surface with the
-missing-db named error). The model DB tests cover AC-1298 (SQLite schema with the EA t_ core +
-replication 3-pattern + model/view separation), AC-1299 (the UML Profile XML palettes), and
-AC-1300 (the automation contract: COM/MCP/CLI mirrors).
+missing-db named error). The model DB tests cover BSA-AC-1298 (SQLite schema with the EA t_ core +
+replication 3-pattern + model/view separation), BSA-AC-1299 (the UML Profile XML palettes), and
+BSA-AC-1300 (the automation contract: COM/MCP/CLI mirrors).
 """
 from __future__ import annotations
 
