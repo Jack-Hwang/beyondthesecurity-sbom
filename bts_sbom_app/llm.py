@@ -137,6 +137,8 @@ class ChatClient:
             if not c.api_key:
                 c.api_key = "local"                  # local servers ignore the key
             c.daily_budget = 10 ** 9                 # no provider-side daily limit on a local server
+        if eff_provider == "mock":
+            c.daily_budget = 10 ** 9                 # offline echo - there is no provider day limit to protect
         return c
 
     @classmethod
@@ -145,6 +147,10 @@ class ChatClient:
         path = os.environ.get("BTS_SBOM_LLM_CONFIG", "")
         if path:
             cfg = read_json(path, {}) or {}
+        if os.environ.get("BTS_SBOM_LLM_MOCK", "").strip().lower() in ("1", "true", "yes"):
+            # AC-1283 (2026-11-29): the explicit operator knob wins over every configured provider - the offline
+            # echo provider exists so LLM-shaped lanes run with no network, no key and no budget at all.
+            return cls.from_config("mock", "mock://local", "mock-echo", ledger=ledger, provider="mock")
         azure_key = os.environ.get("AZURE_OPENAI_API_KEY") or cfg.get("azure_api_key")
         if azure_key:
             a_base = os.environ.get("AZURE_OPENAI_BASE_URL") or cfg.get("azure_base_url") or ""
@@ -316,6 +322,8 @@ class ChatClient:
             raise LLMUnavailable("no API key configured (set EXAONE_API_KEY)")
         if self.calls_today() >= self.daily_budget:
             raise LLMUnavailable("local daily budget reached (%d calls) - protecting the provider's day limit" % self.daily_budget)
+        if self.provider == "mock":
+            return self._mock_complete(system, user, max_tokens, json_mode=json_mode)
         msgs = [{"role": "system", "content": system + ("\n\nRespond with ONLY valid JSON, no prose, no code fences." if json_mode else "")},
                 {"role": "user", "content": user}]
         floor = 2048 if self.provider == "azure" else FLOOR_TOKENS
@@ -393,6 +401,30 @@ class ChatClient:
         if not content:
             raise LLMError("empty completion (reasoning consumed the token budget?)")
         return content
+
+    def _mock_complete(self, system: str, user: str, max_tokens: int, *, json_mode: bool) -> str:
+        """The offline echo provider (AC-1283, 2026-11-29 - rules distilled from the course corpus's ROA01
+        OpenAI Responses mock and adapted honestly to THIS client's contract). One token = one whitespace-split
+        word; the answer echoes the request and carries the ``[mock]`` marker (ROA04's stub convention) so no
+        caller can mistake it for model output; ``json_mode`` gets a deterministic JSON envelope instead. Usage
+        is word counts recorded like real usage (cost stays None - no real tokens were burned), and an answer
+        longer than ``max_tokens`` words raises :class:`LLMTruncated` exactly the way ``finish_reason=length``
+        does on a real provider - which makes the C41 truncation path testable with no network and no budget."""
+        if json_mode:
+            first_line = user.splitlines()[0].strip() if user.splitlines() else ""
+            answer = json.dumps({"mock": True, "echo": first_line}, ensure_ascii=False)
+        else:
+            answer = "[mock] " + user.strip()
+        words = answer.split()
+        p_tok = len((system + " " + user).split())
+        c_tok = min(len(words), max_tokens)
+        self._bump()                                       # a mock call is still an LLM call: counted in the ledger
+        self._log_attempt(0, "ok", None, "local_mock")
+        self._record_usage(p_tok, c_tok)
+        if len(words) > max_tokens:
+            raise LLMTruncated("truncated by token budget (mock, requested max_tokens=%d, prompt_tokens=%d, "
+                               "completion_tokens=%d) - raise max_tokens or shorten the prompt" % (max_tokens, p_tok, c_tok))
+        return answer
 
     def _post(self, url: str, headers: Dict[str, str], body: Dict[str, Any]) -> Tuple[int, str, Dict[str, str]]:
         if TRANSPORT is not None:

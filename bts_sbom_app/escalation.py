@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import re
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from . import gaps, pii_guard
@@ -217,6 +218,47 @@ def _append(evidence: str, ev: Dict[str, Any]) -> None:
     os.makedirs(evidence, exist_ok=True)
     with open(log_path(evidence), "a", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(ev, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+RETENTION_DAYS = 30
+"""ROA02-B17/B18's compliance-log window, adopted for OUR evidence view (2026-11-29). The honest
+adaptation: OUR ledgers are evidence and are NEVER deleted (append-only is the contract here too), so
+"past retention" means "outside the window" - the entries stay on disk and the view reports how many
+sit outside it, it never discards anything."""
+
+
+def retention_view(state: Dict[str, Dict[str, Any]], *, now: Optional[str] = None,
+                   days: int = RETENTION_DAYS) -> Dict[str, Any]:
+    """Split loaded escalations (``escalation.load()``'s id -> state) into ``within`` and ``past_retention``
+    by ``opened_at``. An unparsable/absent timestamp is counted as ``unparsable`` (never silently inside the
+    window) - absent evidence is not evidence of freshness."""
+    cutoff = None
+    if now is None:
+        cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    else:
+        cutoff = _parse_ts(now) - timedelta(days=days)
+    within: List[str] = []
+    past: List[str] = []
+    unparsable: List[str] = []
+    for i, st in state.items():
+        ts = _parse_ts(st.get("opened_at"))
+        if ts is None:
+            unparsable.append(i)
+        elif ts > cutoff:                                  # the boundary itself (exactly 30d) is PAST - ROA02-B18
+            within.append(i)
+        else:
+            past.append(i)
+    return {"days": days, "within": within, "past_retention": past, "unparsable": unparsable,
+            "total": len(state)}
+
+
+def _parse_ts(raw: Any) -> Optional[datetime]:
+    if not raw:
+        return None
+    try:
+        return datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return None
 
 
 def record(evidence: str, payload: Dict[str, Any], *, now: Optional[str] = None) -> Dict[str, Any]:

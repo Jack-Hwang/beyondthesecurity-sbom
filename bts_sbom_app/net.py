@@ -138,6 +138,73 @@ def reset_stats() -> None:
         STATS.update(requests=0, failures=0, last_error="", short_circuited=0, empty=0, partial=0)
 
 
+# --- optional egress policy (AC-1284, 2026-11-29 - rules distilled from the course corpus's ROA03
+# Codex Cloud network-policy contract: allowlist matching, method restriction, decisions on record) ---
+
+def _policy_path() -> Optional[str]:
+    raw = os.environ.get("BTS_SBOM_NET_POLICY", "").strip()
+    return raw or None                                     # unset or "off" -> no policy, behavior unchanged
+
+
+def load_net_policy(path: str) -> Dict[str, Any]:
+    """Read the egress policy JSON: ``{"default": "deny"|"allow", "allowed_domains": [...],
+    "allowed_methods": [...]}``. Raises ValueError for a non-object document (a typo'd policy must not
+    silently become "allow everything")."""
+    with open(path, "r", encoding="utf-8") as fh:
+        pol = json.loads(fh.read())
+    if not isinstance(pol, dict):
+        raise ValueError("net policy must be a JSON object")
+    return pol
+
+
+def _policy_allows_host(host: str, domains: Any) -> bool:
+    """Exact host or a real subdomain only (dot boundary, case-insensitive, trailing dot ignored) - the
+    lookalike ``pypi.org.evil.com`` does NOT match ``pypi.org`` (the corpus's ROA03-B05 rule)."""
+    h = str(host).rstrip(".").lower()
+    for d in (domains or []):
+        d = str(d).rstrip(".").lower()
+        if h == d or h.endswith("." + d):
+            return True
+    return False
+
+
+def policy_check(url: str, method: str) -> Optional[Dict[str, Any]]:
+    """Judge one outbound request against the optional egress policy. No policy configured -> ``None``.
+    Verdict order: scheme/host shape first, then the method list (non-empty list restricts), then the
+    domain allowlist, then the ``default`` field. Every judged request appends one decision row (scheme,
+    host, method, verdict, reason - never a query string or credential, ROA03-B23's masking rule) to
+    ``<policy>.decisions.jsonl``; a read-only policy location still gates, the ledger is best-effort."""
+    path = _policy_path()
+    if not path:
+        return None
+    pol = load_net_policy(path)
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = (parts.hostname or "").rstrip(".").lower()
+        scheme = parts.scheme
+    except ValueError:
+        host, scheme = "", ""
+    method_u = (method or "GET").upper()
+    allowed_methods = [str(m).upper() for m in (pol.get("allowed_methods") or [])]
+    default = str(pol.get("default", "deny")).lower()
+    if scheme not in ("http", "https") or not host:
+        allowed, reason = False, "scheme_not_allowed"
+    elif allowed_methods and method_u not in allowed_methods:
+        allowed, reason = False, "method_not_allowed"
+    elif _policy_allows_host(host, pol.get("allowed_domains")):
+        allowed, reason = True, "allowlist_match"
+    else:
+        allowed, reason = False, ("default_allow" if default == "allow" else "default_deny")
+    row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "scheme": scheme, "host": host,
+           "method": method_u, "allowed": allowed, "reason": reason}
+    try:
+        with open(path + ".decisions.jsonl", "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+    except OSError:
+        pass
+    return {"allowed": allowed, "reason": reason, "host": host, "method": method_u, "policy": path}
+
+
 def reset_breakers() -> None:
     """Drop every per-host circuit breaker (fresh closed state). See resilience.reset_breakers()."""
     resilience.reset_breakers()
@@ -224,6 +291,11 @@ def _fetch(url: str, *, method_headers: Dict[str, str], body: Optional[Any], tim
 
 def _fetch_once(url: str, *, method_headers: Dict[str, str], body: Optional[Any], timeout: float, retries: int,
                 limit: Optional[int], as_text: bool, as_bytes: bool = False) -> resilience.Outcome:
+    pol = policy_check(url, "POST" if body is not None else "GET")
+    if pol is not None and not pol["allowed"]:
+        _LOG.warning("net: policy refusing host=%r (%s)", pol["host"], pol["reason"])
+        _count(False, pol["reason"])
+        return resilience.Outcome(resilience.ACCESS_FAILURE, None, None, pol["reason"], 0)
     if TRANSPORT is None:
         # Only the real network path below ever opens a socket; a test that injects TRANSPORT never does, so it is
         # never asked to resolve its (often fake/unresolvable) host - the guard runs exactly where a connection
