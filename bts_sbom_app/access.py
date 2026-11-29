@@ -42,7 +42,8 @@ def exempt(path: str) -> bool:
 
 
 def presented(headers: Any) -> Optional[str]:
-    """The credential a request carries: Basic password, Bearer token or X-BTS-Token (first one present wins), else None."""
+    """The credential a request carries: Basic password, Bearer token, X-BTS-Token or x-api-key (first one present wins), else None.
+    x-api-key accepts the Claude-SDK convention (Messages API surface, Claude corpus round 2026-11-29) - the SAME shared token."""
     auth = (headers.get("Authorization") or "").strip()
     scheme, _, value = auth.partition(" ")
     value = value.strip()
@@ -55,7 +56,7 @@ def presented(headers: Any) -> Optional[str]:
     if scheme.lower() == "bearer" and value:
         return value
     alt = (headers.get("X-BTS-Token") or "").strip()
-    return alt or None
+    return alt or (headers.get("x-api-key") or "").strip() or None
 
 
 def authorized(headers: Any, token: Optional[str]) -> bool:

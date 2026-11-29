@@ -19,6 +19,7 @@ from __future__ import annotations
 from . import __version__
 
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -112,6 +113,9 @@ class ChatClient:
         self.api_version = api_version or DEFAULT_AZURE_API_VERSION
         self.daily_budget = int(os.environ.get("BTS_SBOM_LLM_DAILY_BUDGET", "80")) if daily_budget is None else daily_budget
         self.min_interval = float(os.environ.get("BTS_SBOM_LLM_MIN_INTERVAL", "0") or 0)   # C68: proactive pacing (0 = off)
+        self.cache_dir = os.environ.get("BTS_SBOM_LLM_CACHE", "").strip() or None   # AC-1291: off unless the operator names a dir
+        self.cache_ttl_h = float(os.environ.get("BTS_SBOM_LLM_CACHE_TTL_H", "12"))  # the corpus's ROA03-B13 12-hour window
+        self.cache_stats = {"hits": 0, "misses": 0, "writes": 0}
         self._last_call_at: Optional[float] = None
         self.ledger = ledger
         self.calls = 0
@@ -137,6 +141,8 @@ class ChatClient:
             if not c.api_key:
                 c.api_key = "local"                  # local servers ignore the key
             c.daily_budget = 10 ** 9                 # no provider-side daily limit on a local server
+        if eff_provider == "mock":
+            c.daily_budget = 10 ** 9                 # offline echo - there is no provider day limit to protect
         return c
 
     @classmethod
@@ -145,6 +151,10 @@ class ChatClient:
         path = os.environ.get("BTS_SBOM_LLM_CONFIG", "")
         if path:
             cfg = read_json(path, {}) or {}
+        if os.environ.get("BTS_SBOM_LLM_MOCK", "").strip().lower() in ("1", "true", "yes"):
+            # AC-1283 (2026-11-29): the explicit operator knob wins over every configured provider - the offline
+            # echo provider exists so LLM-shaped lanes run with no network, no key and no budget at all.
+            return cls.from_config("mock", "mock://local", "mock-echo", ledger=ledger, provider="mock")
         azure_key = os.environ.get("AZURE_OPENAI_API_KEY") or cfg.get("azure_api_key")
         if azure_key:
             a_base = os.environ.get("AZURE_OPENAI_BASE_URL") or cfg.get("azure_base_url") or ""
@@ -310,12 +320,59 @@ class ChatClient:
             return not re.match(r"^(gpt-[5-9]|o\d)", self.model)
         return True
 
+    # -- response cache (AC-1291, 2026-11-29 - the course corpus's ROA03 cache contract: a 12-hour window,
+    # invalidation on ANY request-input change, and a fingerprint that is a digest so no prompt text or
+    # secret is ever written to disk). Off unless BTS_SBOM_LLM_CACHE names a directory.
+    def _cache_fp(self, system: str, user: str, max_tokens: int, json_mode: bool,
+                  temperature: Optional[float]) -> str:
+        h = hashlib.sha256()
+        for part in (self.provider, self.model, self.api_version, system, user,
+                     str(json_mode), str(max_tokens), str(temperature)):
+            h.update(part.encode("utf-8", errors="replace") + b"\x00")
+        return h.hexdigest()
+
+    def _cache_lookup(self, fp: str) -> Optional[str]:
+        if not self.cache_dir:
+            return None
+        try:
+            with open(os.path.join(self.cache_dir, fp + ".json"), "r", encoding="utf-8") as fh:
+                entry = json.load(fh)
+            if (time.time() - float(entry.get("ts", 0))) >= self.cache_ttl_h * 3600:
+                self.cache_stats["misses"] += 1
+                return None                                      # expired: a fresh provider call is the honest answer
+            self.cache_stats["hits"] += 1
+            self._log_attempt(0, "ok", None, "cache_hit")
+            return str(entry.get("answer") or "")
+        except (OSError, ValueError):
+            self.cache_stats["misses"] += 1
+            return None
+
+    def _cache_store(self, fp: str, answer: str) -> None:
+        if not self.cache_dir:
+            return
+        try:
+            os.makedirs(self.cache_dir, exist_ok=True)
+            with open(os.path.join(self.cache_dir, fp + ".json"), "w", encoding="utf-8", newline="\n") as fh:
+                # the DIGEST is the file's identity; the prompt text is never stored - no secret at rest
+                json.dump({"ts": time.time(), "answer": answer}, fh, ensure_ascii=False)
+            self.cache_stats["writes"] += 1
+        except OSError:
+            pass                                                 # a read-only cache location must not break the call
+
     def _complete(self, system: str, user: str, max_tokens: int, *, json_mode: bool,
                   temperature: Optional[float] = None) -> str:
+        fp: Optional[str] = None
+        if self.provider != "mock":                              # the echo provider is free and deterministic - no cache
+            fp = self._cache_fp(system, user, max_tokens, json_mode, temperature)
+            hit = self._cache_lookup(fp)
+            if hit is not None:
+                return hit                                       # a cache hit needs neither the key nor the budget
         if not self.available:
             raise LLMUnavailable("no API key configured (set EXAONE_API_KEY)")
         if self.calls_today() >= self.daily_budget:
             raise LLMUnavailable("local daily budget reached (%d calls) - protecting the provider's day limit" % self.daily_budget)
+        if self.provider == "mock":
+            return self._mock_complete(system, user, max_tokens, json_mode=json_mode)
         msgs = [{"role": "system", "content": system + ("\n\nRespond with ONLY valid JSON, no prose, no code fences." if json_mode else "")},
                 {"role": "user", "content": user}]
         floor = 2048 if self.provider == "azure" else FLOOR_TOKENS
@@ -392,7 +449,33 @@ class ChatClient:
         content = re.sub(r"<think>.*?</think>", "", content, flags=re.S).strip()
         if not content:
             raise LLMError("empty completion (reasoning consumed the token budget?)")
+        if fp is not None:
+            self._cache_store(fp, content)                       # only a real, complete answer is cacheable
         return content
+
+    def _mock_complete(self, system: str, user: str, max_tokens: int, *, json_mode: bool) -> str:
+        """The offline echo provider (AC-1283, 2026-11-29 - rules distilled from the course corpus's ROA01
+        OpenAI Responses mock and adapted honestly to THIS client's contract). One token = one whitespace-split
+        word; the answer echoes the request and carries the ``[mock]`` marker (ROA04's stub convention) so no
+        caller can mistake it for model output; ``json_mode`` gets a deterministic JSON envelope instead. Usage
+        is word counts recorded like real usage (cost stays None - no real tokens were burned), and an answer
+        longer than ``max_tokens`` words raises :class:`LLMTruncated` exactly the way ``finish_reason=length``
+        does on a real provider - which makes the C41 truncation path testable with no network and no budget."""
+        if json_mode:
+            first_line = user.splitlines()[0].strip() if user.splitlines() else ""
+            answer = json.dumps({"mock": True, "echo": first_line}, ensure_ascii=False)
+        else:
+            answer = "[mock] " + user.strip()
+        words = answer.split()
+        p_tok = len((system + " " + user).split())
+        c_tok = min(len(words), max_tokens)
+        self._bump()                                       # a mock call is still an LLM call: counted in the ledger
+        self._log_attempt(0, "ok", None, "local_mock")
+        self._record_usage(p_tok, c_tok)
+        if len(words) > max_tokens:
+            raise LLMTruncated("truncated by token budget (mock, requested max_tokens=%d, prompt_tokens=%d, "
+                               "completion_tokens=%d) - raise max_tokens or shorten the prompt" % (max_tokens, p_tok, c_tok))
+        return answer
 
     def _post(self, url: str, headers: Dict[str, str], body: Dict[str, Any]) -> Tuple[int, str, Dict[str, str]]:
         if TRANSPORT is not None:
@@ -426,4 +509,5 @@ class ChatClient:
                                  "prompt_tokens": ledger_today.get("prompt_tokens", 0),
                                  "completion_tokens": ledger_today.get("completion_tokens", 0),
                                  "cost_usd": ledger_today.get("cost_usd")},
-                "retry": self.retry_stats()}                                               # D4 §20: retry-budget health, measured
+                "retry": self.retry_stats(),                                               # D4 §20: retry-budget health, measured
+                "cache": dict(self.cache_stats, enabled=bool(self.cache_dir), ttl_h=self.cache_ttl_h)}

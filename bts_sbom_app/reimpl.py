@@ -25,6 +25,7 @@ import re as _re
 import shutil
 import subprocess
 import sys
+import threading
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from . import __version__, arch_map, code_intel, uml_design
@@ -377,6 +378,65 @@ LEGACY_SHIM = (
     "runpy.run_path(_target, run_name='__main__')\n"
 )
 
+OUTPUT_CAP = 64 * 1024
+"""Per-stream captured-output ceiling (the course corpus's ROA04-B13 default, adopted 2026-11-29):
+GENERATED test code is untrusted input, and a runaway print loop must not grow host memory without
+bound - past the cap the stream is drained and discarded with the truncated flag set."""
+
+_RUN_BOOTSTRAP_HEAD = (
+    "import os, runpy, sys\n"
+    "_paths = [p for p in (sys.argv[1] or '').split(os.pathsep) if p]\n"
+    "for _p in reversed(_paths):\n"
+    "    sys.path.insert(0, _p)     # ONLY the explicit audit trail: the work folder + test-only helper dirs -\n"
+    "sys.argv = [sys.argv[0]] + sys.argv[2:]\n"     # with -I nothing is inherited from PYTHONPATH or the cwd
+)
+
+
+def _run_capped(argv: List[str], cwd: str, env: Dict[str, str], timeout: int,
+                cap: int = OUTPUT_CAP) -> Dict[str, Any]:
+    """Run argv with per-stream output caps and the hard timeout. Generated (untrusted) test code used to be
+    captured through ``subprocess.run`` with NO ceiling - a runaway print loop grew host memory without bound.
+    Past ``cap`` bytes a stream is drained and discarded with ``truncated`` set; past ``timeout`` the child is
+    killed exactly where ``subprocess.run``'s TimeoutExpired path was. Returns {code, stdout, stderr,
+    truncated, timeout}."""
+    p = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, encoding="utf-8", errors="replace")
+    truncated = False
+
+    def _drain(stream, sink):
+        nonlocal truncated
+        total = 0
+        while True:
+            chunk = stream.read(4096)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total <= cap:
+                sink.append(chunk)
+            elif total - len(chunk) < cap:
+                sink.append(chunk[: cap - (total - len(chunk))])
+                truncated = True
+            else:
+                truncated = True
+
+    out_buf: List[str] = []
+    err_buf: List[str] = []
+    t_out = threading.Thread(target=_drain, args=(p.stdout, out_buf))
+    t_err = threading.Thread(target=_drain, args=(p.stderr, err_buf))
+    t_out.start()
+    t_err.start()
+    timed_out = False
+    try:
+        code: Optional[int] = p.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        p.kill()
+        code = p.wait()
+    t_out.join()
+    t_err.join()
+    return {"code": None if timed_out else code, "stdout": "".join(out_buf), "stderr": "".join(err_buf),
+            "truncated": truncated, "timeout": timed_out}
+
 
 def discover_adopted_tests(source_root: str) -> Dict[str, List[str]]:
     """Upstream test files (test_*.py / *_test.py) plus their data fixtures (.json/.txt/.xml/.csv/.yaml in
@@ -437,14 +497,17 @@ def run_adopted_tests(work: str, adopted: Dict[str, List[str]], module_name: str
     """Run the upstream (legacy) test suite inside the work folder under the compatibility shim. The
     shim's exit code is the verdict: legacy runners often print results without exiting non-zero.
 
-    The component's package-context imports are rebound to the NEW flat module (the oracle grades the
-    reimplementation), test-only helper packages resolve from the source tree (PYTHONPATH), and a pytest-collected
-    TestCase suite without its own main tail gets one injected - all measured on u-boot 2026-11-23, where
-    ``test_src_scan.py`` has 18 TestCase methods, no main tail, and imports ``from dtoc import src_scan``.
-    A file that would run zero tests is recorded as skipped instead of reading as a pass - but the shim's
-    own output is the authority on "zero": a FunctionTestCase suite (mimeparse 0.1.3) has no TestCase class
-    yet runs 29 cases, and the static skip note alone was silently skipping that oracle (measured 2026-11-28;
-    the runtime-evidence-first rule below)."""
+    The child runs in Python's ISOLATED mode (``-I``, AC-1286: env-independent, no user site) with an
+    explicit path bootstrap - the only sys.path entries the child gains are the work folder and the
+    test-only helper dir (the corpus's ROA04-B14 contract; PYTHONPATH inheritance would defeat the
+    isolation). The component's package-context imports are rebound to the NEW flat module (the oracle
+    grades the reimplementation), and a pytest-collected TestCase suite without its own main tail gets
+    one injected - all measured on u-boot 2026-11-23, where ``test_src_scan.py`` has 18 TestCase methods,
+    no main tail, and imports ``from dtoc import src_scan``. Output is captured under the per-stream cap
+    (AC-1286, a runaway print loop cannot grow host memory). A file that would run zero tests is recorded
+    as skipped instead of reading as a pass - but the shim's own output is the authority on "zero": a
+    FunctionTestCase suite (mimeparse 0.1.3) has no TestCase class yet runs 29 cases, and the static skip
+    note alone was silently skipping that oracle (measured 2026-11-28; the runtime-evidence-first rule)."""
     work = os.path.abspath(work)
     for src in adopted.get("tests", []) + adopted.get("data", []):
         shutil.copyfile(src, os.path.join(work, os.path.basename(src)))
@@ -466,23 +529,26 @@ def run_adopted_tests(work: str, adopted: Dict[str, List[str]], module_name: str
                 io_wrap(dst, fixed)                    # write the reconciled COPY (the origin stays untouched)
         except (OSError, UnicodeError):
             notes = {}
-        p = subprocess.run([sys.executable, "-X", "utf8", "-c", LEGACY_SHIM, base],
-                           capture_output=True, text=True, encoding="utf-8", timeout=TEST_TIMEOUT, cwd=work, env=env)
-        tail = ((p.stdout or "") + (p.stderr or "")).strip()[-3000:]   # the FULL failure list rides to the retry
+        paths_spec = os.pathsep.join([p for p in (parent, work) if p])   # work + helpers, explicitly - nothing inherited
+        p = _run_capped([sys.executable, "-I", "-X", "utf8", "-c", _RUN_BOOTSTRAP_HEAD + LEGACY_SHIM,
+                         paths_spec, base], cwd=work, env=env, timeout=TEST_TIMEOUT)
+        tail = ((p["stdout"] or "") + (p["stderr"] or "")).strip()[-3000:]   # the FULL failure list rides to the retry
+        if p["truncated"]:
+            tails.append("%s -> output truncated at %d bytes per stream" % (base, OUTPUT_CAP))
         m = _re.search(r"Ran (\d+) test", tail)
         ran = int(m.group(1)) if m else 0
         # Runtime evidence outranks the static scan: a FunctionTestCase suite (mimeparse 0.1.3 - 29
         # FunctionTestCases, zero TestCase classes) RUNS under the shim, and the static note alone
         # silently skipped that 29-test oracle (measured 2026-11-28). The skip needs the runtime to
         # agree: nothing ran AND (a clean exit or a statically helper-shaped file).
-        if ran == 0 and (p.returncode == 0 or notes.get("no_runnable_tests")):
+        if ran == 0 and (p["code"] == 0 or notes.get("no_runnable_tests")):
             skipped.append({"file": base, "why": "no runnable unittest cases in this file"})
             tails.append("%s -> SKIPPED (no runnable tests)" % base)
             continue
         ran_any = ran_any or ran > 0
-        tails.append("%s -> %s" % (base, "OK" if p.returncode == 0 else "FAILED"))
+        tails.append("%s -> %s" % (base, "OK" if p["code"] == 0 else "FAILED"))
         tails.append(tail)
-        if p.returncode != 0:
+        if p["code"] != 0:
             all_ok = False
     if adopted.get("tests") and not ran_any:
         all_ok = False                                  # a suite that never ran a test cannot grade anything
@@ -491,19 +557,18 @@ def run_adopted_tests(work: str, adopted: Dict[str, List[str]], module_name: str
 
 
 def _run_py(test_file: str, work: str) -> Dict[str, Any]:
-    try:
-        p = subprocess.run([sys.executable, "-X", "utf8", test_file], capture_output=True, text=True,
-                           encoding="utf-8", timeout=TEST_TIMEOUT, cwd=work)
-        tail = ((p.stdout or "") + (p.stderr or "")).strip()[-400:]
-        out = {"ran": True, "ok": p.returncode == 0, "code": p.returncode, "tail": tail, "timeout": False}
-        if p.returncode == 3 and "SKIP-DEP" in (p.stdout or ""):   # the module needs a dependency this env lacks
-            out["ok"] = True                                        # honest: cannot verify here, not a code failure
-            out["skipped_dep"] = next((ln.split("SKIP-DEP:", 1)[1].strip() for ln in p.stdout.splitlines()
-                                       if "SKIP-DEP:" in ln), "unknown dependency")
-        return out
-    except subprocess.TimeoutExpired:
-        return {"ran": True, "ok": False, "code": None, "tail": "test subprocess timed out after %ds" % TEST_TIMEOUT,
-                "timeout": True}
+    argv = [sys.executable, "-I", "-X", "utf8", "-c",
+            _RUN_BOOTSTRAP_HEAD + "runpy.run_path(sys.argv[1], run_name='__main__')\n",
+            work, os.path.abspath(test_file)]                # work injected explicitly - with -I the cwd is NOT on sys.path
+    p = _run_capped(argv, cwd=work, env=os.environ.copy(), timeout=TEST_TIMEOUT)
+    tail = ((p["stdout"] or "") + (p["stderr"] or "")).strip()[-400:]
+    out = {"ran": True, "ok": (not p["timeout"]) and p["code"] == 0, "code": p["code"], "tail": tail,
+           "timeout": p["timeout"], "truncated": p["truncated"]}
+    if p["code"] == 3 and "SKIP-DEP" in (p["stdout"] or ""):   # the module needs a dependency this env lacks
+        out["ok"] = True                                        # honest: cannot verify here, not a code failure
+        out["skipped_dep"] = next((ln.split("SKIP-DEP:", 1)[1].strip() for ln in (p["stdout"] or "").splitlines()
+                                   if "SKIP-DEP:" in ln), "unknown dependency")
+    return out
 
 
 # ------------------------------------------------------------------ orchestrator

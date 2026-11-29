@@ -2,6 +2,24 @@
 
 All notable changes to bts-sbom are documented here.
 
+## Unreleased - 2026-11-29: OpenAI corpus deep-dive - offline LLM mock + egress policy + retention view (AC-1283..1285)
+
+- **Offline echo LLM provider (AC-1283)**: BTS_SBOM_LLM_MOCK=1 runs LLM-shaped lanes with no network, no key
+  and no budget - echo answers carry the [mock] marker, usage is honest word counts with cost None, and the
+  max-token truncation raises the same LLMTruncated as a real finish_reason=length (rules distilled from the
+  course corpus's ROA01 Responses mock).
+- **Optional egress policy (AC-1284)**: BTS_SBOM_NET_POLICY=<json> gates every outbound fetch before any
+  socket - allowlist matches exact hosts and real subdomains only (lookalikes never), a non-empty
+  allowed_methods list restricts verbs, denied requests never reach the network, and every judgment lands in
+  <policy>.decisions.jsonl with no query strings or credentials (ROA03's network-policy contract).
+- **30-day retention view (AC-1285)**: escalation.retention_view splits the ledger into within/past_retention
+  without ever deleting evidence - append-only stays append-only, the boundary itself is past, unparsable
+  timestamps are never silently fresh (ROA02-B17/B18's compliance-log contract, honestly adapted).
+- **LLM response cache (AC-1291)**: BTS_SBOM_LLM_CACHE=<dir> serves identical requests with neither the API key nor a daily-budget call - digest fingerprint (any input change invalidates), 12h TTL, no prompt text or secret at rest, truncated answers never cached (ROA03's cache contract - protects the live 80-calls/day budget).
+- **Clean-room test-runner hardening (AC-1286)**: generated and adopted test subprocesses now run in Python's isolated mode (-I) behind an explicit path bootstrap (work folder + declared helper dir only - nothing inherited from PYTHONPATH or the cwd) with per-stream 64 KiB output caps, an honest truncated flag, and the same hard timeout kill (ROA04's Run contract).
+- Full analysis: docs/OPENAI_CORPUS_DEEPDIVE_20261129.md (10.29 GB corpus inventory, 246 repos, 4 clean-room
+  reconstruction contracts, adoption mapping + honest follow-up list).
+
 ## 0.6.1 - 2026-11-28: GitOps deploy lane + secretless CI + ubuntu CI green + public access
 
 - **GitOps deploy lane (AC-1272/1273)**: scripts/gitops_deploy.py - blue/green via ACA revision traffic

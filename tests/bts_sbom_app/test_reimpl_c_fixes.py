@@ -42,7 +42,7 @@ int main(int argc, char **argv)
 
 
 def test_main_is_excluded_and_zlib_offsets_are_defined(tmp_path):
-    """AC: BSA-AC-1282. The entry point belongs to the harness, not the API: render_header must not declare
+    """AC: BSA-AC-1292. The entry point belongs to the harness, not the API: render_header must not declare
     main, and zlib's build-generated offset typedefs must be defined by the fallback when zconf.h is absent
     from the tree (as it is in every upstream git clone)."""
     src = tmp_path / "untgz.c"
@@ -56,7 +56,7 @@ def test_main_is_excluded_and_zlib_offsets_are_defined(tmp_path):
 
 
 def test_a_relative_out_dir_compiles_like_an_absolute_one(tmp_path, monkeypatch):
-    """AC: BSA-AC-1282"""
+    """AC: BSA-AC-1292"""
     header = ('#ifndef M_CRC_H\n#define M_CRC_H\n#include <stddef.h>\n'
               'unsigned int my_crc8(unsigned int crc, const unsigned char *buf, int len);\n#endif\n')
     body = ('unsigned int my_crc8(unsigned int crc, const unsigned char *buf, int len)\n'

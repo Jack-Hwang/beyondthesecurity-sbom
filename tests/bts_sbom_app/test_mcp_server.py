@@ -40,7 +40,10 @@ def test_initialize_and_tools_list_shapes(s):
     assert _rpc(s, method="notifications/initialized") is None          # notification: no response at all
     tl = _rpc(s, method="tools/list")["result"]["tools"]
     names = [t["name"] for t in tl]
-    assert names == ["engine_status", "book_search", "project_overview", "chat_ask", "nl2sql", "run_scan"]
+    assert names == ["engine_status", "book_search", "project_overview", "chat_ask", "nl2sql", "run_scan",
+                     "sblo_list_bom", "sblo_search_components", "sblo_find_dependencies",
+                     "sblo_cycles_layers", "sblo_get_provenance", "sblo_get_violations",
+                     "sblo_export", "sblo_diff_bom", "sblo_reparse_changed", "sblo_arch_qa", "sblo_get_tool_help"]
     for t in tl:
         assert t["inputSchema"]["type"] == "object"                     # every tool self-describes its arguments
     assert _rpc(s, method="no/such")["error"]["code"] == -32601         # standard method-not-found
