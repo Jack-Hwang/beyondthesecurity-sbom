@@ -1140,6 +1140,18 @@ def run(source_root: str, component: str, out_dir: str, *, client: Any = None, w
                 spec += "- depended on by: %s\n" % ", ".join(af["direct_dependents"][:5])
     except Exception:
         pass                                               # arch facts are enrichment, never a blocker
+    try:
+        from .sblo.model_db import ModelDb
+        mdb = ModelDb(os.path.join(out_dir, "model.sblo"))
+        ms = mdb.model_summary()
+        spec += "\n\n### Model DB (EA t_ schema)\n\n"
+        spec += "- objects: %d, operations: %d, attributes: %d, connectors: %d\n" % (
+            ms["objects"], ms["operations"], ms["attributes"], ms["total_connectors"])
+        for ct, n in sorted(ms["connectors_by_type"].items()):
+            spec += "- connector[%s]: %d\n" % (ct, n)
+        mdb.close()
+    except Exception:
+        pass                                               # model DB is enrichment, never a blocker
     dgml = arch_map.to_dgml("Reimplementation of %s" % component, sorted({module, *iface["imports"]}), [(module, d) for d in iface["imports"]])
     spec_path, dgml_path, hdr_path = (os.path.join(out_dir, n) for n in ("spec.md", "dependencies.dgml", header_name))
     _write(spec_path, spec)

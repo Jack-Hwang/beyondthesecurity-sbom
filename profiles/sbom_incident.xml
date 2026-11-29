@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UMLProfile profiletype="uml2">
+	<Documentation id="BTS-SBOM-IR-001" name="SBOM::IncidentResponse" version="1.0" notes="Alias=IR;Notes=Incident response architecture: SLA stages, IoC registry, report builders, escalation;"/>
+	<Content>
+		<Stereotypes>
+			<Stereotype name="IncidentElements" notes="Incident response model elements" alias="Incident">
+				<AppliesTo>
+					<Apply type="ToolboxPage"/>
+				</AppliesTo>
+				<Redefinitions/>
+				<TaggedValues>
+					<Tag name="UML::Process" type="" description="" unit="" values="" default="Stage"/>
+					<Tag name="SBOM::Intake" type="" description="Stage: intake (접수) — SLA 1-day assignee" unit="" values="" default="Intake"/>
+					<Tag name="SBOM::InitialResponse" type="" description="Stage: initial response (초동)" unit="" values="" default="Initial Response"/>
+					<Tag name="SBOM::EvidenceCollection" type="" description="Stage: evidence collection (증거수집)" unit="" values="" default="Evidence"/>
+					<Tag name="SBOM::CauseAnalysis" type="" description="Stage: cause analysis (원인분석) — SLA 7-day" unit="" values="" default="Analysis"/>
+					<Tag name="SBOM::Report" type="" description="Stage: report (보고서)" unit="" values="" default="Report"/>
+					<Tag name="SBOM::Closure" type="" description="Stage: closure (종결)" unit="" values="" default="Closure"/>
+					<Tag name="SBOM::IoCEntry" type="" description="An indicator of compromise entry" unit="" values="" default="IoC"/>
+					<Tag name="SBOM::SLAClock" type="" description="An SLA timer (assign/analysis/long-stall)" unit="" values="" default="SLA"/>
+				</TaggedValues>
+				<Constraints/>
+			</Stereotype>
+			<Stereotype name="IncidentRelationships" notes="Incident flow edges" alias="Incident Flow">
+				<AppliesTo>
+					<Apply type="ToolboxPage"/>
+				</AppliesTo>
+				<Redefinitions/>
+				<TaggedValues>
+					<Tag name="UML::ControlFlow" type="" description="" unit="" values="" default="Advance"/>
+					<Tag name="SBOM::SLABreach" type="" description="An SLA breach edge" unit="" values="" default="SLA Breach"/>
+					<Tag name="SBOM::DelayReport" type="" description="A delay-reason pre-report (지연사유 사전 보고)" unit="" values="" default="Delay"/>
+					<Tag name="SBOM::IoCLink" type="" description="An IoC linked to a stage" unit="" values="" default="IoC Link"/>
+				</TaggedValues>
+				<Constraints/>
+			</Stereotype>
+		</Stereotypes>
+	</Content>
+</UMLProfile>

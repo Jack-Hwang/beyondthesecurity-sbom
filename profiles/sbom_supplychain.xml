@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UMLProfile profiletype="uml2">
+	<Documentation id="BTS-SBOM-SC-001" name="SBOM::SupplyChain" version="1.0" notes="Alias=SupplyChain;Notes=Supply-chain dependency architecture: components, packages, layers, cycles, provenance;"/>
+	<Content>
+		<Stereotypes>
+			<Stereotype name="SupplyChainElements" notes="Supply-chain model elements" alias="Supply Chain">
+				<AppliesTo>
+					<Apply type="ToolboxPage"/>
+				</AppliesTo>
+				<Redefinitions/>
+				<TaggedValues>
+					<Tag name="UML::Component" type="" description="" unit="" values="" default="Component"/>
+					<Tag name="UML::Package" type="" description="" unit="" values="" default="Package"/>
+					<Tag name="SBOM::LeafComponent" type="" description="A component with no dependencies" unit="" values="" default="Leaf"/>
+					<Tag name="SBOM::CycleGroup" type="" description="A component inside a dependency cycle (SCC group)" unit="" values="" default="Cycle"/>
+					<Tag name="SBOM::Layer" type="" description="A supply-chain layer (leaf-first topological grouping)" unit="" values="" default="Layer"/>
+					<Tag name="SBOM::VulnerableComponent" type="" description="A component with known CVEs" unit="" values="" default="Vulnerable"/>
+					<Tag name="SBOM::ToolchainArtifact" type="" description="A build output captured by buildspy" unit="" values="" default="Artifact"/>
+					<Tag name="EAUML::boundary(UML::Object)" type="" description="" unit="" values="" default="Trust Boundary"/>
+				</TaggedValues>
+				<Constraints/>
+			</Stereotype>
+			<Stereotype name="SupplyChainRelationships" notes="Supply-chain dependency edges" alias="Supply Chain Relations">
+				<AppliesTo>
+					<Apply type="ToolboxPage"/>
+				</AppliesTo>
+				<Redefinitions/>
+				<TaggedValues>
+					<Tag name="UML::Dependency" type="" description="" unit="" values="" default="Depends On"/>
+					<Tag name="UML::Usage" type="" description="" unit="" values="" default="Uses"/>
+					<Tag name="UML::Realization" type="" description="" unit="" values="" default="Implements"/>
+					<Tag name="SBOM::CycleEdge" type="" description="An edge inside a dependency cycle" unit="" values="" default="Cycle Edge"/>
+					<Tag name="SBOM::CrossLayer" type="" description="A dependency that skips a layer" unit="" values="" default="Cross Layer"/>
+					<Tag name="UML::Aggregation" type="" description="" unit="" values="" default="Aggregates"/>
+				</TaggedValues>
+				<Constraints/>
+			</Stereotype>
+		</Stereotypes>
+	</Content>
+</UMLProfile>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UMLProfile profiletype="uml2">
+	<Documentation id="BTS-SBOM-SEC-001" name="SBOM::Security" version="1.0" notes="Alias=Security;Notes=Security and compliance architecture: trust boundaries, access control, compliance gates;"/>
+	<Content>
+		<Stereotypes>
+			<Stereotype name="SecurityElements" notes="Security model elements" alias="Security">
+				<AppliesTo>
+					<Apply type="ToolboxPage"/>
+				</AppliesTo>
+				<Redefinitions/>
+				<TaggedValues>
+					<Tag name="UML::Boundary" type="" description="" unit="" values="" default="Trust Boundary"/>
+					<Tag name="SBOM::AccessControl" type="" description="Access control: HITL approval chain" unit="" values="" default="Access Control"/>
+					<Tag name="SBOM::TokenGate" type="" description="Access-token gate (BTS_SBOM_ACCESS_TOKEN)" unit="" values="" default="Token Gate"/>
+					<Tag name="SBOM::ManagedIdentity" type="" description="Azure MI pull (ACR admin OFF)" unit="" values="" default="MI"/>
+					<Tag name="SBOM::PolicyGate" type="" description="A policy check gate (license/version/CVE)" unit="" values="" default="Policy Gate"/>
+					<Tag name="SBOM::AuditLedger" type="" description="An append-only audit record" unit="" values="" default="Audit"/>
+					<Tag name="SBOM::ApprovalToken" type="" description="16-hex approval token (HITL)" unit="" values="" default="Approval"/>
+					<Tag name="SBOM::ConfirmCode" type="" description="12-hex confirmation code (HITL)" unit="" values="" default="Confirm"/>
+					<Tag name="UML::Actor" type="" description="" unit="" values="" default="Operator"/>
+				</TaggedValues>
+				<Constraints/>
+			</Stereotype>
+			<Stereotype name="SecurityRelationships" notes="Security relationships" alias="Security Relations">
+				<AppliesTo>
+					<Apply type="ToolboxPage"/>
+				</AppliesTo>
+				<Redefinitions/>
+				<TaggedValues>
+					<Tag name="SBOM::CrossesBoundary" type="" description="An interaction that crosses a trust boundary" unit="" values="" default="Crosses"/>
+					<Tag name="SBOM::ProtectedBy" type="" description="Protected by a security gate" unit="" values="" default="Protected By"/>
+					<Tag name="UML::Dependency" type="" description="" unit="" values="" default="Depends On"/>
+				</TaggedValues>
+				<Constraints/>
+			</Stereotype>
+		</Stereotypes>
+	</Content>
+</UMLProfile>
