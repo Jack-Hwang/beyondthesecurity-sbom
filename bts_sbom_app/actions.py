@@ -128,11 +128,18 @@ class ChatActions:
                 shutil.rmtree(work, onerror=workspace._force_remove)
             return {"status": "error", "error": ws.get("error") or "work copy could not be prepared", "digest": digest}
         scoped = dict(rec, plans=copy.deepcopy(plans))                # the loop sees only the approved plans ...
+        versions_dir = os.path.join(work, ".bts_versions")            # the ROA04 version ledger: pre/post snapshots
+        pre_dir = os.path.join(versions_dir, "pre")
+        shutil.copytree(ws["path"], pre_dir, dirs_exist_ok=True)      # snapshot the PRE state before the loop touches the tree
         out = pipeline._patch_loop(scoped, ws["path"], approved=True, token=token, rounds=1, offline=self.offline,     # ... and runs ONE round
                                    scanner=self.scanner, verify_rounds=3)
         out["at"] = datetime.datetime.now().isoformat(timespec="seconds")   # when this approved run happened (the display labels stale statuses)
         self._audit("patch_apply", project=rec.get("name", ""), digest=digest, outcome=str(out.get("status") or "unknown"))
         out["work_copy"] = ws["path"] if out.get("status") == "applied" else None
+        if out.get("status") == "applied":                            # the post snapshot makes undo/redo symmetric
+            post_dir = os.path.join(versions_dir, "post")
+            shutil.copytree(ws["path"], post_dir, dirs_exist_ok=True)
+            out["versions"] = {"pre": pre_dir, "post": post_dir}
         if out.get("status") != "applied":
             shutil.rmtree(work if not self.work_root else ws["path"], onerror=workspace._force_remove)
         folder, saved = self._folder_and_record(rec["name"])
@@ -141,6 +148,37 @@ class ChatActions:
             saved["metrics"] = pipeline.metrics(saved)
             write_json(os.path.join(folder, os.path.basename(folder) + ".json"), saved)
         return out
+
+    # ------------------------------------------------------------ version undo/redo (ROA04 contract on our patch lane)
+    def _patch_swap(self, rec: Dict[str, Any], token: str, side: str, op: str) -> Dict[str, Any]:
+        """Restore the recorded PRE or POST snapshot over the work copy. The SAME approval digest the
+        apply required gates undo/redo too - a snapshot swap is a write action in our HITL discipline.
+        Nothing to swap (no versions recorded) is a named status, never a silent ok."""
+        digest = patchmod.approval_digest(plan_selection(rec))
+        if token != digest:
+            self._audit(op, project=rec.get("name", ""), digest=digest, outcome="digest_mismatch")
+            return {"status": "digest_mismatch", "digest": digest}
+        saved = self._folder_and_record(rec.get("name", ""))[1]
+        vers = ((saved or {}).get("patch") or {}).get("versions") if saved else None
+        src = (vers or {}).get(side)
+        work_copy = ((saved or {}).get("patch") or {}).get("work_copy") if saved else None
+        if not src or not work_copy or not os.path.isdir(src) or not os.path.isdir(work_copy):
+            self._audit(op, project=rec.get("name", ""), outcome="no_versions")
+            return {"status": "no_versions", "error": "no recorded %s snapshot for this project" % side}
+        target = work_copy
+        shutil.rmtree(target, onerror=workspace._force_remove)
+        shutil.copytree(src, target, dirs_exist_ok=True)
+        self._audit(op, project=rec.get("name", ""), side=side, outcome="restored")
+        return {"status": "restored", "side": side, "work_copy": work_copy,
+                "at": datetime.datetime.now().isoformat(timespec="seconds")}
+
+    def patch_undo(self, rec: Dict[str, Any], token: str) -> Dict[str, Any]:
+        """Restore the PRE-apply snapshot (the measured undo: only the patch edit is undone)."""
+        return self._patch_swap(rec, token, "pre", "patch_undo")
+
+    def patch_redo(self, rec: Dict[str, Any], token: str) -> Dict[str, Any]:
+        """Restore the POST-apply snapshot (the measured redo)."""
+        return self._patch_swap(rec, token, "post", "patch_redo")
 
     # ---------------------------------------------------------------- VEX decisions
     def decision_effect(self, rec: Dict[str, Any], d: Dict[str, Any]) -> Dict[str, Any]:

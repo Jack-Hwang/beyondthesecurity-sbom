@@ -1,0 +1,6 @@
+      Use -v to get more diff
+C:\firebaseprojects\beyondthesecurity-sbom\tests\bts_sbom_app\test_chat_tools_gate.py:184: AssertionError: assert {'affected_pr..._search', ...} == {'affected_pr..._lookup', ...}
+=========================== short test summary info ===========================
+FAILED tests/bts_sbom_app/test_chat_features.py::test_every_read_tool_has_a_question
+FAILED tests/bts_sbom_app/test_chat_tools_gate.py::test_plan_validation_drops_invented_tools_arguments_and_identifiers
+2 failed, 1446 passed in 492.93s (0:08:12)

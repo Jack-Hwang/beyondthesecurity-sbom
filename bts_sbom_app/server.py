@@ -52,7 +52,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from . import __version__, access, cra_api, escalation as escmod, actions as actionsmod, arch_api, books, books_api, chat as chatmod, chat_stream, conformance, console, conversation, coverage, engine, events, evals, feedback as feedback_mod, fleet, incidents as incidentsmod, licenses, messages_api as messages_api_mod, oss_api, pipeline, rag, report, sbom, selfcheck, triage as triagemod, workspace
+from . import __version__, access, cra_api, escalation as escmod, actions as actionsmod, arch_api, books, books_api, chat as chatmod, chat_stream, conformance, console, conversation, coverage, engine, events, evals, feedback as feedback_mod, fleet, incidents as incidentsmod, licenses, messages_api as messages_api_mod, oss_api, pipeline, rag, rbac as rbac_mod, report, sbom, selfcheck, triage as triagemod, workspace
 from .cli import evidence_chunks, load_projects, project_records
 from .llm import ChatClient
 from .util import clip, read_json, write_json
@@ -589,13 +589,29 @@ def make_handler(st: State):
                 pass
 
         def _gate(self, path: str) -> bool:
-            """Access-token gate (access.py): True when the request may proceed; otherwise a 401 with the Basic challenge has been sent."""
-            if access.exempt(path) or not st.access_token:
+            """Access-token gate (access.py): True when the request may proceed; otherwise a 401 with the Basic challenge has been sent.
+            When BTS_SBOM_ROLES names a workspace the gate becomes per-user RBAC (rbac.py, ROA02): the
+            credential must belong to a configured member and the request path needs its effective
+            permission (GETs/probes read, POSTs chat) - a denial is a 403 carrying the machine cause."""
+            if access.exempt(path) or (not st.access_token and rbac_mod.configured() is None):
                 return True
             caller = _caller_id(self)
             blocked, retry = st.auth_blocked(caller)
             if blocked:                                            # too many failures from this caller: refuse WITHOUT checking the token
                 self._send(429, {"error": "too many failed attempts", "correlation_id": getattr(self, "_cid", "")}, headers={"Retry-After": str(int(retry) + 1)})
+                return False
+            ws = rbac_mod.configured()
+            if ws is not None:
+                cred = access.presented(self.headers)
+                perm = rbac_mod.permission_for_path(self.command, path)
+                d = rbac_mod.effective_permission(ws, cred, perm)
+                if d.allowed:
+                    self._authed = True
+                    return True
+                st.auth_failed(caller)
+                self._send(403, {"error": "rbac denied", "cause": d.cause, "permission": d.permission,
+                                 "explanation": d.explanation, "correlation_id": getattr(self, "_cid", "")},
+                           headers=access.challenge())
                 return False
             if access.authorized(self.headers, st.access_token):
                 self._authed = True
