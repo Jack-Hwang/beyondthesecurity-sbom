@@ -243,7 +243,7 @@ properties:
         value: /tmp/evidence/bts_sbom_osv_local.db
       - name: BTS_SBOM_TRUST_FORWARDED
         value: '1'
-      image: btsbomacr1126.azurecr.io/bts-sbom-app:sha-fdc8a20
+      image: btsbomacr1126.azurecr.io/bts-sbom-app:sha-a5d23ef
       name: bts-sbom-app
       probes:
       - failureThreshold: 24
