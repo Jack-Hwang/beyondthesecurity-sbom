@@ -73,6 +73,10 @@ def test_book_search_finds_real_book_passages_with_provenance(s):
     assert res["found"] is True and res["results"]
     top = res["results"][0]
     assert top["book"] and top["snippet"] and len(top["snippet"]) <= 240   # book provenance travels with every hit
+
+
+def test_book_search_miss_says_so_honestly(s):
+    """AC: BSA-AC-534"""
     empty = json.loads(_rpc(s, method="tools/call", params={"name": "book_search", "arguments": {"q": "zzz-nonexistent-topic-qqq"}})["result"]["content"][0]["text"])
     assert empty["found"] is False and empty["note"]                        # a miss says so honestly
 
