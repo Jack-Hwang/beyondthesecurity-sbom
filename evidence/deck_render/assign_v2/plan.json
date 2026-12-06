@@ -1,0 +1,175 @@
+[
+ {
+  "id": "ctx",
+  "action": "replace",
+  "target": "아키텍처 ④",
+  "sec": "5 · 아키텍처 설계",
+  "title": "아키텍처 ④: Azure 운영 아키텍처 전체 구성도\n(공식 Azure 아이콘 · 화살표마다 프로토콜·보호 수단)",
+  "sources": "실측 2026-11-28 · az CLI·REST·Azure Monitor·코드 · 동적 버전: docs/AZURE_OPERATIONS_OVERVIEW.html"
+ },
+ {
+  "id": "inv_state",
+  "action": "replace",
+  "target": "아키텍처 ⑤",
+  "sec": "5 · 아키텍처 설계",
+  "title": "아키텍처 ⑤: 운영 리소스·상태 — 있고·없고·살아남는 것",
+  "sources": "실측 2026-11-28 · az CLI·REST·Azure Monitor·코드 · 동적 버전: docs/AZURE_OPERATIONS_OVERVIEW.html"
+ },
+ {
+  "id": "cred",
+  "action": "insert_after",
+  "target": "아키텍처 ⑤",
+  "sec": "5 · 아키텍처 설계",
+  "title": "아키텍처 ⑥: 자격 증명·비밀·네트워크 경계 — 한 문과 열린 창",
+  "sources": "실측 2026-11-28 · az CLI·REST·Azure Monitor·코드 · 동적 버전: docs/AZURE_OPERATIONS_OVERVIEW.html"
+ },
+ {
+  "id": "modules",
+  "action": "insert_after",
+  "target": "아키텍처 ⑥",
+  "sec": "5 · 아키텍처 설계",
+  "title": "아키텍처 ⑦: 모듈 지도 — 101개 모듈을 5개 계층으로",
+  "sources": "git ls-files bts_sbom_app/*.py = 101개(__init__ 포함) · 빌드가 계층 구분과 전수 대조 · 계층 구분은 아키텍트 판단"
+ },
+ {
+  "id": "adr",
+  "action": "insert_after",
+  "target": "아키텍처 ⑦",
+  "sec": "5 · 아키텍처 설계",
+  "title": "아키텍처 ⑧: 핵심 설계 판단 12건 — 채택·버린 대안·되돌리는 조건",
+  "sources": "실측 2026-11-28 · az CLI·REST·Azure Monitor·코드 · 동적 버전: docs/AZURE_OPERATIONS_OVERVIEW.html"
+ },
+ {
+  "id": "coldcap",
+  "action": "insert_after",
+  "target": "⑯ Azure 운영",
+  "sec": "6 · 적용 기술",
+  "title": "⑯-1 런타임 뷰: 콜드 스타트 35.4초와 자원의 여유",
+  "sources": "curl 타이밍 · ContainerAppSystemLogs · Azure Monitor 앱 메트릭(72h) · 2026-11-28"
+ },
+ {
+  "id": "slo",
+  "action": "insert_before",
+  "target": "성과와 한계",
+  "sec": "7 · MECE 종합",
+  "title": "SLO 제안 — 목표는 제안값, 현재 값은 측정, 빈 칸은 갭",
+  "sources": "실측 2026-11-28 · az CLI·REST·Azure Monitor·코드 · 동적 버전: docs/AZURE_OPERATIONS_OVERVIEW.html"
+ },
+ {
+  "id": "fmea",
+  "action": "insert_before",
+  "target": "성과와 한계",
+  "sec": "7 · MECE 종합",
+  "title": "장애 모드 분석(FMEA) 10건 — 탐지는 프로브 하나",
+  "sources": "실측 2026-11-28 · az CLI·REST·Azure Monitor·코드 · 동적 버전: docs/AZURE_OPERATIONS_OVERVIEW.html"
+ },
+ {
+  "id": "sr",
+  "action": "insert_before",
+  "target": "성과와 한계",
+  "sec": "7 · MECE 종합",
+  "title": "위협 모델(STRIDE) 6건 · 운영 리스크 레지스터 10건",
+  "sources": "실측 2026-11-28 · az CLI·REST·Azure Monitor·코드 · 동적 버전: docs/AZURE_OPERATIONS_OVERVIEW.html"
+ },
+ {
+  "id": "tobe",
+  "action": "insert_after",
+  "target": "성과와 한계",
+  "sec": "7 · MECE 종합",
+  "title": "목표 아키텍처(To-Be) — 바뀌는 것은 상태의 위치다",
+  "sources": "제안안(존재하지 않는 구성요소) · Azure 아키텍처 센터 지침 · 비용·난이도 미평가 · 공식 Azure 아이콘"
+ },
+ {
+  "id": "lanes",
+  "action": "insert_after",
+  "target": "⑱ 콘솔 구조",
+  "sec": "6 · 적용 기술",
+  "title": "⑲ 병행 레인: AI 영향성 평가 · 백로그 잔여 · GitOps 배포\n(AC-1259~1273 — 이 덱의 마지막 갱신 분)",
+  "sources": "specs AC-1259~1273 · 커밋 d6c702c·69beae6·5c7484b · 역할 열은 AC 문장 요약(코드는 이번 점검에서 열지 않음) · 2026-11-28"
+ },
+ {
+  "id": "sdlc",
+  "action": "replace",
+  "target": "⑳ AI 네이티브 SDLC",
+  "sec": "6 · 적용 기술",
+  "title": "⑳ AI 네이티브 SDLC — 명세로 합의하고, 하네스로 다루고, 게이트로 증명한다",
+  "sources": "출처: SDD 설계 덱 7~12·36~41장 · BTS-SBOM 대응은 이 덱의 실측값 · 2026-11-28"
+ },
+ {
+  "id": "guard",
+  "action": "replace",
+  "target": "㉑ 가드레일",
+  "sec": "6 · 적용 기술",
+  "title": "㉑ 가드레일 — 행동 하나의 검문 흐름: 프롬프트는 안내, 코드는 강제",
+  "sources": "출처: SDD 설계 덱 25·27~29장 · 보안 하네스 덱 13·17장 · BTS-SBOM 대응은 이 덱의 실측값 · 2026-11-28"
+ },
+ {
+  "id": "harness6",
+  "action": "replace",
+  "target": "㉒ 에이전트를 안전하게",
+  "sec": "6 · 적용 기술",
+  "title": "㉒ 하네스 = 모델 + 6가지 부품\n왼쪽은 잘하게 돕고, 오른쪽은 넘지 못하게 한다",
+  "sources": "출처: SDD 설계 덱 24~25장 · 보안 하네스 덱 5~7·13장 · BTS-SBOM 대응은 이 덱의 실측값 · 2026-11-28"
+ },
+ {
+  "id": "ladder",
+  "action": "insert_after",
+  "target": "㉒ 하네스 = 모델",
+  "sec": "6 · 적용 기술",
+  "title": "㉓ 멀티에이전트 — 8단 사다리 · 위임 봉투 4요소 · 도구 규격 4가지",
+  "sources": "출처: SDD 설계 덱 30~32장 · BTS-SBOM 대응은 이 덱의 실측값 · 2026-11-28"
+ },
+ {
+  "id": "halluc",
+  "action": "insert_after",
+  "target": "㉓ 멀티에이전트",
+  "sec": "6 · 적용 기술",
+  "title": "㉔ 환각은 어디서 생기나 — 5곳의 원인 · 증상 · 처방",
+  "sources": "출처: SDD 설계 덱 33~35장 · BTS-SBOM 대응은 이 덱의 실측값 · 2026-11-28"
+ },
+ {
+  "id": "dpatterns",
+  "action": "insert_after",
+  "target": "㉔ 환각은",
+  "sec": "6 · 적용 기술",
+  "title": "㉕ 설계 패턴 10가지 — 구조를 어떻게 나누고 연결했나",
+  "sources": "출처: SDD 설계 덱 18~21장 · BTS-SBOM 대응은 이 덱의 실측값 · 2026-11-28"
+ },
+ {
+  "id": "devpat",
+  "action": "insert_after",
+  "target": "㉕ 설계 패턴",
+  "sec": "6 · 적용 기술",
+  "title": "㉖ 개발 패턴 12가지 — 어떻게 만들고 확인했나",
+  "sources": "출처: SDD 설계 덱 22·37~38장 · BTS-SBOM 대응은 이 덱의 실측값 · 2026-11-28"
+ },
+ {
+  "id": "sec9",
+  "action": "insert_after",
+  "target": "㉖ 개발 패턴",
+  "sec": "6 · 적용 기술",
+  "title": "㉗ 보안 하네스 9계층 H0~H8 — 건물 보안처럼 9겹",
+  "sources": "출처: 보안 하네스 덱 2·5~7·13·30~34장 · BTS-SBOM 대응은 이 덱의 실측값 · 2026-11-28"
+ },
+ {
+  "id": "journey",
+  "action": "insert_after",
+  "target": "㉗ 보안 하네스",
+  "sec": "6 · 적용 기술",
+  "title": "㉘ 요청 하나가 내려가는 길\n'이 버그 고쳐줘'가 파일까지 내려갔다가 돌아온다",
+  "sources": "출처: 플랫폼 에이전트 덱 2·6~7장 · BTS-SBOM 대응은 과제 덱 24~25장의 E2E 실측"
+ },
+ {
+  "id": "layers7",
+  "action": "insert_after",
+  "target": "㉘ 요청 하나가",
+  "sec": "6 · 적용 기술",
+  "title": "㉙ 계층 아키텍처 L0~L6 — 엔진 하나, 창구 여럿",
+  "sources": "출처: 플랫폼 에이전트 덱 2·5~8·30장 · BTS-SBOM 대응은 이 덱의 실측값 · 2026-11-28"
+ },
+ {
+  "id": "retire",
+  "action": "remove",
+  "target": "㉓ 설계·개발 패턴과 보안 하네스"
+ }
+]

@@ -1,0 +1,37 @@
+{
+ "slides": 34,
+ "transitions": 34,
+ "effects": 324,
+ "overflow": [],
+ "offslide": [],
+ "effect_readback": {
+  "7": {
+   "expected": 60,
+   "count": 60
+  },
+  "9": {
+   "expected": 80,
+   "count": 80
+  },
+  "10": {
+   "expected": 35,
+   "count": 35
+  },
+  "11": {
+   "expected": 24,
+   "count": 24
+  },
+  "16": {
+   "expected": 24,
+   "count": 24
+  },
+  "32": {
+   "expected": 20,
+   "count": 20
+  },
+  "33": {
+   "expected": 81,
+   "count": 81
+  }
+ }
+}

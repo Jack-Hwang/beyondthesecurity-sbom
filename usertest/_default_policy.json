@@ -1,0 +1,51 @@
+{
+  "eTag": null,
+  "id": "/subscriptions/340f05c3-7ca3-4ae3-9cb7-63296f54efcf/resourceGroups/bts-sbom-rg/providers/Microsoft.RecoveryServices/vaults/bts-sbom-bkv/backupPolicies/DefaultPolicy",
+  "location": null,
+  "name": "DefaultPolicy",
+  "properties": {
+    "backupManagementType": "AzureIaasVM",
+    "instantAccessDurationMinutes": null,
+    "instantAccessSnapshotEnabled": false,
+    "instantRpDetails": {
+      "azureBackupRgNamePrefix": null,
+      "azureBackupRgNameSuffix": null
+    },
+    "instantRpRetentionRangeInDays": 2,
+    "policyType": "V1",
+    "protectedItemsCount": 0,
+    "resourceGuardOperationRequests": null,
+    "retentionPolicy": {
+      "dailySchedule": {
+        "retentionDuration": {
+          "count": 30,
+          "durationType": "Days"
+        },
+        "retentionTimes": [
+          "2026-11-28T23:00:00+00:00"
+        ]
+      },
+      "monthlySchedule": null,
+      "retentionPolicyType": "LongTermRetentionPolicy",
+      "weeklySchedule": null,
+      "yearlySchedule": null
+    },
+    "schedulePolicy": {
+      "hourlySchedule": null,
+      "schedulePolicyType": "SimpleSchedulePolicy",
+      "scheduleRunDays": null,
+      "scheduleRunFrequency": "Daily",
+      "scheduleRunTimes": [
+        "2026-11-28T23:00:00+00:00"
+      ],
+      "scheduleWeeklyFrequency": 0
+    },
+    "snapshotConsistencyType": null,
+    "tieringPolicy": null,
+    "timeZone": "UTC"
+  },
+  "resourceGroup": "bts-sbom-rg",
+  "systemData": null,
+  "tags": null,
+  "type": "Microsoft.RecoveryServices/vaults/backupPolicies"
+}

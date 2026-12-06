@@ -1,0 +1,3 @@
+check_id,text,file,rule_folder
+SBOM_CDX_001,unpinned version on main.py,main.py,sbom_cdx_unpinned_version
+SBOM_CDX_001,unpinned version on worker.py,worker.py,sbom_cdx_unpinned_version

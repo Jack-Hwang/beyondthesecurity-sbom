@@ -1,0 +1,12 @@
+  [interface_ready] functions=['json_object_get', 'json_object_put', 'json_object_is_type' classes=['array_list', 'json_object', 'lh_table', 'printbuf', 'lh_en
+  [spec_ready] spec=C:\firebaseprojects\beyondthesecurity-sbom\evidence\deepdive
+  [diagram_ready] dgml=C:\firebaseprojects\beyondthesecurity-sbom\evidence\deepdive
+  [code_ready] by=llm path=C:\firebaseprojects\beyondthesecurity-sbom\evidence\deepdive attempt=1
+  [copy_gate] overlap=0.0591 passed=True
+  [tests_running] module=json_object
+  [tests_failed] tail=C:\firebaseprojects\beyondthesecurity-sbom\evidence\deepdive
+  [code_ready] by=llm path=C:\firebaseprojects\beyondthesecurity-sbom\evidence\deepdive attempt=2
+  [copy_gate] overlap=0.0051 passed=True
+  [tests_running] module=json_object
+  [tests_failed] tail=C:\firebaseprojects\beyondthesecurity-sbom\evidence\deepdive
+reimpl json_object.c: tests_failed (the generated code does not compile)

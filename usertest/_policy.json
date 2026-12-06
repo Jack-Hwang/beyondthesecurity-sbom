@@ -1,0 +1,18 @@
+{
+  "properties": {
+    "backupManagementType": "AzureStorage",
+    "workLoadType": "AzureFileShare",
+    "schedulePolicy": {
+      "schedulePolicyType": "SimpleSchedulePolicy",
+      "scheduleRunFrequency": "Daily",
+      "scheduleRunTimes": ["2026-11-28T19:30:00Z"]
+    },
+    "retentionPolicy": {
+      "retentionPolicyType": "LongTermRetentionPolicy",
+      "dailySchedule": {
+        "retentionTimes": ["2026-11-28T19:30:00Z"],
+        "retentionDuration": {"count": 30, "durationType": "Days"}
+      }
+    }
+  }
+}

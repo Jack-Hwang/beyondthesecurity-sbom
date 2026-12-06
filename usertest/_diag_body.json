@@ -1,0 +1,1 @@
+{"properties": {"workspaceId": "/subscriptions/340f05c3-7ca3-4ae3-9cb7-63296f54efcf/resourceGroups/bts-sbom-rg/providers/Microsoft.OperationalInsights/workspaces/btsbom-logs", "metrics": [{"category": "AllMetrics", "enabled": true}]}}

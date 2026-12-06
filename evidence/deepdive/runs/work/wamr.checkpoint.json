@@ -1,0 +1,27 @@
+{
+ "project": "wamr",
+ "at": "2026-11-29T09:45:55",
+ "last_completed_stage": "changes",
+ "stage": "changes",
+ "ok": true,
+ "seconds": 0.0,
+ "error": null,
+ "completed_before": [
+  "prepare",
+  "analyze",
+  "core_version",
+  "licenses",
+  "license_tree",
+  "plan",
+  "verify",
+  "spdx",
+  "spdx_validate",
+  "sectors",
+  "conformance",
+  "sbom",
+  "supply_chain",
+  "arch",
+  "proposals",
+  "changes"
+ ]
+}

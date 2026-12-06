@@ -642,6 +642,12 @@ TOOL_CATALOG: Dict[str, Dict[str, Any]] = {
     "affected_projects": {"args": {"id": "optional: advisory id or alias", "component": "optional: component name", "version": "optional: version constraint such as <2.0 or 2.19.1"},
                           "doc": "which analysed projects use a component or are hit by an advisory (looks across ALL projects; give an id and/or a component)"},
     "latest_arch": {"args": {}, "doc": "the latest Arch Intel architecture deep-dive recorded in the evidence folder: license verdict, flow blockers, bounded-context candidates, style hypothesis"},
+    "route_search": {"args": {"q": "the question, copied verbatim from the user's text",
+                              "scope": "optional: knowledge scope to keep (e.g. public)"},
+                     "doc": "route a question to one of three retrieval paths (identifier/hybrid/relational/composite) "
+                            "with iteration-token-time caps and an honest abstain. EXAMPLE: q='이 반품이 어느 배송 지연과 연결돼?' "
+                            "-> route relational. BOUNDARY: knowledge retrieval only - it never reads projects, never writes, "
+                            "and answers '모른다' when evidence is below the declared thresholds (it does NOT guess)."},
     "draw_diagram": {"args": {"kind": "diagram kind; kind=catalog lists them all (e.g. class|component|sequence|state|erd|dfd|decision|archimate|mindmap|call|butterfly|custom)",
                               "target": "optional: function/class/scenario the diagram zooms into", "spec": "optional: custom flowchart, copied VERBATIM from the question's arrows, e.g. A -> B -> C"},
                      "doc": "draw a diagram of this project from measured data (the EA-17.2 style catalog; kind=catalog lists every kind). Returns Mermaid the UI renders"},
@@ -716,7 +722,8 @@ for _t, (_ex, _bd) in TOOL_EXAMPLES.items():
 
 WRITE_TOOLS = ("analyze_project", "apply_patch", "confirm_decision")
 NO_PROJECT_TOOLS = ("affected_projects", "analyze_project", "confirm_decision", "latest_arch", "book_search", "nl2sql",
-                    "draw_diagram", "decide", "arch_qa")                   # these can run before any project is loaded
+                    "draw_diagram", "decide", "arch_qa",
+                    "route_search")                           # these can run before any project is loaded
 FLEET_TOOLS = ("affected_projects",)
 MAX_CALLS = 4
 MAX_ARG = {"source": 300, "reason": 400, "components": 300, "q": 300, "spec": 400, "target": 120, "facts": 240}
@@ -916,7 +923,8 @@ def _as_of_line(as_of: Dict[str, Any]) -> str:
 
 def run_tool(rec: Optional[Dict[str, Any]], tool: str, args: Dict[str, Any], projects: Optional[Dict[str, Dict[str, Any]]] = None,
              actions: Any = None, triage_store: Optional[Dict[str, Any]] = None,
-             arch_dir: Optional[str] = None, books: Any = None, client: Any = None, db_path: Optional[str] = None) -> List[Dict[str, Any]]:
+             arch_dir: Optional[str] = None, books: Any = None, client: Any = None, db_path: Optional[str] = None,
+             index: Any = None) -> List[Dict[str, Any]]:
     """Execute one validated tool call -> result passages ({tool, source, lines, trust}). ``actions`` None = a read-only session."""
     pol = policy_engine_mod.configured()
     if pol is not None:                                        # the configured tool policy gates EVERY tool (RCL03);
@@ -962,6 +970,21 @@ def run_tool(rec: Optional[Dict[str, Any]], tool: str, args: Dict[str, Any], pro
         return [{"tool": tool, "source": "fleet:affected:%s" % tag, "lines": _affected(pool, args), "trust": "tool"}]
     if tool == "latest_arch":                                        # reads the evidence folder only; no analysed project needed
         return [_plain(tool, "archintel:latest", _latest_arch_lines(arch_dir))]
+    if tool == "route_search":                                       # MIG-LAB 07/08: routed retrieval with caps + abstain
+        from . import route_rag as rrmod
+        if index is None:
+            return [_plain(tool, "route:knowledge", ["지식 인덱스가 이 세션에 없어 경로 검색을 실행할 수 없다 - 답을 만들지 않는다."])]
+        res = rrmod.retrieve_routed(index, str(args.get("q") or ""), scope=args.get("scope") or None)
+        lines = rrmod.lines_from_result(res)
+        for h in res["hits"][:3]:
+            lines.append("[근거] %s - %s" % (h.get("source") or h.get("id"), str(h.get("heading") or h.get("text") or "")[:120]))
+        out = _plain(tool, "route:%s:%s" % (res["route"], "abstain" if res["abstain"] else "hits"), lines)
+        out["cards"] = [{"kind": "kv", "title": "질문 라우팅 (%s)" % res["route"], "items": [
+            {"k": "상한 3종", "v": "반복 %d회·토큰 %d·%ss" % (res["caps"]["max_iterations"], res["caps"]["max_tokens"], res["caps"]["time_budget_s"])},
+            {"k": "반복", "v": "%d회 / 소요 %ss" % (res["iterations"], res["elapsed_s"])},
+            {"k": "근거", "v": "%d건" % len(res["hits"])},
+            {"k": "판정", "v": "모른다(기권)" if res["abstain"] else "근거 확보"}]}]
+        return [out]
     if tool == "draw_diagram":                                       # EA-17.2 catalog; kind=catalog needs no project
         from . import diagrams as diagramsmod
         kind = str(args.get("kind") or "").strip().lower()
@@ -1351,6 +1374,8 @@ class Chatbot:
         if any(t == "apply_patch" for t, _ in acts) or _PATCH_ACT.search(low):      # asked to DO it: the preview / result already says what the generic plan tool would
             calls = [c for c in calls if c[0] != "patch"]
         calls = acts + calls + self._diagram_calls(q)
+        if re.search(r"(원인|이유)\s*(이|가)?\s*(뭐|무엇|왜)|영향\s*(받|주)|연결\s*(돼|됐)|공통점|종합해|경로\s*를?\s*알", low)                 and not any(c[0] in ("route_search",) for c in calls):
+            calls.append(("route_search", {"q": q[:300]}))          # LAB 08: 관계·복합 질문의 두 번째 경로
         if re.search(r"요약|개요|overview|summary|현황|상태", low) and not any(c[0] == "overview" for c in calls):
             calls.insert(0, ("overview", {}))
         return self._run(rec, self._valid(calls, rec, q))
@@ -1431,7 +1456,7 @@ class Chatbot:
                             "trust": "untrusted-quote", "cancelled": True})
                 break
             try:
-                produced = run_tool(rec, c["tool"], c["args"], self.projects, self.actions, self.triage_store, self.arch_dir, self.books, self.client, self.db_path)
+                produced = run_tool(rec, c["tool"], c["args"], self.projects, self.actions, self.triage_store, self.arch_dir, self.books, self.client, self.db_path, self.index)
             except Exception as exc:
                 out.append(_tool_error_result(c["tool"], exc))
                 continue
@@ -1464,6 +1489,9 @@ class Chatbot:
         diag = self._valid(self._diagram_calls(q), None, q)          # 다이어그램/추론: 프로젝트 없이도 catalog·custom·decide는 답한다
         if diag:
             return self._run(None, pre + diag)
+        route = self._valid([("route_search", {"q": q[:300]})], None, q)
+        if route and re.search(r"(원인|이유)\s*(이|가)?\s*(뭐|무엇|왜)|영향\s*(받|주)|연결\s*(돼|될)|공통점|종합", low):
+            return self._run(None, pre + route)
         if not _FLEET_Q.search(low):
             return self._run(None, pre)
         calls = pre + [{"tool": "affected_projects", "args": {"id": i}} for i in dict.fromkeys(i.upper() for i in _ID.findall(q))]

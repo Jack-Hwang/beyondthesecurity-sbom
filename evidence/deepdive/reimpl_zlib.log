@@ -1,0 +1,11 @@
+  [interface_ready] functions=['error', 'TGZfname', 'TGZnotfound', 'getoct', 'strtime', 's classes=['attr_item', 'gzFile_s']
+  [spec_ready] spec=C:\firebaseprojects\beyondthesecurity-sbom\evidence\deepdive
+  [diagram_ready] dgml=C:\firebaseprojects\beyondthesecurity-sbom\evidence\deepdive
+  [code_ready] by=llm path=C:\firebaseprojects\beyondthesecurity-sbom\evidence\deepdive attempt=1
+  [copy_gate] overlap=0.0409 passed=True
+  [tests_running] module=untgz
+  [tests_passed] tail=contract: 13 symbols, 0 failed
+
+  [adopted_tests_running] files=1
+  [adopted_tests_running] files=1
+reimpl contrib/untgz/untgz.c: contract_only (compiled and exports its API, but no oracle was available (the differential driver did not link: C:/Users/Administrator/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/../lib/gcc/x86_64-w64-mingw32/16.2.0/../../../../x86_64-w64-mingw32/bin/ld.exe: C:\firebaseprojects\beyondthesecurity-sbom\evidence\deepdive\reimpl\zlib-u) - behaviour is NOT verified)

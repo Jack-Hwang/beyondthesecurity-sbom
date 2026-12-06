@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DirectedGraph xmlns="http://schemas.microsoft.com/vs/2009/dgml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Title="Reimplementation of src/mycrc.c" Kind="bts-sbom.arch-map.v1" Layout="Sugiyama" GraphDirection="TopToBottom">
+  <Nodes>
+    <Node Id="(root)" Label="(root)" Group="Expanded" />
+    <Node Id="mycrc" Label="mycrc" />
+  </Nodes>
+  <Links>
+    <Link Source="(root)" Target="mycrc" Category="Contains" />
+  </Links>
+  <Categories>
+    <Category Id="Contains" Label="Contains" IsContainment="True" />
+    <Category Id="Hotspot" Label="Hotspot" Background="#FF5A2D" />
+    <Category Id="Cycle" Label="Cycle edge" Stroke="#FF2A00" StrokeDashArray="4 2" />
+  </Categories>
+</DirectedGraph>

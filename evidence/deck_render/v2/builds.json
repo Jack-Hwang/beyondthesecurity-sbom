@@ -1,0 +1,1847 @@
+[
+ {
+  "slide": 1,
+  "title": "BTS-SBOM × Azure 운영 아키텍처",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 2,
+  "title": "아키텍트의 결론을 먼저: 한 문장, 잘 된 것 4, 리스크 5, 다음 판단 3",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 3,
+  "title": "읽는 법 — 모든 문장은 측정·추론·갭 중 하나다",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 4,
+  "title": "Azure 운영 환경 리소스 인벤토리 — 있고, 없고, 한 것",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 5,
+  "title": "리비전 이력이 말해주는 것 — 38시간, 리비전 16번",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 6,
+  "title": "설정 스택 — 라이브 값 그대로 (코드 없이 바꿀 수 있는 것들)",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 7,
+  "title": "자격 증명·비밀·네트워크 경계 — 한 문과 열린 창",
+  "shapes": [
+   {
+    "i": 20,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 21,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 22,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 23,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 24,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 25,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 26,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 27,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 28,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 29,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 30,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 31,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 32,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 33,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 34,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 35,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 36,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 37,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 38,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 39,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 40,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 41,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 42,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 43,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 44,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 45,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 46,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 47,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 48,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 49,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 50,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 51,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 52,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 53,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 54,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 55,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 56,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 57,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 58,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 59,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 60,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 61,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 62,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 63,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 64,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 65,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 66,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 67,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 68,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 69,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 70,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 71,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 72,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 73,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 74,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 75,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 76,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 77,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 78,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 79,
+    "b": 3,
+    "line": false
+   }
+  ],
+  "builds": {
+   "1": "사용자·인그레스·토큰 게이트 — 누가 어떻게 들어오나",
+   "2": "운영자 경로와 앱 — 사람의 권한은 앱과 분리",
+   "3": "비밀·이미지·증거 — 앱과 PaaS 사이의 연결"
+  }
+ },
+ {
+  "slide": 8,
+  "title": "상태·데이터 지도 — 무엇이 어디에 살아남는가",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 9,
+  "title": "시스템 컨텍스트 (C4-1) — 누가, 무엇을 통해, 어디에 닿는가",
+  "shapes": [
+   {
+    "i": 20,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 21,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 22,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 23,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 24,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 25,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 26,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 27,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 28,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 29,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 30,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 31,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 32,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 33,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 34,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 35,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 36,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 37,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 38,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 39,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 40,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 41,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 42,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 43,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 44,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 45,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 46,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 47,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 48,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 49,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 50,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 51,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 52,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 53,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 54,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 55,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 56,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 57,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 58,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 59,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 60,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 61,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 62,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 63,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 64,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 65,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 66,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 67,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 68,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 69,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 70,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 71,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 72,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 73,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 74,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 75,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 76,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 77,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 78,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 79,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 80,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 81,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 82,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 83,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 84,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 85,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 86,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 87,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 88,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 89,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 90,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 91,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 92,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 93,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 94,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 95,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 96,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 97,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 98,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 99,
+    "b": 4,
+    "line": false
+   }
+  ],
+  "builds": {
+   "1": "사람 — 사용자와 운영자",
+   "2": "진입 경로와 앱",
+   "3": "상태 3곳 — ACR·Files·LA",
+   "4": "아웃바운드 — OpenAI와 외부 데이터"
+  }
+ },
+ {
+  "slide": 10,
+  "title": "컨테이너 내부 (C4-2) — 요청이 거치는 7단계와 3개의 차선",
+  "shapes": [
+   {
+    "i": 14,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 15,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 16,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 17,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 18,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 19,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 20,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 21,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 22,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 23,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 24,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 25,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 26,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 27,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 28,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 29,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 30,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 31,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 32,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 33,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 34,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 35,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 36,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 37,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 38,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 39,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 40,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 41,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 42,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 43,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 44,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 45,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 46,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 47,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 48,
+    "b": 3,
+    "line": false
+   }
+  ],
+  "builds": null
+ },
+ {
+  "slide": 11,
+  "title": "데이터 흐름 — 스캔에서 증거까지 한 방향, 쓰기 경로는 둘",
+  "shapes": [
+   {
+    "i": 14,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 15,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 16,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 17,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 18,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 19,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 20,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 21,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 22,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 23,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 24,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 25,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 26,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 27,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 28,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 29,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 30,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 31,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 32,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 33,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 34,
+    "b": 5,
+    "line": false
+   },
+   {
+    "i": 35,
+    "b": 5,
+    "line": false
+   },
+   {
+    "i": 36,
+    "b": 5,
+    "line": false
+   },
+   {
+    "i": 37,
+    "b": 5,
+    "line": false
+   }
+  ],
+  "builds": null
+ },
+ {
+  "slide": 12,
+  "title": "런타임 뷰 — 콜드 스타트 35.4초 해부",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 13,
+  "title": "UI 서비스 개요 — 콘솔 5섹션 · 하단 대화 dock",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 14,
+  "title": "구성요소 기능 ① — 분석 스캔 · 결과와 우선순위",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 15,
+  "title": "구성요소 기능 ② — 리포트·구조 · 지식·컴플라이언스",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 16,
+  "title": "구성요소 기능 ③ — 수정 · 운영 · HITL 승인 체인",
+  "shapes": [
+   {
+    "i": 14,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 15,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 16,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 17,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 18,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 19,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 20,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 21,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 22,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 23,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 24,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 25,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 26,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 27,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 28,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 29,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 30,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 31,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 32,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 33,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 34,
+    "b": 5,
+    "line": false
+   },
+   {
+    "i": 35,
+    "b": 5,
+    "line": false
+   },
+   {
+    "i": 36,
+    "b": 5,
+    "line": false
+   },
+   {
+    "i": 37,
+    "b": 5,
+    "line": false
+   }
+  ],
+  "builds": null
+ },
+ {
+  "slide": 17,
+  "title": "모듈 지도 (C4-3) — 101개 모듈을 5개 계층으로",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 18,
+  "title": "아키텍처 드라이버 — 품질 속성 1위는 '정직성'이다",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 19,
+  "title": "SLO 제안 — 숫자를 못 박으면 논쟁이 끝난다",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 20,
+  "title": "핵심 설계 판단 12건 (ADR 요약) ① — 런타임·데이터",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 21,
+  "title": "핵심 설계 판단 12건 (ADR 요약) ② — 자격 증명·인증·운영",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 22,
+  "title": "트레이드오프 심층 — 스케일 0 · 의존성 0 · 단일 레플리카",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 23,
+  "title": "구성의 진실은 어디에 있나 — 저장소가 말하는 것과 라이브가 말하는 것",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 24,
+  "title": "장애 모드 분석 (FMEA) — 10개 시나리오, 탐지는 프로브 하나",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 25,
+  "title": "위협 모델 (STRIDE) — 여섯 범주, 완화와 잔여 리스크",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 26,
+  "title": "용량·성능 모델 — 자원의 73~88%가 비어 있다",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 27,
+  "title": "관측 가능성 — 보이는 것과 안 보이는 것",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 28,
+  "title": "비용 모델 — 월 몇 달러는 설계가 아니라 부재의 결과다",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 29,
+  "title": "리스크 레지스터 — 중요도 × 가능도, 10건",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 30,
+  "title": "기술 부채 — 양이 아니라 이자율이 문제다",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 31,
+  "title": "Well-Architected 자체 평가 — 기준은 '증거가 있는가'",
+  "shapes": [],
+  "builds": null
+ },
+ {
+  "slide": 32,
+  "title": "진화 로드맵 — 날짜가 아니라 트리거로 쓴다",
+  "shapes": [
+   {
+    "i": 14,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 15,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 16,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 17,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 18,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 19,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 20,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 21,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 22,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 23,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 24,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 25,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 26,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 27,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 28,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 29,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 30,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 31,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 32,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 33,
+    "b": 3,
+    "line": false
+   }
+  ],
+  "builds": null
+ },
+ {
+  "slide": 33,
+  "title": "목표 아키텍처 (To-Be) — 바뀌는 것은 상태의 위치다",
+  "shapes": [
+   {
+    "i": 18,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 19,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 22,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 23,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 24,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 25,
+    "b": 1,
+    "line": true
+   },
+   {
+    "i": 26,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 27,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 28,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 29,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 30,
+    "b": 2,
+    "line": true
+   },
+   {
+    "i": 31,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 32,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 33,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 34,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 35,
+    "b": 3,
+    "line": true
+   },
+   {
+    "i": 36,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 37,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 38,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 39,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 40,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 41,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 42,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 43,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 44,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 45,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 46,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 47,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 48,
+    "b": 4,
+    "line": true
+   },
+   {
+    "i": 49,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 50,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 51,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 52,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 53,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 54,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 55,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 56,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 57,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 58,
+    "b": 1,
+    "line": false
+   },
+   {
+    "i": 59,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 60,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 61,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 62,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 63,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 64,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 65,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 66,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 67,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 68,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 69,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 70,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 71,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 72,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 73,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 74,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 75,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 76,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 77,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 78,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 79,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 80,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 81,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 82,
+    "b": 3,
+    "line": false
+   },
+   {
+    "i": 83,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 84,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 85,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 86,
+    "b": 2,
+    "line": false
+   },
+   {
+    "i": 87,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 88,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 89,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 90,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 91,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 92,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 93,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 94,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 95,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 96,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 97,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 98,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 99,
+    "b": 4,
+    "line": false
+   },
+   {
+    "i": 100,
+    "b": 4,
+    "line": false
+   }
+  ],
+  "builds": {
+   "1": "진입 — 사용자와 글로벌 진입점",
+   "2": "앱과 자격 증명·이미지",
+   "3": "상태의 새 위치 — 큐·DB·Blob",
+   "4": "관측·백업·외부"
+  }
+ },
+ {
+  "slide": 34,
+  "title": "아키텍트의 한 줄",
+  "shapes": [],
+  "builds": null
+ }
+]

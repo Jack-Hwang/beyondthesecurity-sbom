@@ -1,0 +1,44 @@
+........................................................................ [  6%]
+........................F............................................... [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+......................F................................................. [ 73%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 93%]
+...............................F....................................     [100%]
+================================== FAILURES ===================================
+E   assert (5 == 6)
+---------------------------- Captured stdout call -----------------------------
+governance gates: FAIL
+  Spec           FAIL specs/bts_sbom_app_features.md: not present
+  AI-Review      FAIL no governance document (ADR / model card / origin-lineage / data contract) was found
+  Security       FAIL docs/ENFORCEMENT_MAP.md: not present
+  Compliance     FAIL docs/governance/AI_IMPACT_ASSESSMENT.md: not present
+  Observability  FAIL docs/RUNBOOK.md: not present
+  Agent Access   PASS ok (chat.catalog(writable=False) offers none of chat.WRITE_TOOLS)
+C:\firebaseprojects\beyondthesecurity-sbom\tests\bts_sbom_app\test_audit_governance.py:125: assert (5 == 6)
+E   AssertionError: assert ['engine_stat...ponents', ...] == ['engine_stat...', 'run_scan']
+      
+      At index 4 diff: 'sblo_list_bom' != 'nl2sql'
+      Left contains 10 more items, first extra item: 'sblo_find_dependencies'
+      Use -v to get more diff
+C:\firebaseprojects\beyondthesecurity-sbom\tests\bts_sbom_app\test_mcp_server.py:43: AssertionError: assert ['engine_stat...ponents', ...] == ['engine_stat...', 'run_scan']
+E   AssertionError: assert ([] == []
+      
+      Use -v to get more diff and ['BSA-AC-1287...'BSA-AC-1289'] == []
+      
+      Left contains 3 more items, first extra item: 'BSA-AC-1287'
+      Use -v to get more diff)
+C:\firebaseprojects\beyondthesecurity-sbom\tests\bts_sbom_app\test_specs.py:19: AssertionError: assert ([] == []
+=========================== short test summary info ===========================
+FAILED tests/bts_sbom_app/test_audit_governance.py::test_govgate_main_exits_1_if_any_gate_fails_and_0_only_when_all_6_pass
+FAILED tests/bts_sbom_app/test_mcp_server.py::test_initialize_and_tools_list_shapes
+FAILED tests/bts_sbom_app/test_specs.py::test_every_ac_has_a_test_and_every_test_reference_exists
+3 failed, 1073 passed in 396.28s (0:06:36)
