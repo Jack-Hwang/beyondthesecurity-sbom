@@ -163,5 +163,17 @@
   "tool": "ioc_impact",
   "q": "침해지표 IoC \"requests\" 이(가) 이 프로젝트 구성요소에 있나 교차조회 해줘",
   "project": "django-nV"
+ },
+ {
+  "tool": "route_search",
+  "question": "이 반품이 어느 배송 지연과 연결돼?",
+  "note": "관계형 질문의 라우팅 경로 실측",
+  "feature": "chat"
+ },
+ {
+  "tool": "arch_qa",
+  "question": "sblo 그래프에서 의존성 사이클 알려줘",
+  "note": "arch_qa 측정 경로",
+  "feature": "chat"
  }
 ]

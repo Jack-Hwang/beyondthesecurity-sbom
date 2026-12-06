@@ -37,7 +37,7 @@ def test_rows_carry_project_or_explicitly_target_the_knowledge_lane():
     """AC: BSA-AC-558."""
     for r in _suite():
         # nl2sql/latest_arch/book_search/affected_projects are project-independent lanes
-        assert (r.get("project") or r.get("tool") in (None, "latest_arch", "book_search", "affected_projects", "nl2sql", "draw_diagram", "decide")), r["feature"]
+        assert (r.get("project") or r.get("tool") in (None, "latest_arch", "book_search", "affected_projects", "nl2sql", "draw_diagram", "decide", "route_search", "arch_qa")), r["feature"]
 
 
 def test_korean_particle_glued_to_an_id_still_extracts():

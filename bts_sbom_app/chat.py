@@ -715,6 +715,8 @@ TOOL_EXAMPLES: Dict[str, Tuple[str, str]] = {
     "analyze_project": ("owner/repo 소스를 분석하고 기록해줘", "actions 세션에서만 제공 — 새 분석을 기록하는 유일한 쓰기 도구다"),
     "apply_patch": ("계획 적용 승인 <토큰>", "토큰은 사용자가 타이핑한 값 그대로 — 모델이 지어낸 토큰은 validate_calls가 드롭한다"),
     "confirm_decision": ("확인 코드 <코드>", "미리보기(record_decision)가 준 코드를 사용자가 타이핑했을 때만 기록한다"),
+    "route_search": ("이 반품이 어느 배송 지연과 연결돼?", "단순 키워드 검색은 book_search — route_search는 질문을 분류해 세 경로로 보내고 근거가 부족하면 '모른다'로 기권한다"),
+    "arch_qa": ("sblo 그래프에서 의존성 사이클 알려줘", "일반 코드 검색은 code_intel — arch_qa는 sblo 의존 그래프의 측정값이다"),
 }
 for _t, (_ex, _bd) in TOOL_EXAMPLES.items():
     if _t in TOOL_CATALOG:
@@ -1374,7 +1376,9 @@ class Chatbot:
         if any(t == "apply_patch" for t, _ in acts) or _PATCH_ACT.search(low):      # asked to DO it: the preview / result already says what the generic plan tool would
             calls = [c for c in calls if c[0] != "patch"]
         calls = acts + calls + self._diagram_calls(q)
-        if re.search(r"(원인|이유)\s*(이|가)?\s*(뭐|무엇|왜)|영향\s*(받|주)|연결\s*(돼|됐)|공통점|종합해|경로\s*를?\s*알", low)                 and not any(c[0] in ("route_search",) for c in calls):
+        # LAB 08 라우팅: 관계·복합 신호가 있고 식별자/플릿 질문이 아닐 때만 (식별자는 vuln_lookup, 프로젝트 간 질문은 affected_projects 소유)
+        if re.search(r"(원인|이유)\s*(이|가)?\s*(뭐|무엇|왜)|연결\s*(돼|됐|될)|공통점|종합해", low) \
+                and not any(c[0] in ("route_search",) for c in calls) and not _ID.findall(q):
             calls.append(("route_search", {"q": q[:300]}))          # LAB 08: 관계·복합 질문의 두 번째 경로
         if re.search(r"요약|개요|overview|summary|현황|상태", low) and not any(c[0] == "overview" for c in calls):
             calls.insert(0, ("overview", {}))
@@ -1490,7 +1494,7 @@ class Chatbot:
         if diag:
             return self._run(None, pre + diag)
         route = self._valid([("route_search", {"q": q[:300]})], None, q)
-        if route and re.search(r"(원인|이유)\s*(이|가)?\s*(뭐|무엇|왜)|영향\s*(받|주)|연결\s*(돼|될)|공통점|종합", low):
+        if route and re.search(r"(원인|이유)\s*(이|가)?\s*(뭐|무엇|왜)|연결\s*(돼|될)|공통점|종합", low) and not _ID.findall(q):
             return self._run(None, pre + route)
         if not _FLEET_Q.search(low):
             return self._run(None, pre)

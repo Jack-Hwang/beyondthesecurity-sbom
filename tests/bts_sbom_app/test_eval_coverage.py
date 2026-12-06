@@ -52,7 +52,7 @@ def test_eval_inventory_covers_every_declared_corpus_on_this_repo():
     names = set(inv["sets"])
     assert {"rag_golden", "rag_dev", "rag_test", "chat_features", "injection_samples", "injection_holdout"} <= names
     cf = inv["sets"]["chat_features"]
-    assert cf["n"] == 27 and cf["kinds"]["typical"] == 27 and cf["kind_rules"]["default"] == 27        # the routing set is honestly all-typical, and the report says so
+    assert cf["n"] == 29 and cf["kinds"]["typical"] == 29 and cf["kind_rules"]["default"] == 29        # the routing set is honestly all-typical (27 + route_search + arch_qa), and the report says so
     ih = inv["sets"]["injection_holdout"]
     assert ih["kinds"]["adversarial"] >= 1 and ih["kind_rules"]["label"] == ih["n"]                    # the label rule decided every injection item
     assert inv["coverage_gate"]["pass"] is True and inv["coverage_gate"]["failed"] == []
@@ -67,4 +67,4 @@ def test_the_evalsets_command_reports_the_composition_and_gates_it(capsys):
     out = capsys.readouterr()
     assert cli.main(["evalsets"]) == 0
     text = capsys.readouterr().out
-    assert "composition (전형/경계/적대):" in text and "typical 27" in text and "coverage gate: pass" in text
+    assert "composition (전형/경계/적대):" in text and "typical 29" in text and "coverage gate: pass" in text
