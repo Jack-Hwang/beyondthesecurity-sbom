@@ -212,13 +212,16 @@ def cards_for(tool: str, args: Dict[str, Any], rec: Optional[Dict[str, Any]], re
 def _c_overview(args: Dict, rec: Dict, result: Dict) -> List[Dict[str, Any]]:
     counts = _sev_counts(rec)
     ncomp = len(rec.get("components") or [])
-    return [{"kind": "stat_row", "title": _clip(rec.get("name", "project") + " 현황"), "items": [
+    out = [{"kind": "stat_row", "title": _clip(rec.get("name", "project") + " 현황"), "items": [
         {"label": "컴포넌트", "value": str(ncomp)},
         {"label": "취약점", "value": str(sum(counts.values()))},
         {"label": "CRITICAL", "value": str(counts.get("CRITICAL", 0)), "sev": "CRITICAL"} if counts.get("CRITICAL") else None,
         {"label": "HIGH", "value": str(counts.get("HIGH", 0)), "sev": "HIGH"} if counts.get("HIGH") else None,
         {"label": "MEDIUM", "value": str(counts.get("MEDIUM", 0)), "sev": "MEDIUM"} if counts.get("MEDIUM") else None,
     ]}]
+    if counts:                                                  # the previously producer-less catalog kind: the
+        out.append({"kind": "findings_badges", "title": "심각도 분포", "counts": counts})   # measured severity distribution (AC-1318)
+    return out
 
 
 def _c_top_vulns(args: Dict, rec: Dict, result: Dict) -> List[Dict[str, Any]]:

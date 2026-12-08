@@ -63,6 +63,23 @@ TOOL_LABELS = {
     "scan": "스캔", "report": "리포트", "book_search": "도서 검색",
 }
 
+# composition rule (AC-1318): COMPACT cards carry numbers, not prose - they group SIDE-BY-SIDE into a
+# row (max 4) while every other card stacks into a column. A tree that is all-row or all-column is
+# still valid; the flat card list keeps its original order either way.
+COMPACT_KINDS = ("stat_row", "findings_badges")
+MAX_ROW_CHILDREN = 4
+
+
+def _layout_children(cards: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    row = [c for c in cards if c.get("kind") in COMPACT_KINDS][:MAX_ROW_CHILDREN]
+    rest = [c for c in cards if c.get("kind") not in COMPACT_KINDS]
+    children: List[Dict[str, Any]] = []
+    if row:
+        children.append({"kind": "row", "children": row})
+    if rest:
+        children.append({"kind": "column", "children": rest})
+    return children
+
 
 def _clip(s: Any, limit: int = ui_cards.MAX_STR) -> str:
     return re.sub(r"\s+", " ", str(s or "")).strip()[:limit]
@@ -159,17 +176,18 @@ class Surface:
 def compose_surface(surface_id: str, tool: str, cards: List[Dict[str, Any]],
                     result: Optional[Dict[str, Any]] = None) -> Optional[Surface]:
     """The deterministic composer: a validated card list becomes ONE composed section -
-    heading(tool label) over a column of the cards. Cards are already validator-clean (ui_cards or
-    the route_search inline builder), so composition never invents content; anything malformed is
-    dropped by validate_tree, not repaired."""
+    heading(tool label) over a layout of the cards (compact cards group side-by-side into a row,
+    the rest stack into a column). Cards are already validator-clean (ui_cards or the route_search
+    inline builder), so composition never invents content; anything malformed is dropped by
+    validate_tree, not repaired."""
     if not cards:
         return None
-    tree: List[Dict[str, Any]] = [{"kind": "heading", "text": TOOL_LABELS.get(tool, tool), "level": 4},
-                                  {"kind": "column", "children": list(cards)}]
+    tree: List[Dict[str, Any]] = [{"kind": "heading", "text": TOOL_LABELS.get(tool, tool), "level": 4}]
+    tree += _layout_children(list(cards))
     clean, _ = validate_tree(tree)
     if not clean:
         return None
-    model: Dict[str, Any] = {"tool": tool, "cards": len(clean[1]["children"]) if len(clean) > 1 else 0}
+    model: Dict[str, Any] = {"tool": tool, "cards": sum(len(n.get("children") or []) for n in clean[1:])}
     if result and result.get("source"):
         model["source"] = _clip(result["source"], 60)
     return Surface(surface_id, clean, model)

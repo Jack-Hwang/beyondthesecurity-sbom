@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """ui_cards.py: the A2UI-inspired card catalog over chat tool results (docs/A2UI_INTEGRATION.md;
-AC: BSA-AC-645, BSA-AC-646).
+AC: BSA-AC-645, BSA-AC-646, BSA-AC-1318).
 
 Contract under test: the catalog is closed (unknown kinds/fields/oversized/non-scalar values are dropped
 by the validator, never sent), builders are deterministic over the record, the model never supplies card
 content, and hostile strings in measured data stay inert data (the renderer only ever esc()/textContent
-them). Prose lines always ride along - a dropped card never loses the answer.
+them). Prose lines always ride along - a dropped card never loses the answer. AC-1318 adds the
+overview-side severity badge builder (the previously producer-less findings_badges kind).
 """
 from bts_sbom_app import chat as chatmod
 from bts_sbom_app import ui_cards as uic
@@ -68,6 +69,17 @@ def test_overview_builds_a_stat_row_with_severity_chips():
     assert cards[0]["kind"] == "stat_row"
     labels = {it["label"]: it for it in cards[0]["items"]}
     assert labels["컴포넌트"]["value"] == "2" and labels["HIGH"]["sev"] == "HIGH"
+
+
+def test_overview_emits_the_measured_severity_badges_from_counts():
+    """AC: BSA-AC-1318 - the previously producer-less findings_badges kind, deterministic over counts."""
+    cards = uic.cards_for("overview", {}, REC, {"lines": []})
+    assert [c["kind"] for c in cards] == ["stat_row", "findings_badges"]     # compact pair -> side-by-side row (a2ui composer)
+    counts = cards[1]["counts"]
+    assert counts and set(counts) <= {"CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"}
+    assert sum(counts.values()) == sum(1 for v in REC["vulns"])
+    none_rec = dict(REC, vulns=[])
+    assert [c["kind"] for c in uic.cards_for("overview", {}, none_rec, {})] == ["stat_row"]   # 빈 분포는 배지를 만들지 않는다
 
 
 def test_top_vulns_builds_a_capped_table():

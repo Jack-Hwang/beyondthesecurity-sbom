@@ -74,6 +74,14 @@ A2UI 명세가 예약한 `Surface` kind는 의도적으로 정의하지 않았�
 구조 kind를 엄격 검증(additionalProperties: false — 선언되지 않은 필드는 폐기+사유)하고 잎 kind는
 `ui_cards.validate_cards`로 위임한다 — 필드 규칙이 두 곳에 존재하지 않는다.
 
+### 5.2a 조합 규칙 (3차, 2026-12-09 — AC-1318)
+
+트리가 단조로운 세로 스택에 머무르지 않게 하는 규칙 하나: **compact 카드(stat_row·findings_badges)는
+row로 옆배치(자식 상한 4), 나머지는 column으로 쌓는다.** 함께 채워진 갭 — `findings_badges` kind는
+카탈로그에는 있었지만 만들어 주는 빌더가 없는 잠재 kind였다. 이제 overview 빌더가 측정된 심각도 분포에서
+배지를 만든다(분포가 비면 만들지 않는다). 트리가 전부 row든 전부 column든 모두 유효하고, 플랫 카드 목록은
+원래 순서를 유지하므로 트리 없는 렌더러(구 클라이언트)도 같은 데이터를 본다.
+
 ### 5.3 와이어와 결정론
 
 - 봉투: `{"createSurface": {surfaceId, catalogId}, "updateComponents": {surfaceId, components}, "updateDataModel": {surfaceId, dataModel}}`

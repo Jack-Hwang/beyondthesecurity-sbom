@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """a2ui_surface.py: A2UI 표면 프로토콜 2차 채택 - 컴포넌트 트리·와이어 봉투·중간 스트리밍 (docs/A2UI_INTEGRATION.md;
-AC: BSA-AC-1317).
+AC: BSA-AC-1317, BSA-AC-1318).
 
 계약: UI는 결정론 후처리만 만든다(모델은 절대 컴포넌트를 쓰지 않는다). 트리는 폐쇄 카탈로그(잎 8종 + 구조 6종)로
 검증되고, 검증 실패는 폐기+사유로 남으며 산문이 항상 대답을 운반한다. 서페이스는 createSurface/updateComponents/
 updateDataModel 3봉투로 이동하고 같은 입력은 같은 와이어를 낳는다(결정론 - id는 턴별 s1, s2, ...). 스트리밍은
 도구가 끝나는 즉시 surface_update로 나가고 final이 같은 서페이스를 다시 운반한다(늦게 붙은 클라이언트도 잃지 않는다).
 렌더 경계는 도크의 esc()이고 서버 쪽은 데이터만 자른다(값이 마크업처럼 생겨도 데이터로 간주).
+AC-1318 조합 규칙: compact 카드(stat_row·findings_badges)는 row로 옆배치, 나머지는 column으로 쌓는다.
 """
 from bts_sbom_app import a2ui_surface as amod
 from bts_sbom_app import chat as chatmod
@@ -66,7 +67,7 @@ def test_wire_envelopes_shape_and_determinism():
     assert w1["createSurface"] == {"surfaceId": "s1", "catalogId": amod.CATALOG_ID}
     comps = w1["updateComponents"]["components"]
     assert comps[0]["kind"] == "heading" and comps[0]["text"] == "프로젝트 현황"
-    assert comps[1]["kind"] == "column" and comps[1]["children"][0]["kind"] == "stat_row"
+    assert comps[1]["kind"] == "row" and comps[1]["children"][0]["kind"] == "stat_row"   # compact card -> side-by-side row
     assert w1["updateDataModel"]["dataModel"]["tool"] == "overview"
     assert w1["updateDataModel"]["dataModel"]["source"] == "project:demo:overview"
     assert amod.surface_wire("s2", "unknown_tool", cards) is not None   # 라벨 없는 도구는 이름 그대로 (거짓 없음)
@@ -84,6 +85,25 @@ def test_hostile_text_stays_data_and_gets_clipped():
     assert ok["title"] == "x" * ui_cards.MAX_STR            # 서버는 자르고
     assert "<script>" in ok["items"][0]["v"][:60]           # 해석하지 않는다(도크 esc가 실제 방어)
     assert len(ok["items"][0]["v"]) <= 60
+
+
+# --------------------------------------------------------------------------- 조합 규칙 (compact는 row, 나머지는 column)
+def test_composition_groups_compact_cards_side_by_side():
+    """AC: BSA-AC-1318"""
+    stat = ui_cards.validate_cards([{"kind": "stat_row", "title": "현황", "items": [{"label": "c", "value": "1"}]}])[0][0]
+    badges = ui_cards.validate_cards([{"kind": "findings_badges", "title": "분포", "counts": {"HIGH": 2}}])[0][0]
+    kv = ui_cards.validate_cards([{"kind": "kv", "title": "조회", "items": [{"k": "a", "v": "b"}]}])[0][0]
+    w = amod.surface_wire("s1", "overview", [stat, badges])
+    comps = w["updateComponents"]["components"]
+    assert [c["kind"] for c in comps] == ["heading", "row"]                 # 전부 compact면 row 하나
+    assert [c["kind"] for c in comps[1]["children"]] == ["stat_row", "findings_badges"]
+    w2 = amod.surface_wire("s2", "vuln_lookup", [stat, kv, badges])
+    kinds = [c["kind"] for c in w2["updateComponents"]["components"]]
+    assert kinds == ["heading", "row", "column"]                            # mixed: compact는 row, kv는 column
+    assert [c["kind"] for c in w2["updateComponents"]["components"][2]["children"]] == ["kv"]
+    w3 = amod.surface_wire("s3", "top_vulns", [kv])
+    assert [c["kind"] for c in w3["updateComponents"]["components"]] == ["heading", "column"]  # compact 없으면 column만
+    assert w2["updateDataModel"]["dataModel"]["cards"] == 3                 # 카드 수는 레이아웃 무관하게 실측
 
 
 # --------------------------------------------------------------------------- 카탈로그 협상 페이로드
