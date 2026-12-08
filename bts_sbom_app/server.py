@@ -1020,9 +1020,9 @@ def make_handler(st: State):
                 if ds is None:
                     return self._send(404, {"error": "unknown entity %r in this project's code intel" % fname})
                 return self._send(200, ds)
-            if path == "/api/ui/catalog":                            # A2UI-style card-catalog negotiation (docs/A2UI_INTEGRATION.md)
-                from . import ui_cards as _uic
-                return self._send(200, {"catalog": _uic.catalog_doc()})
+            if path == "/api/ui/catalog":                            # A2UI-style card-catalog negotiation (docs/A2UI_INTEGRATION.md);
+                from . import a2ui_surface as _a2                    # wave 2: the structural kinds ride beside the leaf kinds
+                return self._send(200, {"catalog": _a2.catalog_doc()})
             if path == "/api/diagrams":                              # the EA-17.2 catalog (ADR-0024): no project needed
                 from . import diagrams as _dg
                 return self._send(200, {"catalog": _dg.catalog_doc()})

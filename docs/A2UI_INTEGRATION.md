@@ -53,3 +53,52 @@ A2UI 패턴을 그대로 이식하면(작게, 정직하게):
 - 카드는 산문의 치환이 아니라 보조다 — 산문 라인은 항상 함께 전송되며, 카드 렌더가 실패하면 산문이 답한다.
 - 에이전트(LLM)는 카드를 만들지 못한다. 만드는 주체는 도구 후처리(결정론 코드)다 — 프롬프트 주입이 UI를
   조작할 길이 원천 차단된다.
+
+## 5. 2차 채택: Surface 프로토콜 (2026-12-09, AC-1317)
+
+1차가 "카드 목록"이었다면 2차는 A2UI의 **3층 아키텍처(추론 → 전송 → 렌더)를 그대로 이식**한 것이다.
+
+### 5.1 무엇이 바뀌었나
+
+| 층 | 1차 (AC-645/646) | 2차 (AC-1317) |
+|---|---|---|
+| 추론 | 도구 결과 → 검증된 카드 목록 | 카드 목록 → **한 그루의 컴포넌트 트리**(구조 kind로 합성: heading 아래 column이 잎 카드를 품는다) |
+| 전송 | `cards` 배열 (응답/final에 한 번) | **createSurface(surfaceId, catalogId) + updateComponents + updateDataModel 3봉투** + 도구가 끝나는 즉시 `surface_update` SSE로 스트리밍(final이 같은 와이어를 재전송 — 늦게 붙은 클라이언트도 잃지 않는다) |
+| 렌더 | 플랫 카드 나열 | **트리 워커** — 구조 kind는 재귀(깊이 6·자식 8·컴포넌트 24는 서버 검증이 강제), 잎 kind는 1차의 단일 렌더 경로로 낙하 |
+
+### 5.2 폐쇄 카탈로그 확장
+
+잎 8종(1차 그대로 — 필드 진실의 단일 원천은 `ui_cards.CATALOG`) + 구조 6종:
+`heading`(text·level 2~5) / `text` / `divider` / `row`(children) / `column`(children) / `card`(title·children).
+A2UI 명세가 예약한 `Surface` kind는 의도적으로 정의하지 않았다. 검증은 `a2ui_surface.validate_component`가
+구조 kind를 엄격 검증(additionalProperties: false — 선언되지 않은 필드는 폐기+사유)하고 잎 kind는
+`ui_cards.validate_cards`로 위임한다 — 필드 규칙이 두 곳에 존재하지 않는다.
+
+### 5.3 와이어와 결정론
+
+- 봉투: `{"createSurface": {surfaceId, catalogId}, "updateComponents": {surfaceId, components}, "updateDataModel": {surfaceId, dataModel}}`
+  — 렌더러가 트리만 원하면 `updateComponents.components`만 읽으면 된다.
+- id: 턴별 시퀀스 `s1, s2, ...`(ask()가 매 턴 리셋, 턴 상한 6) — 타임스탬프·난수 없음, **같은 입력 = 같은 와이어 바이트**.
+- dataModel: 툴 이름·카드 수·source 같은 측정 팩트. `@path` 동적 바인딩은 여전히 채택하지 않는다(§4와 같은 이유) — 슬롯만 예약.
+
+### 5.4 실행 경계 (변경 없음 — 문서로 고정)
+
+모델은 절대 컴포넌트를 쓰지 않는다(합성은 `_run`의 결정론 후처리 하나). `callRendererFunction`·에이전트 액션
+채널은 존재하지 않고, 승인 버튼은 `awaiting_approval` 이벤트 경로(사용자 클릭 = 사용자 행동)에만 산다.
+호스틱 값(`<script>` 등)은 서버가 데이터로 잘라 운반하고 실제 방어는 렌더 경계의 esc()다.
+
+### 5.5 표면
+
+- `bts_sbom_app/a2ui_surface.py` — 구조 카탈로그·재귀 검증기·Surface·와이어·합성기(도구별 한국어 라벨).
+- `chat.py` — `_run`이 카드가 붙은 결과에 서페이스 와이어를 부착, `ask()`가 수집해 `surfaces`(상한 6)로 응답.
+- `chat_stream.py` — SSE 7종에 `surface_update` 추가(8종): tool_result 직후에 나가고 final에 `surfaces` 실림.
+- `server.py` — `GET /api/ui/catalog`가 잎+구조 통합 카탈로그를 서빙.
+- `web/bts_chat_panel.js`(독, 스트리밍+점진 렌더)·`web/bts_ui.js`(비스트림) — **서페이스 우선, 트리가 없으면 플랫 카드 폴백**(구 서버 호환).
+- 테스트 `tests/bts_sbom_app/test_a2ui_surface.py` — 10건 (검증·상한·위임·와이어 결정론·호스틱 값·카탈로그 통합·ask 수집·스트림 순서·id 밀도).
+
+### 5.6 정직 한계 (2차 분)
+
+- 와이어 호환성은 여전히 없다 — A2UI 렌더러가 우리 서페이스를 읽지 못하고, 우리도 A2UI의 카탈로그 협상
+  왕복(렌더러가 catalogId를 골라 응답하는 절차)을 만들지 않았다. 카탈로그는 읽기 전용 서빙이다.
+- `deleteSurface`도 보내지 않는다 — 서페이스는 턴 단위 소유라 렌더러가 final에서 통째로 다시 그린다(누수 소지 0, 명시적 파킹은 미구현).
+- `surface_update`는 렌더러가 모르면 무시한다(8종 중 7종만 알던 구 클라이언트도 안전) — 산문이 항상 답을 운반한다는 1차 규칙은 그대로.

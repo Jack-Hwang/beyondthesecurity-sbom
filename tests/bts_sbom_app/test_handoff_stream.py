@@ -36,7 +36,8 @@ def test_envelope_shapes_severities_and_council_adapter():
 
 @pytest.fixture
 def bot(tmp_path, make_repo):
-    """One analysed project, streaming bot: the plan_patch question must produce the full 7-kind timeline."""
+    """One analysed project, streaming bot: the plan_patch question must produce the course timeline
+    (7 kinds) plus the wave-2 surface_update (docs/A2UI_INTEGRATION.md)."""
     origin = make_repo({"requirements.txt": "requests==2.19.1\n"})
     ev = tmp_path / "ev"
     rec = pipeline.run_project(origin, work_root=str(tmp_path / "w"), out_dir=str(ev), use_llm=False,

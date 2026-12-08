@@ -19,7 +19,7 @@ from . import chat as chatmod
 from . import events as eventsmod
 from .handoff import error_envelope, handoff
 
-EVENT_KINDS = ("step_start", "tool_call", "tool_result", "awaiting_approval", "handoff", "final", "error")
+EVENT_KINDS = ("step_start", "tool_call", "tool_result", "awaiting_approval", "handoff", "final", "error", "surface_update")
 _TOKEN = re.compile(r"Approval token ([0-9a-f]{16})")
 
 
@@ -70,6 +70,9 @@ class StreamingChatbot(chatmod.Chatbot):
                     rec = new
                 out.append(p)
                 self._emit("tool_result", tool=p.get("tool"), lines=len(p.get("lines") or []))
+                if p.get("surface"):                      # A2UI wave 2: the composed tree streams AS SOON AS the tool
+                    self._emit("surface_update",          # finished (progressive rendering) - final still carries
+                               surface=p["surface"])      # every surface, so a client joining late loses nothing
                 if p.get("tool") == "plan_patch":         # HITL: the plan asks the user, never the model
                     m = _TOKEN.search("\n".join(p.get("lines") or []))
                     self._emit("awaiting_approval", gate="patch", state="awaiting_approval",
@@ -114,6 +117,7 @@ class StreamingChatbot(chatmod.Chatbot):
                    followup=bool(res.get("followup")), decomposed=res.get("decomposed") or [],
                    diagrams=res.get("diagrams") or [],                      # drawn mid-conversation (ADR-0024)
                    cards=res.get("cards") or [],                           # A2UI-style UI cards (docs/A2UI_INTEGRATION.md)
+                   surfaces=res.get("surfaces") or [],                     # wave 2: the composed component trees
                    injection_attempts=(res.get("injection") or {}).get("attempts", 0),
                    coverage=res.get("coverage"),                            # partial-scan gaps of the answered project (None = no tool asked)
                    escalation=res.get("escalation"), clarify=res.get("clarify"),   # a handoff payload / the candidate projects of a clarifying question

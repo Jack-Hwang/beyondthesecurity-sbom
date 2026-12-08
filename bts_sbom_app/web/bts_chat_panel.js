@@ -289,13 +289,31 @@
       h += '<div class="bts-chat-src">trace ' + esc(fin.trace_id) + '</div>';
     }
     h += (U && U.chatExtras) ? U.chatExtras(fin) : '';   // handoff / clarification / partial coverage / partial turn / reviewer notes / version stamp
-    /* A2UI-style UI cards (docs/A2UI_INTEGRATION.md): data-only payloads from the server's card catalog,
-       string-rendered with esc() like every other dynamic value - a card cannot carry markup, scripts or
-       styles; an unknown kind is skipped (the prose lines that always ride along still answer). The patch
-       approval button stays on the awaiting_approval event path (a click there IS the user's action). */
-    (fin.cards || []).forEach(function (c) {
-      if (!c || !c.kind) { return; }
-      var b = '<div class="bts-card2"><div class="bts-card2-title">' + esc(c.title || c.kind) + '</div>';
+    /* A2UI-style UI (docs/A2UI_INTEGRATION.md): wave 2 composes the cards into ONE validated tree
+       (a Surface riding createSurface/updateComponents/updateDataModel) that streams in DURING the
+       turn via surface_update; final carries the same trees. The dock prefers the composed trees and
+       falls back to the flat card list (old server / tree-less payloads). Both paths string-render
+       with esc() only - a component cannot carry markup, scripts or styles, and an unknown kind is
+       skipped (the prose lines that always ride along still answer). The patch approval button stays
+       on the awaiting_approval event path (a click there IS the user's action). */
+    if ((fin.surfaces || []).length) {
+      fin.surfaces.forEach(function (s) { h += surfaceHtml(s); });
+    } else {
+      (fin.cards || []).forEach(function (c) { h += cardHtml(c); });
+    }
+    /* diagrams drawn mid-conversation (ADR-0024): same markup contract as the Diagrams tab - the Mermaid
+       source rides in a hidden pre, renderDiagramsIn() below draws it (source text is the honest fallback). */
+    (fin.diagrams || []).forEach(function (dg) {
+      if (!dg || !dg.mermaid) { return; }
+      h += '<div class="bts-diagram arc-dwrap"><div class="bts-diagram-title">' + esc(dg.name || 'diagram') + '</div>' +
+        '<div class="arc-diagram"></div><pre class="arc-mermaid-src" hidden>' + esc(dg.mermaid) + '</pre>' +
+        (dg.note ? '<div class="bts-diagram-note">' + esc(dg.note) + '</div>' : '') + '</div>';
+    });
+    return h;
+  }
+  function cardHtml(c) {                                  // one leaf card -> html (wave 1 path, reused by the tree)
+    if (!c || !c.kind) { return ''; }
+    var b = '<div class="bts-card2"><div class="bts-card2-title">' + esc(c.title || c.kind) + '</div>';
       if (c.kind === 'stat_row') {
         b += '<div class="bts-card2-stats">' + (c.items || []).map(function (it) {
           return '<span class="bts-card2-stat' + (it.sev ? ' sev-' + esc(it.sev) : '') + '"><b>' + esc(it.value) + '</b> ' + esc(it.label) + '</span>';
@@ -328,19 +346,30 @@
         b += '<div class="arc-diagram"></div><pre class="arc-mermaid-src" hidden>' + esc(c.mermaid || '') + '</pre>';
         b = b.replace('<div class="bts-card2">', '<div class="bts-card2 arc-dwrap">');   // renderDiagramsIn() picks it up
       } else {
-        return;                                         // unknown kind: the prose answers
+        return '';                                      // unknown kind: the prose answers
       }
-      h += b + '</div>';
-    });
-    /* diagrams drawn mid-conversation (ADR-0024): same markup contract as the Diagrams tab - the Mermaid
-       source rides in a hidden pre, renderDiagramsIn() below draws it (source text is the honest fallback). */
-    (fin.diagrams || []).forEach(function (dg) {
-      if (!dg || !dg.mermaid) { return; }
-      h += '<div class="bts-diagram arc-dwrap"><div class="bts-diagram-title">' + esc(dg.name || 'diagram') + '</div>' +
-        '<div class="arc-diagram"></div><pre class="arc-mermaid-src" hidden>' + esc(dg.mermaid) + '</pre>' +
-        (dg.note ? '<div class="bts-diagram-note">' + esc(dg.note) + '</div>' : '') + '</div>';
-    });
-    return h;
+      return b + '</div>';
+  }
+  /* wave 2 tree walker: structural kinds recurse (depth 6 / 8 children / 24 components are enforced
+     server-side by a2ui_surface.validate_tree), leaf kinds fall through to cardHtml - one render path. */
+  function compHtml(c) {
+    if (!c || !c.kind) { return ''; }
+    if (c.kind === 'heading') { return '<div class="a2ui-h a2ui-h' + (c.level || 3) + '">' + esc(c.text || '') + '</div>'; }
+    if (c.kind === 'text') { return '<div class="a2ui-text">' + esc(c.text || '') + '</div>'; }
+    if (c.kind === 'divider') { return '<div class="a2ui-divider"></div>'; }
+    if (c.kind === 'row') { return '<div class="a2ui-row">' + (c.children || []).map(compHtml).join('') + '</div>'; }
+    if (c.kind === 'column') { return '<div class="a2ui-col">' + (c.children || []).map(compHtml).join('') + '</div>'; }
+    if (c.kind === 'card') {
+      return '<div class="bts-card2 a2ui-card"><div class="bts-card2-title">' + esc(c.title || '') + '</div>' +
+        '<div class="a2ui-col">' + (c.children || []).map(compHtml).join('') + '</div></div>';
+    }
+    return cardHtml(c);
+  }
+  function surfaceHtml(s) {
+    var uc = (s || {}).updateComponents, cs = (uc || {}).components;
+    if (!Array.isArray(cs) || !cs.length) { return ''; }   // no tree, no surface: the prose answers
+    var id = ((s.createSurface || {}).surfaceId) || 'surface';
+    return '<div class="a2ui-surface" data-surface="' + esc(id) + '">' + cs.map(compHtml).join('') + '</div>';
   }
 
   /* ---------- mermaid (vendored, lazy; same contract as arch_intel.js) ---------- */
@@ -456,6 +485,7 @@
     scrollEnd();
 
     var fin = null;
+    var surfBox = null;                                    // wave 2: live surface rendering while tools run
     var done = false;
     var pendingToken = null;
     function finish() {
@@ -542,6 +572,14 @@
       } else if (ev === 'error') {
         var en = d.envelope || {};
         actBox.appendChild(activityRow(ev, d.seq, en.error_type + ' (' + en.severity + ') - ' + (en.coverage_gap || '')));
+      } else if (ev === 'surface_update') {               // wave 2: the composed tree renders AS the tool finishes -
+        if (!surfBox) {                                   // progressive, before the prose answer exists. finish() later
+          answerBox.innerHTML = '';                       // replaces this with the full answerHtml (same surface wires,
+          surfBox = el('div', { 'class': 'a2ui-live' });  // rebuilt from scratch) so nothing is rendered twice
+          answerBox.appendChild(surfBox);
+        }
+        surfBox.insertAdjacentHTML('beforeend', surfaceHtml(d.surface));
+        scrollEnd();
       } else if (ev === 'final') {
         fin = d;
       }

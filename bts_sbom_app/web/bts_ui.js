@@ -104,11 +104,27 @@
                 esc(c.b.value) + ' (' + esc(c.b.source) + ') - the sources disagree; the judgement stays with you.', 'warn');
     });
     h += chatExtras(d);
-    /* A2UI-style UI cards (docs/A2UI_INTEGRATION.md): the non-stream path renders the same catalog
-       payloads as static escaped markup - data only, unknown kinds skipped, prose always present. */
-    (d.cards || []).forEach(function (c) {
-      if (!c || !c.kind) { return; }
-      var b = '<div class="bts-card2"><div class="bts-card2-title">' + esc(c.title || c.kind) + '</div>';
+    /* A2UI-style UI (docs/A2UI_INTEGRATION.md): the non-stream path renders the composed surface
+       trees when present, else the flat card list - data only, unknown kinds skipped, prose always
+       present. Same walker contract as the dock (esc() only, structural kinds recurse). */
+    if ((d.surfaces || []).length) {
+      d.surfaces.forEach(function (s) { h += surfaceHtml(s); });
+    } else {
+      (d.cards || []).forEach(function (c) { h += cardHtml(c); });
+    }
+    /* diagrams drawn mid-conversation (ADR-0024): Mermaid source stays in a hidden pre; bts_console.js renders
+       it with the vendored mermaid and falls back to showing the source when rendering fails. */
+    (d.diagrams || []).forEach(function (dg) {
+      if (!dg || !dg.mermaid) { return; }
+      h += '<div class="bts-diagram arc-dwrap"><div class="bts-diagram-title">' + esc(dg.name || 'diagram') + '</div>' +
+           '<div class="arc-diagram"></div><pre class="arc-mermaid-src" hidden>' + esc(dg.mermaid) + '</pre>' +
+           (dg.note ? '<div class="bts-diagram-note">' + esc(dg.note) + '</div>' : '') + '</div>';
+    });
+    return h;
+  }
+  function cardHtml(c) {                                  // one leaf card -> html (single render path)
+    if (!c || !c.kind) { return ''; }
+    var b = '<div class="bts-card2"><div class="bts-card2-title">' + esc(c.title || c.kind) + '</div>';
       if (c.kind === 'stat_row') {
         b += '<div class="bts-card2-stats">' + (c.items || []).map(function (it) {
           return '<span class="bts-card2-stat' + (it.sev ? ' sev-' + esc(it.sev) : '') + '"><b>' + esc(it.value) + '</b> ' + esc(it.label) + '</span>';
@@ -141,19 +157,30 @@
         b += '<div class="arc-diagram"></div><pre class="arc-mermaid-src" hidden>' + esc(c.mermaid || '') + '</pre>';
         b = b.replace('<div class="bts-card2">', '<div class="bts-card2 arc-dwrap">');
       } else {
-        return;
+        return '';                                      // unknown kind: the prose answers
       }
-      h += b + '</div>';
-    });
-    /* diagrams drawn mid-conversation (ADR-0024): Mermaid source stays in a hidden pre; bts_console.js renders
-       it with the vendored mermaid and falls back to showing the source when rendering fails. */
-    (d.diagrams || []).forEach(function (dg) {
-      if (!dg || !dg.mermaid) { return; }
-      h += '<div class="bts-diagram arc-dwrap"><div class="bts-diagram-title">' + esc(dg.name || 'diagram') + '</div>' +
-           '<div class="arc-diagram"></div><pre class="arc-mermaid-src" hidden>' + esc(dg.mermaid) + '</pre>' +
-           (dg.note ? '<div class="bts-diagram-note">' + esc(dg.note) + '</div>' : '') + '</div>';
-    });
-    return h;
+      return b + '</div>';
+  }
+  /* wave 2 tree walker (docs/A2UI_INTEGRATION.md): structural kinds recurse - depth 6 / 8 children /
+     24 components are enforced server-side by a2ui_surface.validate_tree; leaf kinds fall through. */
+  function compHtml(c) {
+    if (!c || !c.kind) { return ''; }
+    if (c.kind === 'heading') { return '<div class="a2ui-h a2ui-h' + (c.level || 3) + '">' + esc(c.text || '') + '</div>'; }
+    if (c.kind === 'text') { return '<div class="a2ui-text">' + esc(c.text || '') + '</div>'; }
+    if (c.kind === 'divider') { return '<div class="a2ui-divider"></div>'; }
+    if (c.kind === 'row') { return '<div class="a2ui-row">' + (c.children || []).map(compHtml).join('') + '</div>'; }
+    if (c.kind === 'column') { return '<div class="a2ui-col">' + (c.children || []).map(compHtml).join('') + '</div>'; }
+    if (c.kind === 'card') {
+      return '<div class="bts-card2 a2ui-card"><div class="bts-card2-title">' + esc(c.title || '') + '</div>' +
+        '<div class="a2ui-col">' + (c.children || []).map(compHtml).join('') + '</div></div>';
+    }
+    return cardHtml(c);
+  }
+  function surfaceHtml(s) {
+    var uc = (s || {}).updateComponents, cs = (uc || {}).components;
+    if (!Array.isArray(cs) || !cs.length) { return ''; }
+    var id = ((s.createSurface || {}).surfaceId) || 'surface';
+    return '<div class="a2ui-surface" data-surface="' + esc(id) + '">' + cs.map(compHtml).join('') + '</div>';
   }
 
   return { SEV_COLOR: SEV_COLOR, esc: esc, H: H, cell: cell, absent: absent, val: val, when: when, table: table, sevBadge: sevBadge, pill: pill,

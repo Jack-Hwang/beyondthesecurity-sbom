@@ -26,7 +26,7 @@ import re
 import time
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from . import __version__, escalation as escmod, gaps as gapsmod, actions as actionsmod, ai, conformance, conversation, coverage as coverage_mod, fleet, licenses, pii_guard, policy_engine as policy_engine_mod, promptreg as promptregmod, rag, sbom, triage, workspace
+from . import a2ui_surface, __version__, escalation as escmod, gaps as gapsmod, actions as actionsmod, ai, conformance, conversation, coverage as coverage_mod, fleet, licenses, pii_guard, policy_engine as policy_engine_mod, promptreg as promptregmod, rag, sbom, triage, workspace
 from .llm import ChatClient, LLMError, LLMUnavailable
 
 _ID = re.compile(r"\b(CVE-\d{4}-\d{4,}|GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}|PYSEC-\d{4}-\d+|RUSTSEC-\d{4}-\d+|GO-\d{4}-\d+)(?![A-Za-z0-9])", re.I)
@@ -716,7 +716,6 @@ TOOL_EXAMPLES: Dict[str, Tuple[str, str]] = {
     "apply_patch": ("계획 적용 승인 <토큰>", "토큰은 사용자가 타이핑한 값 그대로 — 모델이 지어낸 토큰은 validate_calls가 드롭한다"),
     "confirm_decision": ("확인 코드 <코드>", "미리보기(record_decision)가 준 코드를 사용자가 타이핑했을 때만 기록한다"),
     "route_search": ("이 반품이 어느 배송 지연과 연결돼?", "단순 키워드 검색은 book_search — route_search는 질문을 분류해 세 경로로 보내고 근거가 부족하면 '모른다'로 기권한다"),
-    "arch_qa": ("sblo 그래프에서 의존성 사이클 알려줘", "일반 코드 검색은 code_intel — arch_qa는 sblo 의존 그래프의 측정값이다"),
 }
 for _t, (_ex, _bd) in TOOL_EXAMPLES.items():
     if _t in TOOL_CATALOG:
@@ -1291,6 +1290,7 @@ class Chatbot:
         self.cancelled = cancelled                    # C32: a callable checked BETWEEN tool calls; None = never cancelled (tests / CLI)
         self.trace_id = trace_id                      # C25: the request correlation id that rides into escalation entries
         self.turn_cancelled = False                   # set inside _run when the callable fired; ask() turns it into status "cancelled"
+        self._surface_seq = 0                         # A2UI surface ids (s1, s2, ...) - one counter per turn, reset in ask()
 
     def _no_client_note(self, use_llm: bool) -> str:
         """Honesty: when EXAONE was requested but there is no client, say so instead of silently answering extractively."""
@@ -1477,6 +1477,15 @@ class Chatbot:
                         p["cards"] = cards
                 except Exception:                           # noqa: BLE001 - a card must never break a turn
                     pass
+                if p.get("cards"):                          # A2UI Surface wave 2 (docs/A2UI_INTEGRATION.md): the card
+                    try:                                    # list becomes ONE composed tree riding the createSurface/
+                        from . import a2ui_surface as a2ui  # updateComponents/updateDataModel envelope; the dock walks
+                        self._surface_seq += 1              # the tree. The model still never writes UI - this is the
+                        sw = a2ui.surface_wire("s%d" % self._surface_seq, c["tool"], p["cards"], p)   # same deterministic post-processor
+                        if sw:
+                            p["surface"] = sw
+                    except Exception:                       # noqa: BLE001 - a surface must never break a turn
+                        pass
                 out.append(p)
         return out
 
@@ -1567,6 +1576,7 @@ class Chatbot:
     def ask(self, question: str, *, project: Optional[str] = None, use_llm: bool = False, k: int = 4) -> Dict[str, Any]:
         asked = question                              # the user's own words: a follow-up merge below must not leak into an escalation
         _t0 = time.monotonic()                        # C75: per-stage timings - the answer carries WHERE the turn spent its time
+        self._surface_seq = 0                         # A2UI surface ids restart every turn (deterministic s1, s2, ...)
         prior_misses = escmod.trailing_misses(self.memory)
         followup = False
         parts: List[str] = [question]
@@ -1592,6 +1602,7 @@ class Chatbot:
         tool_errors: List[Dict[str, Any]] = []
         diagrams: List[Dict[str, Any]] = []
         cards: List[Dict[str, Any]] = []
+        surfaces: List[Dict[str, Any]] = []           # A2UI surface wires (wave 2), collected like cards
         routing, routing_note, plan_dropped = "regex", "", {}
         _t_route = time.monotonic()                   # route bucket ends here: follow-up merge, decomposition, project pick
         if rec is not None:
@@ -1622,6 +1633,8 @@ class Chatbot:
                     tool_errors.append({"tool": t["tool"], "error": t.get("error_type") or "unknown"})
                 diagrams.extend(t.get("diagrams") or [])
                 cards.extend(t.get("cards") or [])                 # A2UI-style UI cards (docs/A2UI_INTEGRATION.md)
+                if t.get("surface"):
+                    surfaces.append(t["surface"])                  # wave 2: the composed tree rides with the cards
                 docs[t["source"]] = "\n".join(t["lines"])
                 trust[t["source"]] = t["trust"]
                 claims.extend({"text": ln, "quote": ln, "source": t["source"], "trust": t["trust"]} for ln in t["lines"])
@@ -1641,6 +1654,8 @@ class Chatbot:
                     tool_errors.append({"tool": t["tool"], "error": t.get("error_type") or "unknown"})
                 diagrams.extend(t.get("diagrams") or [])
                 cards.extend(t.get("cards") or [])                 # A2UI-style UI cards (docs/A2UI_INTEGRATION.md)
+                if t.get("surface"):
+                    surfaces.append(t["surface"])                  # wave 2: the composed tree rides with the cards
                 docs[t["source"]] = "\n".join(t["lines"])
                 trust[t["source"]] = t["trust"]
                 claims.extend({"text": ln, "quote": ln, "source": t["source"], "trust": t["trust"]} for ln in t["lines"])
@@ -1683,7 +1698,7 @@ class Chatbot:
             return dict({"found": False, "answer": "I could not find this in the analysed projects or the knowledge base.", "claims": [],
                          "answer_source": "none", "tools": [], "retrieval": retrieval, "citation_accuracy": 1.0,
                          "llm_note": self._no_client_note(use_llm), "contains_untrusted": False, "conflicts": [],
-                         "diagrams": diagrams[:3], "cards": cards[:4]}, **meta)
+                         "diagrams": diagrams[:3], "cards": cards[:4], "surfaces": surfaces[:a2ui_surface.MAX_SURFACES_PER_TURN]}, **meta)
         ver = verify_claims(claims, docs)
         _t_ver = time.monotonic()                     # verification bucket ends here: claim-vs-document checking
         answer = "\n".join(("- [untrusted quote] " if c.get("trust") == "untrusted-quote" else "- ") + c["text"] for c in ver["kept"])
@@ -1740,4 +1755,4 @@ class Chatbot:
                      "retrieval": retrieval, "citation_accuracy": ver["accuracy"], "llm_note": llm_note,
                      "contains_untrusted": any(c.get("trust") == "untrusted-quote" for c in ver["kept"]), "conflicts": conf,
                      "stage_ms": stage_ms,                                   # C75: where the turn spent its time
-                     "diagrams": diagrams[:3], "cards": cards[:4]}, **meta)
+                     "diagrams": diagrams[:3], "cards": cards[:4], "surfaces": surfaces[:a2ui_surface.MAX_SURFACES_PER_TURN]}, **meta)
