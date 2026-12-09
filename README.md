@@ -37,10 +37,10 @@ $ python -m bts_sbom selfsbom
 | Governance | Policy gate (CI exit codes) · govgate 6 gates · secret scan (never prints values) · audit samples |
 | Architecture | Legacy arch analysis · Code Intel (call graph, complexity, dead code, clones) · UML/Diagrams |
 | Clean room | Reimplementation workbench: interface spec → new code → copy gate (≤0.05) → oracle tests |
-| Assistant | Grounded chat, 27 tools, effectful patches gated behind a human approval chain (HITL) |
+| Assistant | Grounded chat, 30 tools, effectful patches gated behind a human approval chain (HITL) |
 | Ops | Incident response (SLA, 4 report kinds, IoC lookup) · nl2sql over scan evidence · book KB (15 books) · MCP server |
 
-Scale (measured 2026-11-29): 8 core + 39 service subcommands · 101 modules · 1,349 tests passed · version 0.6.1.
+Scale (measured 2026-12-09): 8 core + 39 service subcommands · 119 modules · 1,477 tests passed · version 0.6.1.
 
 ### 기능 (한국어)
 
@@ -54,10 +54,10 @@ Scale (measured 2026-11-29): 8 core + 39 service subcommands · 101 modules · 1
 | 거버넌스 | 정책 게이트(CI 종료 코드) · govgate 6게이트 · 시크릿 스캔(값은 절대 출력 안 함) · 감사 표본 |
 | 아키텍처 | 레거시 아키텍처 분석 · Code Intel(콜그래프·순환복잡도·데드코드·클론) · UML/다이어그램 |
 | 클린룸 | 재구현 워크벤치: 인터페이스 명세 → 신규 코드 → 카피 게이트(≤0.05) → 오라클 테스트 |
-| 어시스턴트 | 근거 기반 챗, 27개 도구, 효과 있는 패치는 사람 승인 체인(HITL) 뒤에 |
+| 어시스턴트 | 근거 기반 챗, 30개 도구, 효과 있는 패치는 사람 승인 체인(HITL) 뒤에 |
 | 운영 | 침해사고 대응(SLA·보고서 4종·IoC 조회) · 스캔 증거 위 nl2sql · 책 KB(15권) · MCP 서버 |
 
-규모(2026-11-29 실측): 코어 8 + 서비스 39 서브커맨드 · 모듈 101 · 테스트 1,349 통과 · 버전 0.6.1.
+규모(2026-12-09 실측): 코어 8 + 서비스 39 서브커맨드 · 모듈 119 · 테스트 1,477 통과 · 버전 0.6.1.
 
 ### Install (English)
 
@@ -99,6 +99,25 @@ Docker·Azure 포함 전체 가이드: **[docs/INSTALLATION_KO.md](docs/INSTALLA
 | [CHANGELOG.md](CHANGELOG.md) | 릴리스 단위 변경 내역 |
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) | 엔드투엔드 워크플로 · 운영 런북 |
 | [`readme.txt`](readme.txt) | 평가자용 5분 데모 가이드(한국어) |
+
+## What's new since 0.6.1 — routed retrieval + the A2UI surface protocol (2026-12-09)
+
+- **Routed retrieval for chat questions (AC-1315/1316)**: the `route_search` tool classifies each
+  question by three judgeable criteria (exact identifier / relationship / composite / no-signal
+  hybrid default), enforces the three caps (iterations · tokens · time) at the path level with every
+  stop traced, merges iterations by rank-based RRF, and abstains ("모른다") when the evidence is
+  below the declared thresholds - the prose answer always rides along.
+- **The A2UI surface protocol (AC-1317)**: chat tool cards are composed into ONE validated component
+  tree (6 structural kinds - heading/text/divider/row/column/card - nesting the 8 leaf kinds) that
+  travels as the createSurface / updateComponents / updateDataModel envelope trio with deterministic
+  per-turn ids (s1..s6) and streams MID-TURN as a `surface_update` SSE event (8 event kinds now);
+  the dock renders the trees progressively, the final event carries the same wires, and a renderer
+  without tree support still gets the flat card list. GET /api/ui/catalog serves the 14-kind catalog.
+  The execution boundary is unchanged: the model never writes UI, and approval stays on the typed-token
+  HITL path.
+- **The composition rule (AC-1318)**: compact cards (stat_row, findings_badges) group side-by-side
+  into a row while the rest stack in a column, and the overview builder now emits the measured
+  severity distribution as the previously producer-less findings_badges kind.
 
 ## What's new in 0.6.1 — GitOps deploy lane + secretless CI + public evaluator access
 
@@ -436,7 +455,7 @@ UNECE R155/R156 · EO 14028 · 금융 OSS 가이드 · 로봇/ISO 10218.
 * **서드파티 런타임 의존성 0개** (표준 라이브러리만 사용, Python >= 3.10).
   `python -m bts_sbom selfsbom`로 자기 자신의 SBOM을 생성해 증명합니다.
 * **엔드투엔드 워크플로** (`bts_sbom_app/`, 명령 `bts-sbom-app`, 서브커맨드 39종): BTS-SBOM 코어 위에 얹은 상위 기능 — 라이선스 자동 식별(다중 모델 카운슬 포함),
-  취약점 리포트, 승인형 패치(재스캔 검증, 회귀 시 되돌림), 레거시 아키텍처 분석, 근거 기반 RAG 챗봇(도구 27종, `--actions` 로 승인형
+  취약점 리포트, 승인형 패치(재스캔 검증, 회귀 시 되돌림), 레거시 아키텍처 분석, 근거 기반 RAG 챗봇(도구 30종, `--actions` 로 승인형
   분석·패치·VEX 기록), SBOM 규제 적합도·차이 알림·fail-closed OpenVEX·포트폴리오 조회, 레포 컨텍스트 팩, 웹 콘솔(CCD 클라이언트형 레이아웃·
   Code Intel·클린룸 워크벤치·다이어그램·사고 대응 판). 자세한 내용과 한계는 [docs/WORKFLOW.md](docs/WORKFLOW.md),
   한국어 매뉴얼은 [docs/MANUAL_KO.md](docs/MANUAL_KO.md).
