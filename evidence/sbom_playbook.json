@@ -121,6 +121,31 @@
      ],
      "date": "2026-12-12",
      "detail": "컴포넌트 68→62(다중 버전 항목 최신판 통합 6병합)·취약점 70→1(CRITICAL 0·HIGH 0·MEDIUM 1)·라이선스 60/62. OSV 적중 70건의 실체: certifi·urllib3·jinja2·idna·requests·setuptools·pytest·pylint 등 빌드·CI 툴체인(Python) — 펌웨어 C 코드 자체는 소스 빌드라 바이너리 컴포넌트 리스크가 아니다. 잔여 1건 = pylint 최신판(4.0.9)에 수정버전 미등록 1건(툴체인 잔여 패턴). 자동차 섹터(UNECE R155 CSMS/R156 SUMS): R155-03/04 pass, R155-01/02 gap — CSMS·SUMS 증거 문서는 이 스캔 범위 밖이라는 정직 판정."
+    },
+    {
+     "iteration": 2,
+     "project": "mbedtls-pinned",
+     "sector_verdict": "gaps",
+     "sector_summary": {
+      "pass": 1,
+      "gap": 3,
+      "not_evidence": 0
+     },
+     "components": 36,
+     "vulns": 0,
+     "severity": {},
+     "license_resolved": 35,
+     "license_total": 36,
+     "unmapped_raw_kinds": 0,
+     "patch_status": "applied_plus_manual_pin",
+     "patch_digest": "20ae2e1e23ed4c34",
+     "note": "기준선 17건(C1·H7·M8·L1)→4스테이징→승인 다이제스트 20ae2e1e23ed4c34→3 적용+1 manual(ci.requirements.txt 미지원 매니페스트)→수동 핀 이행→재스캔 0건(100%)",
+     "prescriptions": [
+      "P-08:B2:레인의 매니페스트 커버리지에는 갭이 있다 — docs/requirements.txt는 자동 편집되지만 scripts/ci.requirements.txt는 미지원으로 manual 반환:수동 1줄 핀 이행(환경 마커 보존)+레인 확장 백로그:17→0건(100%)",
+      "P-09:B2:OSV 데이터는 계속 갱신된다 — 11월 기록(7플랜)과 이번 재유도(4플랜)가 다르다. 매 이터레이션은 레코드를 새로 유도하고 옛 수치를 기준선으로 쓰지 않는다:B2 실측:플랜 재유도 불일치 0건(P-03 준수)"
+     ],
+     "date": "2026-12-12",
+     "detail": "mbedtls(자동차 ECU TLS 표준) 실측: 컴포넌트 36·취약점 17건 전부 docs/CI Python 툴체인(docs/requirements.txt·scripts/ci.requirements.txt) — C 라이브러리 코드 자체는 OSV 적중 0. 3건(docs/requirements.txt: certifi·urllib3·requests) 자동 적용, pylint 1건은 레인이 ci.requirements.txt를 미지원 매니페스트로 정확히 manual 반환 → 환경 마커(platform_system=='Linux') 보존하며 수동 핀 4.0.9 → 재스캔 0건. 라이선스 35/36. P-05가 두 번째 표적(u-boot 부트로더→mbedtls ECU TLS)에서 교차 검증됨."
     }
    ]
   }
@@ -174,6 +199,20 @@
    "action": "다중 버전 항목(certifi 2·urllib3 2·jinja2 2…)은 최신판 통합이 기본 — 컴포넌트 수 자체가 줄어든다(68→62)",
    "applied": "B1 자동 통합",
    "effect": "공급망 그래프 단순화 6병합"
+  },
+  {
+   "id": "P-08",
+   "found": "B2",
+   "action": "레인의 매니페스트 커버리지에는 갭이 있다 — docs/requirements.txt는 자동 편집되지만 scripts/ci.requirements.txt는 미지원으로 manual 반환",
+   "applied": "수동 1줄 핀 이행(환경 마커 보존)+레인 확장 백로그",
+   "effect": "17→0건(100%)"
+  },
+  {
+   "id": "P-09",
+   "found": "B2",
+   "action": "OSV 데이터는 계속 갱신된다 — 11월 기록(7플랜)과 이번 재유도(4플랜)가 다르다. 매 이터레이션은 레코드를 새로 유도하고 옛 수치를 기준선으로 쓰지 않는다",
+   "applied": "B2 실측",
+   "effect": "플랜 재유도 불일치 0건(P-03 준수)"
   }
  ]
 }
