@@ -1,0 +1,39 @@
+# SBOM 공급망 대응 플레이북 (진화형)
+
+- 두 시나리오(금융 Java / 자동차 임베디드 C·C++)를 **루프로 반복 수행**하며, 각 이터레이션의 실측 수치와
+  그 루프가 배운 처방(prescription)을 이 문서에 누적한다. 모든 수치는 증거 레코드의 실측값 — 추정 금지.
+- 데이터 원본: `evidence/sbom_playbook.json` · 렌더러: `usertest/sbom_playbook_loop.py`
+
+## 처방 카탈로그 (루프가 누적한 것)
+
+| ID | 발견 | 처방 | 적용 | 효과(실측) |
+|---|---|---|---|---|
+| P-01 | A1 | parent/BOM 관리 버전은 레인이 manual 처방(dependencyManagement 오버라이드 핀)과 함께 돌려보낸다 — 함부로 고치지 않는다 | A2 핀 이행 | 8→6건 |
+| P-02 | A1속행 | POM <name> 인간 친화 표기는 별칭 갭이 될 수 있다 — 안전한 것만 추가하고 법무 대상(독점·예외조항·커스텀)은 unmapped 유지 | 9c162b0 커밋 | 53/58·FIN-01 7→5건·NOASSERTION 12.1→8.6% |
+| P-03 | A1 | apply 0건을 결함으로 선언하기 전 rounds[].results[].status/detail부터 읽는다(A2에서 manual 게이트를 결함으로 잘못 보고했다가 정정) | A2 정정 완료 | 잘못된 백로그 1건 제거 |
+| P-04 | A1 | no_fix(같은 아티팩트 내 안전버전 없음)는 경계 교체 재설계 — 파서 제거 렌더러·PKIX 기본 fetcher·API 호환 rename | A1 재구현 코드 2종+pom 스니펫+UML 3종 완성 | 잔여 6건 전부 해소 경로 확정 |
+| P-05 | B1 | 임베디드 C 저장소의 OSV 적중은 대부분 빌드·CI 툴체인에서 나온다 — 툴체인은 핀 업그레이드(패치 레인 자동), 펌웨어 벤더 코드는 소스 SHA 핀+수정 시 클린룸(C reimpl 선례 |  zlib untgz CVE-2026-22184) | B1 17건 전량 자동 적용:70→1건(69 해소 98.6%) |
+| P-06 | A1 | 단일 LLM 배포로는 라이선스 council을 실행하지 않는다(council-of-one fail-closed) — needs_human 증거 수집이 정답 | A1 council 시도 | 5종 원문 증거 수집, 거짓 매핑 0 |
+| P-07 | B1 | 다중 버전 항목(certifi 2·urllib3 2·jinja2 2…)은 최신판 통합이 기본 — 컴포넌트 수 자체가 줄어든다(68→62) | B1 자동 통합 | 공급망 그래프 단순화 6병합 |
+
+## 시나리오 A — 금융 Java (application + Maven OSS)
+
+| Iter | 날짜 | 프로젝트 | 컴포넌트 | 취약점 | 심각도 | 라이선스 | 섹터 | 패치 | 비고 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-12 | java-sec-code | 58 | 164 | CRITICAL 34·HIGH 76·MEDIUM 49·LOW 5 | 53/58 | gaps | applied(05afb54afd8b32db) | 초기 스캔 164건→패치 30스테이징→승인 다이제스트 05afb54afd8b32db→28 적용→재스캔 8건(157 해소) |
+| 2 | 2026-12-12 | java-sec-code-pinned | 58 | 6 | CRITICAL 1·HIGH 3·MEDIUM 2 | 54/58 | gaps | manual_pins(None) | manual 처방 이행(json-path 2.9.0+junit 4.13.1 핀)→8→6건. 라이선스 별칭 2종 추가(9c162b0)→54/58. FIN-01 gap 유지가 정직 |
+
+**Iter 1 상세** — 컴포넌트 58·취약점 164(C34·H76·M49·L5)·라이선스 51/58. 금융섹터 FIN-02/03 pass·FIN-01/04 gap. 적합성: NTIA·CISA·BSI gaps, CRA Annex I·VEX conformant. no_fix 3종(velocity·commons-httpclient·commons-lang) 재설계 착수. HITL: 표시 다이제스트 타이핑→격리 워크카피 적용, 원본 git diff 0 확인.
+
+**Iter 2 상세** — 잔여 6건 소속 확정: Spring Boot 1.5→3.x 마이그레이션 2건(CVE-2022-22965 CRITICAL 포함)+no_fix 재설계 3건(코드 완성)+mysql CVE-2023-22102(수정버전 미등록). 라이선스 별칭 갭 수선(bsd 3-clause new·epl 1.0)으로 원본 재스캔 53/58·FIN-01 7→5건·NOASSERTION 12.1→8.6%. 의도적 unmapped 3종(IPLA·mysql·jdom)은 법무 검토 대상으로 테스트 고정.
+
+## 시나리오 B — 자동차 임베디드 C/C++ (kernel-like, 빌드·CI 툴체인 포함)
+
+| Iter | 날짜 | 프로젝트 | 컴포넌트 | 취약점 | 심각도 | 라이선스 | 섹터 | 패치 | 비고 |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 2026-12-12 | u-boot | 68 | 70 | CRITICAL 2·MEDIUM 27·HIGH 15·LOW 26 | 65/68 | gaps | baseline(None) | 기준선(원본): 68컴포넌트·70취약점(C2·H15·M27·L26 — 11월 기록 43건에서 OSV 데이터 갱신으로 증가)·라이선스 65/68·GPL-2.0-or-later 다수결 |
+| 1 | 2026-12-12 | u-boot-patched | 62 | 1 | MEDIUM 1 | 60/62 | gaps | applied(465bfd3416fa5225) | 기준선 70건→패치 17스테이징→승인 다이제스트 465bfd3416fa5225→17 적용→재스캔 1건(69 해소 98.6%). OSV 적중 전부 빌드·CI 툴체인(Python) |
+
+**Iter 0 상세** — 레코드 상의 패치 플랜 17건 전부 upgrade(certifi·urllib3·jinja2·idna·requests·setuptools·pytest·pylint 등 툴체인). 자동차 섹터 R155-01/02 gap·R155-03/04 pass. 시나리오 B의 커널류 대상(u-boot: 부트로더·Kconfig·GPL 커널 유사 구조)에 금융 Java와 동일 전주기를 적용하는 라운드.
+
+**Iter 1 상세** — 컴포넌트 68→62(다중 버전 항목 최신판 통합 6병합)·취약점 70→1(CRITICAL 0·HIGH 0·MEDIUM 1)·라이선스 60/62. OSV 적중 70건의 실체: certifi·urllib3·jinja2·idna·requests·setuptools·pytest·pylint 등 빌드·CI 툴체인(Python) — 펌웨어 C 코드 자체는 소스 빌드라 바이너리 컴포넌트 리스크가 아니다. 잔여 1건 = pylint 최신판(4.0.9)에 수정버전 미등록 1건(툴체인 잔여 패턴). 자동차 섹터(UNECE R155 CSMS/R156 SUMS): R155-03/04 pass, R155-01/02 gap — CSMS·SUMS 증거 문서는 이 스캔 범위 밖이라는 정직 판정.
