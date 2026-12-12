@@ -252,7 +252,11 @@ def _targets_for(plan: Dict[str, Any], root: str) -> List[Tuple[str, str]]:
     for f in plan.get("files") or []:
         d, base = os.path.split(f)
         low = base.lower()
-        if re.match(r"^(requirements.*|constraints.*)\.(txt|in)$", low) or (low.startswith("requirements") and low.endswith(".txt")):
+        # "requirements*.txt/in" AND the suffixed forms projects actually use (ci.requirements.txt,
+        # dev-requirements.txt - measured: mbedtls scripts/ci.requirements.txt came back manual, P-08);
+        # edit_requirements degrades to a 0-line update when the file declares nothing, so the wider
+        # net cannot mis-edit an unrelated manifest
+        if re.match(r"^(requirements.*|constraints.*)\.(txt|in)$", low) or low.endswith(("requirements.txt", "requirements.in")):
             out.append((f, "requirements"))
         elif low in ("package.json", "go.mod", "pom.xml", "composer.json", "gemfile"):
             out.append((f, {"package.json": "package.json", "go.mod": "go.mod", "pom.xml": "pom.xml",
@@ -324,6 +328,15 @@ def apply(root: str, plans: List[Dict[str, Any]], *, approved: bool, token: Opti
     base_sha = workspace.head(root).get("commit", "") if os.path.isdir(os.path.join(root, ".git")) else ""
     for p in ups:
         hk = "|".join((str(p.get("ecosystem") or "").lower(), engine._canon(str(p.get("ecosystem") or ""), p["component"]), str(p["current_version"])))
+        if (p.get("verification") or {}).get("exists") is False:      # AC-1324/1326: an unpublished version is never written - approved or not
+            rel = p.get("relocation") or {}
+            detail = "blocked: %s is not published on Maven Central for %s" % (p["safe_version"], p["component"])
+            if rel.get("to"):
+                detail += "; the coordinate is relocated to %s%s - switch the dependency to it instead" % (
+                    rel["to"], (" (%s)" % rel["message"]) if rel.get("message") else "")
+            out["results"].append({"component": p["component"], "ecosystem": p["ecosystem"], "from": p["current_version"], "to": p["safe_version"],
+                                   "status": "blocked", "file": "", "detail": detail})
+            continue
         if hold and hk in hold:
             out["results"].append({"component": p["component"], "ecosystem": p["ecosystem"], "from": p["current_version"], "to": p["safe_version"],
                                    "status": "held", "file": "", "detail": "compat: " + hold[hk]})

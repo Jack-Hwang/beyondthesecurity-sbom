@@ -117,6 +117,23 @@ def test_regression_after_patch_is_reverted(make_repo, world):
     assert workspace.head(repo)["commit"] == base
 
 
+def test_suffixed_requirements_manifests_are_editable_now(make_repo):
+    """AC: BSA-AC-17 — P-08 (java-sec-code·mbedtls 공급망 루프의 실측 백로그): ci.requirements.txt 같은
+    접미형 requirements 매니페스트도 편집 대상이다(mbedtls scripts/ci.requirements.txt가 manual로 돌아온
+    2026-12-12 실측). edit_requirements는 미선언 파일에서 0줄로 우아하게 실패하므로 넓어진 그물이 무관한
+    매니페스트를 오치환하지 않는다."""
+    repo = make_repo({"scripts/ci.requirements.txt": "pylint == 2.4.4; platform_system == 'Linux'\n",
+                      "docs/requirements.txt": "requests==2.32.3\n"})
+    plan = {"component": "pylint", "ecosystem": "PyPI", "current_version": "2.4.4", "safe_version": "4.0.9",
+            "status": "upgrade", "files": ["scripts/ci.requirements.txt"], "verification": {"clean": True}}
+    res = patch.apply(repo, [plan], approved=True)
+    assert res["results"][0]["status"] == "applied"
+    text = Path(repo, "scripts/ci.requirements.txt").read_text(encoding="utf-8")
+    assert "pylint==4.0.9" in text.replace(" ", "") and "platform_system == 'Linux'" in text   # 마커 보존(공백 정규화는 에디터 서식)
+    assert Path(repo, "docs/requirements.txt").read_text(encoding="utf-8") == "requests==2.32.3\n"   # 무관 파일 무손상
+    assert patch._targets_for({"files": ["docs/requirements-notes.md"]}, repo) == []   # 매니페스트 아님: 여전히 배제
+
+
 def test_lockfile_only_dependency_gets_manual_command_and_no_lock_edit(make_repo):
     """AC: BSA-AC-19"""
     lock = '{"lockfileVersion": 3, "packages": {"node_modules/x": {"version": "1.0.0"}}}\n'
