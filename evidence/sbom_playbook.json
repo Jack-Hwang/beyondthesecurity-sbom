@@ -174,6 +174,32 @@
      ],
      "date": "2026-12-12",
      "detail": "e9d69ae(매니페스트 매처 확장) 이전: 3 applied+1 manual(pylint ci.requirements.txt 미지원). 이후: 같은 소스·같은 다이제스트 재실행에서 pylint 포함 4건 전부 자동 적용 — 루프가 발견한 백로그가 제품 수선으로 닫히고 실측으로 재검증되는 폐곡선 완성. edit_requirements의 미선언 파일 0줄 우아 실패 덕에 넓어진 매처의 오치환 위험은 테스트로 고정(요구사항 아닌 파일 배제·무관 파일 무손상·마커 보존). 전체 스위트 1,943 passed."
+    },
+    {
+     "iteration": 4,
+     "project": "curl-fresh",
+     "sector_verdict": "gaps",
+     "sector_summary": {
+      "pass": 1,
+      "gap": 3,
+      "not_evidence": 0
+     },
+     "components": 6,
+     "vulns": 0,
+     "severity": {},
+     "license_resolved": 6,
+     "license_total": 6,
+     "unmapped_raw_kinds": 0,
+     "patch_status": "none_needed",
+     "patch_digest": null,
+     "note": "11월 기록 13건(filelock 3.32.7)→신규 클론 재측정(filelock 4.3.0)→0건·플랜 0건은 정답(수정할 핀 없음). P-05 3차 교차 검증",
+     "prescriptions": [
+      "P-10:B4:같은 origin의 기존 워크디렉터는 prepare에서 그대로 재사용된다(prepare 8.3s=클론 아님 실측) — 최신 재측정은 새 --name 스캔 또는 워크디렉터 삭제 후. --no-dedupe는 컴포넌트 중복 제거 옵션이지 재사용 해제가 아니다:B4 실측:옛 상태 재현 혼동 1건 예방",
+      "P-11:B4:플랜 0건은 결함이 아니다 — 업스트림이 이미 고쳤다면 현재 매니페스트에는 수정할 핀이 없다. 옛 기록의 취약점 수치는 그 시점의 정직한 실측이고 루프는 새 스캔으로 현재를 재판정한다:B4 실측:13→0건(업스트림 자체 해소), 오탐 백로그 0건",
+      "P-05:B4:임베디드 OSV 적중 툴체인 집중 — 3번째 표적(curl 13건 전부 filelock)에서 재검증. u-boot·mbedtls·curl 3/3 동일 패턴:B4 재확인:일반 규칙 신뢰도 상승"
+     ],
+     "date": "2026-12-13",
+     "detail": "curl(자동차·IoT 펌웨어 표준 HTTP/TLS 클라이언트) 실측: 11월 기록은 6컴포넌트·13취약점(filelock 3.32.7 — 전부 툴체인)이었고, 2026-12-13 신규 클론의 실제 매니페스트는 filelock==4.3.0(업스트림 자체 해소)·취약점 0건·라이선스 6/6(permissive만). 같은 origin(--name curl)으로 스캔하면 prepare 단계(8.3s 실측)가 기존 워크디렉터(deepdive/runs/work/curl, filelock==3.32.7 핀)를 그대로 재사용해 옛 상태가 재현된다 — --no-dedupe는 컴포넌트 중복 제거 옵션이지 이 재사용을 끄는 스위치가 아니다. 새 --name 스캔이 진짜 현재를 측정한다. 플래너가 플랜 0건을 낸 것은 결함이 아니라 현재 매니페스트에 수정할 핀이 없다는 정직 판정."
     }
    ]
   }
@@ -209,10 +235,10 @@
   },
   {
    "id": "P-05",
-   "found": "B1",
-   "action": "임베디드 C 저장소의 OSV 적중은 대부분 빌드·CI 툴체인에서 나온다 — 툴체인은 핀 업그레이드(패치 레인 자동), 펌웨어 벤더 코드는 소스 SHA 핀+수정 시 클린룸(C reimpl 선례",
-   "applied": " zlib untgz CVE-2026-22184)",
-   "effect": "B1 17건 전량 자동 적용:70→1건(69 해소 98.6%)"
+   "found": "B4",
+   "action": "임베디드 OSV 적중 툴체인 집중 — 3번째 표적(curl 13건 전부 filelock)에서 재검증. u-boot·mbedtls·curl 3/3 동일 패턴",
+   "applied": "B4 재확인",
+   "effect": "일반 규칙 신뢰도 상승"
   },
   {
    "id": "P-06",
@@ -241,6 +267,20 @@
    "action": "OSV 데이터는 계속 갱신된다 — 11월 기록(7플랜)과 이번 재유도(4플랜)가 다르다. 매 이터레이션은 레코드를 새로 유도하고 옛 수치를 기준선으로 쓰지 않는다",
    "applied": "B2 실측",
    "effect": "플랜 재유도 불일치 0건(P-03 준수)"
+  },
+  {
+   "id": "P-10",
+   "found": "B4",
+   "action": "같은 origin의 기존 워크디렉터는 prepare에서 그대로 재사용된다(prepare 8.3s=클론 아님 실측) — 최신 재측정은 새 --name 스캔 또는 워크디렉터 삭제 후. --no-dedupe는 컴포넌트 중복 제거 옵션이지 재사용 해제가 아니다",
+   "applied": "B4 실측",
+   "effect": "옛 상태 재현 혼동 1건 예방"
+  },
+  {
+   "id": "P-11",
+   "found": "B4",
+   "action": "플랜 0건은 결함이 아니다 — 업스트림이 이미 고쳤다면 현재 매니페스트에는 수정할 핀이 없다. 옛 기록의 취약점 수치는 그 시점의 정직한 실측이고 루프는 새 스캔으로 현재를 재판정한다",
+   "applied": "B4 실측",
+   "effect": "13→0건(업스트림 자체 해소), 오탐 백로그 0건"
   }
  ]
 }
