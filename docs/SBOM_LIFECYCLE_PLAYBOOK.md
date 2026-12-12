@@ -15,7 +15,7 @@
 | P-05 | B1 | 임베디드 C 저장소의 OSV 적중은 대부분 빌드·CI 툴체인에서 나온다 — 툴체인은 핀 업그레이드(패치 레인 자동), 펌웨어 벤더 코드는 소스 SHA 핀+수정 시 클린룸(C reimpl 선례 |  zlib untgz CVE-2026-22184) | B1 17건 전량 자동 적용:70→1건(69 해소 98.6%) |
 | P-06 | A1 | 단일 LLM 배포로는 라이선스 council을 실행하지 않는다(council-of-one fail-closed) — needs_human 증거 수집이 정답 | A1 council 시도 | 5종 원문 증거 수집, 거짓 매핑 0 |
 | P-07 | B1 | 다중 버전 항목(certifi 2·urllib3 2·jinja2 2…)은 최신판 통합이 기본 — 컴포넌트 수 자체가 줄어든다(68→62) | B1 자동 통합 | 공급망 그래프 단순화 6병합 |
-| P-08 | B2 | 레인의 매니페스트 커버리지에는 갭이 있다 — docs/requirements.txt는 자동 편집되지만 scripts/ci.requirements.txt는 미지원으로 manual 반환 | 수동 1줄 핀 이행(환경 마커 보존)+레인 확장 백로그 | 17→0건(100%) |
+| P-08 | B2→B3 | 매니페스트 커버리지 갭(ci.requirements.txt 미지원)은 레인 확장으로 닫는다 — 매처를 접미형(*requirements.txt/in)으로 확장, 미선언 파일은 0줄 우아 실패가 안전망 | e9d69ae 커밋·B3 재실행 | manual 1건→0건, 4/4 자동 적용 |
 | P-09 | B2 | OSV 데이터는 계속 갱신된다 — 11월 기록(7플랜)과 이번 재유도(4플랜)가 다르다. 매 이터레이션은 레코드를 새로 유도하고 옛 수치를 기준선으로 쓰지 않는다 | B2 실측 | 플랜 재유도 불일치 0건(P-03 준수) |
 
 ## 시나리오 A — 금융 Java (application + Maven OSS)
@@ -36,9 +36,12 @@
 | 0 | 2026-12-12 | u-boot | 68 | 70 | CRITICAL 2·MEDIUM 27·HIGH 15·LOW 26 | 65/68 | gaps | baseline(None) | 기준선(원본): 68컴포넌트·70취약점(C2·H15·M27·L26 — 11월 기록 43건에서 OSV 데이터 갱신으로 증가)·라이선스 65/68·GPL-2.0-or-later 다수결 |
 | 1 | 2026-12-12 | u-boot-patched | 62 | 1 | MEDIUM 1 | 60/62 | gaps | applied(465bfd3416fa5225) | 기준선 70건→패치 17스테이징→승인 다이제스트 465bfd3416fa5225→17 적용→재스캔 1건(69 해소 98.6%). OSV 적중 전부 빌드·CI 툴체인(Python) |
 | 2 | 2026-12-12 | mbedtls-pinned | 36 | 0 | - | 35/36 | gaps | applied_plus_manual_pin(20ae2e1e23ed4c34) | 기준선 17건(C1·H7·M8·L1)→4스테이징→승인 다이제스트 20ae2e1e23ed4c34→3 적용+1 manual(ci.requirements.txt 미지원 매니페스트)→수동 핀 이행→재스캔 0건(100%) |
+| 3 | 2026-12-12 | mbedtls | 36 | 8 | CRITICAL 1·MEDIUM 4·HIGH 3 | 35/36 | gaps | applied_all(20ae2e1e23ed4c34) | P-08 폐곡선 검증: 동일 다이제스트 재실행에서 4/4 전부 자동 적용(manual 0) — pylint ci.requirements.txt '1 line(s) updated' |
 
 **Iter 0 상세** — 레코드 상의 패치 플랜 17건 전부 upgrade(certifi·urllib3·jinja2·idna·requests·setuptools·pytest·pylint 등 툴체인). 자동차 섹터 R155-01/02 gap·R155-03/04 pass. 시나리오 B의 커널류 대상(u-boot: 부트로더·Kconfig·GPL 커널 유사 구조)에 금융 Java와 동일 전주기를 적용하는 라운드.
 
 **Iter 1 상세** — 컴포넌트 68→62(다중 버전 항목 최신판 통합 6병합)·취약점 70→1(CRITICAL 0·HIGH 0·MEDIUM 1)·라이선스 60/62. OSV 적중 70건의 실체: certifi·urllib3·jinja2·idna·requests·setuptools·pytest·pylint 등 빌드·CI 툴체인(Python) — 펌웨어 C 코드 자체는 소스 빌드라 바이너리 컴포넌트 리스크가 아니다. 잔여 1건 = pylint 최신판(4.0.9)에 수정버전 미등록 1건(툴체인 잔여 패턴). 자동차 섹터(UNECE R155 CSMS/R156 SUMS): R155-03/04 pass, R155-01/02 gap — CSMS·SUMS 증거 문서는 이 스캔 범위 밖이라는 정직 판정.
 
 **Iter 2 상세** — mbedtls(자동차 ECU TLS 표준) 실측: 컴포넌트 36·취약점 17건 전부 docs/CI Python 툴체인(docs/requirements.txt·scripts/ci.requirements.txt) — C 라이브러리 코드 자체는 OSV 적중 0. 3건(docs/requirements.txt: certifi·urllib3·requests) 자동 적용, pylint 1건은 레인이 ci.requirements.txt를 미지원 매니페스트로 정확히 manual 반환 → 환경 마커(platform_system=='Linux') 보존하며 수동 핀 4.0.9 → 재스캔 0건. 라이선스 35/36. P-05가 두 번째 표적(u-boot 부트로더→mbedtls ECU TLS)에서 교차 검증됨.
+
+**Iter 3 상세** — e9d69ae(매니페스트 매처 확장) 이전: 3 applied+1 manual(pylint ci.requirements.txt 미지원). 이후: 같은 소스·같은 다이제스트 재실행에서 pylint 포함 4건 전부 자동 적용 — 루프가 발견한 백로그가 제품 수선으로 닫히고 실측으로 재검증되는 폐곡선 완성. edit_requirements의 미선언 파일 0줄 우아 실패 덕에 넓어진 매처의 오치환 위험은 테스트로 고정(요구사항 아닌 파일 배제·무관 파일 무손상·마커 보존). 전체 스위트 1,943 passed.
