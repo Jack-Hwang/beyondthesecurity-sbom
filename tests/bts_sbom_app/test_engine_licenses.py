@@ -80,6 +80,19 @@ def test_license_spellings_map_or_stay_unmapped():
     assert [licenses.normalize(x)[0] for x in bad] == ["", ""]
 
 
+def test_pom_human_wordings_map_and_legally_sensitive_ones_stay_unmapped():
+    """java-sec-code 실측(2026-12-12)에서 발견한 POM 인간 친화 표기 갭 — 안전한 2개 별칭만 추가하고,
+    법적으로 판단이 필요한 원문(IPLA 독점·mysql FOSS exception·jdom 커스텀)은 의도적으로 unmapped로
+    남긴다(도구가 거짓 확정을 만들지 않는다)."""
+    assert licenses.normalize("BSD 3-clause New License") == ("BSD-3-Clause", "mapped")       # dom4j POM 표기
+    assert licenses.normalize("MPL 2.0 or EPL 1.0") == ("MPL-2.0 OR EPL-1.0", "mapped")       # h2 dual (POM 한 요소에 OR)
+    assert licenses.category("MPL-2.0 OR EPL-1.0") != "unknown"
+    for sensitive in ("International Program License Agreement (IPLA)",                       # db2 jcc - 독점
+                      "The GNU General Public License, v2 with FOSS exception",               # mysql - 법무 검토
+                      "Similar to Apache License but with the acknowledgment clause removed"):  # jdom2 - 커스텀
+        assert licenses.normalize(sensitive) == ("", "unmapped"), sensitive
+
+
 def test_lockfile_license_offline_and_unresolved_stays_unresolved(tmp_path):
     """AC: BSA-AC-9"""
     lock = {"lockfileVersion": 3, "packages": {"": {"name": "app"}, "node_modules/left-pad": {"version": "1.3.0", "license": "WTFPL"},

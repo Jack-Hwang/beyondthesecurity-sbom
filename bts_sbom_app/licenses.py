@@ -48,6 +48,7 @@ _ALIASES = {
     "apache license": "Apache-2.0", "the apache software license, version 2.0": "Apache-2.0", "asl 2.0": "Apache-2.0",
     "bsd": "BSD-3-Clause", "bsd license": "BSD-3-Clause", "new bsd": "BSD-3-Clause", "new bsd license": "BSD-3-Clause",
     "bsd-3": "BSD-3-Clause", "bsd 3-clause": "BSD-3-Clause", "bsd-3-clause license": "BSD-3-Clause",
+    "bsd 3-clause new": "BSD-3-Clause", "bsd 3-clause new license": "BSD-3-Clause",   # dom4j POM wording (SPDX's own human name)
     "simplified bsd": "BSD-2-Clause", "bsd-2": "BSD-2-Clause", "bsd 2-clause": "BSD-2-Clause", "freebsd": "BSD-2-Clause",
     "isc license": "ISC", "isc license (iscl)": "ISC", "zlib license": "Zlib", "python software foundation license": "PSF-2.0",
     "psf": "PSF-2.0", "public domain": "Unlicense", "the unlicense": "Unlicense", "unlicense": "Unlicense",
@@ -63,7 +64,7 @@ _ALIASES = {
     "gnu lesser general public license v3 (lgplv3)": "LGPL-3.0-only",
     "gnu lesser general public license v2 or later (lgplv2+)": "LGPL-2.1-or-later",
     "agpl": "AGPL-3.0-or-later", "agpl-3.0": "AGPL-3.0-only", "agpl-3.0+": "AGPL-3.0-or-later", "agplv3": "AGPL-3.0-only",
-    "epl-1.0": "EPL-1.0", "epl-2.0": "EPL-2.0", "eclipse public license 1.0": "EPL-1.0",
+    "epl-1.0": "EPL-1.0", "epl 1.0": "EPL-1.0", "epl-2.0": "EPL-2.0", "eclipse public license 1.0": "EPL-1.0",
     "eclipse public license 2.0": "EPL-2.0", "eclipse public license - v 2.0": "EPL-2.0",
     "cddl": "CDDL-1.0", "common development and distribution license": "CDDL-1.0",
     "boost software license 1.0": "BSL-1.0", "boost": "BSL-1.0", "artistic-2.0": "Artistic-2.0",
