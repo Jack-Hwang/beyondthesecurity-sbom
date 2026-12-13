@@ -61,6 +61,7 @@ TOOL_LABELS = {
     "what_changed": "변경 비교", "export_vex": "OpenVEX 내보내기", "supply_chain": "공급망 리스크",
     "nl2sql": "로컬 OSV DB 질의", "route_search": "질문 라우팅", "draw_diagram": "다이어그램",
     "scan": "스캔", "report": "리포트", "book_search": "도서 검색",
+    "playbook_status": "플레이북 루프",
 }
 
 # composition rule (AC-1318): COMPACT cards carry numbers, not prose - they group SIDE-BY-SIDE into a

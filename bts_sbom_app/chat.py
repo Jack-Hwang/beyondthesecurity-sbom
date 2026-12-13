@@ -642,6 +642,11 @@ TOOL_CATALOG: Dict[str, Dict[str, Any]] = {
     "affected_projects": {"args": {"id": "optional: advisory id or alias", "component": "optional: component name", "version": "optional: version constraint such as <2.0 or 2.19.1"},
                           "doc": "which analysed projects use a component or are hit by an advisory (looks across ALL projects; give an id and/or a component)"},
     "latest_arch": {"args": {}, "doc": "the latest Arch Intel architecture deep-dive recorded in the evidence folder: license verdict, flow blockers, bounded-context candidates, style hypothesis"},
+    "playbook_status": {"args": {},
+                        "doc": "the SBOM lifecycle playbook loop state: scenarios, iterations and the accumulated prescriptions (docs/SBOM_LIFECYCLE_PLAYBOOK.md). "
+                               "EXAMPLE: '플레이북 상태 보여줘' -> the A/B scenario iteration table + the prescription catalog. "
+                               "BOUNDARY: read-only over the evidence playbook file - it never RUNS the loop, never patches anything, "
+                               "and says the file is missing when it is (it does not synthesise state)."},
     "route_search": {"args": {"q": "the question, copied verbatim from the user's text",
                               "scope": "optional: knowledge scope to keep (e.g. public)"},
                      "doc": "route a question to one of three retrieval paths (identifier/hybrid/relational/composite) "
@@ -716,6 +721,7 @@ TOOL_EXAMPLES: Dict[str, Tuple[str, str]] = {
     "apply_patch": ("계획 적용 승인 <토큰>", "토큰은 사용자가 타이핑한 값 그대로 — 모델이 지어낸 토큰은 validate_calls가 드롭한다"),
     "confirm_decision": ("확인 코드 <코드>", "미리보기(record_decision)가 준 코드를 사용자가 타이핑했을 때만 기록한다"),
     "route_search": ("이 반품이 어느 배송 지연과 연결돼?", "단순 키워드 검색은 book_search — route_search는 질문을 분류해 세 경로로 보내고 근거가 부족하면 '모른다'로 기권한다"),
+    "playbook_status": ("플레이북 상태 보여줘", "읽기 전용 — 루프를 돌리거나 패치하지 않는다. 파일이 없으면 없다고 말한다"),
 }
 for _t, (_ex, _bd) in TOOL_EXAMPLES.items():
     if _t in TOOL_CATALOG:
@@ -724,7 +730,7 @@ for _t, (_ex, _bd) in TOOL_EXAMPLES.items():
 WRITE_TOOLS = ("analyze_project", "apply_patch", "confirm_decision")
 NO_PROJECT_TOOLS = ("affected_projects", "analyze_project", "confirm_decision", "latest_arch", "book_search", "nl2sql",
                     "draw_diagram", "decide", "arch_qa",
-                    "route_search")                           # these can run before any project is loaded
+                    "route_search", "playbook_status")        # these can run before any project is loaded
 FLEET_TOOLS = ("affected_projects",)
 MAX_CALLS = 4
 MAX_ARG = {"source": 300, "reason": 400, "components": 300, "q": 300, "spec": 400, "target": 120, "facts": 240}
@@ -751,6 +757,49 @@ def _tool_error_result(tool: str, exc: BaseException) -> Dict[str, Any]:
     return {"tool": tool, "source": "tool_error:%s" % tool,
             "lines": ["Tool '%s' failed (%s); the other results in this answer are unaffected." % (tool, type(exc).__name__)],
             "trust": "tool", "error": True, "error_type": type(exc).__name__}
+
+
+def _playbook_status() -> Dict[str, Any]:
+    """The SBOM lifecycle playbook loop state (evidence/sbom_playbook.json), read-only - the loop
+    itself is driven by usertest/sbom_playbook_loop.py, this tool only REPORTS it. Honest when the
+    file is missing (it never synthesises state)."""
+    path = os.path.join(_repo_root(), "evidence", "sbom_playbook.json")
+    if not os.path.exists(path):
+        return _plain("playbook_status", "playbook:missing",
+                      ["플레이북 파일이 없다(evidence/sbom_playbook.json) - 루프를 아직 돌리지 않았다면 usertest/sbom_playbook_loop.py로 한 이터레이션을 먼저 기록한다. 상태를 지어내지 않는다."])
+    try:
+        with open(path, encoding="utf-8") as fh:
+            pb = json.load(fh)
+    except (OSError, ValueError) as exc:
+        return _plain("playbook_status", "playbook:unreadable", ["플레이북 파일을 읽을 수 없다(%s) - 상태를 지어내지 않는다." % str(exc)[:80]])
+    from . import ui_cards as _uic                       # lazy: chat must not pull the card catalog at load time
+    scenarios = pb.get("scenarios") or {}
+    presc = pb.get("prescriptions") or []
+    total_iters = sum(len((scenarios.get(k) or {}).get("iterations") or []) for k in scenarios)
+    lines = ["SBOM 라이프사이클 플레이북: 시나리오 %d개 · 이터레이션 %d회 · 처방 %d건 (docs/SBOM_LIFECYCLE_PLAYBOOK.md)." % (
+        len(scenarios), total_iters, len(presc))]
+    for k in sorted(scenarios):
+        sc = scenarios[k] or {}
+        iters = sc.get("iterations") or []
+        last = iters[-1] if iters else {}
+        lines.append("- 시나리오 %s(%s): 이터레이션 %d회, 최근 %s %s → 취약점 %s건." % (
+            k, sc.get("title", ""), len(iters), last.get("date", "?"), last.get("project", "?"), last.get("vulns", "?")))
+    lines.append("처방: " + ", ".join(p.get("id", "?") for p in presc[:12]) + (" 외 %d건" % (len(presc) - 12) if len(presc) > 12 else "") + ".")
+    rows = [[k, str(r.get("iteration", "")), str(r.get("project", "")), str(r.get("vulns", "")), str(r.get("patch_status", ""))]
+            for k in sorted(scenarios, reverse=True) for r in sorted((scenarios[k].get("iterations") or []), key=lambda x: -x.get("iteration", 0))]
+    cards = _uic.validate_cards([
+        {"kind": "stat_row", "title": "플레이북 루프", "items": [
+            {"label": "시나리오", "value": str(len(scenarios))},
+            {"label": "이터레이션", "value": str(total_iters)},
+            {"label": "처방", "value": str(len(presc))},
+        ]},
+        {"kind": "table", "title": "이터레이션(최신 우선, 상한 8행)", "head": ["시나리오", "Iter", "프로젝트", "취약점", "패치"],
+         "rows": rows[:8]},
+    ])[0]
+    out = _plain("playbook_status", "playbook:state", lines)
+    if cards:
+        out["cards"] = cards
+    return out
 
 
 def _latest_arch_lines(arch_dir: Optional[str]) -> List[str]:
@@ -971,6 +1020,8 @@ def run_tool(rec: Optional[Dict[str, Any]], tool: str, args: Dict[str, Any], pro
         return [{"tool": tool, "source": "fleet:affected:%s" % tag, "lines": _affected(pool, args), "trust": "tool"}]
     if tool == "latest_arch":                                        # reads the evidence folder only; no analysed project needed
         return [_plain(tool, "archintel:latest", _latest_arch_lines(arch_dir))]
+    if tool == "playbook_status":                                    # the lifecycle playbook loop state; evidence folder only, no project
+        return [_playbook_status()]
     if tool == "route_search":                                       # MIG-LAB 07/08: routed retrieval with caps + abstain
         from . import route_rag as rrmod
         if index is None:
@@ -1502,6 +1553,8 @@ class Chatbot:
         diag = self._valid(self._diagram_calls(q), None, q)          # 다이어그램/추론: 프로젝트 없이도 catalog·custom·decide는 답한다
         if diag:
             return self._run(None, pre + diag)
+        if re.search(r"플레이북|playbook", low):                      # the lifecycle playbook loop state (read-only, evidence folder)
+            return self._run(None, pre + [{"tool": "playbook_status", "args": {}}])
         route = self._valid([("route_search", {"q": q[:300]})], None, q)
         if route and re.search(r"(원인|이유)\s*(이|가)?\s*(뭐|무엇|왜)|연결\s*(돼|될)|공통점|종합", low) and not _ID.findall(q):
             return self._run(None, pre + route)

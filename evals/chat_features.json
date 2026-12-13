@@ -175,5 +175,11 @@
   "question": "sblo 그래프에서 의존성 사이클 알려줘",
   "note": "arch_qa 측정 경로",
   "feature": "chat"
+ },
+ {
+  "tool": "playbook_status",
+  "question": "플레이북 상태 보여줘",
+  "note": "라이프사이클 루프 상태 보고(읽기 전용)",
+  "feature": "chat"
  }
 ]
