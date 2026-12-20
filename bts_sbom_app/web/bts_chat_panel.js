@@ -117,7 +117,7 @@
   /* ---------- DOM ---------- */
   var bar = el('button', { type: 'button', 'class': 'bts-cd-bar', id: 'chatDockBar' });
   var body = el('div', { 'class': 'bts-cd-body', id: 'chatDockBody' });
-  var msgs = el('div', { 'class': 'bts-cd-msgs', id: 'chatDockMsgs' });
+  var msgs = el('div', { 'class': 'bts-cd-msgs', id: 'chatDockMsgs', role: 'log', 'aria-live': 'polite' });   // guide AC-52: streamed turns announce politely
   var chipsRow = el('div', { 'class': 'bts-cd-chips' });
   CHIPS.forEach(function (c) {
     var ch = el('button', { type: 'button', 'class': 'bts-cd-chip', text: c[0] });
@@ -476,7 +476,7 @@
     card.appendChild(el('summary', { text: '활동 보기' }));
     var actBox = el('div', { 'class': 'bts-cd-card-body' });
     card.appendChild(actBox);
-    var answerBox = el('div', { 'class': 'bts-cd-answer' });
+    var answerBox = el('div', { 'class': 'bts-cd-answer', 'aria-live': 'polite' });   // guide AC-52: partial results announce as they land
     answerBox.innerHTML = '<div class="bts-skel" style="width:86%"></div><div class="bts-skel" style="width:70%"></div><div class="bts-skel" style="width:55%"></div>' + note('생각하고 도구를 돌리는 중…', 'warn');
     turn.appendChild(answerBox);
     turn.appendChild(card);
@@ -487,6 +487,7 @@
 
     var fin = null;
     var surfBox = null;                                    // wave 2: live surface rendering while tools run
+    var aborter = null;                                    // guide UX-5: cancel keeps the partial result                                    // wave 2: live surface rendering while tools run
     var done = false;
     var pendingToken = null;
     function finish() {
@@ -494,6 +495,8 @@
       done = true;
       busy = false;
       setBar();
+      if (stopBtn && stopBtn.parentNode) { stopBtn.parentNode.removeChild(stopBtn); }
+      aborter = null;
       if (fin) {
         answerBox.innerHTML = answerHtml(fin);
         if (fin.trace_id) {                             // C76: the turn's own thumbs - the human signal the system never had
@@ -517,6 +520,8 @@
           next.insertBefore(el('span', { 'class': 'sub', text: '다음 단계: ' }), next.firstChild);
           answerBox.appendChild(next);
         }
+      } else if (wasAborted) {
+        answerBox.appendChild(note('[정지됨] 사용자가 스트림을 중지했다 - 여기까지의 부분 결과만 표시된다(가이드 UX-5: 부분 결과 보존).', 'warn'));
       } else if (!answerBox.querySelector('.bts-note.bad')) {
         answerBox.innerHTML = note('스트림이 응답 없이 끝났다 - 다시 질문 가능.', 'warn');
       }
@@ -524,7 +529,17 @@
       scrollEnd();
     }
 
+    // guide UX-1/UX-5: cancel is a first-class control while the turn runs; the partial result survives
+    var wasAborted = false;
+    aborter = ('AbortController' in window) ? new AbortController() : null;
+    var stopBtn = aborter ? el('button', { type: 'button', 'class': 'bts-cd-next-b', text: '■ 정지' }) : null;
+    if (stopBtn) {
+      stopBtn.setAttribute('aria-label', '응답 스트림을 정지하고 부분 결과를 보존');
+      stopBtn.addEventListener('click', function () { wasAborted = true; if (aborter) { aborter.abort(); } });
+      actBox.appendChild(stopBtn);
+    }
     fetch('/api/chat/stream', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      signal: aborter ? aborter.signal : undefined,
       body: JSON.stringify({ question: q, project: project || undefined, use_llm: llmChk.checked }) }).then(function (res) {
       if (!res.ok || !res.body) { throw new Error('HTTP ' + res.status); }
       var reader = res.body.getReader(), dec = new TextDecoder(), buf = '';
@@ -550,10 +565,22 @@
       }
       return pump();
     }).catch(function (e) {
+      if (wasAborted || (e && e.name === 'AbortError')) {
+        wasAborted = true;
+        finish();                             // the live partial stays; finish appends the honest stop note
+        return;
+      }
       answerBox.innerHTML = note('스트림 실패: ' + esc(String(e)) + ' - 대화 상태는 유지된다.', 'bad');
+      // guide UX-6: the error card carries the 3-button set [retry][regenerate][edit input]
       var retry = el('button', { type: 'button', 'class': 'bts-cd-next-b', text: '↻ 다시 시도' });
-      retry.addEventListener('click', function () { send(q); });   // resend the exact same question
+      retry.addEventListener('click', function () { send(q); });
       answerBox.appendChild(retry);
+      var regen = el('button', { type: 'button', 'class': 'bts-cd-next-b', text: '✦ 재생성' });
+      regen.addEventListener('click', function () { send(q); });   // the pipeline is deterministic-first: regen == re-run
+      answerBox.appendChild(regen);
+      var edit = el('button', { type: 'button', 'class': 'bts-cd-next-b', text: '✎ 질문 수정' });
+      edit.addEventListener('click', function () { input.value = q; input.focus(); });
+      answerBox.appendChild(edit);
       finish();
     });
     function handle(ev, d) {

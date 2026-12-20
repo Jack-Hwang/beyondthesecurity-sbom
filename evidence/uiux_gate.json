@@ -1,0 +1,108 @@
+{
+ "date": "2026-12-20",
+ "guide": "F:/REA projects/AI_UIUX_가이드 (9_통합가이드 + tokens/기본토큰세트.json)",
+ "pass": true,
+ "checks": [
+  {
+   "check": "html.lang",
+   "pass": true,
+   "detail": "lang=ko (UI copy is Korean-first; guide 8번 AC-52)"
+  },
+  {
+   "check": "html.h1",
+   "pass": true,
+   "detail": "h1 count = 1 (semantic order: exactly one)"
+  },
+  {
+   "check": "aria-live",
+   "pass": true,
+   "detail": "aria-live polite x3 in the dock + the msgs region is role=log (AC-52)"
+  },
+  {
+   "check": "focus-visible",
+   "pass": true,
+   "detail": "keyboard focus rule present (AC-20~23)"
+  },
+  {
+   "check": "reduced-motion",
+   "pass": true,
+   "detail": "reduced-motion alternative pass (AC-42)"
+  },
+  {
+   "check": "contrast",
+   "pass": true,
+   "detail": "7 semantic pairs >= 4.5:1"
+  },
+  {
+   "check": "touch-target",
+   "pass": true,
+   "detail": "2 button rules, 2 declare size via min-height/padding (web min 24px, AC-10)"
+  },
+  {
+   "check": "motion-budget",
+   "pass": true,
+   "detail": "0 duration literals, all inside 50~1100ms"
+  },
+  {
+   "check": "reading-width",
+   "pass": true,
+   "detail": "the chat answer uses --read-width(72ch) + --lh-cjk(1.7) tokens (guide 3번)"
+  },
+  {
+   "check": "semantic-tokens",
+   "pass": true,
+   "detail": "semantic layer present"
+  }
+ ],
+ "contrast_pairs": [
+  {
+   "fg": "#e6edf3",
+   "bg": "#0d1117",
+   "label": "surface-on / surface-background (body)",
+   "ratio": 16.02,
+   "pass": true
+  },
+  {
+   "fg": "#8b949e",
+   "bg": "#0d1117",
+   "label": "surface-on-muted / surface-background (muted body)",
+   "ratio": 6.15,
+   "pass": true
+  },
+  {
+   "fg": "#e6edf3",
+   "bg": "#161b22",
+   "label": "surface-on / surface-panel",
+   "ratio": 14.64,
+   "pass": true
+  },
+  {
+   "fg": "#4493f8",
+   "bg": "#0d1117",
+   "label": "sem-informative / surface-background (link text)",
+   "ratio": 6.11,
+   "pass": true
+  },
+  {
+   "fg": "#3fb950",
+   "bg": "#0d1117",
+   "label": "sem-positive / surface-background (status text)",
+   "ratio": 7.45,
+   "pass": true
+  },
+  {
+   "fg": "#d4a72c",
+   "bg": "#0d1117",
+   "label": "sem-notice / surface-background (warning text)",
+   "ratio": 8.44,
+   "pass": true
+  },
+  {
+   "fg": "#ff6a63",
+   "bg": "#0d1117",
+   "label": "sem-negative / surface-background (error text)",
+   "ratio": 6.75,
+   "pass": true
+  }
+ ]
+}

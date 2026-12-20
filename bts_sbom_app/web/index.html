@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,6 +9,7 @@
      arch_intel_render.js, arch_intel.js and arch_intel.css are written for BTS-SBOM; web/vendor/mermaid.min.js is a vendored
      third-party asset (NOTICE.md). -->
 <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/css/semantic.css">   <!-- AI_UIUX guide semantic layer (tokens.css is pinned) -->
 <link rel="stylesheet" href="/static/css/app.css">
 <link rel="stylesheet" href="/static/css/light_theme_overrides.css">
 <link rel="stylesheet" href="/static/css/view_scan.css">
@@ -32,7 +33,7 @@
       <div class="scan bts-shell">
         <nav id="sideNav" class="bts-sidenav" aria-label="Sections"></nav>
         <div class="bts-content">
-        <h2>&#128275; Open-Source Security <span class="sub" style="font-size:13px;font-weight:400">&mdash; Vulnerabilities &middot; Licenses &middot; SBOM &middot; AI Auto-Patch</span></h2>
+        <h1 style="font-size:20px;margin:0 0 8px">&#128275; Open-Source Security <span class="sub" style="font-size:13px;font-weight:400">&mdash; Vulnerabilities &middot; Licenses &middot; SBOM &middot; AI Auto-Patch</span></h1>
         <div class="lede">Scan a <b>Git repo</b> or a local path for open-source vulnerabilities (OSV.dev), licenses (lockfile &rarr; deps.dev &rarr; registry, with the source recorded),
           CycloneDX / SPDX / OpenVEX documents, industry reports and legacy-architecture findings &mdash; with verified upgrade plans and an approval-gated patch.</div>
 

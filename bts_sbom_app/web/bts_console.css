@@ -79,7 +79,7 @@ table.bts-table tr:hover td{background:#fafbfc}
 .bts-kv dt{color:#57606a}.bts-kv dd{margin:0;color:#1f2328;word-break:break-word}
 details.bts-chat{margin-top:22px;border:1px solid #d0d7de;border-radius:8px;padding:10px 14px;background:#fff}
 details.bts-chat summary{cursor:pointer;font-weight:600;color:#1f2328}
-.bts-chat-out{margin-top:10px;font-size:12.5px;line-height:1.55;color:#1f2328;white-space:pre-wrap}
+.bts-chat-out{margin-top:10px;font-size:12.5px;line-height:var(--lh-cjk,1.7);max-width:var(--read-width,72ch);color:#1f2328;white-space:pre-wrap}   /* guide 3번: CJK 1.7·reading 45~75ch cap 80 */
 .bts-chat-src{color:#57606a;font-size:12px;margin-top:6px}
 .bts-chat-degraded{margin-top:8px;font-size:11.5px;padding:5px 8px;border:1px solid #d4a72c;border-radius:6px;background:#fff8c5;color:#4d2d00;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help}
 .bts-cd-fb{margin-top:8px;display:flex;align-items:center;gap:6px}

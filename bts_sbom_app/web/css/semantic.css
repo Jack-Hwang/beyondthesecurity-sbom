@@ -1,0 +1,70 @@
+/* =====================================================================
+   semantic.css — AI_UIUX guide adoption layer (2026-12-20).
+   Source: F:/REA projects/AI_UIUX_가이드 tokens/기본토큰세트.json — the
+   Spectrum 3-layer structure (private palette -> semantic alias ->
+   component alias) with ZERO literals outside tokens (rule: guide 4번
+   PART 5 · 7번 CB-1). css/tokens.css is a PINNED platform file (its
+   sha256 is ledger-pinned and must stay byte-identical), so this layer
+   lives in its own file and loads AFTER tokens.css. The legacy --c-*
+   palette stays untouched and behaviour-neutral (ADR-0005); NEW UI code
+   points at --sem-*/--surface-*/--sp-*/--dur-* only. Dark values are the
+   default (this app is dark-first); the light swaps live in
+   light_theme_overrides.css.
+   Guide evidence tags: light role values = Primer measured set [O: guide
+   7번 PR-2]; dark role values = guide [I] starting values (brand-seed
+   replacement is the normal procedure); neutrals #8b949e/#30363d match
+   our palette exactly ([O: guide dark neutral row]).
+   ===================================================================== */
+:root{
+  /* -- semantic roles (guide SPECTRUM 6 roles; negative/notice/positive/informative/accent/neutral) */
+  --sem-negative:#ff6a63;      --sem-negative-on:#1b0b09;
+  --sem-notice:#d4a72c;        --sem-notice-on:#1b1608;
+  --sem-positive:#3fb950;      --sem-positive-on:#081208;
+  --sem-informative:#4493f8;   --sem-informative-on:#081120;
+  --sem-accent:#4493f8;        --sem-accent-on:#081120;
+  --sem-neutral:#8b949e;       --sem-neutral-on:#101418;
+
+  /* -- surface roles (dark-first; M3 tone roles, guide 5번 M3-C1) */
+  --surface-background:#0d1117;
+  --surface-panel:#161b22;
+  --surface-elevated:#1c2129;          /* dark elevation = lighter tone, not shadow (guide M3-E2) */
+  --surface-on:#e6edf3;
+  --surface-on-muted:#8b949e;
+  --surface-border:#30363d;
+  --surface-border-strong:#484f58;
+
+  /* -- focus ring (guide AC-20~23: visible, non-occluding, 2px·3:1) */
+  --focus-ring:2px solid var(--sem-informative);
+
+  /* -- spacing scale (guide 7번 CB-6: 13 tokens, nothing outside) */
+  --sp-2:2px; --sp-4:4px; --sp-8:8px; --sp-12:12px; --sp-16:16px; --sp-24:24px;
+  --sp-32:32px; --sp-40:40px; --sp-48:48px; --sp-64:64px; --sp-80:80px; --sp-96:96px; --sp-160:160px;
+
+  /* -- radius (guide 4번 PART 0: token values only + pill) */
+  --r-4:4px; --r-8:8px; --r-12:12px; --r-16:16px; --r-pill:999px;
+
+  /* -- motion durations (guide 5번 M3-M1: 16 steps 50~1100ms, arbitrary ms forbidden) */
+  --dur-50:50ms; --dur-100:100ms; --dur-150:150ms; --dur-200:200ms; --dur-250:250ms;
+  --dur-300:300ms; --dur-400:400ms; --dur-450:450ms; --dur-500:500ms; --dur-600:600ms;
+  --dur-700:700ms; --dur-800:800ms; --dur-900:900ms; --dur-1000:1000ms; --dur-1100:1100ms;
+  /* -- easings (guide 5번 M3-M2: 5 tokens) */
+  --ease-standard:cubic-bezier(0.2,0,0,1);
+  --ease-emphasized:cubic-bezier(0.2,0,0,1);
+  --ease-accelerate:cubic-bezier(0.3,0,0.8,0.15);
+  --ease-decelerate:cubic-bezier(0.05,0.7,0.1,1);
+  --ease-linear:linear;
+
+  /* -- typography (guide 3번: CJK line-height 1.5/1.7, reading width 45~75ch cap 80) */
+  --lh-body:1.5; --lh-cjk:1.7; --read-width:72ch;
+  /* -- touch targets (guide 8번 AC-10/12: web min 24px, target 44px) */
+  --tap-min:24px; --tap-target:44px;
+
+  /* -- component aliases (BNF --{role}-{property}-{variant}-{state}, guide 4번 PART 2) */
+  --accent-background-color-default:var(--sem-informative);
+  --accent-background-color-hover:var(--sem-accent);
+  --accent-content-color-default:#e6edf3;
+  --negative-background-color-default:var(--sem-negative);
+  --negative-content-color-default:var(--sem-negative-on);
+  --positive-background-color-default:var(--sem-positive);
+  --notice-background-color-default:var(--sem-notice);
+}
