@@ -10,13 +10,18 @@ vocabulary sets that any scanned target can now be audited against:
 3. the HV-01~HV-15 verification checklist and GAP-01~GAP-07 gap findings, of which the
    statically probeable ones (HV-11/12/13/15, GAP-02/04/05/06) run here as deterministic
    signature probes; the rest are reported as not_automated - honest by construction.
+4. the 5 agent-defense points (AD1~AD5, SDD §5.2) as a detectable rubric for ANY target's
+   agent surface - vocabulary/type compile gate, exception-free evaluator + capability slot
+   gate, dual-signature/transparency/enclave custody, HITL vocabulary + optimistic
+   concurrency, monotonic ledger + normalized word filter.
 
 Everything is deterministic signature matching over the target tree (bounded walk, text
 files only). A match is an observation grade ``[O]`` - presence of a mechanism's signature,
 never a claim about its correctness. No network, no execution, no external tools.
 AC: BSA-AC-1329 (the pattern catalog + detectors),
 AC: BSA-AC-1330 (the H0~H8 harness audit + HV checklist + automated GAP probes),
-AC: BSA-AC-1331 (the PICKLE-derived policy rules + the CLI/MCP surfaces).
+AC: BSA-AC-1331 (the PICKLE-derived policy rules + the CLI/MCP surfaces),
+AC: BSA-AC-1332 (the AD1~AD5 agent-defense rubric).
 """
 from __future__ import annotations
 
@@ -26,13 +31,15 @@ from typing import Any, Dict, List, Optional, Tuple
 
 SOURCE = "PICKLE REA corpus (F:/REA projects/PICKLE/산출물/최종, 2026-12-19)"
 SKIP_DIRS = {".git", ".hg", ".svn", "__pycache__", "node_modules", ".venv", "venv",
-             "dist-info", ".mypy_cache", ".pytest_cache", "build", ".next", "target"}
+             "dist-info", ".mypy_cache", ".pytest_cache", "build", ".next", "target",
+             "_attic"}                                   # dead archived code is not the target
 TEXT_EXTS = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".c", ".h", ".cpp", ".hpp",
              ".cc", ".java", ".kt", ".kts", ".go", ".rs", ".rb", ".php", ".swift", ".m", ".mm",
              ".json", ".yml", ".yaml", ".toml", ".xml", ".html", ".css", ".sql", ".ndjson",
              ".gradle", ".properties", ".md", ".txt", ".sh", ".bat", ".ps1", ".cmake", ".cfg",
              ".ini", ".proto", ".dart", ".svelte", ".vue"}
 MAX_FILE_BYTES = 262144                                       # 256KB per file cap
+DOC_EXTS = {".md", ".txt", ".rst", ".adoc"}                   # prose files corroborate, code files decide
 
 
 def _sig(pattern: str) -> re.Pattern:
@@ -239,7 +246,8 @@ GAP_PROBES: List[Dict[str, Any]] = [
     {"id": "GAP-02", "severity": "높음", "layer": "H4",
      "title": "로컬 DB 저장 시 암호화 미확인",
      "require": r'sqlite|room\.db|"database"', "forbid": r'sqlcipher|encrypt|cipher|\baes\b',
-     "note": "로컬 DB 시그니처는 있으나 저장 시 암호화(SQLCipher/AEAD) 시그니처가 관찰되지 않음 [I]"},
+     "note": "로컬 DB 시그니처는 있으나 저장 시 암호화(SQLCipher/AEAD) 시그니처가 관찰되지 않음 [I] "
+             "(원천 상태: Pickle v110에서 libsqliteJni → libsqlcipher 교체로 원천 측에서는 해소됨)"},
     {"id": "GAP-04", "severity": "중간", "layer": "H2·H6",
      "title": "TLS 인증서 핀닝 미확인",
      "require": r'https|tls|\bssl\b', "forbid": r'cert.?pin|spki|pinning|network_security_config',
@@ -258,6 +266,39 @@ GAPS_STATIC: List[Dict[str, Any]] = [
     {"id": "GAP-01", "severity": "높음", "layer": "공통", "title": "동적 계측·실서버 검증 미수행"},
     {"id": "GAP-03", "severity": "중간", "layer": "H4·H2", "title": "오프라인 발행 큐 무결성 보호 한계"},
     {"id": "GAP-07", "severity": "낮음~중간", "layer": "H6·H7·H8", "title": "계정 티어 UI 미복호화·비공개 명세"},
+]
+
+# ── 4. the 5 agent-defense points (PICKLE_SDD_AI_Native_설계.md §5.2, Threat → Guard →
+# Fail-Closed Recovery). Status rule identical to the harness: 구현 >=2 probes, 부분 1, 미관찰 0.
+AGENT_DEFENSES: List[Dict[str, Any]] = [
+    {"id": "AD1", "name": "어휘·타입 컴파일 게이트",
+     "threat": "환각된 UI·임의 상태 변조",
+     "recovery": "디스크 0바이트 기록, 기존 유효 세대 유지",
+     "probes": [(r'vocabulary|schema_validat|"compile"|compile_error|validate.?bundle', ),
+                (r'write_path|"confin"|allowlist|whitelist', )]},
+    {"id": "AD2", "name": "무예외 평가기 + 슬롯 게이트",
+     "threat": "런타임 크래시·플랫폼 불일치",
+     "recovery": "개별 노드 국소 격리, 미구현 액션 unprovided",
+     "probes": [(r'safe_eval|ast\.literal_eval|jsonnull|no.?exception|unprovided', ),
+                (r'capability|slot.?gate|provided_slots|policy_gate', )]},
+    {"id": "AD3", "name": "이중 서명·투명성 로그·제로트러스트 금고",
+     "threat": "공급망 침해·자격증명 유출",
+     "recovery": "검증 실패 즉시 거부 및 런타임 종료",
+     "probes": [(r'ed25519|ecdsa|p-256|"signature"', ),
+                (r'rekor|transparency.?log|in.?toto', ),
+                (r'enclave|attestation|\bpcr0?\b', )]},
+    {"id": "AD4", "name": "HITL 어휘 내장 승인 + 낙관적 동시성",
+     "threat": "고위험 에이전트 오작동·동시 수정 덮어쓰기",
+     "recovery": "거부·충돌 시 부작용 미실행, 카드 상태 확정",
+     "probes": [(r'confirm_|approval|human.?approval|hitl', ),
+                (r'expected_revision|optimistic|digest.?mismatch|approval.?token', ),
+                (r'live_view|trackpad|abort|control.?recovery|stop.?button', )]},
+    {"id": "AD5", "name": "단조 원장 정합 + 다층 정규화 필터",
+     "threat": "상태 역행·재생 공격·우회 텍스트",
+     "recovery": "오버레이 즉시 삭제, 원장과 영구 괴리 차단",
+     "probes": [(r'on.?conflict|monotonic|seq.?regression|append.?only|log_epoch', ),
+                (r'"rank"|rank_|superseded|downgrade|dismissed', ),
+                (r'blocked_words|leet|confusable|normalize', )]},
 ]
 
 
@@ -287,30 +328,38 @@ def _iter_files(root: str, max_files: int):
 def _match_all(root: str, sigs: List[Tuple[str, ...]], max_files: int = 2000,
                preloaded: Optional[List[Tuple[str, str]]] = None
                ) -> Tuple[List[Dict[str, Any]], int]:
-    """Match every signal group across the tree. Returns (per-group first evidence, files_read).
-    Group evidence: {"group": i, "matched": bool, "file": str|None, "line": int|None}."""
+    """Match every signal group across the tree. CODE files decide first; a prose file
+    (.md/.txt/.rst/.adoc) supplies evidence only for groups no code file matched, and the
+    row's ``kind`` says which ("code" | "doc") - a doc-only hit never masquerades as code.
+    Returns (per-group first evidence, files_read)."""
     groups = [(gi, [_sig(alt) for alt in alts]) for gi, alts in enumerate(sigs)]
-    best: List[Optional[Tuple[str, int]]] = [None] * len(sigs)   # group -> (file, line)
+    best_code: List[Optional[Tuple[str, int]]] = [None] * len(sigs)
+    best_doc: List[Optional[Tuple[str, int]]] = [None] * len(sigs)
     read = 0
     stream = preloaded if preloaded is not None else _iter_files(root, max_files)
     for rel, text in stream:
         read += 1
+        is_doc = os.path.splitext(rel)[1].lower() in DOC_EXTS
         lines: Optional[List[str]] = None
         for gi, alt_pats in groups:
-            if best[gi] is not None:
+            if is_doc:
+                if best_doc[gi] is not None or best_code[gi] is not None:
+                    continue
+            elif best_code[gi] is not None:
                 continue
             for pat in alt_pats:
                 if lines is None:
                     lines = text.splitlines()
                 for n, line in enumerate(lines):
                     if pat.search(line):
-                        best[gi] = (rel, n + 1)
+                        (best_doc if is_doc else best_code)[gi] = (rel, n + 1)
                         break
-                if best[gi] is not None:
+                if (best_doc if is_doc else best_code)[gi] is not None:
                     break
     out = []
-    for i, hit in enumerate(best):
-        out.append({"group": i, "matched": hit is not None,
+    for i in range(len(sigs)):
+        hit, kind = (best_code[i], "code") if best_code[i] else (best_doc[i], "doc")
+        out.append({"group": i, "matched": hit is not None, "kind": kind if hit else None,
                     "file": hit[0] if hit else None, "line": hit[1] if hit else None})
     return out, read
 
@@ -399,9 +448,39 @@ def audit_harness(root: str, *, max_files: int = 2000,
             "files_read": files_read, "source": SOURCE}
 
 
+def audit_agent_defenses(root: str, *, max_files: int = 2000,
+                         preloaded: Optional[List[Tuple[str, str]]] = None) -> Dict[str, Any]:
+    """Audit a target's agent surface against the 5-defense model (AD1~AD5, AC-1332)."""
+    all_sigs: List[Tuple[str, ...]] = []
+    for d in AGENT_DEFENSES:
+        all_sigs.extend(d["probes"])
+    results, files_read = _match_all(root, all_sigs, max_files=max_files, preloaded=preloaded)
+    details = []
+    cursor = 0
+    for d in AGENT_DEFENSES:
+        probes = results[cursor:cursor + len(d["probes"])]
+        cursor += len(d["probes"])
+        hit = sum(1 for g in probes if g["matched"])
+        doc_only = sum(1 for g in probes if g["matched"] and g["kind"] == "doc")
+        details.append({"id": d["id"], "name": d["name"], "threat": d["threat"],
+                        "recovery": d["recovery"],
+                        "status": "구현" if hit >= 2 else ("부분" if hit == 1 else "미관찰"),
+                        "probes": probes,
+                        "doc_only_probes": doc_only,
+                        "note": "시그니처가 문서에만 관찰됨 - 코드 구현 근거 아님" if hit == doc_only and hit else "",
+                        "grade": "O" if hit else "미관찰"})
+    return {"defenses": details,
+            "summary": {"구현": sum(1 for d in details if d["status"] == "구현"),
+                        "부분": sum(1 for d in details if d["status"] == "부분"),
+                        "미관찰": sum(1 for d in details if d["status"] == "미관찰")},
+            "files_read": files_read, "source": SOURCE}
+
+
 def audit_target(root: str, *, max_files: int = 2000) -> Dict[str, Any]:
-    """The full PICKLE-derived audit: 24 patterns + H0~H8 harness + HV/GAP probes (AC-1329/1330)."""
+    """The full PICKLE-derived audit: 24 patterns + H0~H8 harness + AD1~AD5 + HV/GAP probes
+    (AC-1329/1330/1332)."""
     return {"meta": {"root": os.path.abspath(root), "grading": "O=정적 관찰(시그니처 존재), I=추론",
                      "source": SOURCE},
             "patterns": detect_patterns(root, max_files=max_files),
-            "harness": audit_harness(root, max_files=max_files)}
+            "harness": audit_harness(root, max_files=max_files),
+            "agent_defenses": audit_agent_defenses(root, max_files=max_files)}

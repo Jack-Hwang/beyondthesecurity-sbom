@@ -36,7 +36,7 @@ import tempfile
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from . import __version__, books as booksmod, chat as chatmod, evals, mcp_host as mcp_host_mod
+from . import __version__, agent_guard, books as booksmod, chat as chatmod, evals, mcp_host as mcp_host_mod
 from .cli import evidence_chunks, load_projects
 from .util import clip
 
@@ -269,6 +269,9 @@ def _render_prompt(entry: Dict[str, Any], args: Dict[str, Any]) -> str:
 
 def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[Callable[[Dict[str, Any]], None]] = None,
                  progress_token: Any = None) -> Dict[str, Any]:
+    _blocked = agent_guard.gate(name)                           # the ja.g slot gate (GAP-06 closed here too)
+    if _blocked is not None:
+        return _blocked
     if name == "engine_status":
         from . import __version__ as v
         cfg = os.path.join(s.root, "evidence", ".llm_config.json")
@@ -384,7 +387,9 @@ def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[C
                 raise ValueError("target root not found: %r (give an existing source tree)" % root)
             if name == "sblo_patterns":
                 return pickle_audit.detect_patterns(root, max_files=max_files)
-            return pickle_audit.audit_harness(root, max_files=max_files)
+            h = pickle_audit.audit_harness(root, max_files=max_files)
+            h["agent_defenses"] = pickle_audit.audit_agent_defenses(root, max_files=max_files)
+            return h
         if name != "sblo_reparse_changed" and not os.path.isfile(dbp):
             raise ValueError("sblo database not found: %r (scan first: sblo scan --root ... --db ...)" % dbp)
         from .sblo import db as sblo_db, rules as sblo_rules, sblo_cli

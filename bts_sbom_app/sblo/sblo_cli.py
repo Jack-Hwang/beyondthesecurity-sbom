@@ -163,14 +163,18 @@ def cmd_patterns(a: Any) -> int:
 
 
 def cmd_audit(a: Any) -> int:
-    """The PICKLE-derived H0~H8 harness audit + HV checklist + GAP probes (AC-1330)."""
+    """The PICKLE-derived H0~H8 harness audit + AD1~AD5 agent defenses + HV checklist + GAP probes
+    (AC-1330/1332)."""
     from . import pickle_audit
     report = pickle_audit.audit_target(a.root, max_files=a.max_files)
     _emit_json(report, a.out)
     h = report["harness"]
+    ad = report["agent_defenses"]
     print(json.dumps({"layers_implemented": h["summary"]["구현"],
                       "layers_partial": h["summary"]["부분"],
                       "layers_not_observed": h["summary"]["미관찰"],
+                      "agent_defenses_implemented": ad["summary"]["구현"],
+                      "agent_defenses_partial": ad["summary"]["부분"],
                       "potential_gaps": sum(1 for g in h["gaps"] if g["status"] == "potential_gap"),
                       "out": a.out or "stdout"}, ensure_ascii=False))
     return 0

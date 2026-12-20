@@ -78,3 +78,52 @@ sandbox성 엔진에 자원 한도 시그니처 부재(정직한 지적: ai.py �
 - chat 도구화 (`harness_audit` 질의) — 기존 4핀(chat_features 카탈로그·질문 행·지식 레인
   허용목록·eval 30) 갱신을 동반해야 해 별도 라운드로 분리
 - 우리 도구 자체의 GAP-05 해소 (MCP 호스트·LLM 안전 평가에 자원 한도 계약 명시)
+
+---
+
+## 8. 2차 통합 — 최신 에이전트 기능 (2026-12-20, AC-1332/1333)
+
+원천 추가 정독: **에이전트 덱 2종**(에이전트_설계_아키텍처.pptx 45장·플랫폼_에이전트_아키텍처.pptx 42장,
+v110 재관측 — 프로시저 32종 G1~G8·capability 11등급 슬롯 게이트·에이전트 이벤트 원장·확장 지점 6종
+E1~E6·HTML 아티팩트 제4표면) + **SDD §3.4/§5.2** (에이전트 도구 체계: 빌트인 10종+연결 201종 /
+환각·오작동 방어 5지점 Threat → Guard → Fail-Closed).
+
+### 8.1 방어 5지점 감사 (AD1~AD5) — `pickle_audit.AGENT_DEFENSES`
+
+| ID | 방어 | 위협 | Fail-Closed 복구 |
+|---|---|---|---|
+| AD1 | 어휘·타입 컴파일 게이트 | 환각된 UI·임의 상태 변조 | 디스크 0B 기록, 기존 세대 유지 |
+| AD2 | 무예외 평가기+슬롯 게이트 | 런타임 크래시·플랫폼 불일치 | 국소 격리, 미구현 액션 unprovided |
+| AD3 | 이중 서명·투명성·제로트러스트 금고 | 공급망 침해·자격증명 유출 | 검증 실패 즉시 거부 |
+| AD4 | HITL 어휘 내장 승인+낙관적 동시성 | 에이전트 오작동·덮어쓰기 | 부작용 미실행, 카드 상태 확정 |
+| AD5 | 단조 원장 정합+정규화 필터 | 상태 역행·재생·우회 텍스트 | 오버레이 즉시 삭제 |
+
+상태 규칙은 하네스와 동일(구현≥2프로브/부분 1/미관찰 0). **근거는 코드 우선** — 문서(.md 등)
+매치는 코드 매치가 없는 그룹만 보조하며 `kind` 필드와 `doc_only_probes`로 정직 구분.
+`_attic`은 사후 코드로 스킵.
+
+### 8.2 우리 에이전트 표면 강화 — `bts_sbom_app/agent_guard.py` (GAP-06 자기 해소)
+
+1. **capability 등급 + ja.g() 슬롯 게이트**: MCP 19종+챗 카탈로그 전량 등급화(read/write/mutating;
+   apply_patch·confirm_decision=mutating, sblo_export·reparse_changed·run_scan=write).
+   컨텍스트가 제공하지 않는 슬롯(`BTS_SBOM_AGENT_SLOTS` env, 기본 전체 제공=현행 불변)은 실행 대신
+   코퍼스 정규화 실패 **`unprovided`** 반환 — MCP와 챗 run_tool 두 지점에 삽입(챗은 RCL03 정책 게이트 뒤).
+2. **단조 이벤트 원장(AD5)**: `append_ledger` — seq 자동 증가, 역행/중복 seq는 명명 ValueError로 거부,
+   찢어진 줄은 건너뜀. `card_states` 랭킹 CASE 규칙의 원장 버전.
+3. **A5 input_context 계약**: 챗 본문의 선택적 `input_context`(origin/kind/option_id/item_path/quote,
+   200자 상한)를 /api/chat·/api/chat/stream 양쪽에서 검증(위반 400) → evidence
+   `agent_context_ledger.jsonl`에 1급 필드로 기록 + /api/chat 응답에 에코.
+
+### 8.3 2차 실측 (2026-12-20)
+
+- **코퍼스 자기검증**: AD1~AD5 **전부 구현(5/5)** — 방어 모델을 문서화한 문서에서 탐지기가 전부 재발견.
+- **우리 레포 자기감사**: AD1~AD5 **전부 구현, doc_only 0, 라이브 코드 근거**
+  (AD2→agent_guard.py, AD4→actions.py 승인 체인, AD5→osvscanner/원장 코드 — 이번 라운드에서
+  실제로 슬롯 게이트·원장·input_context를 구현했으므로 자기감사가 이를 관찰한다).
+- **게이트**: test_agent_guard.py 7종 + test_pickle_audit.py 확장(AD 픽스처·음성 통제·MCP AD3/AD5 판정) 21종 통과.
+
+### 8.4 미채택(기록)
+
+- G1~G8 기능 묶음 재분류·E1~E6 확장 지점 인벤토리: 표적 인벤토리 기능으로 3차 후보.
+- 원격 브라우저 라이브 뷰(A4)·트랙패드 제어 회수: 우리 도구에 원격 브라우저 표면이 없어 해당 없음.
+- 5화폐 경제 헤드: 과금 도메인 부재로 해당 없음.

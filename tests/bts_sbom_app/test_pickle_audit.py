@@ -167,6 +167,44 @@ def test_wipe_guard_and_sandbox_rules_pair_logic():
     assert sb.check({}, {"name": "math_lib", "file": "m.py"}, {}) == []    # not an engine
 
 
+# ── AC-1332: the AD1~AD5 agent-defense rubric ─────────────────────────────────
+AD_FIXTURE = [
+    ("ad1_gate.py", 'vocabulary schema_validate write_path compile reject allowlist\n'),
+    ("ad2_eval.py", 'safe_eval jsonnull unprovided capability slot_gate provided_slots\n'),
+    ("ad3_custody.py", 'ed25519 signature rekor transparency_log enclave attestation pcr0\n'),
+    ("ad4_hitl.py", 'confirm_approval approval_token expected_revision digest_mismatch trackpad live_view\n'),
+    ("ad5_ledger.py", 'on_conflict monotonic log_epoch rank superseded dismissed blocked_words leet confusable\n'),
+]
+
+
+def test_agent_defenses_five_points_hand_computed(tmp_path):
+    """AC: BSA-AC-1332 — the planted AD fixture grades all five defenses 구현 with file evidence,
+    the Threat→Recovery wording rides along, and the full audit carries the section."""
+    root = tmp_path / "agent"
+    root.mkdir()
+    for fn, content in AD_FIXTURE:
+        (root / fn).write_text(content, encoding="utf-8")
+    ad = pickle_audit.audit_agent_defenses(str(root))
+    assert [d["id"] for d in ad["defenses"]] == ["AD1", "AD2", "AD3", "AD4", "AD5"]
+    assert all(d["status"] == "구현" for d in ad["defenses"])   # every defense planted with >=2 probes
+    assert sum(ad["summary"].values()) == 5
+    assert ad["defenses"][3]["threat"] and ad["defenses"][3]["recovery"]   # the Threat -> Guard -> Recovery model rides along
+    # evidence points at the planted files
+    assert ad["defenses"][0]["probes"][0]["file"] == "ad1_gate.py"
+    # the full audit carries the same section
+    full = pickle_audit.audit_target(str(root))
+    assert full["agent_defenses"]["summary"]["구현"] == 5
+
+
+def test_agent_defenses_negative_control(tmp_path):
+    """AC: BSA-AC-1332 — a tree with no agent-defense signatures grades all five 미관찰."""
+    root = tmp_path / "plain"
+    root.mkdir()
+    (root / "app.py").write_text("def add(a, b):\n    return a + b\n", encoding="utf-8")
+    ad = pickle_audit.audit_agent_defenses(str(root))
+    assert ad["summary"]["미관찰"] == 5 and ad["summary"]["구현"] == 0
+
+
 # ── AC-1331: the CLI + MCP surfaces ───────────────────────────────────────────
 def test_cli_patterns_and_audit_verbs(tmp_path):
     root = _plant(tmp_path / "proj")
@@ -195,6 +233,9 @@ def test_mcp_sblo_patterns_and_harness(tmp_path):
     assert r["count"] == 24 and "D12" in r["summary"]["present"]
     h = call("sblo_harness", {"root": root})
     assert sum(h["summary"].values()) == 9 and h["summary"]["구현"] == 3
+    # the fixture's signature/enclave plants fire exactly AD3 (the custody chain), nothing else
+    ad = {d["id"]: d["status"] for d in h["agent_defenses"]["defenses"]}
+    assert ad["AD3"] == "구현" and ad["AD1"] == "미관찰" and ad["AD5"] == "부분"
     # a missing root is a named error, never {}
     try:
         call("sblo_patterns", {"root": str(tmp_path / "missing")})

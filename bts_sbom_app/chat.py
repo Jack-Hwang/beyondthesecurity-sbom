@@ -26,7 +26,7 @@ import re
 import time
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from . import a2ui_surface, __version__, escalation as escmod, gaps as gapsmod, actions as actionsmod, ai, conformance, conversation, coverage as coverage_mod, fleet, licenses, pii_guard, policy_engine as policy_engine_mod, promptreg as promptregmod, rag, sbom, triage, workspace
+from . import a2ui_surface, __version__, agent_guard, escalation as escmod, gaps as gapsmod, actions as actionsmod, ai, conformance, conversation, coverage as coverage_mod, fleet, licenses, pii_guard, policy_engine as policy_engine_mod, promptreg as promptregmod, rag, sbom, triage, workspace
 from .llm import ChatClient, LLMError, LLMUnavailable
 
 _ID = re.compile(r"\b(CVE-\d{4}-\d{4,}|GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}|PYSEC-\d{4}-\d+|RUSTSEC-\d{4}-\d+|GO-\d{4}-\d+)(?![A-Za-z0-9])", re.I)
@@ -985,6 +985,11 @@ def run_tool(rec: Optional[Dict[str, Any]], tool: str, args: Dict[str, Any], pro
             return [_plain(tool, "policy:ask", ["The tool policy requires explicit approval for '%s' (%s); this chat "
                                                 "turn cannot prompt mid-turn - the operator can add an allow rule "
                                                 "in the policy settings layers." % (tool, reason)])]
+    _blocked = agent_guard.gate(tool)                           # the ja.g slot gate (AD2/GAP-06): a grade the
+    if _blocked is not None:                                    # context does not provide normalizes to unprovided
+        return [_plain(tool, "capability:unprovided",
+                       ["Capability %r is not provided in this context - '%s' stays unexecuted (set %s to "
+                        "change the provided slots)." % (_blocked["grade"], tool, agent_guard.SLOTS_ENV)])]
     if tool == "analyze_project":
         src = str(args["source"])
         if actions is None:

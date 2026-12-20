@@ -37,11 +37,14 @@ Scan sources are restricted to https/ssh/file git URLs, owner/repo shorthands an
 """
 from __future__ import annotations
 
+import csv
 import datetime
+import io
 import ipaddress
 import json
 import math
 import os
+import re
 import shutil
 import socket
 import tempfile
@@ -52,10 +55,10 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from . import __version__, access, cra_api, escalation as escmod, actions as actionsmod, arch_api, books, books_api, chat as chatmod, chat_stream, conformance, console, conversation, coverage, engine, events, evals, feedback as feedback_mod, fleet, incidents as incidentsmod, licenses, messages_api as messages_api_mod, oss_api, pipeline, rag, rbac as rbac_mod, report, sbom, selfcheck, triage as triagemod, workspace
+from . import __version__, access, agent_guard, cra_api, escalation as escmod, actions as actionsmod, arch_api, books, books_api, chat as chatmod, chat_stream, conformance, console, conversation, coverage, engine, events, evals, feedback as feedback_mod, fleet, incidents as incidentsmod, licenses, messages_api as messages_api_mod, oss_api, pipeline, rag, rbac as rbac_mod, report, sbom, selfcheck, triage as triagemod, workspace
 from .cli import evidence_chunks, load_projects, project_records
 from .llm import ChatClient
-from .util import clip, read_json, write_json
+from .util import clip, csv_safe, read_json, write_json
 
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 _CTYPES = {".html": "text/html", ".js": "application/javascript", ".css": "text/css"}
@@ -188,6 +191,41 @@ def _prune_chat_hits(hits: Dict[str, List[float]], now: float, window: float, ke
 # The page loads only its own files; everything it renders from analysed data is escaped, and this policy is the second line of defence.
 _CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+_HEADER_CTL = {c: " " for c in [*range(0, 9), *range(10, 32), 127]}      # everything but TAB: a header value can never carry a line break (QA-SEC-05)
+
+
+def _header_safe(value: Any) -> str:
+    return str(value).translate(_HEADER_CTL)
+
+
+_ATTACHMENT_FALLBACK = re.compile(r"[^A-Za-z0-9._ -]+")
+
+
+def _attachment_header(filename: Any) -> str:
+    """``Content-Disposition`` for a download named after text the user supplied (a project name, which may be Hangul) - RFC 6266 / RFC 5987.
+
+    Header text is latin-1 on the wire. A name outside it used to raise inside ``send_header``; the 500 that answered the exception was then appended to
+    the half-built 200, so the client read one malformed response (QA-SEC-06). The quoted ``filename`` is an ASCII fallback; the real name travels
+    percent-encoded as UTF-8 in ``filename*``. A quote or ';' in the name can no longer end the parameter and add one of its own."""
+    name = _header_safe(filename).replace("\t", " ").replace("/", "_").replace("\\", "_").strip() or "download"
+    fallback = _ATTACHMENT_FALLBACK.sub("_", name).strip(". ") or "download"
+    return "attachment; filename=\"%s\"; filename*=UTF-8''%s" % (fallback, urllib.parse.quote(name, safe="", errors="replace"))
+
+
+_CODE_METRIC_COLS = ("name", "file", "line", "complexity", "essential", "knots", "decisions", "path_count", "nesting", "eloc", "loc", "sloc",
+                     "halstead_volume", "halstead_effort", "fan_in", "fan_out", "gvar_reads", "gvar_writes")
+
+
+def _code_metrics_csv(fns: List[Dict[str, Any]]) -> str:
+    """One row per analysed function. A real CSV writer (a file name with a comma / quote / newline must not add columns or rows); the function and
+    file names are the analysed project's own text, so every cell is formula-neutralised (QA-SEC-02)."""
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(_CODE_METRIC_COLS)
+    for f in fns:
+        hal = f.get("halstead") or {}
+        w.writerow([csv_safe(hal.get("volume") if k == "halstead_volume" else hal.get("effort") if k == "halstead_effort" else f.get(k)) for k in _CODE_METRIC_COLS])
+    return buf.getvalue()
 
 
 def static_files() -> Dict[str, str]:
@@ -552,6 +590,24 @@ def make_handler(st: State):
         def log_message(self, *a: Any) -> None:
             pass
 
+        def send_header(self, keyword: str, value: Any) -> None:
+            """Every response header goes through here: the stdlib writes ``"%s: %s\\r\\n"`` with the value verbatim, so a value that echoes request
+            data (X-Correlation-ID, X-BTS-Caller-Debug - an obs-folded X-Forwarded-For keeps its CR/LF) or a project name (Content-Disposition)
+            could split the response. Control characters become spaces, so no value can end its own header line (QA-SEC-05). The wire is latin-1: a
+            character outside it degrades to '?' instead of raising halfway through a response that is already partly buffered (QA-SEC-06)."""
+            text = _header_safe(value)
+            try:
+                text.encode("latin-1")
+            except UnicodeEncodeError:
+                text = text.encode("latin-1", "replace").decode("latin-1")
+            super().send_header(keyword, text)
+
+        def _drop_partial_response(self) -> None:
+            """Forget the status line and headers buffered for a response that died before ``end_headers()``: the error answer that follows must be a
+            response of its own, not glued to a half-written 200 (QA-SEC-06). Once ``end_headers()`` ran the buffer is already empty."""
+            if getattr(self, "_headers_buffer", None):
+                self._headers_buffer = []
+
         def _emit(self, code: int, body: bytes, ctype: str, headers: Optional[Dict[str, str]] = None,
                   cache: Optional[str] = None) -> None:
             self.send_response(code)
@@ -849,6 +905,7 @@ def make_handler(st: State):
                 import traceback
                 traceback.print_exc()                                # server log only - never the response body
                 try:
+                    self._drop_partial_response()
                     self._send(500, {"error": "internal error", "correlation_id": self._cid})
                 except OSError:
                     pass
@@ -910,7 +967,7 @@ def make_handler(st: State):
                 if hit is None:
                     return self._send(404, {"error": "unknown project"})
                 folder, rec = hit
-                return self._send(200, selfcheck.to_csv(rec), "text/csv", {"Content-Disposition": 'attachment; filename="%s-selfcheck.csv"' % rec.get("name", "project")})
+                return self._send(200, selfcheck.to_csv(rec), "text/csv", {"Content-Disposition": _attachment_header("%s-selfcheck.csv" % rec.get("name", "project"))})
             if path == "/api/affected":
                 try:
                     return self._send(200, fleet.affected(load_projects(st.evidence), vuln_id=(q.get("cve") or [None])[0], component=(q.get("component") or [None])[0],
@@ -975,17 +1032,8 @@ def make_handler(st: State):
                 fns = ((rec.get("arch") or {}).get("code") or {}).get("functions") or []
                 if not fns:
                     return self._send(404, {"error": "this project has no function-level analysis (Python-only lane)"})
-                head = "name,file,line,complexity,essential,knots,decisions,path_count,nesting,eloc,loc,sloc,halstead_volume,halstead_effort,fan_in,fan_out,gvar_reads,gvar_writes"
-                rows = "\n".join(",".join(str((f.get("halstead") or {}).get("volume") if k == "halstead_volume"
-                                          else (f.get("halstead") or {}).get("effort") if k == "halstead_effort"
-                                          else f.get(k))
-                                          for k in ("name", "file", "line", "complexity", "essential", "knots",
-                                                    "decisions", "path_count", "nesting", "eloc", "loc", "sloc",
-                                                    "halstead_volume", "halstead_effort", "fan_in", "fan_out",
-                                                    "gvar_reads", "gvar_writes"))
-                                 for f in fns)
-                return self._send(200, head + "\n" + rows, "text/csv",
-                                  {"Content-Disposition": 'attachment; filename="%s-code-metrics.csv"' % rec.get("name", "project")})
+                return self._send(200, _code_metrics_csv(fns), "text/csv",
+                                  {"Content-Disposition": _attachment_header("%s-code-metrics.csv" % rec.get("name", "project"))})
             if path.startswith("/api/code-butterfly/"):
                 hit = st.project(urllib.parse.unquote(path[len("/api/code-butterfly/"):]))
                 if hit is None:
@@ -1053,7 +1101,7 @@ def make_handler(st: State):
                         return self._send(200, console.build_view(rec, st.triage(), _mtime_iso(_record_file(folder))))
                     base = os.path.basename(folder)
                     if prefix == "/api/doc/":
-                        return self._send(200, report.project_md(rec), "text/markdown", {"Content-Disposition": 'attachment; filename="%s.md"' % base})
+                        return self._send(200, report.project_md(rec), "text/markdown", {"Content-Disposition": _attachment_header("%s.md" % base)})
                     fmt = (q.get("format") or ["cdx"])[0]
                     if fmt not in _SBOM_FILES:
                         return self._send(400, {"error": "format must be one of %s" % ", ".join(sorted(_SBOM_FILES))})
@@ -1062,7 +1110,7 @@ def make_handler(st: State):
                             doc = fh.read()
                     except OSError:
                         return self._send(404, {"error": "this project has no %s document" % fmt})
-                    return self._send(200, doc, "application/json", {"Content-Disposition": 'attachment; filename="%s.%s.json"' % (base, fmt)})
+                    return self._send(200, doc, "application/json", {"Content-Disposition": _attachment_header("%s.%s.json" % (base, fmt))})
             if self._oss("GET", path, q, {}):
                 return
             if self._arch("GET", path, q, {}):
@@ -1087,6 +1135,7 @@ def make_handler(st: State):
                 import traceback
                 traceback.print_exc()                                # server log only - never the response body
                 try:
+                    self._drop_partial_response()
                     self._send(500, {"error": "internal error", "correlation_id": self._cid})
                 except OSError:
                     pass
@@ -1214,6 +1263,10 @@ def make_handler(st: State):
                 bad = _question_error(q)                    # C72: empty or over MAX_QUESTION_CHARS -> 400
                 if bad:
                     return self._send(400, {"error": bad})
+                try:
+                    ctx = agent_guard.normalize_context(b.get("input_context"))   # A5: the typed UI-origin context
+                except ValueError as exc:
+                    return self._send(400, {"error": str(exc)})
                 release = self._chat_admit()                # C10: concurrency cap + per-caller rate limit
                 if release is None:
                     return
@@ -1225,6 +1278,9 @@ def make_handler(st: State):
                     release()
                 _annotate_budget_note(res, st.client)        # C33: budget tier -> the existing llm_note field
                 res["latency_ms"] = int((time.monotonic() - t0) * 1000)   # C86: the non-stream reader's full-turn latency
+                if ctx:                                     # A5: first-class field in the ledger AND the response
+                    agent_guard.record_input_context(st.evidence, self._cid, ctx)
+                    res["input_context"] = ctx
                 feedback_mod.record_turn(st.evidence, self._cid, answer_source=res.get("answer_source") or "",
                                          degraded=bool(res.get("degraded")), found=res.get("found"),
                                          status=res.get("status") or "")   # C76: the review-queue population (metadata only, never the text)
@@ -1234,9 +1290,15 @@ def make_handler(st: State):
                 bad = _question_error(q)                    # C72: empty or over MAX_QUESTION_CHARS -> 400
                 if bad:
                     return self._send(400, {"error": bad})
+                try:
+                    ctx = agent_guard.normalize_context(b.get("input_context"))   # A5: the typed UI-origin context
+                except ValueError as exc:
+                    return self._send(400, {"error": str(exc)})
                 release = self._chat_admit()                # C10: concurrency cap + per-caller rate limit
                 if release is None:
                     return
+                if ctx:                                     # A5: the ledger lands the context even on the streaming path
+                    agent_guard.record_input_context(st.evidence, self._cid, ctx)
                 wlock = threading.Lock()                    # C69: the frame writer and the heartbeat share one socket
                 gone = threading.Event()                    # C32: set when a write learns the reader left
 
