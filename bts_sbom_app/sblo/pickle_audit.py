@@ -3,7 +3,7 @@
 The PICKLE corpus (com.pickle.client REA, 2026-12-19) contributes three machine-checkable
 vocabulary sets that any scanned target can now be audited against:
 
-1. the 24-pattern catalog (D1~D12 structural + A1~A12 AI/companion patterns, each with a
+1. the 30-pattern catalog (the v110 set: D1~D15 structural + A1~A15 AI/companion, each with a
    reuse prescription quoted from PICKLE_패턴_카탈로그.md),
 2. the 9-layer security harness rubric (H0~H8 with the 구현/부분/미관찰 status rule and
    evidence grades from PICKLE_보안_하네스_아키텍처.md),
@@ -46,7 +46,7 @@ def _sig(pattern: str) -> re.Pattern:
     return re.compile(pattern, re.IGNORECASE)
 
 
-# ── 1. the 24-pattern catalog (PICKLE_패턴_카탈로그.md) ────────────────────────
+# ── 1. the 30-pattern catalog (PICKLE_패턴_카탈로그.md + the v110 extension deck) ────────────────────────
 # signals: groups AND-ed (a group = one alternation regex). A pattern is "present" when every
 # group matched somewhere in the tree, "partial" when some matched, "absent" when none.
 PATTERNS: List[Dict[str, Any]] = [
@@ -172,6 +172,37 @@ PATTERNS: List[Dict[str, Any]] = [
      "prescription": "로컬 저장소는 동기화 키 관계형 컬럼 + 복합 페이로드 직렬화 JSON 열 + 명명된 카탈로그 + 확장점 1개 하이브리드 모델로 설계한다.",
      "signals": [(r'json_column|json_value|payload_json|"payload"', ),
                  (r'schema_version|migrat|serializ', )]},
+    # ── v110 신설 6패턴 (디자인_AI_패턴_해설 v2: 24 -> 30, 2026-12-19 재관측) ──
+    {"id": "D13", "family": "D", "name": "듀얼 빌드 트랙 (byBuild)",
+     "summary": "프로시저 전 항목을 byBuild(신규, 호환) 2-튜플로 — 호환 코드의 만료를 코드 상수로 품는다",
+     "prescription": "모든 프로시저 항목을 byBuild(신규, 호환) 2-튜플로 선언하고, 호환 트랙의 만료를 코드 상수(MIGRATE_UNTIL)로 풉니다 — 제거 계획 자체가 코드로 존재해 기술 부채가 자동 소멸한다.",
+     "signals": [(r'by_build|bybuild|dual.?track|compat_[a-z]|user_procedure|screen_procedure', ),
+                 (r'migrate_until|compat_until|deprecat\w*.{0,20}until|removal_date|retire\w*.{0,20}(date|constant)', )]},
+    {"id": "D14", "family": "D", "name": "기능 박탈형 HTML 샌드박스",
+     "summary": "서버 제공 HTML에서 P2P·GPU·진동 채널을 정의 자체를 삭제+동결하고 CSP nonce를 자동 스탬핑",
+     "prescription": "허용 목록이 아니라 박탈이 기본값 — WebRTC·WebGPU 채널을 delete 후 동결하고 getContext를 null로, CSP nonce를 렌더러 훅으로 자동 스탬핑한다. (우리 콘솔의 렌더 게이트가 이 패턴의 정적 채택.)",
+     "signals": [(r'iframe.{0,30}sandbox|sandbox="allow|capability.?strip|rtcpeerconnection|webrtc.{0,20}(delete|remove|strip)', ),
+                 (r'csp.{0,20}nonce|nonce.{0,20}csp|getcontext.{0,20}null|navigator\.gpu|referrerpolicy', )]},
+    {"id": "D15", "family": "D", "name": "서명된 환경 부트스트랩",
+     "summary": "가장 먼저 신뢰되는 부트스트랩 문서에 서명 2건·CA 핀·TTL·serial을 문서 단위로 내장",
+     "prescription": "부트스트랩 문서에 서명·CA 핀·TTL·serial을 내장하고, 서명 불일치·만료·미등재 호스트는 문서 전체를 기각한다 — 무서명 구성 문서는 첫 패킷부터 공격 표면이다.",
+     "signals": [(r'signed.?environment|environment.{0,20}document|bootstrap.{0,20}(doc|sign)|pinned_ca|pinned.?spki', ),
+                 (r'ttl_s|"serial"|api_origin|host_suffix', )]},
+    {"id": "A13", "family": "A", "name": "에너지 가시성 어휘",
+     "summary": "과금 상태를 서버 공급 pct·estimate_pct 2값 + 어휘 계약(4변형 게이지)으로 상시 표시",
+     "prescription": "과금 가시성은 사용 전 예상치가 핵심 — 서버가 현재값과 예상값 2개를 공급하고 클라는 하나의 어휘 계약으로 화면별 변형을 표시만 한다. 수치 계산의 클라 새어나감을 금지한다.",
+     "signals": [(r'energy_gauge|energy_pct|"estimate_pct"|usage_energy|cost_estimate', ),
+                 (r'"gauge"|billing.?gauge|budget.?tier|"budget"', )]},
+    {"id": "A14", "family": "A", "name": "도구 사용 노출 계약",
+     "summary": "에이전트의 도구 사용 여부가 채팅 상태 헤드로 1급 공급 (activity_tool_used)",
+     "prescription": "도구 사용이 보이지 않으면 신뢰·디버깅·과금 설명이 모두 어둠 속에서 일어난다 — tool_used를 채팅 응답의 1급 필드로 노출한다. (우리 챗 응답의 tools 필드가 이 계약.)",
+     "signals": [(r'tools_used|tool_used|activity_tool|"tools":|tool.?exposure', ),
+                 (r'activity_kind|activity_label|"activity"|tool.?trace|tool.?log', )]},
+    {"id": "A15", "family": "A", "name": "보호 화면 최소 어휘 (감소된 언어)",
+     "summary": "금고·키 화면은 removed_props로 승인 장치를 제거한 감소된 언어로만 컴파일",
+     "prescription": "보호 화면은 감소된 언어로만 컴파일한다 — removed_props로 승인 장치(confirm_*·마크다운·금지어 입력)를 설치 전 제거하고 secure_run 보안 관문만 남긴다.",
+     "signals": [(r'removed_props|removed_style|reduced.?vocab\w*|protected.?screen|protected_screen', ),
+                 (r'confirm_destructive|"secure_run"|secure_run\b|deny.{0,20}removed', )]},
 ]
 
 # ── 2. the 9-layer security harness rubric (PICKLE_보안_하네스_아키텍처.md) ─────
@@ -331,6 +362,8 @@ def _match_all(root: str, sigs: List[Tuple[str, ...]], max_files: int = 2000,
     """Match every signal group across the tree. CODE files decide first; a prose file
     (.md/.txt/.rst/.adoc) supplies evidence only for groups no code file matched, and the
     row's ``kind`` says which ("code" | "doc") - a doc-only hit never masquerades as code.
+    The audit's own catalog module (pickle_audit.py) is EXCLUDED - its data holds every
+    pattern's signal strings and would otherwise self-detect (AC-1339).
     Returns (per-group first evidence, files_read)."""
     groups = [(gi, [_sig(alt) for alt in alts]) for gi, alts in enumerate(sigs)]
     best_code: List[Optional[Tuple[str, int]]] = [None] * len(sigs)
@@ -338,6 +371,8 @@ def _match_all(root: str, sigs: List[Tuple[str, ...]], max_files: int = 2000,
     read = 0
     stream = preloaded if preloaded is not None else _iter_files(root, max_files)
     for rel, text in stream:
+        if rel.replace("\\", "/").endswith("pickle_audit.py"):
+            continue                                            # self-detection artifact: skip
         read += 1
         is_doc = os.path.splitext(rel)[1].lower() in DOC_EXTS
         lines: Optional[List[str]] = None
@@ -375,12 +410,16 @@ def _group_status(groups: List[Dict[str, Any]]) -> str:
 
 def detect_patterns(root: str, *, max_files: int = 2000,
                     preloaded: Optional[List[Tuple[str, str]]] = None) -> Dict[str, Any]:
-    """Run the 24-pattern catalog detectors over a target tree (AC-1329)."""
+    """Run the 30-pattern catalog detectors over a target tree (AC-1329)."""
     details = []
     for p in PATTERNS:
         groups, _ = _match_all(root, p["signals"], max_files=max_files, preloaded=preloaded)
+        doc_only = sum(1 for g in groups if g["matched"] and g["kind"] == "doc")
         details.append({"id": p["id"], "family": p["family"], "name": p["name"],
                         "status": _group_status(groups), "evidence": groups,
+                        "doc_only": doc_only,
+                        "note": "시그니처가 문서에만 관찰됨 - 코드 구현 근거 아님"
+                                if doc_only == sum(1 for g in groups if g["matched"]) and doc_only else "",
                         "summary": p["summary"], "prescription": p["prescription"]})
     counts = {s: [d["id"] for d in details if d["status"] == s]
               for s in ("present", "partial", "absent")}

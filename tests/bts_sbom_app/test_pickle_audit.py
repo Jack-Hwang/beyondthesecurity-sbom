@@ -1,10 +1,10 @@
 """The PICKLE-derived audit subsystem (the F:/REA projects/PICKLE REA port, 2026-12-19).
 
-A hand-planted fixture proves the 24-pattern detectors and the H0~H8 harness rubric both
+A hand-planted fixture proves the 30-pattern detectors (the v110 catalog: D1~D15 + A1~A15) and the H0~H8 harness rubric both
 directions: planted signatures are found (with file:line evidence), unplanted ones are absent,
 and a control tree with nothing special reports all-absent / all-미관찰 (no false positives).
 The three PICKLE-derived rules carry SBLO_Violation markers for the uvalid harness.
-AC: BSA-AC-1329 (the 24-pattern catalog + signature detectors),
+AC: BSA-AC-1329 (the 30-pattern catalog + signature detectors, extended to the v110 set),
 AC: BSA-AC-1330 (the H0~H8 harness audit + HV-01~15 checklist + automated GAP-02/04/05/06
 probes, with GAP-01/03/07 honest not_automated),
 AC: BSA-AC-1331 (the PICKLE-derived policy rules + the CLI patterns/audit verbs + the
@@ -47,11 +47,11 @@ def _plant(root) -> str:
     return str(root)
 
 
-# ── AC-1329: the 24-pattern catalog + detectors ───────────────────────────────
+# ── AC-1329: the 30-pattern catalog + detectors ───────────────────────────────
 def test_patterns_find_planted_and_miss_unplanted(tmp_path):
     root = _plant(tmp_path / "proj")
     r = pickle_audit.detect_patterns(root)
-    assert r["count"] == 24                                   # the full catalog, MECE D1~D12 + A1~A12
+    assert r["count"] == 30                                   # the v110 catalog, MECE D1~D15 + A1~A15
     assert set(r["summary"]["present"]) == EXPECTED_PRESENT
     assert not (set(r["summary"]["present"]) & set(r["summary"]["absent"]))
     by_id = {d["id"]: d for d in r["details"]}
@@ -291,13 +291,48 @@ def test_security_decision_coverage_mapping():
     assert "uncovered" not in hits.values()
 
 
+def test_v110_catalog_thirty_self_detection_excluded(tmp_path):
+    """AC: BSA-AC-1339 — the v110 catalog carries 30 patterns (D13~D15 + A13~A15 planted and
+    found); the audit's own module is excluded from evidence so auditing this repo cannot
+    self-detect; a doc-only hit carries the honest note."""
+    root = tmp_path / "v110"
+    root.mkdir()
+    (root / "compat.c").write_text(
+        "byBuild new_proc compat_old MIGRATE_UNTIL retire date\n"
+        "iframe sandbox allow-scripts referrerpolicy csp nonce\n"
+        "pinned_ca_spki_sha256 ttl_s api_origin serial\n", encoding="utf-8")
+    (root / "gauge.py").write_text(
+        'energy_gauge estimate_pct "budget" gauge variant\n'
+        "tools_used activity_kind activity_label\n"
+        "removed_props protected_screen confirm_destructive secure_run\n", encoding="utf-8")
+    r = pickle_audit.detect_patterns(str(root))
+    assert r["count"] == 30
+    by = {d["id"]: d["status"] for d in r["details"]}
+    assert all(by[k] == "present" for k in ("D13", "D14", "D15", "A13", "A14", "A15"))
+    # auditing our own repo: no evidence may point at the audit module itself
+    import bts_sbom_app
+    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(bts_sbom_app.__file__))))
+    r2 = pickle_audit.detect_patterns(repo_root)
+    for d in r2["details"]:
+        for g in d["evidence"]:
+            assert not (g["file"] or "").endswith("pickle_audit.py"), \
+                "self-detection: %s matched %s" % (d["id"], g["file"])
+    # a docs-only tree: the pattern lights with doc evidence and the honest note rides along
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "pat.md").write_text("byBuild MIGRATE_UNTIL compat_old dual track\n", encoding="utf-8")
+    r3 = pickle_audit.detect_patterns(str(docs))
+    d13 = next(d for d in r3["details"] if d["id"] == "D13")
+    assert d13["status"] == "present" and d13["doc_only"] == 2 and d13["note"]
+
+
 # ── AC-1331: the CLI + MCP surfaces ───────────────────────────────────────────
 def test_cli_patterns_and_audit_verbs(tmp_path):
     root = _plant(tmp_path / "proj")
     out = tmp_path / "patterns.json"
     assert sblo_cli.main(["patterns", "--root", root, "--out", str(out)]) == 0
     doc = json.load(open(out, encoding="utf-8"))
-    assert doc["count"] == 24 and "D5" in doc["summary"]["present"]
+    assert doc["count"] == 30 and "D5" in doc["summary"]["present"]
     out2 = tmp_path / "harness.json"
     assert sblo_cli.main(["audit", "--root", root, "--out", str(out2)]) == 0
     doc2 = json.load(open(out2, encoding="utf-8"))
@@ -316,7 +351,7 @@ def test_mcp_sblo_patterns_and_harness(tmp_path):
         return _json.loads(content[0]["text"]) if content else res
 
     r = call("sblo_patterns", {"root": root})
-    assert r["count"] == 24 and "D12" in r["summary"]["present"]
+    assert r["count"] == 30 and "D12" in r["summary"]["present"]
     h = call("sblo_harness", {"root": root})
     assert sum(h["summary"].values()) == 9 and h["summary"]["구현"] == 3
     # the fixture's signature/enclave plants fire exactly AD3 (the custody chain), nothing else
