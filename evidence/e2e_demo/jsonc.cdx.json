@@ -1,0 +1,2652 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.6",
+ "version": 1,
+ "metadata": {
+  "tools": [
+   {
+    "vendor": "bts-sbom",
+    "name": "sblo",
+    "version": "0.6.1"
+   }
+  ],
+  "timestamp": "2026-12-20T14:40:48Z"
+ },
+ "components": [
+  {
+   "name": "README.md",
+   "bom-ref": "file:1",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "README.md"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "655cc6367c8fe5ea"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "None"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_parse.c",
+   "bom-ref": "file:46",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "apps/json_parse.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "70fba2ee11acf7fe"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "arraylist.c",
+   "bom-ref": "file:2",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "arraylist.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "533561c5dcf9b617"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "arraylist.h",
+   "bom-ref": "file:3",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "arraylist.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "78b073c2b8880d36"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "README.bench.md",
+   "bom-ref": "file:47",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "bench/README.bench.md"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "812760d726433118"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "debug.c",
+   "bom-ref": "file:4",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "debug.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "b24cc7f0077692cc"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "debug.h",
+   "bom-ref": "file:5",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "debug.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "41e878c2f47ad099"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "README.md",
+   "bom-ref": "file:48",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "fuzz/README.md"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "b103258825551ea2"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_array_fuzzer.cc",
+   "bom-ref": "file:49",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "fuzz/json_array_fuzzer.cc"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "cpp"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "2087976d3257eb60"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_object_fuzzer.cc",
+   "bom-ref": "file:50",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "fuzz/json_object_fuzzer.cc"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "cpp"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "eca3cf7ba72c6b71"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "5"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "17"
+    }
+   ]
+  },
+  {
+   "name": "json_pointer_fuzzer.cc",
+   "bom-ref": "file:51",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "fuzz/json_pointer_fuzzer.cc"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "cpp"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "29c66ba3f0427d90"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "tokener_parse_ex_fuzzer.cc",
+   "bom-ref": "file:52",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "fuzz/tokener_parse_ex_fuzzer.cc"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "cpp"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "be6535d1cd4c8220"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "issues_closed_for_0.13.md",
+   "bom-ref": "file:6",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "issues_closed_for_0.13.md"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "616ea21cf45304c9"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "issues_closed_for_0.14.md",
+   "bom-ref": "file:7",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "issues_closed_for_0.14.md"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "909f34cbbe30655b"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "issues_closed_for_0.15.md",
+   "bom-ref": "file:8",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "issues_closed_for_0.15.md"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "29e5f0bdda13eaef"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "issues_closed_for_0.16.md",
+   "bom-ref": "file:9",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "issues_closed_for_0.16.md"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "f76a155d9441b0fc"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "issues_closed_for_0.17.md",
+   "bom-ref": "file:10",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "issues_closed_for_0.17.md"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "0f4307ea4b68227d"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "issues_closed_for_0.18.md",
+   "bom-ref": "file:11",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "issues_closed_for_0.18.md"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "4235a91f97afdf8e"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "issues_closed_for_0.19.md",
+   "bom-ref": "file:12",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "issues_closed_for_0.19.md"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "22b3469370d0a8a2"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_c_version.c",
+   "bom-ref": "file:13",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_c_version.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "804065f0cfdd7b28"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_c_version.h",
+   "bom-ref": "file:14",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_c_version.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "6c9464ee85f78d23"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_inttypes.h",
+   "bom-ref": "file:15",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_inttypes.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "21b1d1f2e098c19d"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_object.c",
+   "bom-ref": "file:16",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_object.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "b6c4248cd0ed62ee"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "1"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "3"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "15"
+    }
+   ]
+  },
+  {
+   "name": "json_object.h",
+   "bom-ref": "file:17",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_object.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "20499c79777b310c"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_object_iterator.c",
+   "bom-ref": "file:18",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_object_iterator.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "80af2b7b80fb5ee7"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "2"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "3"
+    }
+   ]
+  },
+  {
+   "name": "json_object_iterator.h",
+   "bom-ref": "file:19",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_object_iterator.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "2c6b61d3cf20cdab"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_object_private.h",
+   "bom-ref": "file:20",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_object_private.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "c9894ae249553b6a"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "1"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "name": "json_patch.c",
+   "bom-ref": "file:21",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_patch.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "095e66d7f7224f49"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "2"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "4"
+    }
+   ]
+  },
+  {
+   "name": "json_patch.h",
+   "bom-ref": "file:22",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_patch.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "fb92cc4b674801a4"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_pointer.c",
+   "bom-ref": "file:23",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_pointer.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "ca6d3a03ae3e0aa6"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "2"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "8"
+    }
+   ]
+  },
+  {
+   "name": "json_pointer.h",
+   "bom-ref": "file:24",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_pointer.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "ce07ecc738c89ee9"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_pointer_private.h",
+   "bom-ref": "file:25",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_pointer_private.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "4413c5de63186cb7"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_tokener.c",
+   "bom-ref": "file:26",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_tokener.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "0b99e6f2e3ab4ea7"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "1"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "3"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "15"
+    }
+   ]
+  },
+  {
+   "name": "json_tokener.h",
+   "bom-ref": "file:27",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_tokener.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "7d9e119b8f5f9014"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_types.h",
+   "bom-ref": "file:28",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_types.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "fc4f78e373ca0e6e"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_util.c",
+   "bom-ref": "file:29",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_util.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "95c5a542ef7c94d1"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "1"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "3"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "15"
+    }
+   ]
+  },
+  {
+   "name": "json_util.h",
+   "bom-ref": "file:30",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_util.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "a2da94a510583a7e"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_visit.c",
+   "bom-ref": "file:31",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_visit.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "9eae7e6778bb0ecc"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "json_visit.h",
+   "bom-ref": "file:32",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "json_visit.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "7d647144074951c6"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "libjson.c",
+   "bom-ref": "file:33",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "libjson.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "ca2dcbe2393d771f"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "linkhash.c",
+   "bom-ref": "file:34",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "linkhash.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "fc084293e0d7ba5b"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "2"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "name": "linkhash.h",
+   "bom-ref": "file:35",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "linkhash.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "13f9730357d6015c"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "math_compat.h",
+   "bom-ref": "file:36",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "math_compat.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "55fd40b697d27506"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "printbuf.c",
+   "bom-ref": "file:37",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "printbuf.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "ccd27ddd89cf60de"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "2"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "3"
+    }
+   ]
+  },
+  {
+   "name": "printbuf.h",
+   "bom-ref": "file:38",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "printbuf.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "ce5fbc9f02e27566"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "random_seed.c",
+   "bom-ref": "file:39",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "random_seed.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "fda290fa95e69c84"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "1"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "random_seed.h",
+   "bom-ref": "file:40",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "random_seed.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "af7357160009b242"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "snprintf_compat.h",
+   "bom-ref": "file:41",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "snprintf_compat.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "c4486b8ef28489d2"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "strdup_compat.h",
+   "bom-ref": "file:42",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "strdup_compat.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "814b423a05560f26"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "strerror_override.c",
+   "bom-ref": "file:43",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "strerror_override.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "a12ae5e01d59d665"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "strerror_override.h",
+   "bom-ref": "file:44",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "strerror_override.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "79cf418fc36ff45d"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_patch_spec_tests.json",
+   "bom-ref": "file:53",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/json_patch_spec_tests.json"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "583dc05ffff873af"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "json_patch_tests.json",
+   "bom-ref": "file:54",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/json_patch_tests.json"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "e289378555f3a7bf"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "parse_flags.c",
+   "bom-ref": "file:55",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/parse_flags.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "47c349acdb052ea1"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "parse_flags.h",
+   "bom-ref": "file:56",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/parse_flags.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "a0bc336d2078a040"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "test1.c",
+   "bom-ref": "file:57",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test1.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "3e4dfe97a05b10b4"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "1"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "test2.c",
+   "bom-ref": "file:58",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test2.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "272d9f1b411ff15d"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "1"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "test4.c",
+   "bom-ref": "file:59",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test4.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "2e01e034e6eafa57"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "testReplaceExisting.c",
+   "bom-ref": "file:60",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/testReplaceExisting.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "47ae3dd2c3f92b63"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "test_cast.c",
+   "bom-ref": "file:61",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_cast.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "c697d56bf4994922"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "test_charcase.c",
+   "bom-ref": "file:62",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_charcase.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "4d620e17854a3625"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "test_compare.c",
+   "bom-ref": "file:63",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_compare.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "74547812d5900644"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "test_deep_copy.c",
+   "bom-ref": "file:64",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_deep_copy.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "ea4cc2be4f4149b3"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "3"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "4"
+    }
+   ]
+  },
+  {
+   "name": "test_deep_nesting.c",
+   "bom-ref": "file:65",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_deep_nesting.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "81b84f934831bc3c"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "test_double_serializer.c",
+   "bom-ref": "file:66",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_double_serializer.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "615f27db1aec0847"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "test_float.c",
+   "bom-ref": "file:67",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_float.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "c663a3439f9d1cdb"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "test_int_add.c",
+   "bom-ref": "file:68",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_int_add.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "f63c01728756fdf9"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "test_int_get.c",
+   "bom-ref": "file:69",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_int_get.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "35c3dbf1606bb530"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "test_json_patch.c",
+   "bom-ref": "file:70",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_json_patch.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "ba9e7479f9ddd004"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "1"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "name": "test_json_pointer.c",
+   "bom-ref": "file:71",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_json_pointer.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "ad70b08d45c0b960"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "test_locale.c",
+   "bom-ref": "file:72",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_locale.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "780fd4f6e2854db7"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "test_null.c",
+   "bom-ref": "file:73",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_null.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "bdb06c249a6bfb15"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "test_object_iterator.c",
+   "bom-ref": "file:74",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_object_iterator.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "c8eee41d2ad350cc"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "17"
+    }
+   ]
+  },
+  {
+   "name": "test_parse.c",
+   "bom-ref": "file:75",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_parse.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "a247bd4b9ec3629d"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "5"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "17"
+    }
+   ]
+  },
+  {
+   "name": "test_parse_int64.c",
+   "bom-ref": "file:76",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_parse_int64.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "df201460ab5145cf"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "test_printbuf.c",
+   "bom-ref": "file:77",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_printbuf.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "4cf1e213db6c0b4d"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "3"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "4"
+    }
+   ]
+  },
+  {
+   "name": "test_safe_json_pointer_set.c",
+   "bom-ref": "file:78",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_safe_json_pointer_set.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "80edc7f020eb161e"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "test_set_serializer.c",
+   "bom-ref": "file:79",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_set_serializer.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "80a0b09e0e0ddb74"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "3"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "4"
+    }
+   ]
+  },
+  {
+   "name": "test_set_value.c",
+   "bom-ref": "file:80",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_set_value.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "402012dc77f4402e"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "test_strerror.c",
+   "bom-ref": "file:81",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_strerror.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "207ceb1f12ff219c"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "1"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "name": "test_util_file.c",
+   "bom-ref": "file:82",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_util_file.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "2939173d9ba663b3"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "4"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "16"
+    }
+   ]
+  },
+  {
+   "name": "test_visit.c",
+   "bom-ref": "file:83",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/test_visit.c"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "533ca65702275ec5"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "5"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "17"
+    }
+   ]
+  },
+  {
+   "name": "valid.json",
+   "bom-ref": "file:84",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/valid.json"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "707962c813a27958"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "valid_nested.json",
+   "bom-ref": "file:85",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "tests/valid_nested.json"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "web"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "c6d328c605a0a21e"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "0"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "name": "vasprintf_compat.h",
+   "bom-ref": "file:45",
+   "version": "unknown",
+   "properties": [
+    {
+     "name": "sblo:path",
+     "value": "vasprintf_compat.h"
+    },
+    {
+     "name": "sblo:lang",
+     "value": "c"
+    },
+    {
+     "name": "sblo:sha",
+     "value": "7e91e49baf6c7e66"
+    },
+    {
+     "name": "sblo:in_cycle",
+     "value": "0"
+    },
+    {
+     "name": "sblo:layer",
+     "value": "1"
+    },
+    {
+     "name": "sblo:reach_count",
+     "value": "1"
+    }
+   ]
+  }
+ ]
+}

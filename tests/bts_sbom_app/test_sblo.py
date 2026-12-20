@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 
@@ -225,3 +226,19 @@ def test_mcp_sblo_tools_end_to_end(tmp_path):
         assert "not found" in str(exc) and "scan first" in str(exc)
     help_doc = call("sblo_get_tool_help", {})
     assert len(help_doc["tools"]) >= 8
+
+
+def test_scan_c_numeric_macro_value_survives(tmp_path):
+    """The real json-c E2E caught this: cparse evaluates numeric macros to an INT value and
+    _c_file_edges subscripted it as text - the scan crashed on the first real C tree it met."""
+    root = tmp_path / "cproj"
+    root.mkdir()
+    (root / "num.h").write_text("#define VERSION_MAJOR 1\n#define SCALE 2.5\nint api(void);\n", encoding="utf-8")
+    (root / "num.c").write_text('#include "num.h"\nint api(void) { return VERSION_MAJOR; }\n', encoding="utf-8")
+    dbp = tmp_path / "g.sblo"
+    s = scan(str(root), str(dbp), with_provenance=False)
+    assert s["files"] == 2
+    conn = sqlite3.connect(str(dbp))
+    conn.row_factory = sqlite3.Row
+    names = {r["name"]: dict(r) for r in conn.execute("SELECT name FROM entities WHERE kind='c define'")}
+    assert "VERSION_MAJOR" in names and "SCALE" in names

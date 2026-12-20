@@ -1,0 +1,563 @@
+{
+ "groups": [
+  {
+   "length": 7,
+   "weight": 5,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 543
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 579
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 677
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 917
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 934
+    }
+   ]
+  },
+  {
+   "length": 17,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 691
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 1250
+    }
+   ]
+  },
+  {
+   "length": 15,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_visit.c",
+     "line": 63
+    },
+    {
+     "file": "json_visit.c",
+     "line": 86
+    }
+   ]
+  },
+  {
+   "length": 15,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "tests/test_json_patch.c",
+     "line": 95
+    },
+    {
+     "file": "tests/test_util_file.c",
+     "line": 132
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 4,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 621
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 639
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 700
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 1259
+    }
+   ]
+  },
+  {
+   "length": 13,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "tests/test_json_pointer.c",
+     "line": 19
+    },
+    {
+     "file": "tests/test_printbuf.c",
+     "line": 189
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 4,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 1076
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 1100
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 1109
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 1121
+    }
+   ]
+  },
+  {
+   "length": 8,
+   "weight": 3,
+   "locations": [
+    {
+     "file": "tests/test_util_file.c",
+     "line": 182
+    },
+    {
+     "file": "tests/test_util_file.c",
+     "line": 211
+    },
+    {
+     "file": "tests/test_util_file.c",
+     "line": 311
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 3,
+   "locations": [
+    {
+     "file": "tests/test1.c",
+     "line": 282
+    },
+    {
+     "file": "tests/test1.c",
+     "line": 302
+    },
+    {
+     "file": "tests/test1.c",
+     "line": 310
+    }
+   ]
+  },
+  {
+   "length": 10,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_object.c",
+     "line": 615
+    },
+    {
+     "file": "json_object.c",
+     "line": 1643
+    }
+   ]
+  },
+  {
+   "length": 10,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_object.c",
+     "line": 967
+    },
+    {
+     "file": "json_object.c",
+     "line": 1020
+    }
+   ]
+  },
+  {
+   "length": 9,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_object.c",
+     "line": 1155
+    },
+    {
+     "file": "json_object.c",
+     "line": 1179
+    }
+   ]
+  },
+  {
+   "length": 9,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 666
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 1226
+    }
+   ]
+  },
+  {
+   "length": 9,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_util.c",
+     "line": 250
+    },
+    {
+     "file": "json_util.c",
+     "line": 272
+    }
+   ]
+  },
+  {
+   "length": 8,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_object.c",
+     "line": 647
+    },
+    {
+     "file": "json_object.c",
+     "line": 1663
+    }
+   ]
+  },
+  {
+   "length": 8,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_pointer.c",
+     "line": 224
+    },
+    {
+     "file": "json_pointer.c",
+     "line": 311
+    }
+   ]
+  },
+  {
+   "length": 8,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 620
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 638
+    }
+   ]
+  },
+  {
+   "length": 8,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 1146
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 1204
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_patch.c",
+     "line": 154
+    },
+    {
+     "file": "json_patch.c",
+     "line": 266
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_pointer.c",
+     "line": 239
+    },
+    {
+     "file": "json_pointer.c",
+     "line": 337
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_pointer.c",
+     "line": 283
+    },
+    {
+     "file": "json_pointer.c",
+     "line": 386
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 1075
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 1099
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_visit.c",
+     "line": 40
+    },
+    {
+     "file": "json_visit.c",
+     "line": 120
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "tests/test1.c",
+     "line": 93
+    },
+    {
+     "file": "tests/test1.c",
+     "line": 157
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "tests/test_cast.c",
+     "line": 24
+    },
+    {
+     "file": "tests/test_object_iterator.c",
+     "line": 15
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "tests/test_json_pointer.c",
+     "line": 277
+    },
+    {
+     "file": "tests/test_safe_json_pointer_set.c",
+     "line": 70
+    }
+   ]
+  },
+  {
+   "length": 7,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "tests/test_util_file.c",
+     "line": 197
+    },
+    {
+     "file": "tests/test_util_file.c",
+     "line": 228
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "arraylist.c",
+     "line": 99
+    },
+    {
+     "file": "arraylist.c",
+     "line": 121
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_object.c",
+     "line": 1145
+    },
+    {
+     "file": "json_object.c",
+     "line": 1172
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_object.c",
+     "line": 2010
+    },
+    {
+     "file": "json_object.c",
+     "line": 2034
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 427
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 437
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 684
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 1243
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "json_tokener.c",
+     "line": 1069
+    },
+    {
+     "file": "json_tokener.c",
+     "line": 1084
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "tests/test_json_pointer.c",
+     "line": 41
+    },
+    {
+     "file": "tests/test_json_pointer.c",
+     "line": 51
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "tests/test_parse.c",
+     "line": 746
+    },
+    {
+     "file": "tests/test_parse.c",
+     "line": 762
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "tests/test_safe_json_pointer_set.c",
+     "line": 25
+    },
+    {
+     "file": "tests/test_safe_json_pointer_set.c",
+     "line": 101
+    }
+   ]
+  },
+  {
+   "length": 6,
+   "weight": 2,
+   "locations": [
+    {
+     "file": "tests/test_visit.c",
+     "line": 75
+    },
+    {
+     "file": "tests/test_visit.c",
+     "line": 147
+    }
+   ]
+  }
+ ],
+ "files_read": 80,
+ "truncated": false,
+ "min_lines": 6,
+ "note": "라인 정규화 비교 - 공백·주석·빈 줄 제외 (duplicates.py 재구현)",
+ "source": "Understand und_lib duplicates.py 알고리즘 클린룸 재구현"
+}

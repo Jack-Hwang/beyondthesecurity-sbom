@@ -219,8 +219,9 @@ def _c_file_edges(rel: str, full: str, file_id: int, db: Db) -> int:
                 db.add_entity(f["name"], rel + "::" + f["name"], "c function", "c", file_id,
                               f.get("line"), typetext=f.get("type", ""))
         for m in (model.get("macros") or []):
+            value = m.get("value")
             db.add_entity(m["name"], rel + "::" + m["name"], "c define", "c", file_id,
-                          m.get("line"), value=(m.get("value") or "")[:200])
+                          m.get("line"), value=(str(value) if value is not None else "")[:200])
         for v in (model.get("variables") or []):
             if not v.get("static"):
                 db.add_entity(v["name"], rel + "::" + v["name"], "c variable", "c", file_id,
