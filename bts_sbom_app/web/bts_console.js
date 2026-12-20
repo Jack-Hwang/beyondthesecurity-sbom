@@ -65,7 +65,7 @@
   }
   function fixedAt(f) { return f ? esc(f) : '—'; }
   function btn(label, act, extra, attrs) {
-    return '<button type="button" class="run" data-act="' + esc(act) + '"' + (attrs || '') + (S.busy && extra === 'job' ? ' disabled' : '') + '>' + label + '</button>';
+    return '<button type="button" class="run" data-act="' + esc(act) + '"' + (attrs || '') + (S.busy && extra === 'job' ? ' disabled' : '') + '>' + esc(label) + '</button>';
   }
 
   /* ---------- the Claude-client rail: sessions first, feature panels collapsed, assistant at the bottom ---------- */
@@ -145,7 +145,7 @@
       bar = document.createElement('div');
       bar.id = 'scaWorkflow';
       bar.className = 'analysis-workflow';
-      bar.innerHTML = STEPS.map(function (l, i) { return '<div class="aw-step" data-step="' + (i + 1) + '">' + (i + 1) + '. ' + l + '</div>'; }).join('') +
+      bar.innerHTML = STEPS.map(function (l, i) { return '<div class="aw-step" data-step="' + (i + 1) + '">' + (i + 1) + '. ' + esc(l) + '</div>'; }).join('') +
         '<div class="aw-message"></div>';
       row.parentNode.insertBefore(bar, row);   // the bar sits ABOVE the unified input row: inside it the flex row would wrap apart
     }

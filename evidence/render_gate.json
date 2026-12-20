@@ -1,0 +1,76 @@
+{
+ "checks": [
+  {
+   "check": "sink_producer_whitelist:bts_console.js",
+   "pass": true,
+   "detail": "71/71 sinks trusted (4 via provenance)"
+  },
+  {
+   "check": "no_inline_handlers:bts_console.js",
+   "pass": true,
+   "detail": "0 handler hits in html-building lines"
+  },
+  {
+   "check": "no_script_tag_in_sinks:bts_console.js",
+   "pass": true,
+   "detail": "0 hits"
+  },
+  {
+   "check": "sink_producer_whitelist:bts_chat_panel.js",
+   "pass": true,
+   "detail": "8/8 sinks trusted (0 via provenance)"
+  },
+  {
+   "check": "no_inline_handlers:bts_chat_panel.js",
+   "pass": true,
+   "detail": "0 handler hits in html-building lines"
+  },
+  {
+   "check": "no_script_tag_in_sinks:bts_chat_panel.js",
+   "pass": true,
+   "detail": "0 hits"
+  },
+  {
+   "check": "sink_producer_whitelist:bts_report.js",
+   "pass": true,
+   "detail": "0/0 sinks trusted (0 via provenance)"
+  },
+  {
+   "check": "no_inline_handlers:bts_report.js",
+   "pass": true,
+   "detail": "0 handler hits in html-building lines"
+  },
+  {
+   "check": "no_script_tag_in_sinks:bts_report.js",
+   "pass": true,
+   "detail": "0 hits"
+  },
+  {
+   "check": "sink_producer_whitelist:bts_ui.js",
+   "pass": true,
+   "detail": "0/0 sinks trusted (0 via provenance)"
+  },
+  {
+   "check": "no_inline_handlers:bts_ui.js",
+   "pass": true,
+   "detail": "0 handler hits in html-building lines"
+  },
+  {
+   "check": "no_script_tag_in_sinks:bts_ui.js",
+   "pass": true,
+   "detail": "0 hits"
+  },
+  {
+   "check": "esc_covers_six:bts_ui.js",
+   "pass": true,
+   "detail": "the [&<>\"'] replacement set present"
+  },
+  {
+   "check": "esc_covers_six:bts_report.js",
+   "pass": true,
+   "detail": "the [&<>\"'] replacement set present"
+  }
+ ],
+ "passed": 14,
+ "failed": 0
+}

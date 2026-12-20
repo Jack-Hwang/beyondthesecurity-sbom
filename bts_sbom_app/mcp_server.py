@@ -127,6 +127,8 @@ TOOL_DEFS: List[Dict[str, Any]] = [
      "inputSchema": {"type": "object", "properties": {"root": {"type": "string", "description": "target source tree"}, "max_files": {"type": "integer", "default": 2000, "maximum": 10000}}, "required": ["root"]}},
     {"name": "sblo_harness", "description": "The PICKLE-derived 9-layer security harness audit (H0 identity/auth ... H8 HITL) with the 구현/부분/미관찰 status rule, the HV-01~15 checklist (4 statically probed) and the GAP probes (GAP-02/04/05/06 deterministic, GAP-01/03/07 honest not_automated). Observes signatures [O] - not dynamic verification.",
      "inputSchema": {"type": "object", "properties": {"root": {"type": "string", "description": "target source tree"}, "max_files": {"type": "integer", "default": 2000, "maximum": 10000}}, "required": ["root"]}},
+    {"name": "extension_points", "description": "Our own extension-point registry (the PICKLE E1~E6 MECE taxonomy + 5-stage verification gate model applied to THIS tool): the six loadable-content axes, which are externally supplied vs code-defined, each one's verification gate, and live fail-closed probes (a corrupt rules folder / policy layer / LLM config must be refused by name, never half-loaded). Read-only self-description.",
+     "inputSchema": {"type": "object", "properties": {"verify": {"type": "boolean", "default": True, "description": "also run the live fail-closed probes"}}, "required": []}},
 ]
 
 
@@ -272,6 +274,12 @@ def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[C
     _blocked = agent_guard.gate(name)                           # the ja.g slot gate (GAP-06 closed here too)
     if _blocked is not None:
         return _blocked
+    if name == "extension_points":
+        from . import extension_registry
+        inv = extension_registry.inventory()
+        if args.get("verify", True):
+            inv["verify_gates"] = extension_registry.verify_gates()
+        return inv
     if name == "engine_status":
         from . import __version__ as v
         cfg = os.path.join(s.root, "evidence", ".llm_config.json")
@@ -375,7 +383,9 @@ def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[C
     if name.startswith("sblo_"):
         import time as _t
         if name == "sblo_get_tool_help":
-            return {"tools": [{"name": t["name"], "description": t["description"]} for t in TOOL_DEFS
+            return {"tools": [{"name": t["name"], "description": t["description"],
+                               "grade": agent_guard.grade_of(t["name"]),
+                               "bundle": agent_guard.bundle_of(t["name"])} for t in TOOL_DEFS
                               if t["name"].startswith("sblo_")],
                     "note": "misuse-prevention guidance lives in each description - read it before calling"}
         dbp = str(args.get("db") or "")

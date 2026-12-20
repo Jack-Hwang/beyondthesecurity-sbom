@@ -44,6 +44,7 @@ MCP_GRADES: Dict[str, str] = {
     "sblo_export": "write", "sblo_diff_bom": "read", "sblo_reparse_changed": "write",
     "sblo_arch_qa": "read", "sblo_get_tool_help": "read",
     "sblo_patterns": "read", "sblo_harness": "read",
+    "extension_points": "read",
 }
 # chat TOOL_CATALOG: the two tools that write project state are `mutating` - they stay behind
 # the 16-hex approval token / 12-hex confirm code chain regardless of the slot gate;
@@ -54,6 +55,33 @@ CHAT_GRADES: Dict[str, str] = {
     "confirm_decision": "mutating",
 }
 _DEFAULT_CHAT_GRADE = "read"                                  # chat tools not listed are readers
+
+
+# ── the G1~G8 functional-bundle taxonomy (the corpus' 224-action MECE re-classification
+# method applied to OUR tool vocabulary: every agent-callable tool lands in exactly ONE bundle,
+# first matching rule wins; the MECE property is pinned by test) ──────────────────────────
+BUNDLES = ("G1 조회·검색", "G2 아키텍처·추론", "G3 감사·무결성", "G4 스캔·수집",
+           "G5 산출·내보내기", "G6 지식·도움말", "G7 운영·상태·세션", "G8 변경·승인")
+BUNDLE_RULES: List[tuple] = [
+    ("G8 변경·승인", ("apply_patch", "confirm_decision", "plan_patch", "decision_preview")),
+    ("G5 산출·내보내기", ("sblo_export", "sblo_diff_bom")),
+    ("G4 스캔·수집", ("run_scan", "sblo_reparse_changed", "analyze_project")),
+    ("G3 감사·무결성", ("sblo_harness", "sblo_get_violations", "sblo_get_provenance", "sblo_patterns")),
+    ("G2 아키텍처·추론", ("sblo_cycles_layers", "sblo_arch_qa", "arch_qa", "latest_arch",
+                     "draw_diagram", "decide")),
+    ("G6 지식·도움말", ("sblo_get_tool_help", "book_search")),
+    ("G1 조회·검색", ("sblo_list_bom", "sblo_search_components", "sblo_find_dependencies",
+                  "nl2sql", "route_search", "search_components", "find_dependencies")),
+    ("G7 운영·상태·세션", ()),                        # the catch-all LAST (MECE: still exactly one)
+]
+
+
+def bundle_of(name: str) -> str:
+    """The one functional bundle a tool belongs to (G7 is the MECE catch-all)."""
+    for b, names in BUNDLE_RULES:
+        if name in names:
+            return b
+    return "G7 운영·상태·세션"
 
 
 def grade_of(name: str) -> Optional[str]:
