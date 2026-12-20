@@ -123,6 +123,10 @@ TOOL_DEFS: List[Dict[str, Any]] = [
      "inputSchema": {"type": "object", "properties": {"db": {"type": "string"}, "question": {"type": "string", "enum": ["what_calls", "who_calls", "includes", "included_by", "cycles", "layers", "oldest"]}, "ent": {"type": "string", "description": "the function or file name (required for the per-entity questions)"}}, "required": ["db", "question"]}},
     {"name": "sblo_get_tool_help", "description": "Self-describing help for the sblo tool family: what each tool is for, and the misuse-prevention pairings (what NOT to use where). Call this before exploring the sblo tools blindly.",
      "inputSchema": {"type": "object", "properties": {}, "required": []}},
+    {"name": "sblo_patterns", "description": "The PICKLE-derived 24-pattern architecture audit of a target tree (D1~D12 structural + A1~A12 AI/companion patterns, each with its reuse prescription): deterministic signature detectors report present/partial/absent with file:line evidence. Do NOT treat a match as a correctness claim - it observes the mechanism's signature, not its behavior.",
+     "inputSchema": {"type": "object", "properties": {"root": {"type": "string", "description": "target source tree"}, "max_files": {"type": "integer", "default": 2000, "maximum": 10000}}, "required": ["root"]}},
+    {"name": "sblo_harness", "description": "The PICKLE-derived 9-layer security harness audit (H0 identity/auth ... H8 HITL) with the 구현/부분/미관찰 status rule, the HV-01~15 checklist (4 statically probed) and the GAP probes (GAP-02/04/05/06 deterministic, GAP-01/03/07 honest not_automated). Observes signatures [O] - not dynamic verification.",
+     "inputSchema": {"type": "object", "properties": {"root": {"type": "string", "description": "target source tree"}, "max_files": {"type": "integer", "default": 2000, "maximum": 10000}}, "required": ["root"]}},
 ]
 
 
@@ -372,6 +376,15 @@ def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[C
                               if t["name"].startswith("sblo_")],
                     "note": "misuse-prevention guidance lives in each description - read it before calling"}
         dbp = str(args.get("db") or "")
+        if name in ("sblo_patterns", "sblo_harness"):
+            from .sblo import pickle_audit
+            root = str(args.get("root") or ".")
+            max_files = max(1, min(int(args.get("max_files") or 2000), 10000))
+            if not os.path.isdir(root):
+                raise ValueError("target root not found: %r (give an existing source tree)" % root)
+            if name == "sblo_patterns":
+                return pickle_audit.detect_patterns(root, max_files=max_files)
+            return pickle_audit.audit_harness(root, max_files=max_files)
         if name != "sblo_reparse_changed" and not os.path.isfile(dbp):
             raise ValueError("sblo database not found: %r (scan first: sblo scan --root ... --db ...)" % dbp)
         from .sblo import db as sblo_db, rules as sblo_rules, sblo_cli

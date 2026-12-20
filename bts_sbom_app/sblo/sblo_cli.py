@@ -150,6 +150,41 @@ def cmd_check(a: Any) -> int:
     return 0 if not violations else 1
 
 
+def cmd_patterns(a: Any) -> int:
+    """The PICKLE 24-pattern catalog audit of a target tree (signature detectors, AC-1329)."""
+    from . import pickle_audit
+    report = pickle_audit.detect_patterns(a.root, max_files=a.max_files)
+    _emit_json(report, a.out)
+    print(json.dumps({"patterns_present": len(report["summary"]["present"]),
+                      "patterns_partial": len(report["summary"]["partial"]),
+                      "patterns_absent": len(report["summary"]["absent"]),
+                      "out": a.out or "stdout"}, ensure_ascii=False))
+    return 0
+
+
+def cmd_audit(a: Any) -> int:
+    """The PICKLE-derived H0~H8 harness audit + HV checklist + GAP probes (AC-1330)."""
+    from . import pickle_audit
+    report = pickle_audit.audit_target(a.root, max_files=a.max_files)
+    _emit_json(report, a.out)
+    h = report["harness"]
+    print(json.dumps({"layers_implemented": h["summary"]["구현"],
+                      "layers_partial": h["summary"]["부분"],
+                      "layers_not_observed": h["summary"]["미관찰"],
+                      "potential_gaps": sum(1 for g in h["gaps"] if g["status"] == "potential_gap"),
+                      "out": a.out or "stdout"}, ensure_ascii=False))
+    return 0
+
+
+def _emit_json(report: Dict[str, Any], out: Optional[str]) -> None:
+    text = json.dumps(report, ensure_ascii=False, indent=1)
+    if out:
+        with open(out, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+    else:
+        print(text)
+
+
 def cmd_export(a: Any) -> int:
     """Re-export an existing BOM in another format (spdx|cdx) - the `und export` contract of
     every-state-is-exportable."""
@@ -214,13 +249,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     sp.add_argument("--out", default=None)
     cp = sub.add_parser("create", help="create an empty db (scan also creates one)")
     cp.add_argument("--db", required=True)
+    sp = sub.add_parser("patterns", help="the PICKLE 24-pattern catalog audit of a target tree")
+    sp.add_argument("--root", required=True)
+    sp.add_argument("--out", default=None, help="write JSON here instead of stdout")
+    sp.add_argument("--max-files", type=int, default=2000)
+    sp = sub.add_parser("audit", help="the PICKLE-derived H0~H8 security harness audit")
+    sp.add_argument("--root", required=True)
+    sp.add_argument("--out", default=None, help="write JSON here instead of stdout")
+    sp.add_argument("--max-files", type=int, default=2000)
     a = ap.parse_args(argv)
     if a.cmd == "create":
         Db(a.db)
         print(json.dumps({"created": a.db}))
         return 0
-    return {"scan": cmd_scan, "gen": cmd_gen, "diff": cmd_diff,
-            "check": cmd_check, "export": cmd_export}[a.cmd](a)
+    return {"scan": cmd_scan, "gen": cmd_gen, "diff": cmd_diff, "check": cmd_check,
+            "export": cmd_export, "patterns": cmd_patterns, "audit": cmd_audit}[a.cmd](a)
 
 
 if __name__ == "__main__":
