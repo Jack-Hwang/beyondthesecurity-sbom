@@ -44,6 +44,7 @@ MCP_GRADES: Dict[str, str] = {
     "sblo_export": "write", "sblo_diff_bom": "read", "sblo_reparse_changed": "write",
     "sblo_arch_qa": "read", "sblo_get_tool_help": "read",
     "sblo_patterns": "read", "sblo_harness": "read",
+    "sblo_clones": "read",
     "extension_points": "read",
 }
 # chat TOOL_CATALOG: the two tools that write project state are `mutating` - they stay behind
@@ -66,7 +67,8 @@ BUNDLE_RULES: List[tuple] = [
     ("G8 변경·승인", ("apply_patch", "confirm_decision", "plan_patch", "decision_preview")),
     ("G5 산출·내보내기", ("sblo_export", "sblo_diff_bom")),
     ("G4 스캔·수집", ("run_scan", "sblo_reparse_changed", "analyze_project")),
-    ("G3 감사·무결성", ("sblo_harness", "sblo_get_violations", "sblo_get_provenance", "sblo_patterns")),
+    ("G3 감사·무결성", ("sblo_harness", "sblo_get_violations", "sblo_get_provenance", "sblo_patterns",
+                    "sblo_clones")),
     ("G2 아키텍처·추론", ("sblo_cycles_layers", "sblo_arch_qa", "arch_qa", "latest_arch",
                      "draw_diagram", "decide")),
     ("G6 지식·도움말", ("sblo_get_tool_help", "book_search")),

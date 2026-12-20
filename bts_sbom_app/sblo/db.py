@@ -181,6 +181,15 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                        getattr(node, "lineno", None))
             ra += 1
     walk(tree)
+    # Understand 1270 parity (build-note: "Python lambdas are now Lambda Function entities -
+    # may shift complexity/line metrics"): every lambda becomes an entity, named by its line
+    # since a lambda has no name of its own. A separate whole-tree pass - lambdas nest inside
+    # expressions the structured walk never descends into.
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Lambda):
+            lineno = getattr(node, "lineno", None)
+            db.add_entity("lambda", "lambda@%d" % (lineno or 0), "py lambda", "py", file_id, lineno)
+            ea += 1
     # resolve name refs to project entities (same-store first, else keep the name)
     for row in db.conn.execute("SELECT id,to_name FROM refs WHERE to_id IS NULL AND to_name IS NOT NULL"):
         tgt = name_ids.get(row["to_name"])

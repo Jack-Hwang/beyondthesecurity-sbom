@@ -95,3 +95,42 @@ EA의 전 종류 중 "우리 데이터로 그릴 수 있는 것"만 골랐다. �
 - MSI 내 일부 파일명은 8.3 단축명으로 복원됐다(장명은 File 테이블로 회복).
 - EA.exe 문자열 추출은 ASCII/UTF-16LE 휴리스틱이라, 리소스 전체(아이콘·압축 리소스)의 정보는 미포함.
 - 추출물은 `C:\firebaseprojects\REA\scitools\extract\` 에 그대로 두었다(실행 금지, 각자 새 디렉터리 원칙).
+
+---
+
+## 6. R6 재관측 (REA 7.2, 2026-12-20) — 3언어 계약 단일 진실원 확정
+
+원천: `C:/firebaseprojects/REA/scitools/EA_REA_R6_재관측_7.2.md` + r6_evidence/ 47파일.
+설치물 17.2.1721.15 vs 공개 최신 **17.2 Build 1722**(2026-12-17, CVE-2026-88794 대응) —
+1722 설치자 확보 시 델타 재관측 개시(현 상태 정직 표기).
+
+### 6.1 정밀화·정정
+
+| 항목 | 기존 | R6 정본 |
+|---|---|---|
+| SQL DDL | "88개" | **리터럴 468** = 계열 A/B 27×2(대소문자 2중 저장) + 직접형 189 + OBJECT_ID 가드 95 + SQLite 템플릿 1 |
+| UMLProfile | 7종 | **33개 고유 문서 전수 카빙** (R5 7종은 부분집합) |
+| COM 계약 | 1,508 이름 | **TypeInfo 360 = ENUM 43 + dispinterface 210 + coclass 106, 멤버 4,784 전수** |
+| .NET Interop | 풀 미러 추정 | **17KB ROT 접속 헬퍼**(`!Sparx.EA.App:{pid}` 모니커 매칭) — v16.0.0.1600·TypeDef 6 |
+| DB 엔진 | 4~5종 | **5종 확정** — SQLite·JET·Firebird(ODBC 경유)·PostgreSQL·MySQL |
+| 언어 히트 | 16~17종 | R3 전수 재현 + **perl 75·scala 11 신규** (kotlin/ts/go 0) |
+
+### 6.2 단일 진실원 판정 [O]
+
+3계약 모두 **EA.tlb(COM 타입라이브러리) 1원에서 파생** — Java는 이름 92.3% 일치(EA-접두 리네임
+10종 규칙), .NET은 GUID 수준 정확 일치(no-PIA 임베드). jar(2024-10-07)·Interop(v16)은
+**재빌드 정지**, tlb만 2026-05-28 재빌드 — **계약의 진실원은 tlb, 미러는 소모품**.
+우리 automation/CONTRACT.md의 3언어 미러는 이 구조를 따라잡은 것으로 확정(채번 17XY·142일 리듬).
+1722 자동화 신규(Element.PropertyTypeEx·ClassifierGuid·LoadAddinData·HasPermission·Scripting
+Groups)은 다음 재관측 때 계약표에 추가 예정.
+
+### 6.3 모델 DB 구조 공식화
+
+94 base + 94 _original + 94 _replica = **282 고유명** — 우리 model_db가 재현한 복제 3벌
+구조가 R6에서 공식 확정(구현 무변경, 근거 강화).
+
+### 6.4 v13 공격방어
+
+E01~E10(ROT 하이재킹~CVE 재발) — `docs/V13_ATTACK_DEFENSE_MAPPING.md` 참조. 핵심 발견:
+**ROT는 pid 문자열 매칭만 검사(호출자 검증 부재)** — 우리 COM 자동화 설계 시 호출자 검증 계약을
+명시할 것.

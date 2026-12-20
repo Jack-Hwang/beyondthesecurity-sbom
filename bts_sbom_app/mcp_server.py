@@ -129,6 +129,8 @@ TOOL_DEFS: List[Dict[str, Any]] = [
      "inputSchema": {"type": "object", "properties": {"root": {"type": "string", "description": "target source tree"}, "max_files": {"type": "integer", "default": 2000, "maximum": 10000}}, "required": ["root"]}},
     {"name": "extension_points", "description": "Our own extension-point registry (the PICKLE E1~E6 MECE taxonomy + 5-stage verification gate model applied to THIS tool): the six loadable-content axes, which are externally supplied vs code-defined, each one's verification gate, and live fail-closed probes (a corrupt rules folder / policy layer / LLM config must be refused by name, never half-loaded). Read-only self-description.",
      "inputSchema": {"type": "object", "properties": {"verify": {"type": "boolean", "default": True, "description": "also run the live fail-closed probes"}}, "required": []}},
+    {"name": "sblo_clones", "description": "Line-run clone detection over a target tree (the Understand und_lib duplicates.py algorithm reimplemented clean-room): normalized-line runs (comments/blanks dropped, whitespace collapsed) of >= min_lines duplicated at >= 2 start locations, each group carrying length, weight (location count) and file:line locations. Do NOT read it as proof of plagiarism - duplicated idioms are normal; use it to find copy-paste drift.",
+     "inputSchema": {"type": "object", "properties": {"root": {"type": "string", "description": "target source tree"}, "min_lines": {"type": "integer", "default": 5, "minimum": 3}, "max_files": {"type": "integer", "default": 2000, "maximum": 10000}}, "required": ["root"]}},
 ]
 
 
@@ -389,14 +391,19 @@ def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[C
                               if t["name"].startswith("sblo_")],
                     "note": "misuse-prevention guidance lives in each description - read it before calling"}
         dbp = str(args.get("db") or "")
-        if name in ("sblo_patterns", "sblo_harness"):
-            from .sblo import pickle_audit
+        if name in ("sblo_patterns", "sblo_harness", "sblo_clones"):
             root = str(args.get("root") or ".")
             max_files = max(1, min(int(args.get("max_files") or 2000), 10000))
             if not os.path.isdir(root):
                 raise ValueError("target root not found: %r (give an existing source tree)" % root)
             if name == "sblo_patterns":
+                from .sblo import pickle_audit
                 return pickle_audit.detect_patterns(root, max_files=max_files)
+            if name == "sblo_clones":
+                from .sblo import clones as sblo_clones_mod
+                min_lines = max(3, min(int(args.get("min_lines") or 5), 100))
+                return sblo_clones_mod.find_clones(root, min_lines=min_lines, max_files=max_files)
+            from .sblo import pickle_audit
             h = pickle_audit.audit_harness(root, max_files=max_files)
             h["agent_defenses"] = pickle_audit.audit_agent_defenses(root, max_files=max_files)
             h["boundaries"] = pickle_audit.classify_boundaries(root, max_files=max_files)

@@ -265,13 +265,34 @@ def main(argv: Optional[List[str]] = None) -> int:
     sp.add_argument("--root", required=True)
     sp.add_argument("--out", default=None, help="write JSON here instead of stdout")
     sp.add_argument("--max-files", type=int, default=2000)
+    sp = sub.add_parser("clones", help="line-run clone detection over a target tree (the duplicates.py port)")
+    sp.add_argument("--root", required=True)
+    sp.add_argument("--min-lines", type=int, default=5)
+    sp.add_argument("--out", default=None, help="write JSON here instead of stdout")
+    sp.add_argument("--max-files", type=int, default=2000)
     a = ap.parse_args(argv)
     if a.cmd == "create":
         Db(a.db)
         print(json.dumps({"created": a.db}))
         return 0
     return {"scan": cmd_scan, "gen": cmd_gen, "diff": cmd_diff, "check": cmd_check,
-            "export": cmd_export, "patterns": cmd_patterns, "audit": cmd_audit}[a.cmd](a)
+            "export": cmd_export, "patterns": cmd_patterns, "audit": cmd_audit,
+            "clones": cmd_clones}[a.cmd](a)
+
+
+def cmd_clones(a: Any) -> int:
+    """Line-run clone detection over a target tree (the Understand und_lib duplicates.py port, AC-1340)."""
+    from . import clones as clones_mod
+    report = clones_mod.find_clones(a.root, min_lines=a.min_lines, max_files=a.max_files)
+    _emit_json(report, a.out)
+    top = report["groups"][:3]
+    print(json.dumps({"groups": len(report["groups"]),
+                      "top": [{"length": g["length"], "weight": g["weight"],
+                               "locations": ["%s:%d" % (l["file"], l["line"]) for l in g["locations"]]}
+                              for g in top],
+                      "files_read": report["files_read"], "out": a.out or "stdout"},
+                     ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":

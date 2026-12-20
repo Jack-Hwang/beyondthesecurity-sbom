@@ -9,6 +9,7 @@ pre-review CHECKLIST, not a review result: nothing here claims an OSS is cleared
 from __future__ import annotations
 
 import csv
+from .util import csv_safe
 import io
 from typing import Any, Dict, List
 
@@ -34,8 +35,9 @@ def to_csv(rec: Dict[str, Any]) -> str:
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(HEADER)
     for r in c["rows"]:
-        w.writerow([r["oss_name"], r["oss_version"], r["license"], r["category"], r["license_source"], r["ecosystem"], r["vulns"],
-                    "; ".join(r["files"])])
+        w.writerow([csv_safe(r["oss_name"]), csv_safe(r["oss_version"]), csv_safe(r["license"]), csv_safe(r["category"]),
+                    csv_safe(r["license_source"]), csv_safe(r["ecosystem"]), csv_safe(r["vulns"]),
+                    csv_safe("; ".join(r["files"]))])   # csv_safe: scanned text never reaches a spreadsheet as a formula (QA-SEC-02)
     return buf.getvalue()
 
 

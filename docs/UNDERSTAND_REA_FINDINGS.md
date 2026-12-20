@@ -67,3 +67,40 @@ Knots·CountPath·행 5종·문장 4종+보조·Input/Output·LCOM·CBO·DIT/NOC
   패턴으로, 함수별 행동 봉투(복잡도·문장 수·eLOC)를 명세에 실어 AI 역구현의 구조 충실도를 올리는 것 —
   레인 충돌을 피해 이번 라운드는 보류(uml_design/reimpl은 병행 레인이 소유 중), 다음 라운드 명세 채널로.
 - und.exe의 DB 스키마(.und SQLite) 직접 파싱 레인, docs/html의 언어별 메트릭 세칙 대조.
+
+---
+
+## 6. R7 재관측 (REA 7.2, 2026-12-20) — 정본 정정 + 이식 항목 37~39
+
+원천: `F:/REA projects/understand_rea/UNDERSTAND_REA_R7_재관측_7.2.md` + r7_evidence/ 5파일.
+
+### 6.1 정정 (정본 교체)
+
+| 항목 | 기존 | R7 정본 |
+|---|---|---|
+| 공개 C API | "96함수" | **93이 정(正)** — udb.h 93 선언 = DLL udb* export 93 1:1. DLL 전체는 **1,003 export** = libgit2 873(정적링크·전기호 노출) + udb* 93 + upy* 36 + PyInit 1 |
+| und_lib 규모 | "14파일 4,198줄+" | **15파일 3,247줄**(.py 2,237 + ib_fields.json 1,010) — 신규: duplicates.py(265)·templates.py(47)·reports/metrics_table.py(68)·Shared/special_member_function.py(48) |
+| undprompts.json | "1엔트리 인용" | **2템플릿 400바이트 전부** — AI 프롬프트 본체는 jinja 2종 + undmcp 도구 설명문 |
+| clang JSON 수치 | 미정밀 | autosar 34·sei-cert 35·clang-tidy 18·MITRE-CWE 2·effective-cpp 1·power-of-ten 2·recommended 2 (misra 141·SA 8·warnings 702·checks 83 유지) |
+| 런타임 | 미기록 | **CPython 3.14.2** 내장(python314.dll) |
+
+### 6.2 공개 최신 1270 (2026-12-08) — 재관측 불필요 판정
+
++1빌드·계약·표면 변경 없음. 신기능: 키트 단위 CycloneDX SBOM 동봉(→ 우리 selfsbom이 이미 동일 관행),
+Annotations 템플릿 4종, CodeCheck PEP8_07~11, **Python lambda → Lambda Function 엔티티**
+(→ sblo db.py 스캔이 1270 패리티로 람다 엔티티화), Git 서브모듈 메트릭·.slnx, Lock Order CSV.
+재관측 트리거: 다음 메이저·MCP 도구 수 변화·SBOM/AI 계약 변경.
+
+### 6.3 이식 항목 (누적 36 → 39)
+
+- **37 계약 이행 검증 출하**: 헤더=export 1:1 — 우리 재구현도 스텁↔구현 1:1을 게이트로
+- **38 키트 단위 SBOM**: `release/bts-sbom-0.7.1.cdx.json` 커밋 — selfsbom 산출을 릴리스에 동봉 ✅ 채택
+- **39 행동 변화의 릴리스노트 공지**: 메트릭 수치가 바뀌는 언어모델 변경은 CHANGELOG에 명시 ✅ 상시 준수
+
+### 6.4 이번 라운드 신규 구현
+
+- **`sblo/clones.py`**: duplicates.py 알고리즘(라인 정규화 런 매칭) 클린룸 재구현 — 렉서 대신
+  의존성 0 정규화기(주석·공백·빈 줄 제거, 행말 주석은 문자열 미포함 행만 보수적 제거).
+  CLI `sblo clones`, MCP `sblo_clones`(도구 21번째).
+- **lambda 엔티티**: 1270 패리티 — 모든 람다가 `lambda@행` 엔티티로 스캔.
+- **v13 공격방어**: `docs/V13_ATTACK_DEFENSE_MAPPING.md` — N01~N10·E01~E10의 방어를 우리 게이트에 매핑.

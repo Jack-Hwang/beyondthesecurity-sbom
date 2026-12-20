@@ -166,6 +166,54 @@ def clip(s: Any, n: int = 200) -> str:
     return s if len(s) <= n else s[: n - 3] + "..."
 
 
+def csv_safe(v: Any) -> Any:
+    """One CSV cell that is safe to open in a spreadsheet.
+
+    The cells carry text from the SCANNED repository (component names, license strings, copyright
+    lines, file paths). A cell that starts with ``=``, ``+``, ``@``, TAB or CR - or with ``-``
+    followed by a formula-looking payload - is evaluated as a formula by Excel / LibreOffice /
+    Google Sheets even when the CSV writer quoted it (OWASP "CSV Injection", QA-SEC-02). Such a
+    cell gets a leading apostrophe: the same rule as the OSS report (``bts_sbom/ossreport.py``).
+    Numbers pass through untouched; ``None`` is an empty cell. (Recovered 2026-12-20 from the
+    parallel lane's interrupted working tree - the original implementation was lost with the tree
+    restore; this one follows the original's documented contract and its surviving contract test.)"""
+    if v is None:
+        return ""
+    if isinstance(v, (bool, int, float)):
+        return v
+    s = str(v)
+    if s and (s[0] in "=+@\t\r" or (s[0] == "-" and len(s) > 1 and any(c in s for c in "=|(@"))):
+        return "'" + s
+    return s
+
+
+def contained_path(root: str, rel: str) -> Optional[str]:
+    """Real path of ``rel`` under ``root``, or None unless ``rel`` is a plain relative path that
+    stays inside ``root``.
+
+    ``os.path.join(root, rel)`` is not a containment check: an absolute ``rel`` replaces ``root``
+    on every platform, and on Windows a drive (``C:/x``), a UNC prefix or a leading backslash
+    discards it too (QA-SEC-01). Refused: empty or NUL bytes, rooted / drive-lettered / UNC /
+    backslash-rooted paths, any ``..`` segment or empty segment, and a resolution that escapes
+    ``root``. (Same recovery provenance as ``csv_safe``.)"""
+    if not rel or "\x00" in rel:
+        return None
+    rel_norm = rel.replace("\\", "/")
+    if re.match(r"^[A-Za-z]:", rel_norm) or rel_norm.startswith("//") or rel_norm.startswith("/"):
+        return None
+    parts = rel_norm.split("/")
+    if any(seg in ("..", "") for seg in parts):
+        return None
+    try:
+        real_root = os.path.realpath(root)
+        candidate = os.path.realpath(os.path.join(root, *parts))
+        if os.path.commonpath([real_root, candidate]) != real_root:
+            return None
+    except (OSError, ValueError):
+        return None
+    return candidate
+
+
 def uniq(seq: Iterable[Any]) -> List[Any]:
     seen = set()
     out = []

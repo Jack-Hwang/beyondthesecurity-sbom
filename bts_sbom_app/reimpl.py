@@ -611,7 +611,12 @@ def reimpl(source_root: str, component: str, out_dir: str, *, client: Any = None
         res.update(verdict="refused", reason="the license gate refused this component (license_ok=False)")
         _emit(progress, "refused", reason=res["reason"])
         return res
-    src_path = os.path.join(source_root, component)
+    from .util import contained_path
+    src_path = contained_path(source_root, component)
+    if src_path is None:
+        res.update(verdict="refused", reason="component escapes the source root (absolute, drive/UNC/backslash-rooted or '..' segment): %s" % component)
+        _emit(progress, "refused", reason=res["reason"])
+        return res
     if not os.path.isfile(src_path):
         res.update(verdict="refused", reason="component not found under the source root: %s" % component)
         _emit(progress, "refused", reason=res["reason"])

@@ -58,3 +58,14 @@ Get*/Set*/Add*/Remove*/Delete*/Run*/Execute*/Sync*/Create* 계열:
 - **Remove**X: 제거 (RemoveObject — EA의 DeleteElement 대응)
 - **Sync**X: 동기화 (SyncOriginal — 우리 확장, EA의 ExportPackageXMI 대응)
 - **Execute**X: 실행 (Execute — 임의 SQL/스크립트, read-only 게이트)
+
+## R6 재관측 부칙 (2026-12-20, REA 7.2)
+
+- **단일 진실원 [O]**: 3언어 계약(COM 360 TypeInfo·4,784 멤버 / Java 143 클래스·이름 92.3% 일치 /
+  .NET Interop GUID 수준 정확)은 모두 **EA.tlb 1원에서 파생** — 미러(jar 2024-10-07·Interop v16)는
+  재빌드 정지, tlb만 살아있음. 본 문서의 3언어 미러 표는 이 구조를 추종한다.
+- **Interop의 실체**: 풀 API가 아니라 17KB ROT 접속 헬퍼 — `!Sparx.EA.App:{pid}` 모니커 매칭.
+  **호출자 검증 부재**가 R6 실측 발견 — COM 레인 구현 시 호출자 검증 계약을 명시할 것.
+- **1722 신규 자동화 표면**(설치자 확보 후 계약표 반영 예정): Element.PropertyTypeEx·
+  Element.ClassifierGuid·Repository.LoadAddinData·SecurityUser.HasPermission·Scripting Groups.
+- **채번 규칙**: `17XY` = 17.X의 Y번째 빌드, ProductVersion 4째 필드 = 재포장 번호. 빌드 간격 142일.
