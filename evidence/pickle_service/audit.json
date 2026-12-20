@@ -1,0 +1,1712 @@
+{
+ "meta": {
+  "root": "C:\\firebaseprojects\\REA\\pickle_scratch\\md_extract",
+  "grading": "O=정적 관찰(시그니처 존재), I=추론",
+  "source": "PICKLE REA corpus (F:/REA projects/PICKLE/산출물/최종, 2026-12-19)"
+ },
+ "patterns": {
+  "count": 24,
+  "summary": {
+   "present": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D10",
+    "D12",
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10"
+   ],
+   "partial": [
+    "D9",
+    "D11",
+    "A5",
+    "A11",
+    "A12"
+   ],
+   "absent": []
+  },
+  "details": [
+   {
+    "id": "D1",
+    "family": "D",
+    "name": "사전-프로그램 분리 SDUI",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 22
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 23
+     }
+    ],
+    "summary": "화면 구조(어휘 사전)와 데이터(프로그램 번들)를 분리해 OTA로 안전 교체",
+    "prescription": "온보딩·실험·정책 화면 변경이 잦다면 atoms·actions·sources 3축 최소 어휘 사전으로 시작하고, 요청 헤더로 어휘 해시를 전달해 서버가 구버전 호환 번들을 선택하게 설계한다."
+   },
+   {
+    "id": "D2",
+    "family": "D",
+    "name": "청크 콘텐츠 주소화 + Generation 원자 교체",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 10
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 80
+     }
+    ],
+    "summary": "모든 OTA 자산을 SHA-256 내용 주소화하고 매니페스트 마지막 rename으로 원자 교체",
+    "prescription": "모든 OTA 데이터 자산에 NDJSON 줄=SHA-256 키 + have[] 델타 + 컴파일 선행 + 매니페스트 마지막 rename(tmp→rename) 파이프라인을 공통 인프라로 표준화한다."
+   },
+   {
+    "id": "D3",
+    "family": "D",
+    "name": "타입 수준 하드코딩 차단",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 60
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 21
+     }
+    ],
+    "summary": "literal·template·local_name(+requires_type)·data_ref·write_path 5타입 분리로 위반을 컴파일 타임 차단",
+    "prescription": "자체 DSL이나 스키마 설계 시 5개 타입을 1일 차부터 분리하고, OS 리소스 파일에는 매니페스트·크래시 안전망 외 제품 문구를 두지 않는다."
+   },
+   {
+    "id": "D4",
+    "family": "D",
+    "name": "암호화 티어 번들 시드",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 36
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 15
+     }
+    ],
+    "summary": "계정·시장별 민감 화면 구조를 암호 시드(HPKE/X25519+AAD)로 배포",
+    "prescription": "시드 키는 사용자 보안 마스터 키와 분리하고, 평문 무결성 확인을 위해 seed_id == SHA-256(seed) + AAD 바인딩을 고정한다."
+   },
+   {
+    "id": "D5",
+    "family": "D",
+    "name": "닫힌 브릿지 서명 스크립트 샌드박스",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 42
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 33
+     },
+     {
+      "group": 2,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 46
+     }
+    ],
+    "summary": "서명된 스크립트를 폐쇄 브릿지 샌드박스에서 직렬 실행하고 로그 본문은 파기",
+    "prescription": "원시 암호는 호스트 네이티브 + JSON/base64url 단일 브릿지 + serial() 직렬화 + 로그 본문 파기를 채택하되, 운영 방어로 메모리 제한과 인터럽트 핸들러를 반드시 추가한다."
+   },
+   {
+    "id": "D6",
+    "family": "D",
+    "name": "자기문서화 계약서 번들",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 17
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 64
+     }
+    ],
+    "summary": "번들 헤더에 계약 명세를 싣고 서명+투명성 로그로 적재 게이트 구성",
+    "prescription": "기기에서 실행되는 모든 OTA 스크립트·정책 번들은 고정 공개키 도메인-태그 서명 + 투명성 로그 포함 증명 + 단조 버전 하한 3종 세트를 적재 게이트로 두고, 소스 헤더에 계약·릴리스 태그를 명시한다."
+   },
+   {
+    "id": "D7",
+    "family": "D",
+    "name": "다중 커서 3모드 동기화 엔진",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 238
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 34
+     }
+    ],
+    "summary": "seq 단조 커서 + Delta/Page/Snapshot 3모드 + epoch/projection_version 원장 정합",
+    "prescription": "실시간 이벤트 스트림 설계 시 seq 단조 커서 + 3모드 DTO + log_epoch/projection_version을 초기 프로토콜에 박아 넣고, 서버 요약 DTO가 로컬 캐시 스키마를 1:1 정의하도록 역방향 계약을 세운다."
+   },
+   {
+    "id": "D8",
+    "family": "D",
+    "name": "Outbox 오프라인 우선 + 단조 Seq 충돌 해소",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 14
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 47
+     }
+    ],
+    "summary": "오프라인 발행 큐(outbox)에 seq 가드·상태 랭킹·정산을 세트로 묶음",
+    "prescription": "오프라인 우선 앱의 병합 쿼리는 ①단조 seq 가드 ②상태 전이 CASE 랭킹 ③origin별 아웃박스 정산 ④마이그레이션 내 in-flight 실패 정산을 세트로 묶어 구현한다."
+   },
+   {
+    "id": "D9",
+    "family": "D",
+    "name": "Push-as-Sync-Signal",
+    "status": "partial",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 67
+     },
+     {
+      "group": 1,
+      "matched": false,
+      "kind": null,
+      "file": null,
+      "line": null
+     }
+    ],
+    "summary": "푸시는 페이로드가 아닌 동기화 트리거로만 사용해 민감 데이터 노출을 차단",
+    "prescription": "민감 동기화가 핵심인 앱은 푸시를 신호 전용으로 두고 엄격 타임아웃을 걸며, 보안 이벤트도 동일 push 라우팅으로 분기해 즉시 검증을 당긴다."
+   },
+   {
+    "id": "D10",
+    "family": "D",
+    "name": "Shadow/Overlay 정산 패턴",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 185
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 164
+     }
+    ],
+    "summary": "즉각 피드백은 오버레이(그림자 테이블)에 기록하고 확정 시 정산(DELETE)으로 수렴",
+    "prescription": "즉각 피드백 상호작용은 정본 테이블 + *_overlay 그림자 테이블 + 확정 시 DELETE 정산 쌍으로 설계하고, 사용자 의사결정 카드는 응답 페이로드에 생성 메시지를 함께 반환하게 계약한다."
+   },
+   {
+    "id": "D11",
+    "family": "D",
+    "name": "하이브리드 네이티브-OTA 자원 분할",
+    "status": "partial",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 355
+     },
+     {
+      "group": 1,
+      "matched": false,
+      "kind": null,
+      "file": null,
+      "line": null
+     }
+    ],
+    "summary": "핵심 폰트·렌더러는 클라 내장, 문구·대용량 미디어는 서버/온디맨드로 분할",
+    "prescription": "타깃 언어 가변 폰트+호환 alias를 클라에 고정하고, 제품 문구·정책은 100% 서버화, 대용량 보조 미디어는 1개 기본 내장 + SHA-256 검증 온디맨드 캐시로 분할한다."
+   },
+   {
+    "id": "D12",
+    "family": "D",
+    "name": "생명주기 보안 청소 가드",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 298
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 301
+     },
+     {
+      "group": 2,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 298
+     }
+    ],
+    "summary": "멀티-키 용도별 alias 분리 + account_end 시점의 키 파기(erase) 훅 필수 편입",
+    "prescription": "멀티-키 용도를 별도 KeyStore alias로 분리하고, control 프로브 + accountMismatch 가드가 붙은 account_end 정리 훅을 세션 종료 상태 머신에 필수 편입한다."
+   },
+   {
+    "id": "A1",
+    "family": "A",
+    "name": "제로-트러스트 AI 커스터디",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 36
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 65
+     }
+    ],
+    "summary": "에이전트 대리 행사 자격증명을 인클레이스 어테스테이션+봉인으로 보호(읽을 수 없는 금고)",
+    "prescription": "비-OAuth 자격증명 대행으로 확장할 때 기기 마스터키 + PCR 검증 인클레이브 + Object Lock 해시 체인 3기둥을 도입한다."
+   },
+   {
+    "id": "A2",
+    "family": "A",
+    "name": "시간 제한 위임 Grant & 세션키 Transfer",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 22
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 355
+     }
+    ],
+    "summary": "에이전트 위임에 최대 수명 상한+반감기 갱신+선기록 원장+PAKE 이전 표준화",
+    "prescription": "위임 세션은 반드시 최대 수명 상한(예: 30일)과 반감기 갱신(min(24h, 수명/2)), 선기록 원장, 인증 게이트가 붙은 PAKE 기기 이전 흐름을 표준 프로토콜로 채택한다."
+   },
+   {
+    "id": "A3",
+    "family": "A",
+    "name": "서버 주도 UI-에이전트 융합",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 121
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 389
+     }
+    ],
+    "summary": "텍스트+타입드 요청 카드+선언형 블록 페이지+버튼 내장 확인의 4층 에이전트 UI",
+    "prescription": "에이전트 채팅 UI는 처음부터 4층으로 설계하고, 장기 RPC는 푸시 cue와 짧은 백오프 폴링의 경주(race)로 완료를 확정한다."
+   },
+   {
+    "id": "A4",
+    "family": "A",
+    "name": "원격 브라우저 라이브 스트리밍",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 200
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 288
+     }
+    ],
+    "summary": "웹 자동화 에이전트에 stream_ready·trackpad 등 5대 제어 슬롯 표준 노출",
+    "prescription": "단순 영상 플레이어가 아니라 stream_ready·answer_retrying·trackpad_mode·paste_signal·done_signal 5대 제어 슬롯을 표준 인터페이스로 노출한다."
+   },
+   {
+    "id": "A5",
+    "family": "A",
+    "name": "UI-Origin 컨텍스트 태깅",
+    "status": "partial",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 239
+     },
+     {
+      "group": 1,
+      "matched": false,
+      "kind": null,
+      "file": null,
+      "line": null
+     }
+    ],
+    "summary": "전송 본문과 로컬 원장에 입력 맥락(origin/kind/option)을 1급 필드로 분리",
+    "prescription": "채팅 프로토콜 설계 시 input_context(origin, kind, id, optionId, itemPath, quote) 필드를 1급으로 분리해 프롬프트 오염 없이 UI-에이전트 맥락을 전달한다."
+   },
+   {
+    "id": "A6",
+    "family": "A",
+    "name": "과금/티켓 일급 시민 프로토콜",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 289
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 289
+     }
+    ],
+    "summary": "대화 스트림 내 notice 전용 열 + 비용 예고 + 서버 주도 SKU 카탈로그 결합",
+    "prescription": "과금 시스템은 notice 전용 직렬화 열 + 예상 비용 예고(estimate_pct) + 서버 주도 SKU 카탈로그+자동 소비 우선순위 3종을 결합해 투명성과 기민성을 동시에 확보한다."
+   },
+   {
+    "id": "A7",
+    "family": "A",
+    "name": "어휘화된 캐릭터 모션 엔진",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 62
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 345
+     }
+    ],
+    "summary": "유한 motion_kinds 어휘 + 평탄 float 스트라이드 트랙(N-float/frame lerp)",
+    "prescription": "재질×형태 최소 시트 + 셰이더 절차적 얼굴/재조명 + 크기 검증식이 곧 명세인 평탄 float JSON 트랙 구조를 채택하고, UI 모션은 유한 어휘로 제한한다."
+   },
+   {
+    "id": "A8",
+    "family": "A",
+    "name": "OS 레벨 상시 음성 비서 진입",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_인터페이스_명세서.md",
+      "line": 93
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 68
+     }
+    ],
+    "summary": "시스템 음성 비서 진입 + 통화 포그라운드 서비스 + E2EE 통화 3계층",
+    "prescription": "음성 중심 앱은 VoiceInteractionService + STT 프록시, 통화 FGS + Telecom, ECDH 봉인 방 키 기반 WebRTC E2EE 3계층을 네이티브 셸 표준으로 구축한다."
+   },
+   {
+    "id": "A9",
+    "family": "A",
+    "name": "실시간 태스크 진행 라이브 표면",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 211
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 53
+     }
+    ],
+    "summary": "display_id 기반 진행 알림 + SSE 다중 컬렉션 배치 DTO + 콜드 스타트 상태 머신",
+    "prescription": "비동기 에이전트 작업 UI에는 display_id 기반 업데이트/종료 알림 + 닫음 만료 기억 리시버 + SSE 배치 DTO + 콜드 스타트 명시 상태 머신을 패키지로 도입한다."
+   },
+   {
+    "id": "A10",
+    "family": "A",
+    "name": "OTA 다국어 안전 필터",
+    "status": "present",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 391
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 326
+     }
+    ],
+    "summary": "클라 3단 정규화(leet·confusables·자판 환원) + OTA 금지어 청크 + 서버 최종 검증",
+    "prescription": "사용자 생성 이름·입력 필드가 있는 글로벌 서비스는 2중 안전 필터를 기본 구성으로 채택하고 allow 예외 오탐(scunthorpe)을 회귀 테스트로 고정한다."
+   },
+   {
+    "id": "A11",
+    "family": "A",
+    "name": "상태 헤드 기반 반응형 표현식 엔진",
+    "status": "partial",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 62
+     },
+     {
+      "group": 1,
+      "matched": false,
+      "kind": null,
+      "file": null,
+      "line": null
+     }
+    ],
+    "summary": "함수 0 + null-안전 단락 평가 + 사전 화이트리스트 헤드 경로 표현식 언어",
+    "prescription": "선언적 UI 표현식 엔진은 함수 0 + null-안전 단락 평가 + 사전 화이트리스트 헤드 경로 + 전방 호환 + 서버 사전 포맷 문자열 5원칙으로 설계한다."
+   },
+   {
+    "id": "A12",
+    "family": "A",
+    "name": "점진적 페이로드 진화",
+    "status": "partial",
+    "evidence": [
+     {
+      "group": 0,
+      "matched": false,
+      "kind": null,
+      "file": null,
+      "line": null
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 23
+     }
+    ],
+    "summary": "동기화 키는 관계형 컬럼 + 복합 페이로드는 JSON 열 + 확장점 1개(JsonValue)",
+    "prescription": "로컬 저장소는 동기화 키 관계형 컬럼 + 복합 페이로드 직렬화 JSON 열 + 명명된 카탈로그 + 확장점 1개 하이브리드 모델로 설계한다."
+   }
+  ],
+  "source": "PICKLE REA corpus (F:/REA projects/PICKLE/산출물/최종, 2026-12-19)"
+ },
+ "harness": {
+  "layers": [
+   {
+    "id": "H0",
+    "name": "신원·인증",
+    "scope": "OAuth/앱 증명/요청 서명/토큰 회전",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 183
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 65
+     },
+     {
+      "group": 2,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 305
+     }
+    ],
+    "grade": "O",
+    "note": "시그니처 관찰 [O] - 존재 증명이지 정확성 검증이 아님"
+   },
+   {
+    "id": "H1",
+    "name": "권한·액션 정책",
+    "scope": "어휘 화이트리스트·capability·타입 가드",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 3,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 63
+     },
+     {
+      "group": 4,
+      "matched": false,
+      "kind": null,
+      "file": null,
+      "line": null
+     },
+     {
+      "group": 5,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 22
+     }
+    ],
+    "grade": "O",
+    "note": "시그니처 관찰 [O] - 존재 증명이지 정확성 검증이 아님"
+   },
+   {
+    "id": "H2",
+    "name": "전송·네트워크",
+    "scope": "TLS 강제·핀닝·SSE/WS 전송 경로",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 6,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 224
+     },
+     {
+      "group": 7,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_보안_하네스_아키텍처.md",
+      "line": 124
+     },
+     {
+      "group": 8,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 53
+     }
+    ],
+    "grade": "O",
+    "note": "시그니처 관찰 [O] - 존재 증명이지 정확성 검증이 아님"
+   },
+   {
+    "id": "H3",
+    "name": "암호·커스터디",
+    "scope": "PAKE·HPKE·AEAD·KDF·인클레이브 커스터디",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 9,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 36
+     },
+     {
+      "group": 10,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 36
+     },
+     {
+      "group": 11,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 68
+     }
+    ],
+    "grade": "O",
+    "note": "시그니처 관찰 [O] - 존재 증명이지 정확성 검증이 아님"
+   },
+   {
+    "id": "H4",
+    "name": "로컬 저장·키 관리",
+    "scope": "키 저장소 분리·DB 저장·저장 시 암호화",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 12,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 301
+     },
+     {
+      "group": 13,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 47
+     },
+     {
+      "group": 14,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 36
+     }
+    ],
+    "grade": "O",
+    "note": "시그니처 관찰 [O] - 존재 증명이지 정확성 검증이 아님"
+   },
+   {
+    "id": "H5",
+    "name": "코드 실행 격리",
+    "scope": "샌드박스·자원 한도·브릿지 폐쇄·직렬 실행",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 15,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 42
+     },
+     {
+      "group": 16,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_강의반영_생애주기_감사.md",
+      "line": 296
+     },
+     {
+      "group": 17,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 33
+     }
+    ],
+    "grade": "O",
+    "note": "시그니처 관찰 [O] - 존재 증명이지 정확성 검증이 아님"
+   },
+   {
+    "id": "H6",
+    "name": "무결성·공급망",
+    "scope": "서명·투명성 로그·해시 검증·락파일",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 18,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 17
+     },
+     {
+      "group": 19,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 10
+     },
+     {
+      "group": 20,
+      "matched": false,
+      "kind": null,
+      "file": null,
+      "line": null
+     }
+    ],
+    "grade": "O",
+    "note": "시그니처 관찰 [O] - 존재 증명이지 정확성 검증이 아님"
+   },
+   {
+    "id": "H7",
+    "name": "관측·안전장치",
+    "scope": "감사 로그·안전 필터·유출 방지·레이트 한도",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 21,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_강의반영_생애주기_감사.md",
+      "line": 183
+     },
+     {
+      "group": 22,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 391
+     },
+     {
+      "group": 23,
+      "matched": false,
+      "kind": null,
+      "file": null,
+      "line": null
+     }
+    ],
+    "grade": "O",
+    "note": "시그니처 관찰 [O] - 존재 증명이지 정확성 검증이 아님"
+   },
+   {
+    "id": "H8",
+    "name": "HITL·사용자 통제",
+    "scope": "승인 경계·위임 상한·과금 알림 통제",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 24,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 389
+     },
+     {
+      "group": 25,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 22
+     },
+     {
+      "group": 26,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 69
+     }
+    ],
+    "grade": "O",
+    "note": "시그니처 관찰 [O] - 존재 증명이지 정확성 검증이 아님"
+   }
+  ],
+  "summary": {
+   "구현": 9,
+   "부분": 0,
+   "미관찰": 0
+  },
+  "hvs": [
+   {
+    "id": "HV-01",
+    "layer": "H0",
+    "title": "앱 키스토어 건강 프로브",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-02",
+    "layer": "H0",
+    "title": "API 요청 서명·재전송 차단",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-03",
+    "layer": "H0",
+    "title": "미배포 빌드 DEV 강제 격리",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-04",
+    "layer": "H1",
+    "title": "UI 어휘 컴파일·타입 가드",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-05",
+    "layer": "H1",
+    "title": "표현식 엔진 안전 평가",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-06",
+    "layer": "H2",
+    "title": "HTTPS 강제 및 E2EE",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-07",
+    "layer": "H2",
+    "title": "딥링크 스킴·호스트 검증",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-08",
+    "layer": "H3",
+    "title": "마스터 키 유도·원장 AEAD",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-09",
+    "layer": "H3",
+    "title": "인클레이스 PCR 검증 거부",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-10",
+    "layer": "H4",
+    "title": "키 랩핑·계정 불일치 보호",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-11",
+    "layer": "H5",
+    "title": "샌드박스 닫힌 브릿지·직렬 실행",
+    "status": "signal_found",
+    "evidence": "PICKLE_SDD_AI_Native_설계.md"
+   },
+   {
+    "id": "HV-12",
+    "layer": "H6",
+    "title": "서명·투명성 로그 검증",
+    "status": "signal_found",
+    "evidence": "PICKLE_REA_v110_업데이트.md"
+   },
+   {
+    "id": "HV-13",
+    "layer": "H6",
+    "title": "청크 SHA-256 및 원자 교체",
+    "status": "signal_found",
+    "evidence": "PICKLE_REA_v110_업데이트.md"
+   },
+   {
+    "id": "HV-14",
+    "layer": "H7",
+    "title": "금지어 우회 탐지·로그 해시 체인",
+    "status": "not_automated",
+    "evidence": null
+   },
+   {
+    "id": "HV-15",
+    "layer": "H8",
+    "title": "위임 TTL 상한·생체인증·과금 알림",
+    "status": "signal_found",
+    "evidence": "PICKLE_REA_v110_업데이트.md"
+   }
+  ],
+  "gaps": [
+   {
+    "id": "GAP-02",
+    "severity": "높음",
+    "layer": "H4",
+    "title": "로컬 DB 저장 시 암호화 미확인",
+    "status": "no_finding",
+    "note": "로컬 DB 시그니처는 있으나 저장 시 암호화(SQLCipher/AEAD) 시그니처가 관찰되지 않음 [I] (원천 상태: Pickle v110에서 libsqliteJni → libsqlcipher 교체로 원천 측에서는 해소됨)",
+    "evidence": "PICKLE_SDD_AI_Native_설계.md"
+   },
+   {
+    "id": "GAP-04",
+    "severity": "중간",
+    "layer": "H2·H6",
+    "title": "TLS 인증서 핀닝 미확인",
+    "status": "no_finding",
+    "note": "TLS 사용 시그니처는 있으나 인증서 핀닝 시그니처가 관찰되지 않음 [I]",
+    "evidence": "PICKLE_SDD_AI_Native_설계.md"
+   },
+   {
+    "id": "GAP-05",
+    "severity": "중간",
+    "layer": "H5",
+    "title": "샌드박스 자원 한도·선점 불가",
+    "status": "no_finding",
+    "note": "스크립트 샌드박스 시그니처는 있으나 메모리/스택 한도·인터럽트 핸들러 시그니처가 관찰되지 않음 [I]",
+    "evidence": "PICKLE_REA_v110_업데이트.md"
+   },
+   {
+    "id": "GAP-06",
+    "severity": "중간",
+    "layer": "H1",
+    "title": "capability 선언과 런타임 강제 분리",
+    "status": "potential_gap",
+    "note": "capability 시그니처는 있으나 실행 단계 정책 게이트 시그니처가 관찰되지 않음 [I]",
+    "evidence": "PICKLE_SDD_AI_Native_설계.md"
+   },
+   {
+    "id": "GAP-01",
+    "severity": "높음",
+    "layer": "공통",
+    "title": "동적 계측·실서버 검증 미수행",
+    "status": "not_automated",
+    "note": "정적 시그니처로 자동 판정 불가",
+    "evidence": null
+   },
+   {
+    "id": "GAP-03",
+    "severity": "중간",
+    "layer": "H4·H2",
+    "title": "오프라인 발행 큐 무결성 보호 한계",
+    "status": "not_automated",
+    "note": "정적 시그니처로 자동 판정 불가",
+    "evidence": null
+   },
+   {
+    "id": "GAP-07",
+    "severity": "낮음~중간",
+    "layer": "H6·H7·H8",
+    "title": "계정 티어 UI 미복호화·비공개 명세",
+    "status": "not_automated",
+    "note": "정적 시그니처로 자동 판정 불가",
+    "evidence": null
+   }
+  ],
+  "files_read": 8,
+  "source": "PICKLE REA corpus (F:/REA projects/PICKLE/산출물/최종, 2026-12-19)"
+ },
+ "agent_defenses": {
+  "defenses": [
+   {
+    "id": "AD1",
+    "name": "어휘·타입 컴파일 게이트",
+    "threat": "환각된 UI·임의 상태 변조",
+    "recovery": "디스크 0바이트 기록, 기존 유효 세대 유지",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 22
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 63
+     }
+    ],
+    "doc_only_probes": 2,
+    "note": "시그니처가 문서에만 관찰됨 - 코드 구현 근거 아님",
+    "grade": "O"
+   },
+   {
+    "id": "AD2",
+    "name": "무예외 평가기 + 슬롯 게이트",
+    "threat": "런타임 크래시·플랫폼 불일치",
+    "recovery": "개별 노드 국소 격리, 미구현 액션 unprovided",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 2,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 46
+     },
+     {
+      "group": 3,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 63
+     }
+    ],
+    "doc_only_probes": 2,
+    "note": "시그니처가 문서에만 관찰됨 - 코드 구현 근거 아님",
+    "grade": "O"
+   },
+   {
+    "id": "AD3",
+    "name": "이중 서명·투명성 로그·제로트러스트 금고",
+    "threat": "공급망 침해·자격증명 유출",
+    "recovery": "검증 실패 즉시 거부 및 런타임 종료",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 4,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 20
+     },
+     {
+      "group": 5,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 70
+     },
+     {
+      "group": 6,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 36
+     }
+    ],
+    "doc_only_probes": 3,
+    "note": "시그니처가 문서에만 관찰됨 - 코드 구현 근거 아님",
+    "grade": "O"
+   },
+   {
+    "id": "AD4",
+    "name": "HITL 어휘 내장 승인 + 낙관적 동시성",
+    "threat": "고위험 에이전트 오작동·동시 수정 덮어쓰기",
+    "recovery": "거부·충돌 시 부작용 미실행, 카드 상태 확정",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 7,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 389
+     },
+     {
+      "group": 8,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 389
+     },
+     {
+      "group": 9,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 164
+     }
+    ],
+    "doc_only_probes": 3,
+    "note": "시그니처가 문서에만 관찰됨 - 코드 구현 근거 아님",
+    "grade": "O"
+   },
+   {
+    "id": "AD5",
+    "name": "단조 원장 정합 + 다층 정규화 필터",
+    "threat": "상태 역행·재생 공격·우회 텍스트",
+    "recovery": "오버레이 즉시 삭제, 원장과 영구 괴리 차단",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 10,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 47
+     },
+     {
+      "group": 11,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 145
+     },
+     {
+      "group": 12,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 326
+     }
+    ],
+    "doc_only_probes": 3,
+    "note": "시그니처가 문서에만 관찰됨 - 코드 구현 근거 아님",
+    "grade": "O"
+   }
+  ],
+  "summary": {
+   "구현": 5,
+   "부분": 0,
+   "미관찰": 0
+  },
+  "files_read": 8,
+  "source": "PICKLE REA corpus (F:/REA projects/PICKLE/산출물/최종, 2026-12-19)"
+ },
+ "boundaries": {
+  "boundaries": [
+   {
+    "id": "IF-A",
+    "name": "사용자 표면 (사용자↔앱)",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 14
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 66
+     }
+    ],
+    "grade": "O"
+   },
+   {
+    "id": "IF-B",
+    "name": "스크립트 샌드박스 (앱↔보안 런타임)",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 2,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 42
+     },
+     {
+      "group": 3,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 33
+     }
+    ],
+    "grade": "O"
+   },
+   {
+    "id": "IF-C",
+    "name": "백엔드 API·스트림 (앱↔서버)",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 4,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 35
+     },
+     {
+      "group": 5,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 33
+     }
+    ],
+    "grade": "O"
+   },
+   {
+    "id": "IF-D",
+    "name": "커스터디·인클레이브 (앱↔금고)",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 6,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 36
+     },
+     {
+      "group": 7,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 36
+     }
+    ],
+    "grade": "O"
+   },
+   {
+    "id": "IF-E",
+    "name": "OS·외부 SDK",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 8,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 67
+     },
+     {
+      "group": 9,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 3
+     }
+    ],
+    "grade": "O"
+   }
+  ],
+  "summary": {
+   "구현": 5,
+   "부분": 0,
+   "미관찰": 0
+  },
+  "files_read": 8,
+  "source": "PICKLE REA corpus (F:/REA projects/PICKLE/산출물/최종, 2026-12-19)"
+ },
+ "platform_layers": {
+  "layers": [
+   {
+    "id": "L1",
+    "name": "네이티브 런타임 (.so·C/C++)",
+    "files": 0,
+    "examples": []
+   },
+   {
+    "id": "L6",
+    "name": "사용자 표면 (UI)",
+    "files": 0,
+    "examples": []
+   },
+   {
+    "id": "L4",
+    "name": "실행 엔진 (인터프리터·샌드박스·표현식)",
+    "files": 0,
+    "examples": []
+   },
+   {
+    "id": "L3",
+    "name": "로컬 영속·네트워크",
+    "files": 0,
+    "examples": []
+   },
+   {
+    "id": "L0",
+    "name": "OS·하드웨어·KeyStore",
+    "files": 0,
+    "examples": []
+   },
+   {
+    "id": "L2",
+    "name": "외부 SDK (서드파티)",
+    "files": 0,
+    "examples": []
+   },
+   {
+    "id": "L5",
+    "name": "도메인 기능",
+    "files": 8,
+    "examples": [
+     "PICKLE_REA_v110_업데이트.md",
+     "PICKLE_SDD_AI_Native_설계.md",
+     "PICKLE_강의반영_생애주기_감사.md",
+     "PICKLE_보안_하네스_아키텍처.md",
+     "PICKLE_요구사항명세서.md"
+    ]
+   }
+  ],
+  "files_classified": 8,
+  "note": "경로 휴리스틱 분류 [I] - 첫 매치 규칙, L5가 MECE 기본값",
+  "source": "PICKLE REA corpus (F:/REA projects/PICKLE/산출물/최종, 2026-12-19)"
+ },
+ "lifecycle": {
+  "stages": [
+   {
+    "id": "S1",
+    "name": "요구",
+    "what": "수용 기준·제약·도메인 정책",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 0,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 76
+     },
+     {
+      "group": 1,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 453
+     }
+    ],
+    "gap_cause": null,
+    "grade": "O"
+   },
+   {
+    "id": "S2",
+    "name": "설계",
+    "what": "아키텍처·계약·신뢰 경계",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 2,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 76
+     },
+     {
+      "group": 3,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 144
+     }
+    ],
+    "gap_cause": null,
+    "grade": "O"
+   },
+   {
+    "id": "S3",
+    "name": "데이터",
+    "what": "스키마·원장·에셋·메타데이터",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 4,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 23
+     },
+     {
+      "group": 5,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 45
+     }
+    ],
+    "gap_cause": null,
+    "grade": "O"
+   },
+   {
+    "id": "S4",
+    "name": "구현",
+    "what": "코드·런타임·프로토콜 실현",
+    "status": "미관찰",
+    "probes": [
+     {
+      "group": 6,
+      "matched": false,
+      "kind": null,
+      "file": null,
+      "line": null
+     },
+     {
+      "group": 7,
+      "matched": false,
+      "kind": null,
+      "file": null,
+      "line": null
+     }
+    ],
+    "gap_cause": "판정 보류(문서 전용 트리)",
+    "grade": "미관찰"
+   },
+   {
+    "id": "S5",
+    "name": "평가",
+    "what": "자동 검증·품질 지표·회귀 게이트",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 8,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_인터페이스_명세서.md",
+      "line": 309
+     },
+     {
+      "group": 9,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_SDD_AI_Native_설계.md",
+      "line": 384
+     }
+    ],
+    "gap_cause": null,
+    "grade": "O"
+   },
+   {
+    "id": "S6",
+    "name": "배포",
+    "what": "패키징·무결성·릴리스·환경 격리",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 10,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 17
+     },
+     {
+      "group": 11,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_REA_v110_업데이트.md",
+      "line": 17
+     }
+    ],
+    "gap_cause": null,
+    "grade": "O"
+   },
+   {
+    "id": "S7",
+    "name": "운영",
+    "what": "관측·장애복구·자가치유·거버넌스",
+    "status": "구현",
+    "probes": [
+     {
+      "group": 12,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_보안_하네스_아키텍처.md",
+      "line": 123
+     },
+     {
+      "group": 13,
+      "matched": true,
+      "kind": "doc",
+      "file": "PICKLE_패턴_카탈로그.md",
+      "line": 398
+     }
+    ],
+    "gap_cause": null,
+    "grade": "O"
+   }
+  ],
+  "summary": {
+   "구현": 6,
+   "부분": 0,
+   "미관찰": 1
+  },
+  "gap_cause_tags": [
+   {
+    "tag": "[S]",
+    "meaning": "서버 측 실체 미관찰 - 정적 트리 감사로 판정 불가"
+   },
+   {
+    "tag": "[C]",
+    "meaning": "클라이언트(대상 트리) 실제 부재 - 최우선 보강 대상"
+   },
+   {
+    "tag": "[S/C]",
+    "meaning": "서버·클라 복합 부재 - 와이어 계약+게이트 병행 보강"
+   },
+   {
+    "tag": "[N]",
+    "meaning": "구조적 비대응 - 의도적 제외, 억지 구현 금지"
+   }
+  ],
+  "code_tree": false,
+  "files_read": 8,
+  "source": "PICKLE REA corpus (F:/REA projects/PICKLE/산출물/최종, 2026-12-19)"
+ },
+ "security_decisions": {
+  "decisions": [
+   {
+    "id": "SD-01",
+    "title": "앱 정품 증명 + 전 API 요청 서명",
+    "layers": [
+     "H0",
+     "H2",
+     "H4"
+    ],
+    "invariant": "재전송 감지 시 재시도 금지; 키 프로브 실패 시 키 자동 폐기",
+    "probes_hit": 9,
+    "probes_total": 9,
+    "coverage": "covered"
+   },
+   {
+    "id": "SD-02",
+    "title": "서명된 보안 프로그램 3중 신뢰 고리",
+    "layers": [
+     "H5",
+     "H6"
+    ],
+    "invariant": "서명·투명성·버전 중 하나라도 실패 시 런타임 미적재",
+    "probes_hit": 5,
+    "probes_total": 6,
+    "coverage": "partial"
+   },
+   {
+    "id": "SD-03",
+    "title": "인클레이브 PCR 검증 후 HPKE 봉인 위임",
+    "layers": [
+     "H3",
+     "H5",
+     "H8"
+    ],
+    "invariant": "승인 목록 노드에만 키 전달; 전송 전 원장 선기록",
+    "probes_hit": 9,
+    "probes_total": 9,
+    "coverage": "covered"
+   },
+   {
+    "id": "SD-04",
+    "title": "기기 간 마스터키 이전 (PAKE+생체인증)",
+    "layers": [
+     "H3",
+     "H4",
+     "H8"
+    ],
+    "invariant": "HMAC+AEAD+키ID 3조건 모두 충족 시에만 저장",
+    "probes_hit": 9,
+    "probes_total": 9,
+    "coverage": "covered"
+   },
+   {
+    "id": "SD-05",
+    "title": "UI 번들 내용 주소 원자 교체 + 시드 격리",
+    "layers": [
+     "H1",
+     "H4",
+     "H6"
+    ],
+    "invariant": "컴파일 실패 시 디스크 미기록; 소유자 불일치 시 즉시 파기",
+    "probes_hit": 7,
+    "probes_total": 9,
+    "coverage": "partial"
+   },
+   {
+    "id": "SD-06",
+    "title": "에이전트 HITL 승인·인라인 통제",
+    "layers": [
+     "H8"
+    ],
+    "invariant": "고위험 에이전트 행동은 UI 어휘 수준의 승인 경계 필수",
+    "probes_hit": 3,
+    "probes_total": 3,
+    "coverage": "covered"
+   }
+  ],
+  "source": "PICKLE REA corpus (F:/REA projects/PICKLE/산출물/최종, 2026-12-19)"
+ }
+}

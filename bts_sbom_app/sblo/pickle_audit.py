@@ -476,11 +476,189 @@ def audit_agent_defenses(root: str, *, max_files: int = 2000,
             "files_read": files_read, "source": SOURCE}
 
 
+# ── 5. the remaining corpus vocabularies (round 4, AC-1337/1338) ──────────────
+# (a) the 5 interface boundaries (PICKLE_인터페이스_명세서 §1.2/§2), (b) the 7 platform layers
+# (PICKLE_플랫폼_L0L6_지도 §1), (c) the 7 lifecycle stages with traffic lights + gap-cause tags
+# (PICKLE_강의반영_생애주기_감사 §1-3/1-4), (d) the SD-01~06 security-decision checklist mapped
+# onto harness layers (PICKLE_보안_하네스 §3.2).
+BOUNDARIES: List[Dict[str, Any]] = [
+    {"id": "IF-A", "name": "사용자 표면 (사용자↔앱)",
+     "probes": [(r'compose|widget|activity|fragment|"view"|render', ),
+                (r'\.html|\.css|template|voice|"deeplink"|intent', )]},
+    {"id": "IF-B", "name": "스크립트 샌드박스 (앱↔보안 런타임)",
+     "probes": [(r'quickjs|wasm|sandbox|interpreter|duktape', ),
+                (r'bridge|__secure|serial\(|js_bridge', )]},
+    {"id": "IF-C", "name": "백엔드 API·스트림 (앱↔서버)",
+     "probes": [(r'\bapi\b|rest|endpoint|"/api', ),
+                (r'\bsse\b|websocket|server.?sent|http', )]},
+    {"id": "IF-D", "name": "커스터디·인클레이브 (앱↔금고)",
+     "probes": [(r'enclave|attestation|\bpcr0?\b|cose_sign', ),
+                (r'hpke|sealed.?grant|custody|"grant"', )]},
+    {"id": "IF-E", "name": "OS·외부 SDK",
+     "probes": [(r'keystore|keychain|telecom|billing|\bfcm\b', ),
+                (r'\.so\b|jni|native.?lib|sdk', )]},
+]
+PLATFORM_LAYERS: List[Dict[str, Any]] = [          # ordered: first match classifies the file
+    {"id": "L1", "name": "네이티브 런타임 (.so·C/C++)", "path": r'\.(c|cc|cpp|h|hpp|so)$'},
+    {"id": "L6", "name": "사용자 표면 (UI)",
+     "path": r'(web/|ui/|templates?/|static/)|\.(html|css|vue|svelte|tsx)$'},
+    {"id": "L4", "name": "실행 엔진 (인터프리터·샌드박스·표현식)",
+     "path": r'(sandbox|interpreter|engine|expr|evaluat|quickjs|a2ui)'},
+    {"id": "L3", "name": "로컬 영속·네트워크",
+     "path": r'(sqlite|_db|database|cache|http|sse|client|fetch|ledger|osv)'},
+    {"id": "L0", "name": "OS·하드웨어·KeyStore",
+     "path": r'(keystore|keychain|hardware|permission|attestation)'},
+    {"id": "L2", "name": "외부 SDK (서드파티)",
+     "path": r'(vendor|third[_a-z]*party|site[-_]packages|node_modules)/'},
+    {"id": "L5", "name": "도메인 기능", "path": r'.'},   # the MECE default for any other code file
+]
+LIFECYCLE_STAGES: List[Dict[str, Any]] = [
+    {"id": "S1", "name": "요구", "what": "수용 기준·제약·도메인 정책",
+     "probes": [(r'requirement|acceptance.?criteria|\bAC[-_]\d|spec\b|EARS', ),
+                (r'제약|수용기준|"shall"|\bmust\b', )]},
+    {"id": "S2", "name": "설계", "what": "아키텍처·계약·신뢰 경계",
+     "probes": [(r'architecture|adr[-_ ]?\d|design.?doc|"boundary"|trust.?boundary', ),
+                (r'profile|schema.?design|"contract"', )]},
+    {"id": "S3", "name": "데이터", "what": "스키마·원장·에셋·메타데이터",
+     "probes": [(r'CREATE TABLE|schema\.sql|migrat|"schema_version"', ),
+                (r'asset|manifest|"seed"|chunk', )]},
+    {"id": "S4", "name": "구현", "what": "코드·런타임·프로토콜 실현",
+     "probes": [(r'def\s+\w+\(|function\s+\w+\(|class\s+\w+', ),
+                (r'\.py$|\.js$|\.c$|\.java$|\.kt$', )]},
+    {"id": "S5", "name": "평가", "what": "자동 검증·품질 지표·회귀 게이트",
+     "probes": [(r'pytest|unittest|def test_|it\(|describe\(', ), (r'gate|bench|coverage|assert', )]},
+    {"id": "S6", "name": "배포", "what": "패키징·무결성·릴리스·환경 격리",
+     "probes": [(r'Dockerfile|docker.?compose|\.github/workflows|\bCI\b|release', ),
+                (r'sigstore|rekor|"tag v"|rollout', )]},
+    {"id": "S7", "name": "운영", "what": "관측·장애복구·자가치유·거버넌스",
+     "probes": [(r'runbook|monitor|telemetry|observab|healthz|rollback', ),
+                (r'alert|backup|drift|"canary"', )]},
+]
+GAP_CAUSE_TAGS = [
+    {"tag": "[S]", "meaning": "서버 측 실체 미관찰 - 정적 트리 감사로 판정 불가"},
+    {"tag": "[C]", "meaning": "클라이언트(대상 트리) 실제 부재 - 최우선 보강 대상"},
+    {"tag": "[S/C]", "meaning": "서버·클라 복합 부재 - 와이어 계약+게이트 병행 보강"},
+    {"tag": "[N]", "meaning": "구조적 비대응 - 의도적 제외, 억지 구현 금지"},
+]
+SECURITY_DECISIONS: List[Dict[str, Any]] = [
+    {"id": "SD-01", "title": "앱 정품 증명 + 전 API 요청 서명", "layers": ["H0", "H2", "H4"],
+     "invariant": "재전송 감지 시 재시도 금지; 키 프로브 실패 시 키 자동 폐기"},
+    {"id": "SD-02", "title": "서명된 보안 프로그램 3중 신뢰 고리", "layers": ["H5", "H6"],
+     "invariant": "서명·투명성·버전 중 하나라도 실패 시 런타임 미적재"},
+    {"id": "SD-03", "title": "인클레이브 PCR 검증 후 HPKE 봉인 위임", "layers": ["H3", "H5", "H8"],
+     "invariant": "승인 목록 노드에만 키 전달; 전송 전 원장 선기록"},
+    {"id": "SD-04", "title": "기기 간 마스터키 이전 (PAKE+생체인증)", "layers": ["H3", "H4", "H8"],
+     "invariant": "HMAC+AEAD+키ID 3조건 모두 충족 시에만 저장"},
+    {"id": "SD-05", "title": "UI 번들 내용 주소 원자 교체 + 시드 격리", "layers": ["H1", "H4", "H6"],
+     "invariant": "컴파일 실패 시 디스크 미기록; 소유자 불일치 시 즉시 파기"},
+    {"id": "SD-06", "title": "에이전트 HITL 승인·인라인 통제", "layers": ["H8"],
+     "invariant": "고위험 에이전트 행동은 UI 어휘 수준의 승인 경계 필수"},
+]
+
+
+def classify_boundaries(root: str, *, max_files: int = 2000,
+                        preloaded: Optional[List[Tuple[str, str]]] = None) -> Dict[str, Any]:
+    """The 5-boundary interface map of a target tree (AC-1337)."""
+    all_sigs: List[Tuple[str, ...]] = []
+    for b in BOUNDARIES:
+        all_sigs.extend(b["probes"])
+    results, files_read = _match_all(root, all_sigs, max_files=max_files, preloaded=preloaded)
+    details, cursor = [], 0
+    for b in BOUNDARIES:
+        probes = results[cursor:cursor + len(b["probes"])]
+        cursor += len(b["probes"])
+        hit = sum(1 for g in probes if g["matched"])
+        details.append({"id": b["id"], "name": b["name"],
+                        "status": "구현" if hit >= 2 else ("부분" if hit == 1 else "미관찰"),
+                        "probes": probes, "grade": "O" if hit else "미관찰"})
+    return {"boundaries": details,
+            "summary": {"구현": sum(1 for d in details if d["status"] == "구현"),
+                        "부분": sum(1 for d in details if d["status"] == "부분"),
+                        "미관찰": sum(1 for d in details if d["status"] == "미관찰")},
+            "files_read": files_read, "source": SOURCE}
+
+
+def map_platform_layers(root: str, *, max_files: int = 4000) -> Dict[str, Any]:
+    """Assign every scanned file to exactly ONE platform layer L0~L6 (AC-1337) - ordered rules,
+    first match wins, L5 is the MECE default for other code files. Heuristic classification [I]."""
+    counts: Dict[str, List[str]] = {l["id"]: [] for l in PLATFORM_LAYERS}
+    rules = [(l["id"], re.compile(l["path"], re.IGNORECASE)) for l in PLATFORM_LAYERS]
+    for rel, _text in _iter_files(root, max_files):
+        norm = rel.replace("\\", "/")
+        for lid, pat in rules:
+            if pat.search(norm):
+                counts[lid].append(norm)
+                break
+    return {"layers": [{"id": l["id"], "name": l["name"], "files": len(counts[l["id"]]),
+                        "examples": counts[l["id"]][:5]} for l in PLATFORM_LAYERS],
+            "files_classified": sum(len(v) for v in counts.values()),
+            "note": "경로 휴리스틱 분류 [I] - 첫 매치 규칙, L5가 MECE 기본값", "source": SOURCE}
+
+
+def _has_code_files(root: str, *, max_files: int = 500) -> bool:
+    """True when the tree contains at least one code (non-prose) text file - a docs-only tree
+    cannot honestly carry the [C] client-absence tag."""
+    for rel, _text in _iter_files(root, max_files):
+        if os.path.splitext(rel)[1].lower() not in DOC_EXTS:
+            return True
+    return False
+
+
+def audit_lifecycle(root: str, *, max_files: int = 2000,
+                    preloaded: Optional[List[Tuple[str, str]]] = None) -> Dict[str, Any]:
+    """The 7-stage lifecycle coverage audit with traffic lights; an absent stage carries the
+    [C] gap-cause tag ONLY in a tree that holds code (the corpus' honest-audit rule - a
+    docs-only tree gets 판정 보류 instead, never a fake client-absence verdict) (AC-1338)."""
+    all_sigs: List[Tuple[str, ...]] = []
+    for s in LIFECYCLE_STAGES:
+        all_sigs.extend(s["probes"])
+    results, files_read = _match_all(root, all_sigs, max_files=max_files, preloaded=preloaded)
+    code_tree = _has_code_files(root) if preloaded is None else \
+        any(os.path.splitext(rel)[1].lower() not in DOC_EXTS for rel, _t in preloaded)
+    details, cursor = [], 0
+    for s in LIFECYCLE_STAGES:
+        probes = results[cursor:cursor + len(s["probes"])]
+        cursor += len(s["probes"])
+        hit = sum(1 for g in probes if g["matched"])
+        status = "구현" if hit >= 2 else ("부분" if hit == 1 else "미관찰")
+        details.append({"id": s["id"], "name": s["name"], "what": s["what"], "status": status,
+                        "probes": probes,
+                        "gap_cause": ("[C]" if status == "미관찰" and code_tree else
+                                      ("판정 보류(문서 전용 트리)" if status == "미관찰" else None)),
+                        "grade": "O" if hit else "미관찰"})
+    return {"stages": details,
+            "summary": {"구현": sum(1 for d in details if d["status"] == "구현"),
+                        "부분": sum(1 for d in details if d["status"] == "부분"),
+                        "미관찰": sum(1 for d in details if d["status"] == "미관찰")},
+            "gap_cause_tags": GAP_CAUSE_TAGS, "code_tree": code_tree,
+            "files_read": files_read, "source": SOURCE}
+
+
+def security_decision_coverage(harness: Dict[str, Any]) -> Dict[str, Any]:
+    """Map SD-01~06 onto the harness layer results: an SD's probe coverage is the union of its
+    layers' probe hits (AC-1338)."""
+    layer_probe_total = {l["id"]: len(l["probes"]) for l in HARNESS}
+    layer_hit = {l["id"]: sum(1 for p in l["probes"] if p["matched"]) for l in harness["layers"]}
+    out = []
+    for sd in SECURITY_DECISIONS:
+        total = sum(layer_probe_total.get(lid, 0) for lid in sd["layers"])
+        hits = sum(layer_hit.get(lid, 0) for lid in sd["layers"])
+        out.append({**sd, "probes_hit": hits, "probes_total": total,
+                    "coverage": "covered" if hits == total else
+                                ("partial" if hits else "uncovered")})
+    return {"decisions": out, "source": SOURCE}
+
+
 def audit_target(root: str, *, max_files: int = 2000) -> Dict[str, Any]:
-    """The full PICKLE-derived audit: 24 patterns + H0~H8 harness + AD1~AD5 + HV/GAP probes
-    (AC-1329/1330/1332)."""
+    """The full PICKLE-derived audit: 24 patterns + H0~H8 harness + AD1~AD5 + boundaries +
+    platform layers + lifecycle + SD checklist + HV/GAP probes (AC-1329/1330/1332/1337/1338)."""
+    h = audit_harness(root, max_files=max_files)
     return {"meta": {"root": os.path.abspath(root), "grading": "O=정적 관찰(시그니처 존재), I=추론",
                      "source": SOURCE},
             "patterns": detect_patterns(root, max_files=max_files),
-            "harness": audit_harness(root, max_files=max_files),
-            "agent_defenses": audit_agent_defenses(root, max_files=max_files)}
+            "harness": h,
+            "agent_defenses": audit_agent_defenses(root, max_files=max_files),
+            "boundaries": classify_boundaries(root, max_files=max_files),
+            "platform_layers": map_platform_layers(root, max_files=max_files),
+            "lifecycle": audit_lifecycle(root, max_files=max_files),
+            "security_decisions": security_decision_coverage(h)}

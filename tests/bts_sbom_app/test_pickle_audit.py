@@ -205,6 +205,92 @@ def test_agent_defenses_negative_control(tmp_path):
     assert ad["summary"]["미관찰"] == 5 and ad["summary"]["구현"] == 0
 
 
+# ── AC-1337/1338: boundaries, platform layers, lifecycle, SD checklist ────────
+def test_boundaries_five_hand_computed(tmp_path):
+    """AC: BSA-AC-1337 — the planted fixture carries all five interface boundaries; the
+    sblo-only fixture (FIXTURE) lights IF-B/D/E but not IF-A/C."""
+    root = tmp_path / "b"
+    root.mkdir()
+    (root / "b.py").write_text("compose widget render .html template intent\n"
+                               "quickjs sandbox bridge serial()\n"
+                               "api rest endpoint sse websocket http\n"
+                               "enclave attestation pcr0 cose_sign hpke sealed grant\n"
+                               "keystore telecom billing fcm jni native lib\n", encoding="utf-8")
+    r = pickle_audit.classify_boundaries(str(root))
+    assert [b["id"] for b in r["boundaries"]] == ["IF-A", "IF-B", "IF-C", "IF-D", "IF-E"]
+    assert all(b["status"] == "구현" for b in r["boundaries"])
+    assert sum(r["summary"].values()) == 5
+    r2 = pickle_audit.classify_boundaries(_plant(tmp_path / "proj"))
+    st = {b["id"]: b["status"] for b in r2["boundaries"]}
+    assert st["IF-B"] == "구현" and st["IF-D"] == "구현"      # sandbox + custody plants exist
+    assert st["IF-C"] == "미관찰"                              # no api/sse signature in FIXTURE
+
+
+def test_platform_layers_hand_computed_mece(tmp_path):
+    """AC: BSA-AC-1337 — every file lands in exactly one layer; the ordered rules decide."""
+    root = tmp_path / "proj"
+    root.mkdir()
+    (root / "web").mkdir()
+    (root / "native").mkdir()
+    (root / "vendor").mkdir()
+    (root / "web" / "app.css").write_text("body { color: red }\n", encoding="utf-8")
+    (root / "native" / "core.c").write_text("int main(void) { return 0; }\n", encoding="utf-8")
+    (root / "vendor" / "sdk.py").write_text("x = 1\n", encoding="utf-8")
+    (root / "osv_client.py").write_text("x = 2\n", encoding="utf-8")
+    (root / "expr_engine.py").write_text("x = 3\n", encoding="utf-8")
+    (root / "keystore_util.py").write_text("x = 4\n", encoding="utf-8")
+    (root / "domain_svc.py").write_text("x = 5\n", encoding="utf-8")
+    r = pickle_audit.map_platform_layers(str(root))
+    got = {l["id"]: l["files"] for l in r["layers"]}
+    assert got == {"L1": 1, "L6": 1, "L4": 1, "L3": 1, "L0": 1, "L2": 1, "L5": 1}   # 7 files, MECE
+    assert r["files_classified"] == 7
+    ex = {l["id"]: l["examples"] for l in r["layers"]}
+    assert ex["L1"] == ["native/core.c"] and ex["L6"] == ["web/app.css"] and ex["L5"] == ["domain_svc.py"]
+
+
+def test_lifecycle_traffic_lights_and_honest_tags(tmp_path):
+    """AC: BSA-AC-1338 — the planted stages light up; an absent stage in a CODE tree gets [C],
+    in a docs-only tree 판정 보류 (never a fake client-absence verdict)."""
+    root = tmp_path / "lc"
+    root.mkdir()
+    (root / "specs.py").write_text(
+        "requirements acceptance criteria EARS must shall\n"
+        "architecture ADR-001 contract profile\n"
+        "CREATE TABLE migration asset manifest chunk\n"
+        "def run_it(): pass\n"
+        "pytest def test_gate bench coverage assert\n"
+        "Dockerfile CI release sigstore rekor rollout\n"
+        "runbook monitor telemetry healthz rollback alert backup canary\n", encoding="utf-8")
+    r = pickle_audit.audit_lifecycle(str(root))
+    st = {s["id"]: s["status"] for s in r["stages"]}
+    assert st["S1"] == "구현" and st["S2"] == "구현" and st["S5"] == "구현" \
+        and st["S6"] == "구현" and st["S7"] == "구현"
+    assert len(r["stages"]) == 7 and sum(r["summary"].values()) == 7
+    assert r["code_tree"] is True
+    # a docs-only tree: absent stages are undetermined, not [C]
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "a.md").write_text("requirements architecture release\n", encoding="utf-8")
+    r2 = pickle_audit.audit_lifecycle(str(docs))
+    s4 = next(s for s in r2["stages"] if s["id"] == "S4")
+    assert s4["gap_cause"].startswith("판정 보류") if s4["status"] == "미관찰" else s4["gap_cause"] is None
+    assert r2["code_tree"] is False
+    assert len(r["gap_cause_tags"] if "gap_cause_tags" in r else pickle_audit.GAP_CAUSE_TAGS) == 4
+
+
+def test_security_decision_coverage_mapping():
+    """AC: BSA-AC-1338 — SD-01~06 map onto harness layers; a fully-lit harness covers them."""
+    harness = pickle_audit.audit_harness("unused", preloaded=[
+        ("a.py", "oauth jwt attestation request sign\nhttps tls sse\nkeystore sqlite encrypt\n"
+                 "hpke enclave hkdf\nsandbox memory limit serial\nsigstore rekor sha256 lockfile\n"
+                 "audit telemetry blocked_words confirm approval grant_days billing notice\n")])
+    sd = pickle_audit.security_decision_coverage(harness)
+    assert [d["id"] for d in sd["decisions"]] == ["SD-0%d" % i for i in range(1, 7)]
+    hits = {d["id"]: d["coverage"] for d in sd["decisions"]}
+    assert all(v in ("covered", "partial") for v in hits.values())   # every layer probe lit
+    assert "uncovered" not in hits.values()
+
+
 # ── AC-1331: the CLI + MCP surfaces ───────────────────────────────────────────
 def test_cli_patterns_and_audit_verbs(tmp_path):
     root = _plant(tmp_path / "proj")
@@ -236,6 +322,11 @@ def test_mcp_sblo_patterns_and_harness(tmp_path):
     # the fixture's signature/enclave plants fire exactly AD3 (the custody chain), nothing else
     ad = {d["id"]: d["status"] for d in h["agent_defenses"]["defenses"]}
     assert ad["AD3"] == "구현" and ad["AD1"] == "미관찰" and ad["AD5"] == "부분"
+    # the round-4 vocabularies ride the same tool: boundaries, lifecycle, SD coverage
+    assert [b["id"] for b in h["boundaries"]["boundaries"]] == ["IF-A", "IF-B", "IF-C", "IF-D", "IF-E"]
+    assert len(h["lifecycle"]["stages"]) == 7 and h["lifecycle"]["code_tree"] is True
+    assert [d["id"] for d in h["security_decisions"]["decisions"]] == \
+        ["SD-0%d" % i for i in range(1, 7)]
     # a missing root is a named error, never {}
     try:
         call("sblo_patterns", {"root": str(tmp_path / "missing")})

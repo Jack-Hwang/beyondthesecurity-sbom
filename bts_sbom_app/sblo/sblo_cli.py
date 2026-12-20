@@ -170,11 +170,15 @@ def cmd_audit(a: Any) -> int:
     _emit_json(report, a.out)
     h = report["harness"]
     ad = report["agent_defenses"]
+    bd = report["boundaries"]
+    lc = report["lifecycle"]
     print(json.dumps({"layers_implemented": h["summary"]["구현"],
                       "layers_partial": h["summary"]["부분"],
                       "layers_not_observed": h["summary"]["미관찰"],
                       "agent_defenses_implemented": ad["summary"]["구현"],
                       "agent_defenses_partial": ad["summary"]["부분"],
+                      "boundaries_implemented": bd["summary"]["구현"],
+                      "lifecycle_stages_implemented": lc["summary"]["구현"],
                       "potential_gaps": sum(1 for g in h["gaps"] if g["status"] == "potential_gap"),
                       "out": a.out or "stdout"}, ensure_ascii=False))
     return 0

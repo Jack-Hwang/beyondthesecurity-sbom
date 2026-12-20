@@ -1,0 +1,1 @@
+{"event": "chat_input_context", "cid": "demo-pickle", "input_context": {"origin": "chat_command", "kind": "user_directive", "quote": "피클 서비스 추가해서 뭐가 달라졌나 설명"}, "seq": 1}

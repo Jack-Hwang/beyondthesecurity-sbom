@@ -399,6 +399,9 @@ def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[C
                 return pickle_audit.detect_patterns(root, max_files=max_files)
             h = pickle_audit.audit_harness(root, max_files=max_files)
             h["agent_defenses"] = pickle_audit.audit_agent_defenses(root, max_files=max_files)
+            h["boundaries"] = pickle_audit.classify_boundaries(root, max_files=max_files)
+            h["lifecycle"] = pickle_audit.audit_lifecycle(root, max_files=max_files)
+            h["security_decisions"] = pickle_audit.security_decision_coverage(h)
             return h
         if name != "sblo_reparse_changed" and not os.path.isfile(dbp):
             raise ValueError("sblo database not found: %r (scan first: sblo scan --root ... --db ...)" % dbp)

@@ -1,0 +1,157 @@
+{
+ "target": "PICKLE corpus (F:/REA projects/PICKLE/산출물/최종 - md_extract, 8 docs ~500KB)",
+ "measured_at": "2026-12-20T19:12:31",
+ "patterns": {
+  "present": 19,
+  "partial": 5,
+  "absent": 0
+ },
+ "harness": {
+  "구현": 9,
+  "부분": 0,
+  "미관찰": 0
+ },
+ "hvs_automated": {
+  "HV-11": "signal_found",
+  "HV-12": "signal_found",
+  "HV-13": "signal_found",
+  "HV-15": "signal_found"
+ },
+ "gaps_fired": [
+  [
+   "GAP-06",
+   "potential_gap"
+  ]
+ ],
+ "agent_defenses": {
+  "구현": 5,
+  "부분": 0,
+  "미관찰": 0
+ },
+ "extension_gates": {
+  "probes": [
+   {
+    "id": "E1",
+    "probe": "rules_corrupt_folder_refused",
+    "status": "pass",
+    "detail": "ValueError: rule sbom_broken_rule misses contract functions: name, tags, detailed_descriptio"
+   },
+   {
+    "id": "E2",
+    "probe": "policy_corrupt_layer_recorded_not_loaded",
+    "status": "pass",
+    "detail": "valid layer loaded (1 deny rules), torn layer recorded as 'error:JSONDecodeError' - never half-loaded"
+   },
+   {
+    "id": "E3",
+    "probe": "llm_corrupt_config_degrades_named",
+    "status": "pass",
+    "detail": "torn config ignored: provider=exaone (the deterministic path stays live)"
+   }
+  ],
+  "passed": 3,
+  "failed": 0
+ },
+ "slot_gate_demo": {
+  "status": "unprovided",
+  "tool": "sblo_export",
+  "grade": "write",
+  "reason": "capability 'write' is not provided in this context (set BTS_SBOM_AGENT_SLOTS to change; default provides all slots)"
+ },
+ "context_ledger": {
+  "event": "chat_input_context",
+  "cid": "demo-pickle",
+  "input_context": {
+   "origin": "chat_command",
+   "kind": "user_directive",
+   "quote": "피클 서비스 추가해서 뭐가 달라졌나 설명"
+  },
+  "seq": 1
+ },
+ "round4": {
+  "boundaries": {
+   "구현": 5,
+   "부분": 0,
+   "미관찰": 0
+  },
+  "platform_layers": {
+   "L1": 0,
+   "L6": 0,
+   "L4": 0,
+   "L3": 0,
+   "L0": 0,
+   "L2": 0,
+   "L5": 8
+  },
+  "lifecycle": {
+   "summary": {
+    "구현": 6,
+    "부분": 0,
+    "미관찰": 1
+   },
+   "stages": [
+    [
+     "S1",
+     "구현",
+     null
+    ],
+    [
+     "S2",
+     "구현",
+     null
+    ],
+    [
+     "S3",
+     "구현",
+     null
+    ],
+    [
+     "S4",
+     "미관찰",
+     "판정 보류(문서 전용 트리)"
+    ],
+    [
+     "S5",
+     "구현",
+     null
+    ],
+    [
+     "S6",
+     "구현",
+     null
+    ],
+    [
+     "S7",
+     "구현",
+     null
+    ]
+   ]
+  },
+  "security_decisions": [
+   [
+    "SD-01",
+    "covered"
+   ],
+   [
+    "SD-02",
+    "partial"
+   ],
+   [
+    "SD-03",
+    "covered"
+   ],
+   [
+    "SD-04",
+    "covered"
+   ],
+   [
+    "SD-05",
+    "partial"
+   ],
+   [
+    "SD-06",
+    "covered"
+   ]
+  ]
+ }
+}
