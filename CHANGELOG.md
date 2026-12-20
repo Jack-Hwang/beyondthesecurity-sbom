@@ -2,6 +2,43 @@
 
 All notable changes to bts-sbom are documented here.
 
+## 0.7.0 - 2026-12-20: the PICKLE audit subsystem + the SBLO/model lane + the playbook loop + the UIUX gate
+
+- **The PICKLE-derived audit subsystem (AC-1329..1339, five rounds)**: the F:/REA projects/PICKLE corpus
+  (com.pickle.client REA, 13 files incl. the two agent decks, fully read) absorbed as ten machine-checkable
+  vocabulary systems - the 30-pattern architecture catalog (D1~D15 + A1~A15, each carrying its reuse
+  prescription; the v110 extension integrated after a re-verification found the deck's newer revision),
+  the H0~H8 security-harness audit (구현/부분/미관찰) with the HV-01~15 checklist (4 statically probed)
+  and GAP-02/04/05/06 probes, the AD1~AD5 agent-defense rubric, the E1~E6 extension-point registry with
+  LIVE fail-closed probes (a corrupt rules folder, a torn policy layer and a torn LLM config refused by
+  name, 3/3 pass), the G1~G8 MECE tool-bundle taxonomy, the IF-A~E interface-boundary classifier, the
+  L0~L6 platform-layer map, the 7-stage lifecycle audit with the corpus' honest gap-cause rule ([C] only
+  in code-bearing trees, docs-only trees get 판정 보류), and the SD-01~06 checklist mapped onto harness
+  layers. Three policy rules tagged Source: PICKLE-REA; CLI `sblo patterns|audit`; MCP 17→20 tools.
+  agent_guard.py turns the corpus' lessons into enforcement on OUR agent surface: capability grades +
+  the ja.g() slot gate (env BTS_SBOM_AGENT_SLOTS, default all provided so behaviour is unchanged), the
+  monotonic event ledger (a seq regression raises), and the A5 input_context contract on both chat
+  endpoints. usertest/render_gate.py enforces capability-stripping rendering on the web console (14/14
+  live checks; a hostile raw-sink fixture fails). Measured: the corpus cross-validates absent-0; the
+  self-detection artifact (the audit matching its own catalog: 30/30 present) found and fixed by
+  excluding the audit module - the repo grades 16/12/0 with real-code evidence. Full record:
+  docs/PICKLE_REA_INTEGRATION.md.
+- **SBLO + the EA/model lane (AC-1287..1289, 1298..1300)**: the build-based SBOM subsystem (the graph
+  store with SCC cycles and leaf-first layers, buildspy, the toolchain cfg grammar, git provenance, the
+  folder-packaged rule engine, the CLI, the MCP sblo_ family), the model DB with the EA t_ core + the
+  UML profiles + the 3-language automation contract, and the deterministic arch_qa chat tool.
+- **The playbook loop (AC-1319..1327)**: sbom_playbook_loop.py drives measured lifecycle rounds over real
+  targets - java-sec-code 164→8, a pinned lane 8→6, jPOS 4→0, u-boot 70→1 (98.6%), mbedtls 17→0 (100%),
+  a curl re-scan clean - with the P-01~P-13 prescription catalog and the playbook_status chat tool.
+- **The AI_UIUX guide adoption (AC-1328)**: the semantic token layer, the a11y fixes (aria-live, focus,
+  reduced-motion, 7 computed WCAG pairs), the dock AI-agent UI (stream STOP, 3-button error card), and
+  usertest/uiux_gate.py - a deterministic 10-check audit.
+- **Finance Java SBOM lifecycle (parallel lane)**: java-sec-code 164→6 with the POM-registry verification
+  lane (unpublished-candidate refusal), Fineract/MAVLink targets, the Maven graph/pom internals.
+- Version five-way sync 0.6.1→0.7.0 (pyproject, _version.py, both README samples, readme.txt); scale
+  refreshed 2026-12-20: 223 modules, 1,984 tests passed. The repository went PUBLIC by owner decision
+  (2026-12-20) after a history-wide secret audit found zero key material ever committed.
+
 ## Unreleased - 2026-11-29: OpenAI corpus deep-dive - offline LLM mock + egress policy + retention view (AC-1283..1285)
 
 - **Offline echo LLM provider (AC-1283)**: BTS_SBOM_LLM_MOCK=1 runs LLM-shaped lanes with no network, no key

@@ -19,7 +19,7 @@ standard library (Python >= 3.10). The package can prove it:
 
 ```console
 $ python -m bts_sbom selfsbom
-{ "bomFormat": "CycloneDX", ... "dependencies": [{ "ref": "pkg:pypi/bts-sbom@0.6.1", "dependsOn": [] }],
+{ "bomFormat": "CycloneDX", ... "dependencies": [{ "ref": "pkg:pypi/bts-sbom@0.7.0", "dependsOn": [] }],
   "compositions": [{ "aggregate": "complete", ... }] }
 ```
 
@@ -40,7 +40,7 @@ $ python -m bts_sbom selfsbom
 | Assistant | Grounded chat, 30 tools, effectful patches gated behind a human approval chain (HITL) |
 | Ops | Incident response (SLA, 4 report kinds, IoC lookup) · nl2sql over scan evidence · book KB (15 books) · MCP server |
 
-Scale (measured 2026-12-09): 8 core + 39 service subcommands · 119 modules · 1,477 tests passed · version 0.6.1.
+Scale (measured 2026-12-20): 8 core + 39 service subcommands · 223 modules · 1,984 tests passed · version 0.7.0.
 
 ### 기능 (한국어)
 
@@ -57,7 +57,7 @@ Scale (measured 2026-12-09): 8 core + 39 service subcommands · 119 modules · 1
 | 어시스턴트 | 근거 기반 챗, 30개 도구, 효과 있는 패치는 사람 승인 체인(HITL) 뒤에 |
 | 운영 | 침해사고 대응(SLA·보고서 4종·IoC 조회) · 스캔 증거 위 nl2sql · 책 KB(15권) · MCP 서버 |
 
-규모(2026-12-09 실측): 코어 8 + 서비스 39 서브커맨드 · 모듈 119 · 테스트 1,477 통과 · 버전 0.6.1.
+규모(2026-12-20 실측): 코어 8 + 서비스 39 서브커맨드 · 모듈 223 · 테스트 1,984 통과 · 버전 0.7.0.
 
 ### Install (English)
 
@@ -99,6 +99,26 @@ Docker·Azure 포함 전체 가이드: **[docs/INSTALLATION_KO.md](docs/INSTALLA
 | [CHANGELOG.md](CHANGELOG.md) | 릴리스 단위 변경 내역 |
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) | 엔드투엔드 워크플로 · 운영 런북 |
 | [`readme.txt`](readme.txt) | 평가자용 5분 데모 가이드(한국어) |
+
+## What's new in 0.7.0 — the PICKLE audit subsystem + the playbook loop (2026-12-20)
+
+- **The PICKLE-derived audit subsystem (AC-1329..1339)**: `sblo patterns|audit` and three new MCP tools
+  (`sblo_patterns`, `sblo_harness`, `extension_points`) audit any target tree against ten vocabularies
+  absorbed from the F:/REA projects/PICKLE REA corpus - the 30-pattern architecture catalog (each pattern
+  carrying its reuse prescription), the 9-layer security harness (구현/부분/미관찰) with the HV/GAP probes,
+  the AD1~AD5 agent-defense rubric, the extension-point registry with LIVE fail-closed probes, the G1~G8
+  tool-bundle taxonomy, the IF-A~E boundaries, the L0~L6 layer map, the 7-stage lifecycle audit, and the
+  SD-01~06 checklist. agent_guard.py turns the corpus' lessons into enforcement on OUR agent surface
+  (capability grades + the ja.g slot gate, a monotonic event ledger, the A5 input_context contract), and
+  the deterministic render gate enforces capability-stripping rendering on the web console. Measured: the
+  corpus cross-validates absent-0; the self-detection artifact was found and honestly fixed. Full record:
+  [docs/PICKLE_REA_INTEGRATION.md](docs/PICKLE_REA_INTEGRATION.md).
+- **The playbook loop (AC-1319..1327)**: measured lifecycle rounds over real open-source targets
+  (java-sec-code 164→8, u-boot 70→1 = 98.6%, mbedtls 17→0 = 100%) driven by sbom_playbook_loop.py with
+  the P-01~P-13 prescription catalog and the playbook_status chat tool.
+- **The AI_UIUX gate (AC-1328)**: the semantic token layer, the a11y fixes and the dock AI-agent UI,
+  enforced by a deterministic 10-check gate.
+- The repository is now PUBLIC (owner decision, 2026-12-20) after a history-wide secret audit.
 
 ## What's new since 0.6.1 — routed retrieval + the A2UI surface protocol (2026-12-09)
 
