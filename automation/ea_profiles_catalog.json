@@ -1,0 +1,204 @@
+{
+ "source": "EA 17.2 Build 1721 설치물 R6 카빙 (r6_evidence, 2026-12-20)",
+ "count": 33,
+ "profiles": [
+  {
+   "file": "r6_evidence\\umlprofile_00_082ddf20efd37a73.xml",
+   "id": "C07AB21F-2",
+   "name": "UML::UseCase",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_01_0e8accb88d62a5d9.xml",
+   "id": "0624BDB1-5",
+   "name": "UML::Component",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_02_166981c7d6eeb196.xml",
+   "id": "C0CAB725-B",
+   "name": "Extended::Documentation",
+   "version": "1.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_03_2596a7ca5603a3ab.xml",
+   "id": "3180369F-0",
+   "name": "UML::Interaction",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_04_2b4d8f89eac30fe1.xml",
+   "id": "EC9A0C52-C",
+   "name": "UML::Deployment",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_05_2c58e5420bf6acd3.xml",
+   "id": "20EFF420-C",
+   "name": "UML::Package",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_06_2c8c02a76eb25a5f.xml",
+   "id": "311E3578-A",
+   "name": "Common",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_07_33454e0b560ae3e0.xml",
+   "id": "456B3C0C-7",
+   "name": "UML::Object",
+   "version": "1.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_08_34861e4bcb61fc04.xml",
+   "id": "490DBE63-2",
+   "name": "Extended::Testdomain",
+   "version": "1.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_09_3d24f9ba636ee7c4.xml",
+   "id": "D0F29CF9-6",
+   "name": "DatabaseEngineering::DataModeling",
+   "version": "1.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_10_41df0d2559d40145.xml",
+   "id": "382CE837-5",
+   "name": "UML::InteractionOverview",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_11_5befc8f4a3a4ecc5.xml",
+   "id": "584E5583-1",
+   "name": "Extended::Requirements",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_12_5c04e68ce22abb59.xml",
+   "id": "43A1A33E-0",
+   "name": "UML Structural",
+   "version": "1.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_13_644d1f5e3821fb64.xml",
+   "id": "FCFA209E-A",
+   "name": "UML::Metamodel",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_14_66e6de3ab5ccc849.xml",
+   "id": "EB14259D-C",
+   "name": "UML Behavioral",
+   "version": "1.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_15_721b899072f3cb11.xml",
+   "id": "49013A8A-2",
+   "name": "Extended::XMLSchema",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_16_74c14dd928ca5bb4.xml",
+   "id": "773B50BC-7",
+   "name": "Extended::UserInterface",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_17_8f05f3a688047a19.xml",
+   "id": "777661E6-B",
+   "name": "UML::Profile",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_18_a338473542ae00f7.xml",
+   "id": "0A6E311A-C",
+   "name": "Extended::Custom",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_19_a6847f65f3c5097b.xml",
+   "id": "CBCA2AD0-9",
+   "name": "Extended::Construction",
+   "version": "14.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_20_b6aa1db92ef9deb3.xml",
+   "id": "F9380CEB-E",
+   "name": "UML::Timing",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_21_b7e2656b16048eff.xml",
+   "id": "0160A301-2",
+   "name": "Extended::Maintenance",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_22_bce41a930f3a87ce.xml",
+   "id": "26D6C00F-5",
+   "name": "UML::Composite",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_23_bf3276c0aa89fb44.xml",
+   "id": "5AEB2D7C-7",
+   "name": "UML::Communication",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_24_c54a5f1499c45216.xml",
+   "id": "8C056BEB-6",
+   "name": "UML::Activity",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_25_d13fc313b45ceab7.xml",
+   "id": "BD412E9C-0",
+   "name": "Extended::WSDL",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_26_d59c8710b3298b69.xml",
+   "id": "5AC79957-8",
+   "name": "UML::Class",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_27_e0aa8b3e3f8e036a.xml",
+   "id": "24030C57-0",
+   "name": "Extended::XMLTransform",
+   "version": "1.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_28_e14c3eaa440e68cd.xml",
+   "id": "A7FEB956-B",
+   "name": "UML::State",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_29_e9c08746ee47f86d.xml",
+   "id": "0677BDCD-0",
+   "name": "Extended::Dashboard",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_30_f253d64beb485061.xml",
+   "id": "03D1D57A-D",
+   "name": "Extended::Business",
+   "version": "1.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_31_f5b380e4ce13db3c.xml",
+   "id": "064977FF-3",
+   "name": "Extended::Analysis",
+   "version": "7.0"
+  },
+  {
+   "file": "r6_evidence\\umlprofile_32_faecf3a8364baf4b.xml",
+   "id": "DB937C25-5",
+   "name": "Extended",
+   "version": "1.0"
+  }
+ ]
+}
