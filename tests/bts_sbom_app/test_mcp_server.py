@@ -44,7 +44,7 @@ def test_initialize_and_tools_list_shapes(s):
                      "sblo_list_bom", "sblo_search_components", "sblo_find_dependencies",
                      "sblo_cycles_layers", "sblo_get_provenance", "sblo_get_violations",
                      "sblo_export", "sblo_diff_bom", "sblo_reparse_changed", "sblo_arch_qa", "sblo_get_tool_help",
-                     "sblo_patterns", "sblo_harness", "extension_points", "sblo_clones"]
+                     "sblo_patterns", "sblo_harness", "extension_points", "sblo_clones", "duet_run"]
     for t in tl:
         assert t["inputSchema"]["type"] == "object"                     # every tool self-describes its arguments
     assert _rpc(s, method="no/such")["error"]["code"] == -32601         # standard method-not-found

@@ -131,6 +131,8 @@ TOOL_DEFS: List[Dict[str, Any]] = [
      "inputSchema": {"type": "object", "properties": {"verify": {"type": "boolean", "default": True, "description": "also run the live fail-closed probes"}}, "required": []}},
     {"name": "sblo_clones", "description": "Line-run clone detection over a target tree (the Understand und_lib duplicates.py algorithm reimplemented clean-room): normalized-line runs (comments/blanks dropped, whitespace collapsed) of >= min_lines duplicated at >= 2 start locations, each group carrying length, weight (location count) and file:line locations. Do NOT read it as proof of plagiarism - duplicated idioms are normal; use it to find copy-paste drift.",
      "inputSchema": {"type": "object", "properties": {"root": {"type": "string", "description": "target source tree"}, "min_lines": {"type": "integer", "default": 5, "minimum": 3}, "max_files": {"type": "integer", "default": 2000, "maximum": 10000}}, "required": ["root"]}},
+    {"name": "duet_run", "description": "The duet agent (the Claude Code two-role pattern adopted): a PLANNER decomposes your SBOM task into a JSON plan of tool calls, a WORKER executes each step through the real tool surface (every step passes the capability slot gate), the planner reviews and may replan once. A mutating step is refused without an approval token (fail-closed HITL). Every step lands in the monotonic evidence ledger. Needs a configured LLM; otherwise a named LLMUnavailable error.",
+     "inputSchema": {"type": "object", "properties": {"task": {"type": "string", "description": "the SBOM task in natural language"}, "root": {"type": "string", "description": "the target tree most steps will take"}, "max_steps": {"type": "integer", "default": 6, "maximum": 12}}, "required": ["task"]}},
 ]
 
 
@@ -192,7 +194,7 @@ class Session:
         """Lazy ChatClient from the operator's env/config - built once per session. Whether an MCP caller's
         use_llm=true actually reaches it is a separate, per-call gate (C40: see ``_gated_client``)."""
         if self._llm_client is None:
-            from .llm import ChatClient
+            from .llm import ChatClient, LLMUnavailable
             ledger = os.path.join(self.root, "evidence", ".llm_ledger.json")
             client = ChatClient.from_env(ledger=ledger)     # env vars first, exactly like the HTTP server's State
             if not client.available:
@@ -391,6 +393,22 @@ def _tool_result(s: Session, name: str, args: Dict[str, Any], notify: Optional[C
                               if t["name"].startswith("sblo_")],
                     "note": "misuse-prevention guidance lives in each description - read it before calling"}
         dbp = str(args.get("db") or "")
+        if name == "duet_run":
+            from . import duet
+            task = str(args.get("task") or "").strip()
+            if not task:
+                raise ValueError("task is required (the duet plans and executes it)")
+            client = s.client
+            if client is None or not getattr(client, "available", False):
+                from .llm import ChatClient
+                client = ChatClient.from_env()
+            if not getattr(client, "available", False):
+                raise LLMUnavailable("the duet needs a configured LLM (set BTS_SBOM_LLM_MOCK=1 for the offline echo provider)")
+            root = str(args.get("root") or ".")
+            max_steps = max(2, min(int(args.get("max_steps") or 6), 12))
+            runner = duet.default_runner(s)
+            d = duet.DuetRunner(client, runner, s.evidence, max_steps=max_steps)
+            return d.run(task, replan_prompt="The target tree for read tools is: %s" % root)
         if name in ("sblo_patterns", "sblo_harness", "sblo_clones"):
             root = str(args.get("root") or ".")
             max_files = max(1, min(int(args.get("max_files") or 2000), 10000))

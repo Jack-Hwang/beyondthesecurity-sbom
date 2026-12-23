@@ -61,6 +61,12 @@
    "fingerprint": "31b23183b523",
    "version": "council-v1"
   },
+  "duet.PLAN_SYSTEM": {
+   "kind": "constant",
+   "module": "duet",
+   "fingerprint": "bdec6a92e4c9",
+   "version": null
+  },
   "loop.HYP_SYSTEM": {
    "kind": "constant",
    "module": "loop",
@@ -132,6 +138,19 @@
     "rag_test": "bcfd2d9f65f2"
    },
    "digest": "6f59345a6d79"
+  },
+  {
+   "at": "2026-12-23T23:25:20+00:00",
+   "reason": "the duet planner system prompt (AC-1343): the plan-JSON contract for the two-role duet agent - new prompt, deterministic tool-execution tests cover it (test_duet.py 8)",
+   "changed": [
+    "duet.PLAN_SYSTEM"
+   ],
+   "eval_sets": {
+    "rag_golden": "d60c939bb542",
+    "rag_dev": "4b7823e570fc",
+    "rag_test": "bcfd2d9f65f2"
+   },
+   "digest": "517103740806"
   }
  ]
 }

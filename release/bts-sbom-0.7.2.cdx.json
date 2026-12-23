@@ -1,0 +1,287 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:bts-sbom-self-0.7.2",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-23T22:37:15.928484Z",
+    "tools": [
+      {
+        "vendor": "BTS",
+        "name": "bts-sbom",
+        "version": "0.7.2"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:pypi/bts-sbom@0.7.2",
+      "name": "bts-sbom",
+      "version": "0.7.2",
+      "purl": "pkg:pypi/bts-sbom@0.7.2",
+      "supplier": {
+        "name": "BTS authors"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "description": "regulatory-sector SBOM/SCA toolkit (CRA/FDA 524B/R155/EO 14028/finance/robot)",
+      "properties": [
+        {
+          "name": "bts-sbom:python-requires",
+          "value": ">=3.10"
+        },
+        {
+          "name": "bts-sbom:runtime-dependencies",
+          "value": "none (stdlib only)"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/__init__.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/callgraph.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/depsdev.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/epss_kev.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/epss_offline.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/fix_planner.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/license_categories.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/license_norm.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/license_scan.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/license_spdx.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/license_utils.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/lockfile_facts.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/manifests/__init__.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/manifests/cargo.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/manifests/dpkg.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/manifests/extra.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/manifests/gomod.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/manifests/npm.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/manifests/pip.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/manifests/rpm.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/maven_graph.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/maven_pom.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/miniyaml.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/models.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/ntia_check.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/oss_android.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/oss_binary.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/oss_common.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/oss_dependency.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/oss_manifests_extra.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/oss_precheck.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/oss_source.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/oss_yocto.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/osv_client.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/osv_local_db.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/pathutil.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/points_to.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/policy.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/registry_meta.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/remediation.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/safe_xml.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/sarif.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/sbom.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/spdx_sbom.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/supplier_resolve.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/timeutil.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/version_cmp.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/version_match.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/version_ranges.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "_internal/xlsx_min.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "osvscanner.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "reachability.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "sbom.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "sca_report.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "sectors.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "supply_chain.py"
+        },
+        {
+          "name": "bts-sbom:vendored-module",
+          "value": "vex.py"
+        }
+      ]
+    }
+  },
+  "components": [],
+  "dependencies": [
+    {
+      "ref": "pkg:pypi/bts-sbom@0.7.2",
+      "dependsOn": []
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "dependencies": [
+        "pkg:pypi/bts-sbom@0.7.2"
+      ]
+    }
+  ]
+}

@@ -2,6 +2,19 @@
 
 All notable changes to bts-sbom are documented here.
 
+## 0.7.2 - 2026-12-24: the duet agent + the REA evidence catalogs
+
+- **The duet agent (AC-1343)**: the Claude Code two-role pattern - PLANNER decomposes an SBOM
+  task into a JSON plan (hallucinated plans are a named DuetError), WORKER executes every step
+  through the real MCP tool surface with the capability slot gate applying inside the duet, a
+  mutating step is refused fail-closed without the HITL approval token, an unprovided
+  normalization promotes to refused, every plan/step event lands in the monotonic evidence
+  ledger, failures feed one replan. Surface: the duet_run MCP tool (22nd).
+- **The REA evidence catalogs (AC-1342)**: the Understand R7 upython reflection surface (38
+  classes) with a MEASURED parity report of our sblo Db (33.3% direct+aliased), the 2,266-id
+  CodeCheck catalog, EA's six-method verification contract, the eaapi 143-class surface -
+  available=False honestly without the evidence folders.
+
 ## 0.7.1 - 2026-12-20: the R7/R6 re-observation adoption - clone detection, lambda entities, QA-SEC completion
 
 - **Line-run clone detection**: the und_lib duplicates.py algorithm reimplemented clean-room in

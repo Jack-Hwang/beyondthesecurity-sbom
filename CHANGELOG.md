@@ -2,6 +2,35 @@
 
 All notable changes to bts-sbom are documented here.
 
+## 0.7.2 - 2026-12-24: the duet agent + the additional REA evidence catalogs
+
+- **The duet agent (AC-1343)**: duet.py adopts the Claude Code two-role pattern - a PLANNER
+  decomposes an SBOM task into a JSON plan (the ai._parse_json salvage; a hallucinated plan is
+  a named DuetError, steps truncate to max_steps, an optional reviewer can reject before
+  anything executes), a WORKER executes every step through the real MCP tool surface with the
+  capability slot gate applying inside the duet, a mutating step is refused fail-closed without
+  the HITL approval token, an unprovided normalization promotes to refused with the reason
+  carried, and every plan/step event lands in the monotonic evidence ledger (AD5). Failures
+  feed a replan (max_replans) with the verdict stating ok or failed_after_replans. Surface:
+  the duet_run MCP tool (22nd, graded write, bundled G7 orchestrator; named LLMUnavailable
+  without a client; BTS_SBOM_LLM_MOCK=1 works offline).
+- **The additional REA evidence catalogs (AC-1342)**: sblo/rea_contracts.py reads the R7/R6
+  evidence as data - the upython reflection surface (38 classes; Db 27, Ent 36) with
+  upython_parity() reporting OUR sblo Db fidelity against Understand's Db (5 direct + 4
+  documented aliases = 33.3%, the rest named - a measured number, never a claim), the 2,266
+  CodeCheck check-id catalog with family counts (CPP 563, MISRA23 327, JAVA 142 dominant),
+  EA's six-method verification contract (ValidateDiagram/Element/Package + CanValidate +
+  ClearAuditLogs/SaveAuditLogs - verification shipped as an externally callable contract) and
+  the eaapi.jar 143-class surface. A machine without the REA folders gets available=False
+  honestly.
+- Staged tests: unit 4 (plan contract, truncation, reviewer), integration 2 (a scripted plan
+  executing REAL tools over the real json-c tree through MCP: 30 patterns present, >=20 clone
+  groups, the ledger landing every step), security 2 (the mutating refusal fail-closed with
+  the ledger row; the slot-gate unprovided promoted to refused), user 1 (the surface
+  self-describes), UI 1 (the render gate stays green), E2E 1 (a bad first plan replans to ok)
+  - 8 duet tests + 5 catalog tests, all green.
+- Version five-way sync 0.7.1 -> 0.7.2.
+
 ## 0.7.1 - 2026-12-20: the Understand R7 + EA R6 re-observation adoption - clones, lambda parity, kit SBOM, the truth-source contract
 
 - **The duplicates.py clone detector (AC-1340)**: `sblo/clones.py` reimplements the und_lib

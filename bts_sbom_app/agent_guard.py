@@ -45,6 +45,7 @@ MCP_GRADES: Dict[str, str] = {
     "sblo_arch_qa": "read", "sblo_get_tool_help": "read",
     "sblo_patterns": "read", "sblo_harness": "read",
     "sblo_clones": "read",
+    "duet_run": "write",
     "extension_points": "read",
 }
 # chat TOOL_CATALOG: the two tools that write project state are `mutating` - they stay behind
@@ -74,7 +75,7 @@ BUNDLE_RULES: List[tuple] = [
     ("G6 지식·도움말", ("sblo_get_tool_help", "book_search")),
     ("G1 조회·검색", ("sblo_list_bom", "sblo_search_components", "sblo_find_dependencies",
                   "nl2sql", "route_search", "search_components", "find_dependencies")),
-    ("G7 운영·상태·세션", ()),                        # the catch-all LAST (MECE: still exactly one)
+    ("G7 운영·상태·세션", ("duet_run",)),            # the orchestrator; the catch-all LAST (MECE: still exactly one)
 ]
 
 

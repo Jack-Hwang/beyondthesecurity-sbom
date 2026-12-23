@@ -19,7 +19,7 @@ standard library (Python >= 3.10). The package can prove it:
 
 ```console
 $ python -m bts_sbom selfsbom
-{ "bomFormat": "CycloneDX", ... "dependencies": [{ "ref": "pkg:pypi/bts-sbom@0.7.1", "dependsOn": [] }],
+{ "bomFormat": "CycloneDX", ... "dependencies": [{ "ref": "pkg:pypi/bts-sbom@0.7.2", "dependsOn": [] }],
   "compositions": [{ "aggregate": "complete", ... }] }
 ```
 
@@ -40,7 +40,7 @@ $ python -m bts_sbom selfsbom
 | Assistant | Grounded chat, 30 tools, effectful patches gated behind a human approval chain (HITL) |
 | Ops | Incident response (SLA, 4 report kinds, IoC lookup) · nl2sql over scan evidence · book KB (15 books) · MCP server |
 
-Scale (measured 2026-12-20): 8 core + 39 service subcommands · 224 modules · 1,520 tracked tests passed · version 0.7.1.
+Scale (measured 2026-12-20): 8 core + 39 service subcommands · 224 modules · version 0.7.2.
 
 ### 기능 (한국어)
 
@@ -57,7 +57,7 @@ Scale (measured 2026-12-20): 8 core + 39 service subcommands · 224 modules · 1
 | 어시스턴트 | 근거 기반 챗, 30개 도구, 효과 있는 패치는 사람 승인 체인(HITL) 뒤에 |
 | 운영 | 침해사고 대응(SLA·보고서 4종·IoC 조회) · 스캔 증거 위 nl2sql · 책 KB(15권) · MCP 서버 |
 
-규모(2026-12-20 실측): 코어 8 + 서비스 39 서브커맨드 · 모듈 224 · 추적 테스트 1,520 통과 · 버전 0.7.1.
+규모(2026-12-20 실측): 코어 8 + 서비스 39 서브커맨드 · 모듈 224 · 버전 0.7.2.
 
 ### Install (English)
 
@@ -99,6 +99,18 @@ Docker·Azure 포함 전체 가이드: **[docs/INSTALLATION_KO.md](docs/INSTALLA
 | [CHANGELOG.md](CHANGELOG.md) | 릴리스 단위 변경 내역 |
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) | 엔드투엔드 워크플로 · 운영 런북 |
 | [`readme.txt`](readme.txt) | 평가자용 5분 데모 가이드(한국어) |
+
+## What's new in 0.7.2 — the duet agent + the REA evidence catalogs (2026-12-24)
+
+- **The duet agent (AC-1343)**: the Claude Code two-role pattern adopted - the PLANNER
+  decomposes your SBOM task into a JSON plan, the WORKER executes every step through the real
+  tool surface (capability slot gate + fail-closed HITL refusal on mutating steps + the
+  monotonic evidence ledger), failures feed one replan. `duet_run` MCP tool (22nd);
+  `BTS_SBOM_LLM_MOCK=1` runs it offline.
+- **The REA evidence catalogs (AC-1342)**: the Understand R7 upython API surface (38 classes)
+  with a MEASURED parity report of our sblo Db (33.3% direct+aliased - the port's fidelity as
+  a number), the 2,266-id CodeCheck catalog, EA's six-method verification contract and the
+  143-class Java surface - all read from the REA evidence, never invented.
 
 ## What's new in 0.7.1 — the Understand R7 + EA R6 re-observation adoption (2026-12-20)
 
