@@ -86,6 +86,16 @@ def upython_parity() -> Dict[str, Any]:
             "note": "이름 일치 + 문서화된 의미 별칭 합산 - 이식 충실도의 측정값"}
 
 
+# R9 correction (§6): the SAME 1269 tree counts differently by method - the numbers are
+# method-dependent, not platform-dependent (the R8 "platform difference" hypothesis rejected).
+CODECHECK_METHOD_COUNTS: Dict[str, int] = {
+    "regex_r2": 2264,        # the R2 regex method over the 1269 tree
+    "ast_r8": 2122,          # the R8 ast method over the same tree
+    "strict_r9": 2663,       # py 2,503 + Perl 160 (the strict measurement)
+    "gap_analysis": "142 = 150 - 8 구문 단위 폐합",
+}
+
+
 def load_codecheck_ids() -> Dict[str, Any]:
     """The 2,264 CodeCheck check ids - the catalog our sblo rules map against."""
     path = _find_evidence(CHECKIDS_REL)
@@ -102,6 +112,8 @@ def load_codecheck_ids() -> Dict[str, Any]:
         fam = i.split("_")[0] if "_" in i else i.split(".")[0]
         fams[fam] = fams.get(fam, 0) + 1
     return {"available": True, "count": len(ids), "families": dict(sorted(fams.items(), key=lambda kv: -kv[1])),
+            "method_counts": dict(CODECHECK_METHOD_COUNTS),
+            "method_note": "R9 §6: 같은 1269 트리도 계측법에 따라 수치가 다르다(정규식 2,264 / ast 2,122 / 엄격 2,663) - 플랫폼 차이 가설은 기각",
             "source": "r7_evidence/check_ids_r7.txt"}
 
 

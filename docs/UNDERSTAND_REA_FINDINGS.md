@@ -104,3 +104,45 @@ Annotations 템플릿 4종, CodeCheck PEP8_07~11, **Python lambda → Lambda Fun
   CLI `sblo clones`, MCP `sblo_clones`(도구 21번째).
 - **lambda 엔티티**: 1270 패리티 — 모든 람다가 `lambda@행` 엔티티로 스캔.
 - **v13 공격방어**: `docs/V13_ATTACK_DEFENSE_MAPPING.md` — N01~N10·E01~E10의 방어를 우리 게이트에 매핑.
+
+---
+
+## 7. R8/R9 재관측 반영 (2026-12-24, 병행 레인 산출 대조) — 1271 EULA 경계 선언
+
+원천: `UNDERSTAND_REA_R8_1271_델타_공개채널.md`·`UNDERSTAND_REA_R9_소스계층_전수.md`(2026-12-24, 병행 레인 산출).
+
+### 7.1 R9 정정 — 우리 카탈로그에 즉시 반영
+
+| 항목 | 기존 | R9 정본 | 반영 |
+|---|---|---|---|
+| CodeCheck ID 수치 | "2,264(R2)/2,122(R8)" | **같은 1269 트리의 계측법 차이** — 정규식 2,264 / ast 2,122 / 엄격(py 2,503+Perl 160) **2,663**; 격차 142=150−8 구문 폐합. R8의 "플랫폼 차이" 가설 기각 | `rea_contracts.CODECHECK_METHOD_COUNTS` + `method_note` 데이터화 |
+| undmcp man-page | 9도구(R8 표기) | **17종**(양빌드 동일)·본문 변경 2종(get_call_graph·find_references) | 기존 17도구 표기와 일치 — 무변경 |
+| THIRD-PARTY-NOTICES | 77항목 | 구성요소 **74**(77은 헤더 블록 수) | 문서 참조용 |
+| unused.py | 1,342행 | **1,341행**(trailing newline 분리) | 문서 참조용 |
+
+### 7.2 Build 1271 — 계약 변경 빌드 (문서 기록, **코드 미이식**)
+
+1271(2026-12-18)은 R7 트리거("SBOM/AI 계약 변경")를 충족한 **계약 변경 빌드**: MCP caller 출력 계약
+변경(다형성 `(possible caller: …)` 6문자열 신설)·CodeCheck 폴더 +12/ID +18−1(PEP8_12 등)·
+und_lib 15→17파일(3,247→4,857행)·신규 플러그인 4종(unusedCode·analysis_quality·controlFlow_compare·
+mermaid_controlflow_compare)·신규 메트릭 6종(Unused 5종+Duplicate Lines 2종)·Metrics 이름 변경
+(CountUnusedVariable→CountUnusedLocalVariable)·llama.cpp soname 변경. **공개 apt 채널 신규 발견**:
+서명+SHA256 공개 원장(로그인 불요) — 이식 항목 38(키트 SBOM)의 상위 단계.
+
+### 7.3 ★ EULA 경계 선언 (R9 §0.1 필독 사항)
+
+**1271부터 EULA 조항 2a가 개정**(268→974자): 금지 수단에 **AI·ML 모델·LLM·자동분석도구** 명시,
+보호 대상에 prompts·weighting·workflows·산출물 추가. R9는 1271 이상 추가 REA를 멈추고 계속
+여부를 라이선스 당사자인 사용자의 결정으로 남겼다. 본 프로젝트의 통합 경계도 동일하게 따른다:
+
+- **1269 이하 기반 통합은 전부 유효** — 구 조항 적용판이며 우리 클린룸 재구현의 근거 트리다.
+- **1271 신규 코드·템플릿·플러그인의 이식은 수행하지 않는다** — AI 도구에 의한 역분석 금지 조항이
+  적용된 판본이기 때문. 1271 내용은 위 7.2의 **공개 빌드노트 기반 사실 기록**에 한한다.
+- 1271+ 통합 여부는 **소유자의 법적 판단 사항** — 도구가 대신 결정하지 않는다.
+
+### 7.4 듀엣 에이전트 통합 검증 (같은 날)
+
+`duet.py`(AC-1343) 완전 배선 확인: MCP `duet_run`(22번째 도구·grade write·bundle G7)·
+`agent_guard` 등록·capability 슬롯 게이트 내부 적용·mutating HITL fail-closed·단조 원장 착록·
+promptreg 핀 16종. 단계별 테스트 8/8(단위 4·통합 2 실물 json-c·보안 2·유저 1·UI 1·E2E 1) —
+`tests/bts_sbom_app/test_duet.py`.

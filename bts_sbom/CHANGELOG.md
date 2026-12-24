@@ -2,6 +2,21 @@
 
 All notable changes to bts-sbom are documented here.
 
+## 0.7.4 - 2026-12-24: the R8/R9 corrections + the 1271 EULA boundary declaration
+
+- The R9 method-dependence correction recorded as data: the same 1269 tree counts 2,264 by
+  the R2 regex, 2,122 by the R8 ast, and 2,663 strictly (py 2,503 + Perl 160) - the R8
+  "platform difference" hypothesis rejected. CodeCheck catalog carries method_counts +
+  method_note.
+- The 1271 contract-change facts documented (public build notes only: MCP caller polymorphism,
+  +18/-1 CodeCheck, und_lib 17 files, 4 new plugins, 6 new metrics, the public apt channel)
+  with the EULA boundary declaration: 1271+ ships an EULA whose clause 2a explicitly names
+  AI/ML/LLM reverse engineering among prohibited means - no 1271 code/template/plugin content
+  is ported; the integration boundary follows the corpus's own stop and the decision rests
+  with the owner.
+- The duet agent integration verified live: a scripted planner over the REAL json-c tree
+  through MCP (patterns + clones, verdict ok), prompt registry 16 pins.
+
 ## 0.7.3 - 2026-12-24: the remaining REA evidence catalogs - clang counts, EA language hits, profile stats, annotation templates
 
 - understand_clang_catalog(): the R7 precise clang mapping counts (misra 141, autosar 34,
