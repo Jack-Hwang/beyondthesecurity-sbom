@@ -13,7 +13,7 @@ import shutil
 import time
 from typing import Any, Callable, Dict, List, Optional
 
-from . import ai, arch as archmod, changes as changesmod, compat as compatmod, compat_runtime as compatrt, conformance, deliver as delivermod, engine, impact as impactmod, licenses, patch as patchmod, remediate, review as reviewmod, sbom, sectors, workspace
+from . import ai, apppkg, arch as archmod, changes as changesmod, compat as compatmod, compat_runtime as compatrt, conformance, deliver as delivermod, engine, impact as impactmod, licenses, patch as patchmod, remediate, review as reviewmod, sbom, sectors, workspace
 from .llm import ChatClient
 from bts_sbom.supply_chain import SupplyChainAnalyzer
 from .util import safe_name, tree_hash, write_json
@@ -121,8 +121,20 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
     path = ws["path"]
     rec.update(path=path, kind=ws["kind"], lineage=ws["lineage"], name=ws["name"] if not name else rec["name"])
 
+    # an application package (APK / MSIX / ASAR / .app) has no manifest to parse: its static inventory is the engine's input
+    inventory, engine_path = None, path
+    if origin and apppkg.kind_of(origin):
+        inventory = S.run("app_package", lambda: apppkg.inspect(origin))
+        if inventory is None:
+            rec["error"] = "application package analysis failed: " + rec["stage_errors"].get("app_package", "?")
+            rec["elapsed_s"] = round(time.time() - t0, 1)
+            return rec
+        rec["app_package"] = apppkg.summary(inventory)
+        engine_path = os.path.join(work_root, "%s.apppkg" % rec["name"])
+        write_json(os.path.join(engine_path, "bom.cdx.json"), apppkg.engine_sbom(inventory))
+
     eopts = dict(engine_opts or {})
-    ana = S.run("analyze", lambda: engine.analyze(path, offline=offline, scanner=scanner, **eopts))
+    ana = S.run("analyze", lambda: engine.analyze(engine_path, offline=offline, scanner=scanner, **eopts))
     if ana is None:
         rec["error"] = "analysis failed: " + rec["stage_errors"].get("analyze", "?")
         rec["elapsed_s"] = round(time.time() - t0, 1)
@@ -138,6 +150,8 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
     rec["license"] = {"stats": lic_stats, "project_license": (tree or {}).get("project_license", ""),
                       "project_license_source": (tree or {}).get("project_license_source", ""), "tree": tree,
                       "policy": licenses.policy_findings(rec["components"], policy, (tree or {}).get("project_license", ""))}
+    if inventory:          # components without advisory data belong in the SBOM too; ``gaps`` says they were not checked
+        rec["components"] = rec["components"] + [apppkg.record_component(c) for c in inventory["components"] if not apppkg.queryable(c)]
 
     rec["plans"] = S.run("plan", lambda: remediate.plan(rec["components"], rec["vulns"]), [])
     if rec["plans"] and not offline:
@@ -148,7 +162,7 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
         # generation context (CISA 2025 draft): analysing manifests / lockfiles of source is pre-build; a supplied SBOM says nothing about it
         kinds = {str(s.get("type") or "") for s in rec["engine"].get("sources") or []}
         doc = sbom.cyclonedx(rec["name"], rec["components"], rec["vulns"], lineage=rec["lineage"], project_license=rec["license"]["project_license"],
-                             lifecycle="pre-build" if kinds and kinds != {"sbom"} else "")
+                             lifecycle="post-build" if inventory else "pre-build" if kinds and kinds != {"sbom"} else "")
         errs = sbom.validate_cyclonedx(doc)
         spd = S.run("spdx", lambda: sbom.spdx(rec["name"], rec["components"]))
         spd_err = S.run("spdx_validate", lambda: sbom.validate_spdx(spd), ["spdx not built"]) if spd else ["spdx not built"]

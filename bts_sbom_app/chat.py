@@ -223,9 +223,16 @@ def _overview(rec: Dict[str, Any]) -> List[str]:
         sev[v["severity"]] = sev.get(v["severity"], 0) + 1
     ls = (rec.get("license") or {}).get("stats") or {}
     sev_txt = ", ".join("%s %d" % (k, sev[k]) for k in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN") if k in sev) or "none"
-    return ["Project %s: %d components, %d vulnerabilities (%s), license resolved rate %s." % (
+    out = ["Project %s: %d components, %d vulnerabilities (%s), license resolved rate %s." % (
         rec["name"], len(rec.get("components") or []), len(rec.get("vulns") or []), sev_txt,
         ls.get("resolved_rate") if ls.get("resolved_rate") is not None else "n/a")]
+    pkg = rec.get("app_package") or {}
+    if pkg:
+        found = pkg.get("findings") or []
+        out.append("Application package (%s) %s %s: %d static findings%s; %d components were not checked for advisories." % (
+            pkg.get("kind"), (pkg.get("app") or {}).get("id") or "?", (pkg.get("app") or {}).get("version") or "?", len(found),
+            (" (%s)" % ", ".join("%s %s" % (f["severity"], f["id"]) for f in found[:5])) if found else "", int(pkg.get("unchecked") or 0)))
+    return out
 
 
 def _top_vulns(rec: Dict[str, Any], n: int = 5) -> List[str]:

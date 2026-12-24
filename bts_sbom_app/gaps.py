@@ -60,6 +60,12 @@ def of(rec: Dict[str, Any]) -> List[Dict[str, str]]:
     if unsupported:
         out.append(_gap("unsupported_files", "%d file(s) have no supported parser (%s)" % (len(unsupported), ", ".join(str(x) for x in list(unsupported)[:3])),
                         "engine.unsupported"))
+    pkg = rec.get("app_package") if isinstance(rec.get("app_package"), dict) else {}
+    if int(pkg.get("unchecked") or 0) > 0:
+        out.append(_gap("app_components_unchecked", "%d component(s) of the application package have no version or advisory source and were not checked"
+                        % int(pkg["unchecked"]), "app_package.unchecked"))
+    if pkg.get("errors"):
+        out.append(_gap("app_package_errors", "%d part(s) of the application package could not be read" % len(pkg["errors"]), "app_package.errors"))
     errs = rec.get("stage_errors") if isinstance(rec.get("stage_errors"), dict) else {}
     if errs:
         out.append(_gap("stage_errors", "pipeline stage(s) failed: %s" % ", ".join(sorted(errs)), "stage_errors"))

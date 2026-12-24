@@ -15,7 +15,7 @@ import re
 import urllib.parse
 from typing import Any, Dict, List, Optional
 
-from . import conformance, gaps as gapsmod, selfcheck, sbom
+from . import apppkg, conformance, gaps as gapsmod, selfcheck, sbom
 from .util import read_json
 
 
@@ -129,6 +129,10 @@ def _executive_summary(rec: Dict[str, Any], pack: Dict[str, Any]) -> str:
     if score.get("pct") is not None:
         lines.append("- **EU CRA 준비도: %s%%** (pass %s · partial %s · gap %s)" % (
             score.get("pct"), score.get("pass", 0), score.get("partial", 0), score.get("gap", 0)))
+    found = (rec.get("app_package") or {}).get("findings") or []
+    if found:
+        lines.append("- 앱 패키지 정적 점검: HIGH %d · MEDIUM %d · 그 외 %d (app_surface.md)" % tuple(
+            sum(1 for f in found if f["severity"] in wanted) for wanted in (("HIGH",), ("MEDIUM",), ("LOW", "INFO"))))
     lines.append("")
     lines.append("## 경영진 조치 목록 (우선순위)")
     gaps = [c for c in (cra.get("checks") or []) if c.get("status") == "gap"]
@@ -201,6 +205,12 @@ def build_pack(rec: Dict[str, Any], folder: str, out_dir: str, *, today: Optiona
         manifest["artifacts"].append(p)
     except Exception as exc:                                      # noqa: BLE001
         manifest["selfcheck_error"] = str(exc)[:200]
+
+    # the application-package surface (permissions, entry points, static findings), when the source was a package
+    if rec.get("app_package"):
+        p = os.path.join(out_dir, "app_surface.md")
+        _write(p, apppkg.render_md(rec["app_package"]))
+        manifest["artifacts"].append(p)
 
     # 6 - the executive summary (Korean, measured numbers only)
     summary = _executive_summary(rec, manifest)

@@ -17,7 +17,7 @@ from .llm import ChatClient
 from .util import console_text, read_json, write_json
 
 COMMANDS = ("govgate", "secretscan", "audit", "access-token", "prompts", "evalsets", "ai-impact", "datasheet", "maturity", "escalations", "conformance", "diff", "vex", "review", "fleet", "coverage", "srcscan", "binscan", "selfcheck",
-            "trace", "portfolio", "proof", "consulting-pack", "cra-roadmap")
+            "trace", "portfolio", "proof", "consulting-pack", "cra-roadmap", "app-inspect")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -128,6 +128,10 @@ def add_commands(sub: Any) -> None:
     pr.add_argument("--out", default=None, help="evidence sidecar folder (default: <repo>/evidence/proof)")
     pr.add_argument("--only", default=None, choices=PROOF_COMMAND_NAMES, help="run just this one command")
     pr.add_argument("--json", action="store_true")
+    ai_p = sub.add_parser("app-inspect", help="static analysis of an application package (APK, MSIX, ASAR, macOS .app): SBOM, permissions, findings; no network")
+    ai_p.add_argument("path")
+    ai_p.add_argument("--out", default=None, help="write app_package.json, app_report.md and sbom.cdx.json into this folder")
+    ai_p.add_argument("--json", action="store_true")
     cp = sub.add_parser("consulting-pack", help="assemble the client-deliverable bundle (SBOM + conformance + CRA readiness + VEX + self-check + executive summary) from an analysed project")
     cp.add_argument("--project", required=True, help="analysed project name in the evidence folder")
     cp.add_argument("--out", required=True, help="folder to write the deliverable bundle into")
@@ -526,6 +530,22 @@ def run(a: argparse.Namespace) -> int:
         else:
             road = roadmap.build_roadmap(consulting_pack.assess(rec, folder), None, a.weeks)
             _say(road, a.json, roadmap.render_md(road))
+        return 0
+    if a.cmd == "app-inspect":
+        from . import apppkg
+        try:
+            inv = apppkg.inspect(a.path)
+        except ValueError as exc:
+            print("ERROR: %s" % exc, file=sys.stderr)
+            return 2
+        if a.out:
+            os.makedirs(a.out, exist_ok=True)
+            write_json(os.path.join(a.out, "app_package.json"), inv)
+            with open(os.path.join(a.out, "app_report.md"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(apppkg.render_md(inv))
+            write_json(os.path.join(a.out, "sbom.cdx.json"), sbom.cyclonedx(
+                inv["app"].get("id") or inv["file"], [apppkg.record_component(c) for c in inv["components"]], [], lifecycle="post-build"))
+        _say(inv, a.json, apppkg.render_md(inv))
         return 0
     if a.cmd == "consulting-pack":
         from .consulting_pack import build_pack
