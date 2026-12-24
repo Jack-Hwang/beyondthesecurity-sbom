@@ -2,6 +2,20 @@
 
 All notable changes to bts-sbom are documented here.
 
+## 0.7.3 - 2026-12-24: the remaining REA evidence catalogs
+
+- understand_clang_catalog(): the R7 precise clang mapping counts as data (misra 141,
+  autosar 34, sei-cert 35, clang-tidy 18, ...) for our rules mapping.
+- ea_language_catalog(): the R6 measured EA code-generation language hits (C# 716, Ada 446,
+  ... perl 75, scala 11 new-in-R6; kotlin/typescript/golang zero).
+- umlprofile_stats(): measured stats across EA's 33 carved UMLProfile documents through the
+  shared grammar validator - 127 stereotypes, 550 tags, all 33 pass, per-document names.
+- sblo/annotation_templates.py: the Understand 1270 templates.py loader reimplemented
+  clean-room - annotation_templates.json into id/name/body/offerOnIgnore + typed fields
+  (key defaults to label, type defaults to text); a missing/unreadable file reads as no
+  templates, never an error.
+- Version sync 0.7.2 -> 0.7.3 + kit SBOM regenerated.
+
 ## 0.7.2 - 2026-12-24: the duet agent + the additional REA evidence catalogs
 
 - **The duet agent (AC-1343)**: duet.py adopts the Claude Code two-role pattern - a PLANNER

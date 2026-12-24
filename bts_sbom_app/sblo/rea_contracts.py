@@ -129,3 +129,53 @@ def ea_java_surface() -> Dict[str, Any]:
                     classes.append(c.split("/")[-1])
     return {"classes": classes, "count": len(classes),
             "source": "r6_evidence/eaapi_classlist.txt"}
+
+
+# the R7 precise clang mapping counts (UNDERSTAND_REA_R7 §2.2-5; R5 had no numbers)
+CLANG_MAPPING_COUNTS: Dict[str, int] = {
+    "checks_clang": 83, "misra": 141, "autosar": 34, "sei-cert": 35, "clang-tidy": 18,
+    "MITRE-CWE": 2, "effective-cpp": 1, "power-of-ten": 2, "recommended": 2,
+}
+
+
+def understand_clang_catalog() -> Dict[str, Any]:
+    """The R7 precise clang mapping counts as data - what our rules engine can map against."""
+    return {"mappings": dict(CLANG_MAPPING_COUNTS),
+            "note": "R7 정밀계 - R5에는 수치 없었음",
+            "source": "r7_evidence (python -I 전수)"}
+
+
+def ea_language_catalog() -> Dict[str, Any]:
+    """The R6 measured EA code-generation language hits (R6-2 #8: R3 numbers reproduced
+    exactly + perl/scala new; kotlin/typescript/golang = 0)."""
+    return {"languages": {"C#": 716, "Ada": 446, "C++": 278, "perl": 75, "PHP": 162, "Java": 151,
+                           "JavaScript": 39, "Python": 59, "Rust": 34, "Delphi": 30, "Pascal": 20,
+                           "scala": 11, "Verilog": 9, "BPEL": 5, "Swift": 3, "VHDL": 1,
+                           "Fortran": 1, "Ruby": 1},
+            "zero_hits": ["kotlin", "typescript", "golang"],
+            "new_in_r6": ["perl", "scala"],
+            "source": "EA_REA_R6_재관측 §R6-2 #8"}
+
+
+def umlprofile_stats(carve_dir: str) -> Dict[str, Any]:
+    """Measured stats across EA's carved UMLProfile documents: per-document profile name and
+    stereotype/tag counts, validated by the SAME grammar validator our profiles pass
+    (ea_rea6.validate_umlprofile) - facts about the shipped profiles."""
+    import glob
+    from .ea_rea6 import validate_umlprofile
+    rows = []
+    for p in sorted(glob.glob(os.path.join(carve_dir, "umlprofile_*.xml"))):
+        try:
+            with open(p, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        v = validate_umlprofile(text)
+        m = re.search(r'<Documentation id="[^"]*" name="([^"]*)"', text)
+        rows.append({"file": os.path.basename(p), "profile": m.group(1) if m else "?",
+                     "stereotypes": len(v["stereotypes"]), "tags": v["tag_count"], "ok": v["ok"]})
+    return {"documents": len(rows), "all_pass": all(r["ok"] for r in rows),
+            "total_stereotypes": sum(r["stereotypes"] for r in rows),
+            "total_tags": sum(r["tags"] for r in rows),
+            "per_file": rows,
+            "source": "r6_evidence/umlprofile_*.xml (33 documents)"}
