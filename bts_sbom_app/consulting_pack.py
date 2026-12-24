@@ -11,9 +11,11 @@ from __future__ import annotations
 import datetime
 import json
 import os
+import re
+import urllib.parse
 from typing import Any, Dict, List, Optional
 
-from . import conformance, selfcheck, sbom
+from . import conformance, gaps as gapsmod, selfcheck, sbom
 from .util import read_json
 
 
@@ -21,6 +23,89 @@ def _write(path: str, text: str) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
+
+
+# The fix texts of cra.readiness point at this tool's screens and environment (right for the operator of the console).  A client
+# reads the pack, so it names the action the client takes instead.  The verdicts themselves are never changed here.
+_CLIENT_ACTION = {
+    "sbom_machine_readable": "SBOM의 빠진 요소를 보강해 다시 생성한다",
+    "security_txt_deployed": "제품 도메인의 /.well-known/security.txt(RFC 9116)에 취약점 신고 연락처를 게시하고 게시 URL을 진단팀에 알린다",
+    "support_period": "제품의 지원 종료 연월을 정해 사용자에게 알린다 (Article 13(8): 최소 5년)",
+    "eol_ledger_maintained": "구성요소의 상류 EOL 일자를 조사해 EOL 관리 대장에 기입하고 계속 유지한다",
+    "vex_document": "VEX 문서를 생성해 취약점 상태를 공시한다",
+    "reporting_process": "Article 14 보고(24시간 조기경보·72시간 통지·최종 보고)의 담당자·연락망·절차서를 정한다",
+    "sbom_refresh_history": "릴리스마다 SBOM을 다시 생성해 이력을 보관한다",
+    "triage_disclosure": "취약점별 처분(조치·위험 수용·해당 없음과 그 근거)을 기록한다",
+}
+
+
+def client_view(ready: Dict[str, Any]) -> Dict[str, Any]:
+    """The readiness verdicts worded for the client; what the diagnosis did not look at says so."""
+    checks = []
+    for c in ready.get("checks") or []:
+        c = dict(c)
+        if c.get("status") != "pass" and c.get("fix") and not (c.get("id") == "vex_document" and c.get("status") == "partial"):
+            c["fix"] = _CLIENT_ACTION.get(c.get("id"), c["fix"])
+        if c.get("id") == "security_txt_deployed" and c.get("status") != "pass":
+            c["basis"] = "미확인: 이 진단은 고객 도메인의 게시 여부를 점검하지 않았다"
+        checks.append(c)
+    return dict(ready, checks=checks)
+
+
+def _base(folder: str) -> str:
+    """``<folder>/<folder name>`` - the stem of the files pipeline.persist writes for one project."""
+    return os.path.join(folder, os.path.basename(os.path.normpath(folder))) if folder else ""
+
+
+def record_document(rec: Dict[str, Any], folder: str) -> Optional[Dict[str, Any]]:
+    """The SBOM of this analysis: the record's own CycloneDX (it carries the generation context the pipeline recorded);
+    regenerated from the measured components only when there is none."""
+    stored = read_json(_base(folder) + ".cdx.json") if folder else None
+    if isinstance(stored, dict) and stored.get("bomFormat"):
+        return stored
+    comps = rec.get("components") or []
+    return sbom.cyclonedx(rec.get("name", ""), comps, rec.get("vulns") or []) if comps else None
+
+
+def _client_value(v: str) -> str:
+    """A lineage value fit to leave this machine: a local path keeps only its last name, a URL loses its credentials."""
+    if re.match(r"(file:|[A-Za-z]:[\\/]|[\\/])", v):
+        return re.split(r"[\\/]", v.rstrip("\\/"))[-1]
+    if "://" in v:
+        u = urllib.parse.urlsplit(v)
+        if "@" in u.netloc:
+            return urllib.parse.urlunsplit(u._replace(netloc=u.netloc.rsplit("@", 1)[1]))
+    return v
+
+
+def client_copy(doc: Dict[str, Any]) -> Dict[str, Any]:
+    """The SBOM as handed to the client: the same document without this machine's paths or a credential in a source URL."""
+    meta = doc.get("metadata") or {}
+    props = [dict(p, value=_client_value(str(p.get("value", "")))) if str(p.get("name", "")).startswith("bts-sbom:lineage:") else p
+             for p in meta.get("properties") or []]
+    return dict(doc, metadata=dict(meta, properties=props)) if props else doc
+
+
+def decision_store(folder: str, triage: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """The triage decisions: the given store, else the evidence-root ``.triage.json`` (console / CLI) plus a per-project one."""
+    if triage is not None:
+        return triage
+    store: Dict[str, Any] = {}
+    for d in ((os.path.dirname(os.path.abspath(folder)), folder) if folder else ()):
+        part = read_json(os.path.join(d, ".triage.json"))
+        if isinstance(part, dict):
+            store.update(part)
+    return store
+
+
+def assess(rec: Dict[str, Any], folder: str, *, doc: Optional[Dict[str, Any]] = None, triage: Optional[Dict[str, Any]] = None,
+           today: Optional[Any] = None) -> Dict[str, Any]:
+    """CRA readiness of a recorded analysis with the same inputs the web console uses (SBOM document, decisions, run history)."""
+    from . import cra as cra_mod
+    rows = 1 + int(bool(folder) and os.path.isfile(_base(folder) + ".prev.json"))         # this run + the kept previous one
+    ready = cra_mod.readiness(rec, folder=folder, doc=doc if doc is not None else record_document(rec, folder),
+                              triage=decision_store(folder, triage), history_rows=rows, today=today)
+    return client_view(ready)
 
 
 def _executive_summary(rec: Dict[str, Any], pack: Dict[str, Any]) -> str:
@@ -49,8 +134,13 @@ def _executive_summary(rec: Dict[str, Any], pack: Dict[str, Any]) -> str:
     gaps = [c for c in (cra.get("checks") or []) if c.get("status") == "gap"]
     for c in gaps[:5]:
         lines.append("- [%s] %s → %s" % (c.get("id"), c.get("title"), c.get("fix") or "자료 보완 필요"))
+    if len(gaps) > 5:
+        lines.append("- 외 %d건 (전체는 cra_readiness.json)" % (len(gaps) - 5))
     if not gaps:
         lines.append("- 자동 점검 범위 내 gap 없음 (부분 항목은 본문 참조)")
+    limits = gapsmod.of(rec)
+    if limits:
+        lines += ["", "## 측정 한계 (이 범위는 \'없음\'을 뜻하지 않는다)"] + ["- %s" % g["detail"] for g in limits]
     lines.append("")
     lines.append("## 정직 고지")
     lines.append("- 모든 수치는 이 도구의 측정값이다. 미판정 항목은 자료 부재를 의미하며 통과가 아니다.")
@@ -58,16 +148,17 @@ def _executive_summary(rec: Dict[str, Any], pack: Dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_pack(rec: Dict[str, Any], folder: str, out_dir: str, *, today: Optional[Any] = None) -> Dict[str, Any]:
+def build_pack(rec: Dict[str, Any], folder: str, out_dir: str, *, today: Optional[Any] = None,
+               triage: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Assemble the client bundle into ``out_dir`` from the project record ``rec`` that lives
     in ``folder``. Returns the manifest of written artifacts."""
     manifest: Dict[str, Any] = {"project": rec.get("name", ""), "out": out_dir, "artifacts": []}
     os.makedirs(out_dir, exist_ok=True)
 
-    # 1 - the SBOM (CycloneDX regenerated from the record's measured components)
-    comps = rec.get("components") or []
-    doc = sbom.cyclonedx(rec.get("name", ""), comps, rec.get("vulns") or []) if comps else \
-        read_json(os.path.join(folder, os.path.basename(folder) + ".cdx.json")) if folder else None
+    # 1 - the SBOM (the record's own CycloneDX; regenerated from its measured components when there is none)
+    doc = record_document(rec, folder)
+    doc = client_copy(doc) if isinstance(doc, dict) else doc
+    store = decision_store(folder, triage)
     if isinstance(doc, dict):
         p = os.path.join(out_dir, "sbom.cdx.json")
         _write(p, json.dumps(doc, ensure_ascii=False, indent=1))
@@ -85,8 +176,7 @@ def build_pack(rec: Dict[str, Any], folder: str, out_dir: str, *, today: Optiona
 
     # 3 - the EU CRA readiness score
     try:
-        from . import cra as cra_mod
-        ready = cra_mod.readiness(rec, folder=folder, today=today)
+        ready = assess(rec, folder, doc=doc, triage=store, today=today)
         p = os.path.join(out_dir, "cra_readiness.json")
         _write(p, json.dumps(ready, ensure_ascii=False, indent=1))
         manifest["artifacts"].append(p)
@@ -96,8 +186,7 @@ def build_pack(rec: Dict[str, Any], folder: str, out_dir: str, *, today: Optiona
 
     # 4 - OpenVEX (fail-closed: needs triage data, otherwise states that honestly)
     try:
-        doc_vex = sbom.openvex(rec.get("name", ""), rec.get("vulns") or [],
-                               triage=read_json(os.path.join(folder, ".triage.json")))
+        doc_vex = sbom.openvex(rec.get("name", ""), rec.get("vulns") or [], triage=store)
         p = os.path.join(out_dir, "vex.json")
         _write(p, json.dumps(doc_vex, ensure_ascii=False, indent=1))
         manifest["artifacts"].append(p)

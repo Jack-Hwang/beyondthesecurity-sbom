@@ -122,6 +122,17 @@ def decide(v: Dict[str, Any], store: Dict[str, Any], *, today: Optional[datetime
     return d
 
 
+def applicable(vulns: Iterable[Dict[str, Any]], store: Optional[Dict[str, Any]], *, today: Optional[datetime.date] = None) -> Dict[str, Any]:
+    """The decisions that actually settle (``not_affected`` / accepted) at least one of THESE findings.  The store is shared by
+    every project of an evidence folder, so an unrelated, expired or rejected entry must not count as a disposition."""
+    out: Dict[str, Any] = {}
+    for v in vulns or []:
+        d = decide(v, store or {}, today=today)
+        if d and d["state"] in ("not_affected", "accepted"):
+            out[d["key"]] = store[d["key"]]
+    return out
+
+
 def apply_to_statement(st: Dict[str, Any], d: Dict[str, Any]) -> Dict[str, Any]:
     """Refine one OpenVEX statement (built as ``affected``) with the decision that applies to its finding."""
     if d["state"] == "not_affected":

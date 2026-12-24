@@ -17,7 +17,7 @@ from .llm import ChatClient
 from .util import console_text, read_json, write_json
 
 COMMANDS = ("govgate", "secretscan", "audit", "access-token", "prompts", "evalsets", "ai-impact", "datasheet", "maturity", "escalations", "conformance", "diff", "vex", "review", "fleet", "coverage", "srcscan", "binscan", "selfcheck",
-            "trace", "portfolio", "proof", "consulting-pack")
+            "trace", "portfolio", "proof", "consulting-pack", "cra-roadmap")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -132,6 +132,13 @@ def add_commands(sub: Any) -> None:
     cp.add_argument("--project", required=True, help="analysed project name in the evidence folder")
     cp.add_argument("--out", required=True, help="folder to write the deliverable bundle into")
     ev(cp)
+    cr = sub.add_parser("cra-roadmap", help="EU CRA gap -> fix roadmap of an analysed project; with --out also the whole client bundle")
+    cr.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    cr.add_argument("--weeks", type=int, default=12, help="planning horizon in weeks (default 12)")
+    cr.add_argument("--out", default=None, help="write the client bundle (consulting pack + roadmap, remediation plan, cover, printable report) into this folder")
+    cr.add_argument("--baseline", default=None, help="an earlier bundle folder (or its diagnosis.json): adds progress.md; needs --out")
+    cr.add_argument("--client", default=None, help="client name on the cover (default: the project name)")
+    ev(cr)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -495,6 +502,31 @@ def run(a: argparse.Namespace) -> int:
         _say(doc, a.json, "proof %s: PASS=%d FAIL=%d NOT RUN=%d" % (
             doc["status"], doc["counts"]["PASS"], doc["counts"]["FAIL"], doc["counts"]["NOT RUN"]))
         return 0 if doc["status"] == "pass" else 1
+    if a.cmd == "cra-roadmap":
+        from . import consulting_pack, roadmap
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        if os.path.isfile(folder):
+            folder = os.path.dirname(os.path.abspath(folder))
+        if a.weeks < 1:
+            print("ERROR: --weeks must be 1 or more", file=sys.stderr)
+            return 2
+        if a.baseline and not a.out:
+            print("ERROR: --baseline needs --out (the comparison is part of the bundle)", file=sys.stderr)
+            return 2
+        if a.out:
+            try:
+                m = roadmap.deliver(rec, folder, a.out, a.client or rec.get("name", ""), weeks=a.weeks, baseline=a.baseline)
+            except ValueError as exc:
+                print("ERROR: %s" % exc, file=sys.stderr)
+                return 2
+            _say(m, a.json, "%d files written to %s\n\n%s" % (len(m["artifacts"]), a.out, roadmap.render_md(m["roadmap"])))
+        else:
+            road = roadmap.build_roadmap(consulting_pack.assess(rec, folder), None, a.weeks)
+            _say(road, a.json, roadmap.render_md(road))
+        return 0
     if a.cmd == "consulting-pack":
         from .consulting_pack import build_pack
         from .cli import project_records

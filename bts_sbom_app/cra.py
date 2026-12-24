@@ -338,8 +338,10 @@ def readiness(rec: Dict[str, Any], *, folder: str, doc: Optional[Dict[str, Any]]
         "" if history_rows >= 2 else "같은 프로젝트를 재분석하면 갱신 이력 대장이 채워진다")
 
     # 8 - disposition decisions recorded (Part II(4) disclosure evidence, not_affected needs a justification)
-    n_dec = len(triage or {})
-    add("triage_disclosure", "pass" if n_dec else "gap", "%d decisions recorded" % n_dec,
+    from . import triage as triagemod
+    day = today if type(today) is datetime.date else _now(today).date()
+    n_dec = len(triagemod.applicable(vulns, triage, today=day))             # only decisions that settle a finding of THIS record
+    add("triage_disclosure", "pass" if n_dec else "gap", "%d decisions settle findings of this project" % n_dec,
         "" if n_dec else "VEX · Decisions 탭에서 처분 결정(근거 포함)을 기록한다")
 
     n_pass = sum(1 for c in out["checks"] if c["status"] == "pass")
