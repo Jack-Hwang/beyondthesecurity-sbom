@@ -2,6 +2,18 @@
 
 All notable changes to bts-sbom are documented here.
 
+## 0.8.0 - 2026-12-24: the consulting pack + the service catalog (the business link)
+
+- consulting_pack.py + the `consulting-pack` CLI verb: one command assembles the client-
+  deliverable bundle from an analysed project - CycloneDX SBOM, conformance matrix
+  (5 regimes), EU CRA readiness score, OpenVEX, FOSSLight-style self-check sheet, and a
+  Korean executive summary citing measured numbers with the honesty disclaimer. Measured on
+  the real NodeGoat record (1,091 components, 311 vulns, CRA readiness 12.5% with 7 named
+  gaps and fixes).
+- docs/SERVICE_CATALOG.md: the consulting offerings linked to tool features and deliverables
+  (S1 CRA diagnosis .. S6 clean-room), the demand drivers (EU CRA 2027, FDA 524B, ...), the
+  attack-defense automation as differentiator, and the four policy commitments.
+
 ## 0.7.4 - 2026-12-24: the R8/R9 corrections + the 1271 EULA boundary declaration
 
 - The R9 method-dependence correction recorded as data: the same 1269 tree counts 2,264 by

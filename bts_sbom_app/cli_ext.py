@@ -17,7 +17,7 @@ from .llm import ChatClient
 from .util import console_text, read_json, write_json
 
 COMMANDS = ("govgate", "secretscan", "audit", "access-token", "prompts", "evalsets", "ai-impact", "datasheet", "maturity", "escalations", "conformance", "diff", "vex", "review", "fleet", "coverage", "srcscan", "binscan", "selfcheck",
-            "trace", "portfolio", "proof")
+            "trace", "portfolio", "proof", "consulting-pack")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -128,6 +128,10 @@ def add_commands(sub: Any) -> None:
     pr.add_argument("--out", default=None, help="evidence sidecar folder (default: <repo>/evidence/proof)")
     pr.add_argument("--only", default=None, choices=PROOF_COMMAND_NAMES, help="run just this one command")
     pr.add_argument("--json", action="store_true")
+    cp = sub.add_parser("consulting-pack", help="assemble the client-deliverable bundle (SBOM + conformance + CRA readiness + VEX + self-check + executive summary) from an analysed project")
+    cp.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    cp.add_argument("--out", required=True, help="folder to write the deliverable bundle into")
+    ev(cp)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -491,6 +495,21 @@ def run(a: argparse.Namespace) -> int:
         _say(doc, a.json, "proof %s: PASS=%d FAIL=%d NOT RUN=%d" % (
             doc["status"], doc["counts"]["PASS"], doc["counts"]["FAIL"], doc["counts"]["NOT RUN"]))
         return 0 if doc["status"] == "pass" else 1
+    if a.cmd == "consulting-pack":
+        from .consulting_pack import build_pack
+        from .cli import project_records
+        projs = project_records(_evidence(a))
+        if a.project not in projs:
+            print("ERROR: project %r not found in the evidence folder (analysed: %s)" % (
+                a.project, ", ".join(sorted(projs)) or "(none)"), file=sys.stderr)
+            return 2
+        folder, rec = projs[a.project]
+        manifest = build_pack(rec, folder, a.out)
+        print(json.dumps({"project": manifest["project"], "artifacts": len(manifest["artifacts"]),
+                          "out": manifest["out"], "component_count": manifest.get("component_count"),
+                          "cra_pct": (manifest.get("cra_readiness") or {}).get("score", {}).get("pct")},
+                         ensure_ascii=False))
+        return 0
     return 2
 
 
