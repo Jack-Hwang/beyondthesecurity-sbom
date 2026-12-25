@@ -227,11 +227,12 @@ class ScanResult:
     matches: List[MatchRange] = field(default_factory=list)
 
 
-def _group_hits(hits: List[Tuple[int, int, _RefEntry]], gap: int = 2) -> List[List[Tuple[int, int, _RefEntry]]]:
+def _group_hits(hits: List[Tuple[int, int, _RefEntry]], gap: int = 6) -> List[List[Tuple[int, int, _RefEntry]]]:
     """Group hits (sorted by target line) into runs where consecutive hits are at most ``gap`` lines apart AND
     name the same reference id + file (a copy from a different reference file starts a new range)."""
     groups: List[List[Tuple[int, int, _RefEntry]]] = []
-    for h in sorted(hits, key=lambda t: t[0]):
+    # by reference file first: hits of other files on the same lines must not cut one copied block into pieces
+    for h in sorted(hits, key=lambda t: (t[2].ref_id, t[2].rel_path, t[0])):
         line = h[0]
         ref = h[2]
         if groups:
@@ -242,6 +243,10 @@ def _group_hits(hits: List[Tuple[int, int, _RefEntry]], gap: int = 2) -> List[Li
                 continue
         groups.append([h])
     return groups
+
+
+MIN_MATCH_LINES = 5
+MIN_MATCH_FINGERPRINTS = 5
 
 
 def scan_file(index: Index, path: str, rel_name: str) -> List[MatchRange]:
@@ -276,6 +281,9 @@ def scan_file(index: Index, path: str, rel_name: str) -> List[MatchRange]:
         total_in_range = sum(1 for fp in fps if start_line <= norm.line_at(fp.offset) <= end_line)
         matched_in_range = sum(1 for off in matched_offsets if start_line <= norm.line_at(off) <= end_line)
         similarity = (matched_in_range / total_in_range) if total_in_range else 0.0
+        # one shared line or a few k-grams is what any two programs share: not evidence of copying
+        if end_line - start_line + 1 < MIN_MATCH_LINES or matched_in_range < MIN_MATCH_FINGERPRINTS:
+            continue
         src = index.sources.get(ref.ref_id)
         out.append(MatchRange(
             target_file=rel_name, start_line=start_line, end_line=end_line,
@@ -295,6 +303,8 @@ def scan_tree(index: Optional[Index], target_root: str, *, min_similarity: float
     """
     if index is None or index.is_empty():
         return ScanResult("unmeasured", "no reference index configured (0 sources indexed) — snippet copies are unmeasured, not absent", target_root, 0)
+    if not os.path.isdir(target_root):
+        return ScanResult("unmeasured", "the target is not a folder (missing, mistyped or a single file) - nothing was scanned", target_root, 0)
     exts = tuple(e.lower() for e in extensions)
     matches: List[MatchRange] = []
     files_scanned = 0
@@ -309,6 +319,8 @@ def scan_tree(index: Optional[Index], target_root: str, *, min_similarity: float
             for m in scan_file(index, full, rel):
                 if m.similarity >= min_similarity:
                     matches.append(m)
+    if not files_scanned:
+        return ScanResult("unmeasured", "no source file with a scanned extension under the target - nothing was compared", target_root, 0)
     return ScanResult("measured", "", target_root, files_scanned, matches)
 
 

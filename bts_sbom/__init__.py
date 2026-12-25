@@ -7,6 +7,14 @@ stack; see bts_sbom/_internal/ for the vendored supporting modules):
 
     from bts_sbom import sector_report, build_spdx_document, OsvScanner, VexIndex
 """
+import sys as _sys
+
+# ``python -m`` puts the working folder first on the import path. That folder can be the project being analysed, which
+# is read and never executed: a module it ships (json.py, ...) must not be imported in place of ours or the standard one.
+if _sys.argv[:1] == ["-m"] and any(a.startswith(("bts_sbom", "-mbts_sbom")) for a in getattr(_sys, "orig_argv", [])[1:]):
+    import os as _os                                  # loaded by the interpreter's start-up, so not from that folder
+    if _sys.path and _sys.path[0] in ("", _os.getcwd()):
+        _sys.path[0] = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 from bts_sbom.sbom import (  # noqa: F401
     TOOL_NAME,
     build_spdx_document,

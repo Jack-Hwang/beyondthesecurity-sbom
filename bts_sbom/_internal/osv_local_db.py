@@ -55,6 +55,25 @@ def _http_get(url: str, timeout: int = 20):
 logger = logging.getLogger("OsvLocalDB")
 
 
+def keep_outside(tree: str) -> None:
+    """The analysed tree is never written to, and nothing in it is trusted as our cache: when the default cache file
+    (in the working folder) lies inside ``tree`` - or beside it, for a single file - the per-user file is used instead,
+    whether or not one is already there (a project can ship a database full of "no advisories").
+    ``BTS_SBOM_OSV_DB_PATH`` stands, and so does the cache of the tool's own checkout."""
+    global DB_PATH
+    if os.environ.get("BTS_SBOM_OSV_DB_PATH"):
+        return
+    folder = tree if os.path.isdir(tree) else os.path.dirname(os.path.abspath(tree))
+    root, db = os.path.normcase(os.path.realpath(folder)), os.path.normcase(os.path.realpath(DB_PATH))
+    own = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+    try:
+        inside = os.path.commonpath([root, db]) == root
+    except ValueError:                                  # another drive
+        return
+    if inside and os.path.dirname(db) != os.path.normcase(own):
+        DB_PATH = os.path.join(os.path.expanduser("~"), ".bts_sbom", "bts_sbom_osv_local.db")
+
+
 def _connect() -> sqlite3.Connection:
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH)

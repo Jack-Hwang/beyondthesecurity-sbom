@@ -73,7 +73,7 @@ def document(rec: Dict[str, Any], *, created: Optional[str] = None, tool_name: s
     ``rec["name"]`` and ``rec["components"]`` (``engine.py``'s own shape: ``name``/``version``/``ecosystem``/
     ``purl``/``relationship``/``license``) only. ``rec["vulns"]`` is deliberately never read (see the
     Security-profile gap in the module docstring)."""
-    ts = created or now_iso()
+    ts = re.sub(r"(?:\.\d+)?\+00:00$", "Z", created or now_iso())          # the 3.0 schema accepts only the ...Z form
     ns = _ns(rec.get("name") or "project")
     creation_id = "_:creationInfo"
     tool_id = _id(ns, "tool", tool_name)

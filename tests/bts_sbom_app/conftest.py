@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import re
+import socket
 import subprocess
 import sys
 from typing import Any, Dict, List, Optional, Tuple
@@ -154,6 +155,19 @@ def no_network():
     net.reset_stats()
     yield
     net.TRANSPORT, llm.TRANSPORT = None, None
+
+
+_REAL_GETADDRINFO = socket.getaddrinfo
+
+
+@pytest.fixture(autouse=True)
+def _reserved_names_stay_offline(monkeypatch):
+    """``.invalid`` / ``.test`` / ``.example`` hosts never make a DNS round trip in tests; net.py checks them like any other."""
+    def offline(host, *a, **k):
+        if str(host).rstrip(".").lower().endswith((".invalid", ".test", ".example")):
+            raise socket.gaierror(socket.EAI_NONAME, "reserved name: not resolved in tests")
+        return _REAL_GETADDRINFO(host, *a, **k)
+    monkeypatch.setattr(socket, "getaddrinfo", offline)
 
 
 @pytest.fixture(autouse=True)

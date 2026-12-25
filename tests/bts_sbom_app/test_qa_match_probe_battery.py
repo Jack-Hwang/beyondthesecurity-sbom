@@ -31,6 +31,8 @@ from bts_sbom import osvscanner
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DB_PATH = os.path.join(REPO, "bts_sbom_osv_local.db")
 PKGS = ("django", "cryptography", "jinja2", "requests")
+if not os.path.isfile(DB_PATH):          # the snapshot is a local build artefact, not part of the repository
+    pytest.skip("NOT MEASURED: bts_sbom_osv_local.db is not in this checkout", allow_module_level=True)
 
 
 def _conn():

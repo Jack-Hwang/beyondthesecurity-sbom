@@ -112,6 +112,8 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
         kind = {}                                    # prepare() reports the refusal reason
     origin = kind.get("path") if kind.get("kind") == "local" else None
     origin_hash = tree_hash(origin) if origin and os.path.isdir(origin) else None
+    if origin and os.path.exists(origin):
+        engine.keep_cache_outside(origin)             # started from inside the project: the cache goes elsewhere
 
     ws = S.run("prepare", lambda: workspace.prepare(src, work_root, ref=ref, depth=depth, name=rec["name"]))
     if not ws or not ws.get("ok"):
@@ -157,10 +159,9 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
                      "notes": ana["notes"]}
 
     # exploitation priority (KEV / EPSS) and usage evidence: both say "unmeasured" / "unknown" rather than "safe"
-    if rec["vulns"]:
-        rec["exploit"] = S.run("exploit", lambda: exploit.enrich_vulns(rec["vulns"], offline=offline or scanner is not None), {})
-        if inventory is None and image is None:
-            rec["reach"] = S.run("reach", lambda: reach.analyze_record(rec), {})
+    rec["exploit"] = S.run("exploit", lambda: exploit.enrich_vulns(rec["vulns"], offline=offline or scanner is not None), {})   # 0 findings is measured too
+    if rec["vulns"] and inventory is None and image is None:
+        rec["reach"] = S.run("reach", lambda: reach.analyze_record(rec), {})
 
     lic_stats = S.run("licenses", lambda: licenses.resolve(rec["components"], path, online=online_license and not offline, cache_dir=cache_dir,
                                                          extra_registries=license_extra_registries), {})
@@ -173,6 +174,17 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
 
     if image:
         rec["components"] = rec["components"] + [imagescan.record_component(c) for c in image["components"] if not imagescan.queryable(c)]
+
+    # What was appended above was never looked up, and what could not be read is not listed at all: the advisory lookup
+    # answered only for the rest, so its verdict must not read as "no vulnerabilities" for the whole file.
+    part = image or inventory
+    if part is not None:
+        unread = [e for e in part.get("errors") or [] if "image entries listed" not in e]     # picking one platform loses nothing
+        if unread or any(c.get("query_status") == "not_queried" for c in rec["components"]):
+            if rec["engine"]["data_status"] in ("complete", "empty_project"):
+                rec["engine"]["data_status"] = "query_missing"
+            if rec["engine"]["vulnerability_presence"] != "found":
+                rec["engine"]["vulnerability_presence"] = "unknown"
 
     rec["plans"] = S.run("plan", lambda: remediate.plan(rec["components"], rec["vulns"]), [])
     if rec["plans"] and not offline:

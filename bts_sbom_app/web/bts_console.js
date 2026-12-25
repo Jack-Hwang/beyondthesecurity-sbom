@@ -431,10 +431,19 @@
     /* honest pass banner: a green "No known vulnerabilities detected" under a 0-component or unknown-presence
        projection contradicts the warn banner above it (measured on a manifest-less C tree, 2026-11-23) */
     var pass = $('.sx-banner.pass .sx-banner-msg', mount);
-    if (pass && S.view) {
+    if (S.view) {
       var eng = S.view.engine || {};
       var comp = ((S.view.report || {}).components) || 0;
-      if (eng.vulnerability_presence !== 'none' || comp === 0) {
+      var unanswered = eng.vulnerability_presence !== 'none' || comp === 0;
+      if (unanswered) {
+        /* the issue and dependency lists repeat "none found" below the banner (the text guard keeps the observer from looping) */
+        $$('.sx-empty', mount).forEach(function (e) {
+          if (/No known vulnerabilities found|No vulnerable dependencies/.test(e.textContent)) {
+            e.textContent = '목록에 표시할 findings 없음 — 모든 구성요소가 답을 받은 것이 아니므로 "취약점 없음"이 아니다';
+          }
+        });
+      }
+      if (pass && unanswered) {
         var why = comp === 0 ? '구성요소 0 — 쿼리할 매니페스트 구성요소가 없다(결과는 unknown, 통과가 아니다)'
                              : '쿼리 상태 ' + (eng.vulnerability_presence || 'unknown') + ' — 모든 구성요소가 답을 받은 것이 아니다';
         pass.innerHTML = 'Unknown — not a pass: ' + esc(why);
@@ -1115,12 +1124,41 @@
       loadIrPane();
     });
   }
+  /* KEV / EPSS panes: only what the analysis measured; an unmeasured finding is counted as such, never shown as 0. */
+  function loadExploitPanes() {
+    var name = S.project;
+    var epss = $('#paneEpss'), kev = $('#paneExploit');
+    if (!name) { epss.innerHTML = needProject(); kev.innerHTML = needProject(); return; }
+    api('/api/exploit/' + encodeURIComponent(name)).then(function (r) {
+      if (S.project !== name) { return; }
+      var d = (r.ok && r.data) || {}, m = d.summary || {};
+      if (m.total === undefined) {
+        epss.innerHTML = unavailable('EPSS', 'This analysis did not measure it (no findings, or an older record). Run the analysis again.');
+        kev.innerHTML = unavailable('Known exploited (KEV)', 'This analysis did not measure it (no findings, or an older record). Run the analysis again.');
+        return;
+      }
+      if (!m.total) {
+        var none = '<p>The analysis recorded no vulnerability findings, so there is nothing to rank. Parts it could not check are not covered by this.</p>';
+        epss.innerHTML = none;
+        kev.innerHTML = none;
+        return;
+      }
+      var head = '<p>' + esc(String(m.measured)) + ' CVE(s) measured, ' + esc(String(m.unmeasured)) + ' unmeasured, ' + esc(String(m.not_cve)) +
+        ' finding(s) without a CVE id, ' + esc(String(m.kev_count)) + ' on the CISA KEV list.</p>';
+      epss.innerHTML = head + table(['ID', 'Package', 'EPSS', 'KEV', 'Priority'],
+        (d.top || []).map(function (v) {
+          var x = v;
+          return [String(v.id || ''), String(v.package || '') + ' ' + String(v.version || ''),
+                  String(x.epss === undefined ? '' : x.epss), x.kev ? 'KEV' : '-', String(x.priority || '')];
+        }), 'No ranked findings.');
+      kev.innerHTML = head + (m.kev_count ? '<p>' + esc((m.kev_ids || []).join(', ')) + '</p>' : '<p>None of the measured CVEs is on the KEV list at the time of the analysis.</p>');
+    });
+  }
   function renderPanes() {
     var v = S.view;
-    $('#paneContainer').innerHTML = '<b>Container image scanning is not supported by BTS-SBOM.</b> Analyse the repository or lockfile the image is built from instead.';
+    $('#paneContainer').innerHTML = '<b>Container images:</b> upload a <code>docker save</code> or OCI layout <code>.tar</code> with "Analyze package" on the Lockfile tab. Packages of every layer are then listed and matched like any other project.';
     $('#paneSsvc').innerHTML = unavailable('SSVC', 'CISA SSVC decisions need exploitation, automatable and mission-impact inputs that this workflow does not collect.');
-    $('#paneEpss').innerHTML = unavailable('EPSS', 'No EPSS feed is wired into this workflow, so a finding has no score (it is absent, not zero).');
-    $('#paneExploit').innerHTML = unavailable('Exploit maturity', 'It needs exploit-database and CISA KEV matching, which this workflow does not do.');
+    loadExploitPanes();
     var map = { paneRisk: risk, paneDep: depGraph, paneArch: arch, paneCode: codeIntel, paneDb: dbIntel, paneSupply: supplyChain, paneSbom: sbomChecks, paneLic: licences, paneSectors: sectors, paneFixPlan: fixPlan, paneFixPr: fixPr, paneReimpl: reimplPane };
     Object.keys(map).forEach(function (id) { $('#' + id).innerHTML = v ? map[id](v) : needProject(); });
     renderHistory();

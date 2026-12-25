@@ -38,6 +38,7 @@ import urllib.parse
 from typing import Any, Dict, List, Optional, Tuple
 
 from bts_sbom._internal import miniyaml
+from bts_sbom._internal.npm_names import npm_identity
 
 try:
     import tomllib  # Python 3.11+
@@ -156,36 +157,62 @@ def _local(tag: str) -> str:
 
 # =============================================================================================== pnpm-lock.yaml
 _PNPM_KEY_RE = re.compile(r"^/?(?P<name>@[^/@]+/[^/@]+|[^/@]+)@(?P<version>[^(]+?)(?:\([^)]*\))*$")
+# lockfileVersion 5: "/name/1.2.3" and "/@scope/name/1.2.3_peer@4.0.0"
+_PNPM5_KEY_RE = re.compile(r"^/(?P<name>@[^/]+/[^/]+|[^@/][^/]*)/(?P<version>\d[^/_()]*)(?:[_(].*)?$")
 
 
 def _pnpm_split(key: str) -> Optional[Tuple[str, str]]:
-    m = _PNPM_KEY_RE.match(key.strip("'\""))
+    key = key.strip("'\"")
+    m = _PNPM_KEY_RE.match(key) or _PNPM5_KEY_RE.match(key)
     if not m:
         return None
     return m.group("name"), m.group("version")
+
+
+#: a JSON string, or a comma that closes a JSON object / array (dropped; commas inside strings are kept)
+_TRAILING_COMMA = re.compile(r'("(?:\\.|[^"\\])*")|,(?=\s*[}\]])')
+
+
+def load_pnpm_documents(text: str, path: str = "") -> List[Dict[str, Any]]:
+    """The mappings of a pnpm-lock.yaml: pnpm 10+ writes one document for its own installation and one for the
+    project, which pnpm 12 writes as JSON with trailing commas. Raises ValueError for anything this reader does
+    not understand."""
+    docs: List[Dict[str, Any]] = []
+    for part in re.split(r"(?m)^---[ \t]*\r?$", text):
+        if part.lstrip().startswith("{"):
+            doc = json.loads(_TRAILING_COMMA.sub(lambda m: m.group(1) or "", part))
+        else:
+            doc = _loads_yaml(part, path or "pnpm-lock.yaml") if part.strip() else None
+        if doc is None:
+            continue
+        if not isinstance(doc, dict):
+            raise ValueError("%s: top level must be a mapping" % (path or "pnpm-lock.yaml"))
+        docs.append(doc)
+    return docs
 
 
 def parse_pnpm_lock(text: str, path: str = "") -> List[Dict[str, Any]]:
     """pnpm-lock.yaml, lockfileVersion 5.x/6.x ('packages' holds deps+dev flag) and 9.x ('importers' +
     'packages' + 'snapshots').  Direct = named under the root importer ('.') / top-level dependencies;
     everything else in 'packages' is, by construction, the rest of the resolved graph -> transitive."""
-    doc = _loads_yaml(text, path or "pnpm-lock.yaml")
-    if doc is None:
-        return []
-    if not isinstance(doc, dict):
-        raise ValueError("%s: top level must be a mapping" % (path or "pnpm-lock.yaml"))
     direct_names: set = set()
-    importers = doc.get("importers")
-    if isinstance(importers, dict):
-        root = importers.get(".") or next(iter(importers.values()), {}) if importers else {}
-        for sect in ("dependencies", "devDependencies", "optionalDependencies"):
-            direct_names |= set((root or {}).get(sect) or {})
-    for sect in ("dependencies", "devDependencies", "optionalDependencies"):
-        direct_names |= set(doc.get(sect) or {})
-    packages = doc.get("packages")
-    if not isinstance(packages, dict):
-        return []
-    snapshots = doc.get("snapshots") if isinstance(doc.get("snapshots"), dict) else {}
+    packages: Dict[str, Any] = {}
+    snapshots: Dict[str, Any] = {}
+    for doc in load_pnpm_documents(text, path):
+        importers = doc.get("importers") or doc.get("projects")          # "projects": lockfileVersion 13
+        roots = [doc]
+        if isinstance(importers, dict) and importers:
+            roots.append(importers.get(".") or next(iter(importers.values()), {}))
+        for root in roots:
+            for sect in ("dependencies", "devDependencies", "optionalDependencies"):
+                for dn, spec in ((root or {}).get(sect) or {}).items():
+                    value = str(spec.get("version") if isinstance(spec, dict) else spec).split("(", 1)[0]
+                    real = None if value[:1].isdigit() else _pnpm_split(value)          # an alias names its package
+                    direct_names.add(real[0] if real else dn)
+        if isinstance(doc.get("packages"), dict):
+            packages.update(doc["packages"])
+        if isinstance(doc.get("snapshots"), dict):
+            snapshots.update(doc["snapshots"])
     # lockfileVersion 9: 'packages' keys are "name@version" but 'snapshots' keys carry the peer-dependency suffix
     # ("react-dom@18.2.0(react@18.2.0)"), so they are indexed by the key without it (the edges of every peer variant merge)
     snap_edges: Dict[str, Dict[str, Any]] = {}
@@ -194,15 +221,28 @@ def parse_pnpm_lock(text: str, path: str = "") -> List[Dict[str, Any]]:
             snap_edges.setdefault(re.sub(r"\(.*$", "", str(sk).strip("'\"")), {}).update(sv["dependencies"])
     out: List[Dict[str, Any]] = []
     for key, meta in packages.items():
+        meta = meta if isinstance(meta, dict) else {}
         parsed = _pnpm_split(str(key))
         if not parsed:
-            continue
+            # a git or tarball dependency is keyed by where it came from and names itself inside
+            if str(key).startswith(("file:", "link:")) or not (meta.get("name") and meta.get("version")):
+                continue
+            parsed = (str(meta["name"]), str(meta["version"]))
         name, version = parsed
-        meta = meta if isinstance(meta, dict) else {}
+        if version.startswith(("file:", "link:", "workspace:")):
+            continue                                                   # a folder of this project, not a package
+        if "://" in version or version.startswith("git"):
+            version = str(meta.get("version") or version)
         edges = meta.get("dependencies") if isinstance(meta.get("dependencies"), dict) else None
         if edges is None:
             edges = snap_edges.get(re.sub(r"\(.*$", "", str(key).strip("'\"")), {})
-        depends_on = [purl_for("npm", dn, str(dv).split("(", 1)[0]) for dn, dv in (edges or {}).items()]
+        depends_on = []
+        for dn, dv in (edges or {}).items():
+            value = str(dv).split("(", 1)[0]
+            if value[:1].isdigit():
+                depends_on.append(purl_for("npm", dn, value.split("_", 1)[0]))     # v5: "1.2.3_peer@4.0.0"
+            else:
+                depends_on.append(purl_for("npm", *(_pnpm_split(value) or (dn, value))))
         out.append(_entry(name, version, "pnpm", purl_for("pnpm", name, version),
                           direct=(name in direct_names), depends_on=depends_on,
                           evidence=["pnpm-lock.yaml packages entry %r" % key]))
@@ -701,11 +741,10 @@ def package_lock_licenses(text: str) -> Dict[Tuple[str, str], List[str]]:
     for pkg_path, meta in packages.items():
         if pkg_path == "" or not isinstance(meta, dict):
             continue
-        version = meta.get("version")
+        segs = [s for s in str(pkg_path).split("node_modules/") if s]
+        name, version = npm_identity(segs[-1].strip("/") if segs else pkg_path, meta)
         if not version:
             continue
-        segs = [s for s in str(pkg_path).split("node_modules/") if s]
-        name = segs[-1].strip("/") if segs else pkg_path
         lic = meta.get("license")
         lics = meta.get("licenses")
         found: List[str] = []

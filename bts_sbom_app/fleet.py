@@ -36,9 +36,21 @@ def parse_spec(spec: Optional[str]) -> List[Tuple[str, str]]:
     return out
 
 
-def in_spec(version: str, cons: List[Tuple[str, str]]) -> bool:
+#: query_status values of a component whose advisories were never answered: its count of 0 is not a result
+_UNCHECKED = ("not_queried", "offline_no_data", "unqueried", "version_unresolved", "imported")
+
+
+def vuln_phrase(c: Dict[str, Any], noun: str = "known vulnerabilities") -> str:
+    """"3 known vulnerabilities", or that the component was not checked - never "0" for one nobody looked up."""
+    n = int(c.get("vulns") or 0)
+    if not n and c.get("query_status") in _UNCHECKED:
+        return "vulnerabilities not checked (%s)" % c["query_status"]
+    return "%d %s" % (n, noun)
+
+
+def in_spec(version: str, cons: List[Tuple[str, str]], scheme: str = "") -> bool:
     for op, ver in cons:
-        c = versions.compare(version, ver)
+        c = versions.compare(version, ver, scheme)
         if not {"==": c == 0, "!=": c != 0, "<": c < 0, "<=": c <= 0, ">": c > 0, ">=": c >= 0}[op]:
             return False
     return True
@@ -71,7 +83,7 @@ def affected(projects: Dict[str, Dict[str, Any]], *, vuln_id: Optional[str] = No
                 continue
             if want_c and canon_name(str(v.get("package") or "")) != want_c:
                 continue
-            if cons and not in_spec(str(v.get("version") or ""), cons):
+            if cons and not in_spec(str(v.get("version") or ""), cons, versions.scheme_of(v.get("ecosystem"))):
                 continue
             if want_id:
                 matches.append({"kind": "finding", "id": v.get("id"), "package": v.get("package"), "version": v.get("version"), "severity": v.get("severity"),
@@ -82,10 +94,12 @@ def affected(projects: Dict[str, Dict[str, Any]], *, vuln_id: Optional[str] = No
                     continue
                 ver = str(c.get("version") or "")
                 if cons and not ver:
-                    matches.append({"kind": "version_unknown", "package": c.get("name"), "version": "", "ecosystem": c.get("ecosystem"), "vulns": c.get("vulns", 0)})
-                elif not cons or in_spec(ver, cons):
+                    matches.append({"kind": "version_unknown", "package": c.get("name"), "version": "", "ecosystem": c.get("ecosystem"), "vulns": c.get("vulns", 0),
+                                    "query_status": c.get("query_status") or ""})
+                elif not cons or in_spec(ver, cons, versions.scheme_of(c.get("ecosystem"))):
                     matches.append({"kind": "component", "package": c.get("name"), "version": ver, "ecosystem": c.get("ecosystem"),
-                                    "relationship": c.get("relationship") or "unknown", "vulns": c.get("vulns", 0), "files": list(c.get("files") or [])[:3]})
+                                    "relationship": c.get("relationship") or "unknown", "vulns": c.get("vulns", 0), "files": list(c.get("files") or [])[:3],
+                                    "query_status": c.get("query_status") or ""})
         if matches:
             rows.append({"project": name, "matches": matches})
         else:
@@ -154,7 +168,7 @@ def render_affected_md(res: Dict[str, Any]) -> str:
             elif m["kind"] == "version_unknown":
                 L.append("- %s: version unknown, cannot be matched against %s" % (m["package"], q["version"]))
             else:
-                L.append("- %s %s (%s, %s, %s vulnerabilities)" % (m["package"], m["version"] or "?", m.get("ecosystem") or "?", m.get("relationship"), m.get("vulns")))
+                L.append("- %s %s (%s, %s, %s)" % (m["package"], m["version"] or "?", m.get("ecosystem") or "?", m.get("relationship"), vuln_phrase(m, "vulnerabilities")))
         L.append("")
     if res["not_found_in"]:
         L.append("Not found in: %s" % ", ".join(res["not_found_in"]))

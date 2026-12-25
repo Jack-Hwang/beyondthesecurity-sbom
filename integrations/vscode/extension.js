@@ -32,7 +32,7 @@ const SEVERITY_MAP = {
   LOW: vscode.DiagnosticSeverity.Information,
 };
 
-const MANIFEST_BASENAMES = new Set(["package.json", "package-lock.json", "pom.xml", "go.mod", "go.sum", "gemfile.lock", "cargo.lock"]);
+const MANIFEST_BASENAMES = new Set(["package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "pom.xml", "go.mod", "go.sum", "gemfile.lock", "cargo.lock"]);
 
 let diagnosticCollection;
 let statusBarItem;
@@ -88,7 +88,8 @@ function runScan(context) {
   const pythonPath = config.get("pythonPath") || "python";
   const offline = config.get("offline") !== false;
   const extraArgs = config.get("extraArgs") || [];
-  const outDir = path.join(storagePath(context), "evidence");
+  const storage = storagePath(context);
+  const outDir = path.join(storage, "evidence");
 
   try {
     fs.mkdirSync(outDir, { recursive: true });
@@ -104,11 +105,21 @@ function runScan(context) {
   statusBarItem.text = "$(sync~spin) BTS-SBOM: scanning...";
   outputChannel.appendLine("> " + pythonPath + " " + args.join(" "));
 
-  cp.execFile(pythonPath, args, { cwd: root, maxBuffer: 1024 * 1024 * 64 }, (err, stdout, stderr) => {
+  // Never run from the workspace: `python -m` imports from its working folder first, so a module the scanned project
+  // ships (json.py, a bts_sbom_app/ folder, ...) would be executed. The project is only ever passed as the target.
+  const checkout = findCheckout(config);
+  const cwd = checkout || storage;
+  const env = Object.assign({}, process.env, { PYTHONSAFEPATH: "1" });
+  if (checkout) env.PYTHONPATH = env.PYTHONPATH ? checkout + path.delimiter + env.PYTHONPATH : checkout;
+  // the advisory cache defaults to the working folder: name it, so it is never one the scanned project supplies
+  if (!env.BTS_SBOM_OSV_DB_PATH) env.BTS_SBOM_OSV_DB_PATH = path.join(cwd, "bts_sbom_osv_local.db");
+
+  cp.execFile(pythonPath, args, { cwd, env, maxBuffer: 1024 * 1024 * 64 }, (err, stdout, stderr) => {
     statusBarItem.text = "BTS-SBOM";
     if (stderr) outputChannel.appendLine(stderr);
     if (err && !stdout) {
-      vscode.window.showErrorMessage("BTS-SBOM scan failed to run (see Output > BTS-SBOM): " + err.message);
+      const hint = String(stderr).indexOf("No module named bts_sbom_app") >= 0 ? " Set btsSbom.repoPath to your BTS-SBOM checkout." : "";
+      vscode.window.showErrorMessage("BTS-SBOM scan failed to run (see Output > BTS-SBOM): " + err.message + hint);
       outputChannel.appendLine(String(err));
       return;
     }
@@ -119,6 +130,12 @@ function runScan(context) {
     } catch (parseErr) {
       vscode.window.showErrorMessage("BTS-SBOM: could not parse scan output as JSON (see Output > BTS-SBOM).");
       outputChannel.appendLine(stdout);
+      return;
+    }
+
+    if (summary && summary.error) {
+      vscode.window.showErrorMessage("BTS-SBOM scan failed: " + summary.error);
+      outputChannel.appendLine(String(summary.error));
       return;
     }
 
@@ -136,11 +153,11 @@ function runScan(context) {
       return;
     }
 
-    publishDiagnostics(root, record, config);
+    publishDiagnostics(root, record, config, err ? "the scan exited with status " + err.code : "");
   });
 }
 
-function publishDiagnostics(root, record, config) {
+function publishDiagnostics(root, record, config, failure) {
   diagnosticCollection.clear();
   const minName = String(config.get("minSeverity") || "LOW").toUpperCase();
   const minSeverity = Object.prototype.hasOwnProperty.call(SEVERITY_ORDER, minName) ? SEVERITY_ORDER[minName] : 0;
@@ -171,6 +188,29 @@ function publishDiagnostics(root, record, config) {
     diagnosticCollection.set(vscode.Uri.file(absFile), diags);
   }
   vscode.window.setStatusBarMessage("BTS-SBOM: " + vulns.length + " finding(s) across " + byFile.size + " file(s)", 6000);
+  const gap = failure || incompleteReason(record);
+  if (gap) {
+    const message = "BTS-SBOM: " + vulns.length + " finding(s), but " + gap + " - this does not show that the project is clean.";
+    outputChannel.appendLine(message);
+    vscode.window.showWarningMessage(message);
+  }
+}
+
+// Why the finding count is not the whole answer, or "" when every component was answered.
+function incompleteReason(record) {
+  const engine = (record && record.engine) || {};
+  const status = engine.data_status;
+  if (status === "empty_project") return "no dependency manifest or lockfile was found";
+  if (status !== "complete") return "the vulnerability check is incomplete (" + (status || "status not recorded") + ")";
+  return engine.vulnerability_presence === "unknown" ? "whether there are vulnerabilities is unknown" : "";
+}
+
+// The BTS-SBOM checkout that provides `bts_sbom_app`: the machine setting, else the folder this extension ships in.
+function findCheckout(config) {
+  for (const candidate of [config.get("repoPath"), path.resolve(__dirname, "..", "..")]) {
+    if (candidate && fs.existsSync(path.join(candidate, "bts_sbom_app", "__main__.py"))) return candidate;
+  }
+  return null;
 }
 
 function findLineForPackage(absFile, pkgName) {

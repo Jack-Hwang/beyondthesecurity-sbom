@@ -29,6 +29,7 @@ import re
 from typing import Any, Dict, Iterable, List, Optional
 
 from . import triage as triagemod
+from .exploit import _cve_of
 from .util import clip, now_iso, safe_name
 
 CSAF_VERSION = "2.0"
@@ -76,9 +77,9 @@ def build_document(name: str, vulns: Iterable[Dict[str, Any]], *, triage: Option
     fixed = set(fixed_ids)
     vulns = list(vulns)
     products = _products(vulns)
-    by_id: Dict[str, List[Dict[str, Any]]] = {}
+    by_id: Dict[str, List[Dict[str, Any]]] = {}       # keyed by the CVE where there is one (DEBIAN-CVE-... names it): CSAF allows a CVE once
     for v in vulns:
-        by_id.setdefault(str(v["id"]), []).append(v)
+        by_id.setdefault(_cve_of(v) or str(v["id"]), []).append(v)
 
     vuln_entries: List[Dict[str, Any]] = []
     for vid, grp in by_id.items():
@@ -87,7 +88,7 @@ def build_document(name: str, vulns: Iterable[Dict[str, Any]], *, triage: Option
         notes: List[Dict[str, Any]] = []
         for v in grp:
             pid = _product_id(v)
-            if vid in fixed:
+            if vid in fixed or str(v["id"]) in fixed:
                 statuses["fixed"].append(pid)
                 continue
             dec = triagemod.decide(v, triage, today=today) if triage else None
@@ -112,7 +113,9 @@ def build_document(name: str, vulns: Iterable[Dict[str, Any]], *, triage: Option
         if not statuses:
             continue
         entry: Dict[str, Any] = {"product_status": statuses}
-        ids_entries = [{"system_name": "Other", "text": a} for a in sorted({str(x) for v in grp for x in (v.get("aliases") or [])} - {vid}) if a]
+        primary = sorted({str(v["id"]) for v in grp} - {vid})
+        others = sorted({str(x) for v in grp for x in (v.get("aliases") or []) if x} - {vid} - set(primary))
+        ids_entries = [{"system_name": "Other", "text": a} for a in primary + others]
         if _CVE_RE.match(vid):
             entry["cve"] = vid
         else:

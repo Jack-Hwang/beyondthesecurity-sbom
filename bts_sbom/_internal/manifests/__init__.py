@@ -46,6 +46,7 @@ _BY_NAME = {
     "composer.lock": extra.parse_composer_lock,
     "pom.xml": extra.parse_pom_xml,
     "yarn.lock": extra.parse_yarn_lock,
+    "pnpm-lock.yaml": extra.parse_pnpm_lock,
     "packages.lock.json": extra.parse_nuget_lock,
     "gradle.lockfile": extra.parse_gradle_lock,
     "build.gradle": extra.parse_gradle_build,

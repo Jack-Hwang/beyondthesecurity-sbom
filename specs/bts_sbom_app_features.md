@@ -1563,6 +1563,38 @@ T2: 패치 계획기가 Maven Central에 없는 버전(`log4j:log4j` 2.0, `bcpro
 - BSA-AC-1398 [Event] When a package has a MAL- advisory or a typosquat flag, the install gate shall exit 1.
 - BSA-AC-1399 [Unwanted] If an advisory lookup fails, the install gate shall exit 1 unless unverified packages are explicitly allowed.
 - BSA-AC-1400 [Event] When the parity features are wired, the console API shall answer the 4 project routes, import 1 supplier SBOM, require a token from 100% of requests when SSO alone is configured, and refuse its 3 write routes with 403 for a cross-origin request or an open address with no access control.
+- BSA-AC-1401 [Event] When a real image, SBOM export or snippet target is processed, distro packages shall be queried by release and source name, a distro advisory id shall yield its 1 CVE, SPDX 3.0 times shall end in Z, and matches under 5 lines shall not be reported.
+- BSA-AC-1402 [Unwanted] If an OSV answer is paginated, every page shall be read, and if any 1 page fails the component shall be unknown, not partly answered.
+- BSA-AC-1403 [Event] When a distro package is analysed, planned or watched, 100% of advisory queries and fixed versions shall use its source package and release, ordered by dpkg or apk rules.
+- BSA-AC-1404 [Unwanted] If watch cannot re-check a component, its stored findings shall be kept and 0 of them reported as resolved.
+- BSA-AC-1405 [Event] When a supplier SBOM is imported, a Maven, npm scoped, Composer, Go or distro component shall be filed under the 1 name its advisories use, taken from its purl.
+- BSA-AC-1406 [Unwanted] If 1 dependency of a manifest names no exact version, the install gate shall list it as not checked and exit 1 unless unverified packages are explicitly allowed.
+- BSA-AC-1407 [Event] When a record is an image analysis with unread parts or an imported SBOM, the coverage report shall list at least 1 gap, and an analysis with 0 findings shall report exploit data as measured.
+- BSA-AC-1408 [Unwanted] If a snippet scan compares 0 source files, it shall report unmeasured, never 0 matches as measured.
+- BSA-AC-1409 [Unwanted] If a role lacks the act permission, the console shall refuse its 4 new write routes with 403.
+- BSA-AC-1410 [Unwanted] If the layers of 1 image decompress past 6 GiB in total, no further layer shall be read, and every gzip member of a layer shall be read.
+- BSA-AC-1411 [Event] When this tool's image SBOM is imported back, 100% of distro components shall keep their release and source package.
+- BSA-AC-1412 [Event] When a CSAF document is built, a distro advisory shall carry its CVE, and each CVE shall appear at most 1 time.
+- BSA-AC-1413 [Unwanted] If a supplier document declares a vulnerability on 0 listed components, the import shall report it as a gap.
+- BSA-AC-1414 [Unwanted] If the editor extension scans a workspace, it shall start Python outside that workspace, so that 0 modules of the workspace are imported.
+- BSA-AC-1415 [Unwanted] If the command line is run from inside the analysed folder, it shall import 0 modules from that folder.
+- BSA-AC-1416 [Unwanted] If the command line is run from inside the analysed folder, the scan shall create 0 files there and report the original as unchanged.
+- BSA-AC-1417 [Unwanted] If the vulnerability data of a scan is incomplete, the editor extension shall show 1 warning, never only the finding count.
+- BSA-AC-1418 [Unwanted] If a sign, verify-sign or import-sbom input cannot be read, the command line shall print 1 error line and exit 2.
+- BSA-AC-1419 [Unwanted] If a JSON answer reaches 64 MiB or a reserved-suffix host resolves to a private address, the client shall return no data from it.
+- BSA-AC-1420 [Event] When a container image is read, the rpm write-ahead log shall be applied and a removed directory shall remove 100% of the packages under it.
+- BSA-AC-1421 [Event] When RPM versions are compared the epoch shall outrank the version, and a component nobody queried shall never be reported as 0 vulnerabilities.
+- BSA-AC-1422 [Unwanted] If an image layer holds more than 200000 entries, the report shall list 1 gap naming that layer.
+- BSA-AC-1423 [Unwanted] If 1 or more parts of an image or application package were not read or not queried, the record shall not report that it has no vulnerabilities.
+- BSA-AC-1424 [Unwanted] If the advisory cache file of the working folder lies inside the analysed folder, the scan shall use the per-user cache and read or write 0 bytes of that file.
+- BSA-AC-1425 [Unwanted] If a scan exits non-zero or reports an error, the editor extension shall show 1 warning or error, never only the finding count.
+- BSA-AC-1426 [Unwanted] If the rpm write-ahead log comes from an earlier image layer than its database, 0 rows of the log shall be applied and the report shall list 1 gap.
+- BSA-AC-1427 [Event] When an RPM upgrade is judged for a major bump, the epoch shall supply 0 of the version numbers.
+- BSA-AC-1428 [Event] When a package is listed only at other versions that watch re-checked, its stored finding for the old version shall not stay current; with 1 listed version unchecked it shall stay.
+- BSA-AC-1429 [Unwanted] If an imported component carries 0 findings, the fleet and chat answers shall say it was not checked, never 0 vulnerabilities.
+- BSA-AC-1430 [Unwanted] If a package.json dependency is an npm alias, the install gate shall judge the 1 package the alias installs, not the key it is filed under.
+- BSA-AC-1431 [Event] When a lockfile files a package under an alias, the component shall carry the 1 name and version that are installed, and a folder of the project itself shall be listed 0 times.
+- BSA-AC-1432 [Event] When a project holds a pnpm lockfile of version 5, 6, 9 or 13, the scan shall list 100% of its registry packages, report an unreadable one as 1 parse failure, and list any manifest without a parser, a bun lockfile included, in 1 coverage gap.
 - BSA-AC-1433 [Event] When install-bundle runs, the bundle folder shall contain the two stdlib-only package trees, 1 self SBOM in the CycloneDX format, 1 air-gap guide with the OSV cache seeding recipe, and 1 SHA256SUMS whose recomputed digests match 100% of the bundled files; a bundle written inside the tool's own source tree shall be refused.
 - BSA-AC-1434 [Event] When a monthly report is built for a project with a kept previous analysis, it shall report totals vs previous, every new and resolved advisory from the diff, the policy gates, the top-10 risks, licence distribution changes and next-month advice, and a project with no previous analysis shall be reported as the first report with the comparison sections saying so instead of inventing numbers.
 - BSA-AC-1435 [Event] When an attack report is built, the typosquat, dependency-confusion and homoglyph candidates shall come from the offline supply-chain analyzer, the clone groups from the measured source tree, and every section shall carry its observed [O] or not-measured grade - a section without its source shall say it was not measured, never 0 findings as measured.

@@ -2,6 +2,23 @@
 
 All notable changes to bts-sbom are documented here.
 
+## Unreleased - 2026-12-25: commercial-tool parity, checked against real data
+
+Added: exploit data (CISA KEV, EPSS) and a priority order, CRA Article 14 drafts, continuous re-matching,
+container image and application package analysis, reachability, third-party SBOM import, CSAF VEX, SPDX 3,
+Ed25519 SBOM signing, snippet matching, SSO, issue filing, an install gate, web package upload and a VS Code
+extension (BSA-AC-1355..1400).
+
+Fixed after running them on public images and GitHub projects and after two adversarial reviews
+(BSA-AC-1401..1422). The ones that changed a result:
+
+- OSV answers longer than one page were cut off; Debian and Alpine packages were asked for by binary name, so
+  no fix version was found and continuous monitoring reported findings "resolved" that it had not re-checked.
+- A supplier SBOM's Maven, npm-scoped, Composer and distro names were shortened, so re-matching found nothing.
+- The VS Code extension ran a module planted in the workspace, and showed "0 findings" with no advisory data.
+- Container images: the rpm write-ahead log and removed directories were ignored.
+- The install gate passed dependencies with no exact version without saying so.
+
 ## 0.8.0 - 2026-12-24: the consulting pack + the service catalog (the business link)
 
 - consulting_pack.py + the `consulting-pack` CLI verb: one command assembles the client-

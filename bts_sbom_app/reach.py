@@ -48,6 +48,7 @@ _SRC_EXT = {".py", ".pyi", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".java"
 _NATIVE_EXT = {".c", ".h", ".cpp", ".cc", ".cxx", ".hpp"}
 _IMPORT_LINE = re.compile(r"^\s*(?:import|from|require|use|using|include|#include|extern\s+crate|@import)\b|\brequire\s*\(|\bimport\s*\(")
 _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_\-]*")
+_DOTTED = re.compile(r"[A-Za-z_][A-Za-z0-9_\-]*(?:\.[A-Za-z0-9_\-]+)+")      # package names like lodash.once, ipaddr.js
 
 HONESTY = (
     "not_found means no textual reference to the package name was seen in the scanned source tree WITHIN the "
@@ -173,7 +174,7 @@ def _text_scan(root: str, files: List[str], tokens: Dict[Tuple[str, str, str], L
         text = data.decode("utf-8", "replace")
         for lineno, line in enumerate(text.splitlines(), 1):
             hit_keys: Set[Tuple[str, str, str]] = set()
-            for w in _WORD.findall(line):
+            for w in _WORD.findall(line) + _DOTTED.findall(line):
                 hit_keys.update(index.get(w, ()))
             if not hit_keys:
                 continue

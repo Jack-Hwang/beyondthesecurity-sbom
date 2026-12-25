@@ -48,19 +48,15 @@ _LOG = logging.getLogger(__name__)
 #: who really wants an internal host reach it; it never bypasses the scheme check (file://, ftp:// etc. stay refused
 #: either way - that is a different, larger permission than "this one intranet host").
 #:
-#: DNS is a real, potentially-blocking network call, so three cases below never reach ``socket.getaddrinfo`` at all
-#: (this module's own docstring claim that "no test touches the network" is true for ALL of these, not just the
-#: TRANSPORT-hook path): a literal IP-address host is classified with :mod:`ipaddress` directly (same rules as
-#: ossscan's own - loopback/link-local/private/CGNAT/multicast/reserved/unspecified); a host in
-#: :data:`KNOWN_PUBLIC_HOSTS` (this app's own well-known API hosts - pypi.org and friends, the same list the test
-#: suite reuses) is treated as public outright, which also halves the DNS cost of every real production fetch to one
-#: of them (previously resolved once here and again inside ``urlopen``); and a host under an RFC 2606 reserved
-#: documentation/testing suffix (``.invalid``/``.test``/``.example`` - guaranteed never to be registered in the real
-#: DNS, so it can never be a live SSRF target either) is let through unresolved - this is what keeps the
-#: pre-existing ``test_resilience.py`` convention (``TRANSPORT=None`` + a direct ``urllib.request.urlopen`` mock,
-#: with hosts like ``real1.example.invalid``) from ever making a real DNS round trip. ``localhost``/``*.localhost``
-#: (RFC 6761 - always the loopback alias) is blocked the same way, also without a lookup. Everything else still goes
-#: through the real (mockable-by-tests) ``_non_public_address`` resolution below.
+#: DNS is a real, potentially-blocking network call, so two cases below never reach ``socket.getaddrinfo``: a literal
+#: IP-address host is classified with :mod:`ipaddress` directly (same rules as ossscan's own - loopback/link-local/
+#: private/CGNAT/multicast/reserved/unspecified), and a host in :data:`KNOWN_PUBLIC_HOSTS` (this app's own well-known
+#: API hosts - pypi.org and friends) is treated as public outright, which also halves the DNS cost of every real
+#: production fetch to one of them. ``localhost``/``*.localhost`` (RFC 6761 - always the loopback alias) is blocked,
+#: also without a lookup. Everything else goes through ``_non_public_address`` below, the RFC 2606 documentation and
+#: testing suffixes (``.invalid``/``.test``/``.example``) included: no public DNS carries them, but a local resolver or
+#: a hosts file can point one at an internal address. Tests keep their lookups off the network by stubbing
+#: ``socket.getaddrinfo`` (tests/bts_sbom_app/conftest.py).
 #:
 #: Known limitation (stated, not silently dropped): this only re-checks the URL the caller gave; a redirect the
 #: remote host sends back is followed by plain ``urlopen`` without a second host check, same as every caller of this
@@ -78,18 +74,12 @@ KNOWN_PUBLIC_HOSTS = frozenset({
     "repo1.maven.org", "api.osv.dev", "endoflife.date",
 })
 
-#: RFC 2606 suffixes reserved for documentation/testing - never registered in the real DNS, so a host under one of
-#: these can never resolve to a real (public or internal) address and needs no lookup either way.
-_RESERVED_TEST_TLDS = frozenset({"invalid", "test", "example"})
+#: a JSON answer larger than this is not read further (the largest real one measured, an OSV query page, is about 10 MB)
+MAX_JSON_BYTES = 64 * 1024 * 1024
 
 
 def _allow_private_hosts() -> bool:
     return os.environ.get("BTS_OSS_ALLOW_PRIVATE_HOSTS", "").strip() == "1"
-
-
-def _is_reserved_test_host(host: str) -> bool:
-    label = host.rsplit(".", 1)[-1]
-    return label in _RESERVED_TEST_TLDS
 
 
 _NOT_A_LITERAL_IP = object()  # sentinel: distinguishes "host isn't a literal IP" from "it is, and it's public"
@@ -125,8 +115,7 @@ def _egress_refusal(url: str) -> Optional[str]:
     literal = _literal_ip_refusal(host)
     if literal is not _NOT_A_LITERAL_IP:
         return literal
-    if _is_reserved_test_host(host):
-        return None
+    # no suffix is exempt: a private resolver can answer for .test/.example too, and an unresolvable name is not blocked anyway
     bad = ossscan._non_public_address(host)
     if bad:
         return "egress_blocked_host"
@@ -343,8 +332,10 @@ def _fetch_once(url: str, *, method_headers: Dict[str, str], body: Optional[Any]
             truncated = bool(limit) and len(raw) >= limit
             if as_bytes:
                 parsed = raw
-            else:
-                parsed = raw.decode("utf-8", errors="replace") if as_text else json.loads(raw.decode("utf-8", errors="replace"))
+            elif as_text:
+                parsed = raw.decode("utf-8", errors="replace")
+            else:                                        # a cut-off JSON document is not parsed: partial, with no data
+                parsed = None if truncated else json.loads(raw.decode("utf-8", errors="replace"))
         except urllib.error.HTTPError as exc:
             status = exc.code
             parsed = None
@@ -392,13 +383,14 @@ def fetch_bytes(url: str, *, timeout: float = 60.0, retries: int = 1, limit: int
 
 
 def fetch_json(url: str, *, body: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None,
-               timeout: float = 20.0, retries: int = 2) -> resilience.Outcome:
-    """GET (or POST when ``body``) -> Outcome carrying parsed JSON."""
+               timeout: float = 20.0, retries: int = 2, limit: int = MAX_JSON_BYTES) -> resilience.Outcome:
+    """GET (or POST when ``body``) -> Outcome carrying parsed JSON. An answer of ``limit`` bytes or more is
+    ``partial_result`` with no data."""
     hdrs = {"User-Agent": UA, "Accept": "application/json"}
     hdrs.update(headers or {})
     if body is not None:
         hdrs["Content-Type"] = "application/json"
-    return _fetch(url, method_headers=hdrs, body=body, timeout=timeout, retries=retries, limit=None, as_text=False)
+    return _fetch(url, method_headers=hdrs, body=body, timeout=timeout, retries=retries, limit=limit, as_text=False)
 
 
 def http_json_oc(url: str, *, body: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None,

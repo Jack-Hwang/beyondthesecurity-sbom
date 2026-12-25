@@ -174,6 +174,20 @@ What exists today and what was actually checked, in this worktree, as of this ch
   ships with this change, not off a deployment that has run in production - there is no production deployment of this
   tool today.
 
+## Scanning a project you do not trust
+
+The analysed tree is read, never executed - but `python -m` itself imports from the folder it is started in.
+
+- Start the command from the BTS-SBOM checkout (or any folder of your own) and pass the project as an argument.
+  Started inside the project on Python 3.11+, the package takes that folder off the import path and keeps the
+  advisory cache out of it; on Python 3.10 a `runpy.py` in the project still runs before any of our code, and no
+  version can stop a `bts_sbom_app/` folder there from being taken for this tool (`python -P -m ...` on 3.11+ does).
+- The VS Code extension (`integrations/vscode`) starts Python outside the workspace and warns when the advisory
+  data is incomplete. Point `btsSbom.repoPath` at the checkout when the extension is installed from a package.
+- `--offline` answers only from the local advisory database (`BTS_SBOM_OSV_DB_PATH`, else
+  `bts_sbom_osv_local.db` in the working folder). With no data the record says `query_missing`: 0 findings then
+  means "not checked".
+
 ## Deployment
 
 1. Build: `docker build -f Dockerfile.bts-sbom-app -t bts-sbom-app .` (first measured run: 50.61 s, 2026-11-22 -

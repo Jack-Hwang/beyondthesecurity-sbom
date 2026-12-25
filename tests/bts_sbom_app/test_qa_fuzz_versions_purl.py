@@ -13,6 +13,7 @@ import itertools
 import time
 
 import pytest
+pytest.importorskip("hypothesis", reason="NOT MEASURED: property fuzzing needs the hypothesis package")
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 

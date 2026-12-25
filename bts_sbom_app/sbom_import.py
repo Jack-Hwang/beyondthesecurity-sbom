@@ -26,6 +26,10 @@ Honesty: a refusal is always ``rec["error"]`` (never an exception the caller mus
 ``rec["components"] == [] and rec["vulns"] == []`` - the same "error means empty, not zero findings" contract
 ``pipeline.run_project()`` already uses. SPDX carries no vulnerability section at all: importing one records
 that as an ``import_gaps`` entry rather than implying the supplier's dependencies are clean.
+
+A component is filed under the name advisories use, taken from its purl (Maven ``group:artifact``, npm
+``@scope/name``, Composer ``vendor/name``, the Go module path; a distro package also under its release and
+SOURCE package) - a bare supplier name would be looked up as something else and read as clean.
 """
 from __future__ import annotations
 
@@ -33,6 +37,7 @@ import hashlib
 import json
 import re
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import unquote
 
 from . import conformance, engine
 from .util import clip, now_iso, safe_name
@@ -69,6 +74,81 @@ def _eco_of_purl(purl: str) -> str:
     return _ECO.get(m.group(1).lower(), m.group(1)) if m else ""
 
 
+#: purl namespace of a distro package -> its OSV ecosystem (another namespace keeps no ecosystem rather than a guess)
+_DISTROS = {("deb", "debian"): "Debian", ("deb", "ubuntu"): "Ubuntu", ("apk", "alpine"): "Alpine",
+            ("apk", "wolfi"): "Wolfi", ("apk", "chainguard"): "Chainguard"}
+_CODENAMES = {"jessie": "8", "stretch": "9", "buster": "10", "bullseye": "11", "bookworm": "12", "trixie": "13", "forky": "14"}
+
+
+def _purl_parts(purl: str) -> Tuple[str, str, str, str, Dict[str, str]]:
+    """``(type, namespace, name, version, qualifiers)``, percent-decoded; empty strings for what is not there."""
+    body = str(purl or "")[4:].split("#", 1)[0] if str(purl or "").lower().startswith("pkg:") else ""
+    body, _, query = body.partition("?")
+    at = body.rfind("@")
+    path, version = (body[:at], body[at + 1:]) if at > body.rfind("/") + 1 else (body, "")
+    parts = [unquote(p) for p in path.strip("/").split("/") if p]
+    if len(parts) < 2:
+        return "", "", "", "", {}
+    quals = {k.lower(): unquote(v) for k, _, v in (q.partition("=") for q in query.split("&") if q)}   # "+" stays "+"
+    return parts[0].lower(), "/".join(parts[1:-1]), parts[-1], unquote(version), quals
+
+
+def _release_of(ecosystem: str, distro: str) -> str:
+    """The OSV release qualifier named by a ``distro=`` purl qualifier (``debian-12.5``, ``bookworm``, ``3.20.3``)."""
+    m = re.match(r"^(?:[a-z]+-)?v?(\d+)(?:\.(\d+))?", distro.strip().lower())
+    if ecosystem == "Debian":
+        return m.group(1) if m else _CODENAMES.get(distro.strip().lower(), "")
+    if ecosystem in ("Ubuntu", "Alpine") and m and m.group(2):
+        return ("v%s.%s" if ecosystem == "Alpine" else "%s.%s") % (m.group(1), m.group(2))
+    return ""
+
+
+def _identify(rec: Dict[str, Any], source: Tuple[str, str], omits_equal: bool) -> None:
+    """Rename / re-file a component the way advisories name it, from its purl. ``source`` is a source package
+    (name, version) the document states beside the purl; ``omits_equal``: the producer states one only when it
+    differs from the binary package."""
+    kind, namespace, name, _version, quals = _purl_parts(rec["purl"])
+    if not name:
+        return
+    if kind in ("deb", "apk"):
+        eco = _DISTROS.get((kind, namespace.lower()), "")
+        if not eco:
+            rec["ecosystem"] = "%s:%s" % (kind, namespace.lower()) if namespace else "generic"
+            return
+        release = _release_of(eco, quals.get("distro", ""))
+        rec["ecosystem"] = eco + ":" + release if release else eco
+        upstream, _, upstream_version = quals.get("upstream", "").partition("@")
+        src_name = upstream or source[0] or (name if omits_equal and release else "")
+        if src_name:
+            rec["query_name"] = _clip(src_name, 400)
+            rec["query_version"] = _clip(upstream_version or source[1] or rec["version"], 200)
+        return
+    if namespace:
+        if kind == "maven":
+            rec["name"] = _clip("%s:%s" % (namespace, name))
+        elif kind == "npm":
+            rec["name"] = _clip("%s/%s" % (namespace if namespace.startswith("@") else "@" + namespace, name))
+        elif kind in ("composer", "golang"):
+            rec["name"] = _clip("%s/%s" % (namespace, name))
+
+
+def _trivy_source(component: Dict[str, Any]) -> Tuple[str, str]:
+    """(source name, source version) from Trivy's component properties, ("", "") when it states none."""
+    props = {str(p.get("name")): str(p.get("value") or "") for p in component.get("properties") or [] if isinstance(p, dict)}
+    name = props.get("aquasecurity:trivy:SrcName", "")
+    version = props.get("aquasecurity:trivy:SrcVersion", "")
+    if version and props.get("aquasecurity:trivy:SrcRelease"):
+        version += "-" + props["aquasecurity:trivy:SrcRelease"]
+    if version and props.get("aquasecurity:trivy:SrcEpoch", "") not in ("", "0"):
+        version = props["aquasecurity:trivy:SrcEpoch"] + ":" + version
+    return name, version
+
+
+def _omits_equal_source(tool_names: List[str]) -> bool:
+    """Syft and this tool write ``upstream=`` only when the source package differs from the binary one."""
+    return any(str(t).lower().startswith(("syft", "bts_sbom", "bts-sbom")) for t in tool_names)
+
+
 def detect_format(doc: Dict[str, Any]) -> str:
     """``'cyclonedx'`` | ``'spdx'`` | ``''`` - empty means the caller refuses rather than guesses."""
     if str(doc.get("bomFormat", "")).strip().lower() == "cyclonedx":
@@ -90,7 +170,7 @@ def _cdx_license(c: Dict[str, Any]) -> str:
     return ""
 
 
-def _cdx_components(doc: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]], bool]:
+def _cdx_components(doc: Dict[str, Any], omits_equal: bool = False) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]], bool]:
     out: List[Dict[str, Any]] = []
     by_ref: Dict[str, Dict[str, Any]] = {}
     truncated = [False]
@@ -104,11 +184,16 @@ def _cdx_components(doc: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Dict[str
                 return
             purl = _clip(c.get("purl") or "", 400)
             lic = _cdx_license(c)
-            rec = {"name": _clip(c.get("name") or ""), "version": _clip(c.get("version") or ""),
+            group = _clip(c.get("group") or "", 300)
+            bare = _clip(c.get("name") or "")
+            if group and not purl:                       # no purl: keep the group visible (advisories need the ecosystem anyway)
+                bare = _clip("%s%s%s" % (group, "/" if group.startswith("@") else ":", bare))
+            rec = {"name": bare, "version": _clip(c.get("version") or ""),
                    "ecosystem": _eco_of_purl(purl), "purl": purl, "scope": None,
                    "relationship": "direct" if str(c.get("type") or "") == "application" else "",
                    "depth": None, "files": [], "query_status": "imported", "vulns": 0,
                    "license": lic, "license_source": "supplier-sbom" if lic else "", "license_raw": ""}
+            _identify(rec, _trivy_source(c), omits_equal)
             out.append(rec)
             if c.get("bom-ref"):
                 by_ref[_clip(c["bom-ref"], 400)] = rec
@@ -151,7 +236,7 @@ def _cdx_vulns(doc: Dict[str, Any], by_ref: Dict[str, Dict[str, Any]]) -> List[D
 
 
 # ------------------------------------------------------------------ SPDX 2.x JSON
-def _spdx_components(doc: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], bool]:
+def _spdx_components(doc: Dict[str, Any], omits_equal: bool = False) -> Tuple[List[Dict[str, Any]], bool]:
     pkgs_all = [p for p in doc.get("packages") or [] if isinstance(p, dict)]
     truncated = len(pkgs_all) > MAX_ITEMS
     out: List[Dict[str, Any]] = []
@@ -165,6 +250,7 @@ def _spdx_components(doc: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], bool]:
                     "ecosystem": _eco_of_purl(purl), "purl": purl, "scope": None, "relationship": "",
                     "depth": None, "files": [], "query_status": "imported", "vulns": 0, "license": lic,
                     "license_source": "supplier-sbom" if lic else "", "license_raw": ""})
+        _identify(out[-1], ("", ""), omits_equal)
     return out, truncated
 
 
@@ -239,19 +325,32 @@ def import_sbom(raw: Any, *, name: Optional[str] = None, source: str = "", suppl
         return rec
 
     gaps: List[str] = []
+    provenance = _provenance(parsed, fmt, raw_bytes, supplied_by)
+    omits_equal = _omits_equal_source(provenance["generating_tools"])
     if fmt == "cyclonedx":
-        comps, by_ref, truncated = _cdx_components(parsed)
+        comps, by_ref, truncated = _cdx_components(parsed, omits_equal)
         vulns = _cdx_vulns(parsed, by_ref)
         meta = parsed.get("metadata") if isinstance(parsed.get("metadata"), dict) else {}
         proj_name = _clip(((meta.get("component") or {}) if isinstance(meta.get("component"), dict) else {}).get("name") or "")
         if not vulns and not (parsed.get("vulnerabilities") or []):
             gaps.append("the document declares no vulnerabilities section - unscanned, not verified clean")
+        declared = [_clip(v["id"], 80) for v in (parsed.get("vulnerabilities") or []) if isinstance(v, dict) and v.get("id")]
+        kept = {v["id"] for v in vulns}
+        lost = [i for i in dict.fromkeys(declared) if i not in kept]
+        if lost:
+            gaps.append("%d of %d declared vulnerabilities name no component listed in this document (e.g. %s) - they are NOT in this record"
+                        % (len(lost), len(set(declared)), ", ".join(lost[:3])))
     else:
-        comps, truncated = _spdx_components(parsed)
+        comps, truncated = _spdx_components(parsed, omits_equal)
         vulns = []
         proj_name = _clip(parsed.get("name") or "")
         gaps.append("SPDX carries no vulnerability section (format limitation) - vulnerabilities are unverified, not absent")
 
+    unfiled = sum(1 for c in comps if c["ecosystem"].split(":", 1)[0] in ("Debian", "Ubuntu", "Alpine", "Wolfi", "Chainguard")
+                  and not c.get("query_name"))
+    if unfiled:
+        gaps.append("%d distro package(s) name no source package: advisories are filed by source name, so a re-check "
+                    "reports them as unmeasured" % unfiled)
     if truncated:
         gaps.append("component list truncated at %d entries (the document declared more) - counts below are a lower bound" % MAX_ITEMS)
     if not comps:
@@ -259,7 +358,7 @@ def import_sbom(raw: Any, *, name: Optional[str] = None, source: str = "", suppl
 
     rec["name"] = safe_name(name or proj_name or "imported-sbom")
     rec["components"], rec["vulns"] = comps, vulns
-    rec["provenance"] = _provenance(parsed, fmt, raw_bytes, supplied_by)
+    rec["provenance"] = provenance
     rec["import_gaps"] = gaps
     try:
         conf = conformance.evaluate(parsed)

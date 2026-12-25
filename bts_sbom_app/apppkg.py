@@ -811,7 +811,7 @@ def record_component(c: Dict[str, Any]) -> Dict[str, Any]:
     """A component without advisory data, in the shape of the record's components (listed in the SBOM, not looked up)."""
     return {"name": c["name"], "version": c["version"], "ecosystem": c["ecosystem"], "purl": c["purl"], "relationship": "unknown",
             "depth": 0, "files": [c["found_in"]], "license": "", "license_raw": "", "license_source": "", "license_category": "unknown",
-            "query_status": "not_queried", "scope": None, "vulns": []}
+            "query_status": "not_queried", "scope": None, "vulns": 0}
 
 
 def summary(inv: Dict[str, Any]) -> Dict[str, Any]:

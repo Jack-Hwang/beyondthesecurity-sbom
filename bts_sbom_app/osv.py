@@ -15,6 +15,27 @@ API = "https://api.osv.dev/v1"
 _DOCS: Dict[str, Optional[Dict[str, Any]]] = {}
 _LOCK = threading.Lock()
 Coord = Tuple[str, str, str]          # (ecosystem, name, version)
+MAX_PAGES = 100                       # a single query paging beyond this is treated as unanswered
+
+
+def _query_ids(coord: Coord) -> Optional[List[str]]:
+    """Every advisory id of one coordinate, following ``next_page_token``; None = a page FAILED.
+
+    A partial list is never returned: it would read as a complete one (and an empty first page followed by a
+    failed second page would read as "clean").
+    """
+    eco, name, version = coord
+    ids: List[str] = []
+    body: Dict[str, Any] = {"package": {"name": name, "ecosystem": eco}, "version": version}
+    for _ in range(MAX_PAGES):
+        doc = net.http_json(API + "/query", body=body, timeout=40)
+        if not isinstance(doc, dict):
+            return None
+        ids.extend(v["id"] for v in doc.get("vulns") or [] if v.get("id"))
+        if not doc.get("next_page_token"):
+            return ids
+        body = dict(body, page_token=doc["next_page_token"])
+    return None
 
 
 def query_batch(coords: Sequence[Coord], chunk: int = 500) -> Dict[Coord, Optional[List[str]]]:
@@ -31,11 +52,10 @@ def query_batch(coords: Sequence[Coord], chunk: int = 500) -> Dict[Coord, Option
                 out[c] = None
             continue
         for c, r in zip(part, results):
-            ids = [v.get("id") for v in (r or {}).get("vulns") or [] if v.get("id")]
-            if (r or {}).get("next_page_token"):          # >1 page of ids: fetch the single-query path for completeness
-                full = net.http_json(API + "/query", body={"package": {"name": c[1], "ecosystem": c[0]}, "version": c[2]}, timeout=40)
-                ids = [v.get("id") for v in (full or {}).get("vulns") or [] if v.get("id")] if isinstance(full, dict) else ids
-            out[c] = ids
+            if (r or {}).get("next_page_token"):          # >1 page of ids: read every page of the single query
+                out[c] = _query_ids(c)
+                continue
+            out[c] = [v.get("id") for v in (r or {}).get("vulns") or [] if v.get("id")]
     return out
 
 

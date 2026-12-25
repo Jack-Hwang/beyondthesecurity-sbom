@@ -270,9 +270,9 @@ def _component(rec: Dict[str, Any], name: str) -> List[str]:
     for c in rec.get("components") or []:
         if c["name"].lower() == name.lower():
             plan = next((p for p in rec.get("plans") or [] if p["component"].lower() == c["name"].lower() and p["current_version"] == c["version"]), None)
-            out.append("Component %s %s (%s): license %s%s, %d known vulnerabilities%s." % (
+            out.append("Component %s %s (%s): license %s%s, %s%s." % (
                 c["name"], c["version"], c["ecosystem"], c.get("license") or "unresolved",
-                (" from " + c["license_source"]) if c.get("license_source") else "", c.get("vulns", 0),
+                (" from " + c["license_source"]) if c.get("license_source") else "", fleet.vuln_phrase(c),
                 (", safe upgrade target %s" % plan["safe_version"]) if plan and plan.get("safe_version") else ""))
     return out
 
@@ -421,7 +421,7 @@ def _affected(projects: Dict[str, Dict[str, Any]], args: Dict[str, Any]) -> List
             elif m["kind"] == "version_unknown":
                 lines.append("Project %s: %s has no recorded version, so it cannot be matched." % (r["project"], m["package"]))
             else:
-                lines.append("Project %s uses %s %s (%s dependency, %s known vulnerabilities)." % (r["project"], m["package"], m["version"] or "?", m.get("relationship"), m.get("vulns")))
+                lines.append("Project %s uses %s %s (%s dependency, %s)." % (r["project"], m["package"], m["version"] or "?", m.get("relationship"), fleet.vuln_phrase(m)))
     return lines + unverified
 
 

@@ -274,7 +274,14 @@ def effective_permission(ws: Workspace, credential: Optional[str], permission: s
 
 
 #: the path->permission map our gate uses (declared): reads and probes need read, POSTs need chat
+#: write routes that need ``act``, not only ``chat`` (the older POST routes are the tracked gap QA-SEC-04)
+_ACT_PATHS = ("/api/upload", "/api/sbom-import", "/api/watch")
+_ACT_PREFIXES = ("/api/cra14/",)
+
+
 def permission_for_path(method: str, path: str) -> str:
     if method == "GET" or path in ("/healthz", "/readyz"):
         return "read"
+    if path in _ACT_PATHS or path.startswith(_ACT_PREFIXES):
+        return "act"
     return "chat"                                          # POSTs (chat, /v1/messages, api writes)

@@ -311,7 +311,7 @@ def test_v110_catalog_thirty_self_detection_excluded(tmp_path):
     assert all(by[k] == "present" for k in ("D13", "D14", "D15", "A13", "A14", "A15"))
     # auditing our own repo: no evidence may point at the audit module itself
     import bts_sbom_app
-    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(bts_sbom_app.__file__))))
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(bts_sbom_app.__file__)))
     r2 = pickle_audit.detect_patterns(repo_root)
     for d in r2["details"]:
         for g in d["evidence"]:

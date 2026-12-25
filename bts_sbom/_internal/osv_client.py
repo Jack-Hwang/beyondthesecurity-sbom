@@ -13,6 +13,8 @@ from typing import List, Dict, Any, Optional, Tuple
 # (config.settings decoupled for the standalone package; requests replaced with
 #  urllib so bts-sbom stays stdlib-only. Same endpoint + retry/backoff contract.)
 OSV_API_URL = os.environ.get("BTS_SBOM_OSV_API_URL") or "https://api.osv.dev/v1/query"
+#: how many result pages one /v1/query may span before the answer is treated as unknown
+MAX_QUERY_PAGES = 100
 
 
 def _post_json(url: str, payload: dict, timeout: int = 15):
@@ -257,6 +259,28 @@ class OsvClient:
         data, ok = self.post_query(url, payload)
         return data if (ok and data is not None) else {}
 
+    def post_query_all(self, url: str, payload: dict) -> Tuple[Optional[dict], bool]:
+        """``post_query`` that follows ``next_page_token`` to the last page (BSA-AC-1402).
+
+        OSV answers a large result set (or a slow query) in pages - a page may even be empty and still
+        carry a token. Reading only the first page silently loses advisories. A page that cannot be
+        fetched makes the whole answer unknown (ok=False): a partial list would look like a complete one.
+        """
+        vulns: List[dict] = []
+        body = payload
+        for _ in range(MAX_QUERY_PAGES):
+            data, ok = self.post_query(url, body)
+            if not ok:
+                return None, False
+            vulns.extend((data or {}).get("vulns") or [])
+            token = (data or {}).get("next_page_token")
+            if not token:
+                return {"vulns": vulns}, True
+            body = dict(payload, page_token=token)
+        logger.error("OSV query for %s still paginating after %d pages; answer treated as unknown",
+                     payload.get("package"), MAX_QUERY_PAGES)
+        return None, False
+
     def query_package_raw(self, name: str, version: str, ecosystem: str) -> Tuple[List[dict], bool]:
         """
         Query OSV for one package, returning (raw_vulns_list, ok).
@@ -267,7 +291,7 @@ class OsvClient:
             "version": version,
             "package": {"name": name, "ecosystem": osv_ecosystem},
         }
-        data, ok = self.post_query(self.api_url, payload)
+        data, ok = self.post_query_all(self.api_url, payload)
         if not ok:
             return [], False
         return (data.get("vulns", []) if data else []), True
@@ -285,8 +309,8 @@ class OsvClient:
             }
         }
         
-        res = self._post_with_retry(self.api_url, payload)
-        if not res or "vulns" not in res:
+        res, ok = self.post_query_all(self.api_url, payload)
+        if not ok or not res or "vulns" not in res:
             return []
         
         return self._parse_vulns(res["vulns"], name, version)

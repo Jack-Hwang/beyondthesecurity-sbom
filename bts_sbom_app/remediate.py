@@ -27,11 +27,12 @@ def plan(components: List[Dict[str, Any]], vulns: List[Dict[str, Any]]) -> List[
     for key, vs in groups.items():
         c = comp_by.get(key) or {}
         fixes = [v["fixed_version"] for v in vs if v.get("fixed_version")]
-        safe = versions.max_version(fixes)
+        order = versions.scheme_of(vs[0]["ecosystem"])
+        safe = versions.max_version(fixes, order)
         cur = vs[0]["version"]
         clears = sorted({v["id"] for v in vs if v.get("fixed_version")})
         unc = sorted({v["id"] for v in vs if not v.get("fixed_version")})
-        mj = bool(safe) and versions.major(safe) != versions.major(cur)
+        mj = bool(safe) and versions.major(safe, order) != versions.major(cur, order)
         plans.append({
             "component": vs[0]["package"], "ecosystem": vs[0]["ecosystem"], "current_version": cur,
             "safe_version": safe, "status": "upgrade" if safe else "no_fix", "clears": clears, "uncleared": unc,
@@ -41,6 +42,8 @@ def plan(components: List[Dict[str, Any]], vulns: List[Dict[str, Any]]) -> List[
             "max_cvss": max([v["cvss"] for v in vs if v.get("cvss") is not None] or [None]) if any(
                 v.get("cvss") is not None for v in vs) else None,
             "verification": {"clean": None, "method": "not_run", "rounds": 0, "residual": []}})
+        if c.get("query_name"):
+            plans[-1]["advisory_name"] = c["query_name"]      # the source package advisories are filed under
     plans.sort(key=lambda p: (-_SEV.get(p["max_severity"], 0), -p["cve_count"], p["component"].lower()))
     return plans
 
@@ -49,9 +52,15 @@ def _is_maven(p: Dict[str, Any]) -> bool:
     return str(p.get("ecosystem") or "").lower() == "maven" and ":" in str(p.get("component") or "")
 
 
+def _asked_as(p: Dict[str, Any]) -> str:
+    """The name OSV is asked about: a distro plan lists the binary package but advisories name its source (BSA-AC-1403)."""
+    return str(p.get("advisory_name") or p["component"])
+
+
 def _set_candidate(p: Dict[str, Any], version: str) -> None:
+    order = versions.scheme_of(p.get("ecosystem", ""))
     p["safe_version"] = version
-    p["major_bump"] = versions.major(version) != versions.major(p["current_version"])
+    p["major_bump"] = versions.major(version, order) != versions.major(p["current_version"], order)
     p["breaking_risk"] = "high" if p["major_bump"] else "low"
 
 
@@ -153,10 +162,10 @@ def verify(plans: List[Dict[str, Any]], max_rounds: int = 3) -> List[Dict[str, A
         pend = [p for p in pend if not p["verification"].get("stopped")]
         if not pend:
             break
-        res = osv.query_batch([(p["ecosystem"], p["component"], p["safe_version"]) for p in pend])
+        res = osv.query_batch([(p["ecosystem"], _asked_as(p), p["safe_version"]) for p in pend])
         need: Dict[int, Dict[str, Any]] = {}            # keyed by plan identity: two plans (e.g. lodash 4.13.1 and 4.17.11)
         for p in pend:                                  # can share the same package and candidate version
-            ids = res.get((p["ecosystem"], p["component"], p["safe_version"]))
+            ids = res.get((p["ecosystem"], _asked_as(p), p["safe_version"]))
             p["verification"]["rounds"] = rnd
             if ids is None:                              # query failed -> stay unverified, stop retrying this plan
                 p["verification"]["stopped"] = "osv_unreachable"
@@ -176,18 +185,17 @@ def verify(plans: List[Dict[str, Any]], max_rounds: int = 3) -> List[Dict[str, A
                 if not doc:
                     residual.append(vid)
                     continue
-                fx, hit = engine.fixed_versions(doc, p["component"], p["ecosystem"], p["safe_version"])
+                fx, hit = engine.fixed_versions(doc, _asked_as(p), p["ecosystem"], p["safe_version"])
                 if not hit:
                     continue                               # advisory id listed but this version is outside its ranges
                 (bump.extend(fx) if fx else residual.append(vid))
-            nv = versions.max_version(bump)
+            order = versions.scheme_of(p["ecosystem"])
+            nv = versions.max_version(bump, order)
             if residual:
                 p["verification"].update(clean=False, residual=sorted(set(residual)))
-            if nv and versions.compare(nv, p["safe_version"]) > 0:
+            if nv and versions.compare(nv, p["safe_version"], order) > 0:
                 p["verification"]["bumped_from"] = p["verification"].get("bumped_from") or p["safe_version"]
-                p["safe_version"] = nv
-                p["major_bump"] = versions.major(nv) != versions.major(p["current_version"])
-                p["breaking_risk"] = "high" if p["major_bump"] else "low"
+                _set_candidate(p, nv)
                 if not residual:
                     p["verification"]["clean"] = None       # re-check the new candidate next round
             elif not residual:

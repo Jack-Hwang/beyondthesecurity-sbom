@@ -41,11 +41,13 @@ import io
 import json
 import os
 import re
+import shutil
 import sqlite3
 import struct
 import tarfile
 import tempfile
 import zipfile
+import urllib.parse
 import zlib
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -56,7 +58,9 @@ MAX_OUTER_FILE = 2 * 1024 * 1024 * 1024        # the container tar/oci-tar itsel
 MAX_MANIFEST_BYTES = 16 * 1024 * 1024          # index.json / manifest.json / a config blob
 MAX_LAYER_RAW = 300 * 1024 * 1024              # a layer blob as stored (possibly gzip-compressed)
 MAX_LAYER_INFLATED = 768 * 1024 * 1024         # that layer once decompressed
+MAX_TOTAL_INFLATED = 6 * 1024 * 1024 * 1024    # everything decompressed for one image, rejected layers included (CPU bound)
 MAX_ENTRIES_PER_LAYER = 200_000
+MAX_OUTER_ENTRIES = 200_000                    # files in the container tar / OCI layout itself
 MAX_LAYERS = 1000
 MAX_MEMBER = 16 * 1024 * 1024                  # one watched file (os-release, dpkg status, a dist-info METADATA, ...)
 MAX_RPMDB_BYTES = 64 * 1024 * 1024
@@ -127,7 +131,9 @@ class _TarSource:
     def __init__(self, tf: tarfile.TarFile) -> None:
         self.tf = tf
         self._by_name: Dict[str, tarfile.TarInfo] = {}
-        for m in tf.getmembers()[:MAX_ENTRIES_PER_LAYER]:
+        for n, m in enumerate(tf):                        # one by one, and refused (not cut) past the limit
+            if n >= MAX_OUTER_ENTRIES:
+                raise ValueError("image archive has more than %d entries" % MAX_OUTER_ENTRIES)
             if not m.isfile() or m.issym() or m.islnk():
                 continue
             nm = _safe_member_name(m.name)
@@ -182,18 +188,44 @@ def kind_of(path: str) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ bounded decompression
-def _bounded_inflate(data: bytes, cap: int) -> bytes:
-    """gzip -> bytes, lazily, never producing more than `cap` bytes regardless of what the stream claims."""
+def _bounded_inflate(data: bytes, cap: int, spent: Optional[List[int]] = None) -> bytes:
+    """gzip -> bytes, never producing more than `cap` bytes regardless of what the stream claims. Every member is
+    read (eStargz layers are many gzip members; stopping at the first one silently loses files). ``spent[0]``
+    accumulates what was produced, rejected or not."""
+    view, pos, pending, parts, size = memoryview(data), 0, b"", [], 0
     d = zlib.decompressobj(16 + zlib.MAX_WBITS)
-    out = d.decompress(data, cap + 1)
-    if len(out) > cap:
-        raise ValueError("decompresses past the %d byte cap" % cap)
-    return out
+    while True:
+        if not pending:
+            if pos >= len(view):
+                break
+            pending = bytes(view[pos:pos + 65536])
+            pos += len(pending)
+        chunk = d.decompress(pending, min(1 << 23, cap + 1 - size))
+        parts.append(chunk)
+        size += len(chunk)
+        if spent is not None:
+            spent[0] += len(chunk)
+            if spent[0] > MAX_TOTAL_INFLATED:
+                raise ValueError("image decompression budget of %d bytes exceeded" % MAX_TOTAL_INFLATED)
+        if size > cap:
+            raise ValueError("decompresses past the %d byte cap" % cap)
+        pending = d.unconsumed_tail
+        if d.eof:
+            pending = d.unused_data
+            if len(pending) < 2 and pos < len(view):
+                more = bytes(view[pos:pos + 65536])
+                pending, pos = pending + more, pos + len(more)
+            if pending[:2] != b"\x1f\x8b":
+                return b"".join(parts)                         # the end (or trailing padding)
+            d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    if not d.eof:
+        raise ValueError("truncated gzip stream")
+    return b"".join(parts)
 
 
-def _open_layer_tar(raw: bytes) -> tarfile.TarFile:
+def _open_layer_tar(raw: bytes, spent: Optional[List[int]] = None) -> tarfile.TarFile:
     if raw[:2] == b"\x1f\x8b":
-        raw = _bounded_inflate(raw, MAX_LAYER_INFLATED)
+        raw = _bounded_inflate(raw, MAX_LAYER_INFLATED, spent)
     elif raw[:3] == b"BZh" or raw[:6] == b"\xfd7zXZ\x00" or raw[:4] == b"\x28\xb5\x2f\xfd":
         raise ValueError("unsupported layer compression (bzip2/xz/zstd)")
     return tarfile.open(fileobj=io.BytesIO(raw), mode="r:")
@@ -225,17 +257,35 @@ def _read_docker_save(src: Any, errors: List[str]) -> Tuple[Dict[str, Any], List
     return config if isinstance(config, dict) else {}, layers
 
 
+def _oci_manifest(src: Any, index: Any, errors: List[str], depth: int) -> Dict[str, Any]:
+    """The image manifest behind an index.  Docker's containerd store saves an index that points at a platform index,
+    and lists platforms whose blobs are not in the archive: take linux/amd64 first, else the first one present."""
+    entries = (index or {}).get("manifests") if isinstance(index, dict) else None
+    if not entries or depth > 3:
+        raise ValueError("index.json: no usable manifests entry")
+
+    def rank(m: Dict[str, Any]) -> int:
+        plat = m.get("platform") or {}
+        if plat.get("os") == "unknown":                      # build attestations are not images
+            return 3
+        return 0 if (plat.get("os"), plat.get("architecture")) == ("linux", "amd64") else 1
+
+    for entry in sorted((m for m in entries if isinstance(m, dict)), key=rank):
+        digest = str(entry.get("digest") or "")
+        if rank(entry) == 3 or not digest.startswith("sha256:") or not src.exists("blobs/sha256/" + digest[7:]):
+            continue
+        doc = _read_json(src, "blobs/sha256/" + digest[7:])
+        if isinstance(doc, dict) and "manifests" in doc:
+            return _oci_manifest(src, doc, errors, depth + 1)
+        if len(entries) > 1:
+            plat = entry.get("platform") or {}
+            errors.append("%d image entries listed, analysed %s/%s only" % (len(entries), plat.get("os", "?"), plat.get("architecture", "?")))
+        return doc if isinstance(doc, dict) else {}
+    raise ValueError("index.json: none of the listed manifests is in the archive")
+
+
 def _read_oci(src: Any, errors: List[str]) -> Tuple[Dict[str, Any], List[str]]:
-    index = _read_json(src, "index.json")
-    manifests = (index or {}).get("manifests") or []
-    if not manifests:
-        raise ValueError("index.json: no manifests entry")
-    if len(manifests) > 1:
-        errors.append("index.json: %d manifests, analysing the first only" % len(manifests))
-    digest = str(manifests[0].get("digest") or "")
-    if not digest.startswith("sha256:"):
-        raise ValueError("index.json: unsupported or missing digest algorithm")
-    manifest = _read_json(src, "blobs/sha256/" + digest[len("sha256:"):])
+    manifest = _oci_manifest(src, _read_json(src, "index.json"), errors, 0)
     config: Dict[str, Any] = {}
     cfg_digest = str((manifest.get("config") or {}).get("digest") or "")
     if cfg_digest.startswith("sha256:"):
@@ -257,8 +307,9 @@ def _read_oci(src: Any, errors: List[str]) -> Tuple[Dict[str, Any], List[str]]:
 _DIST_INFO = re.compile(r"(?:^|.*/)[^/]+\.dist-info/METADATA$")
 _NODE_PKG = re.compile(r"(?:^|.*/)node_modules/(?:@[^/]+/)?[^/@][^/]*/package\.json$")
 _RPM_SQLITE = ("var/lib/rpm/rpmdb.sqlite", "usr/lib/sysimage/rpm/rpmdb.sqlite")
+_RPM_SQLITE_WAL = tuple(p + "-wal" for p in _RPM_SQLITE)   # rows committed but not yet checkpointed live here
 _RPM_LEGACY = ("var/lib/rpm/Packages", "var/lib/rpm/Packages.db", "var/lib/rpm/Packages.db.001", "usr/lib/sysimage/rpm/Packages")
-_WATCH_LIMIT = {"os-release": 65536, "dpkg": 64 * 1024 * 1024, "apk": 32 * 1024 * 1024, "rpm-sqlite": MAX_RPMDB_BYTES,
+_WATCH_LIMIT = {"os-release": 65536, "dpkg": 64 * 1024 * 1024, "apk": 32 * 1024 * 1024, "rpm-sqlite": MAX_RPMDB_BYTES, "rpm-wal": MAX_RPMDB_BYTES,
                 "rpm-legacy": 4096, "dist-info": MAX_MEMBER, "node-package": MAX_MEMBER, "jar": MAX_JAR_BYTES}
 
 
@@ -271,6 +322,8 @@ def _watch_kind(path: str) -> str:
         return "apk"
     if path in _RPM_SQLITE:
         return "rpm-sqlite"
+    if path in _RPM_SQLITE_WAL:
+        return "rpm-wal"
     if path in _RPM_LEGACY:
         return "rpm-legacy"
     if _DIST_INFO.match(path):
@@ -301,6 +354,7 @@ def _scan_layers(src: Any, layer_names: List[str]) -> Tuple[Dict[str, bytes], Di
     provenance: Dict[str, int] = {}
     errors: List[str] = []
     budget = [0]
+    inflated = [0]
     jars_seen = [0]
 
     def spend(n: int) -> None:
@@ -309,13 +363,21 @@ def _scan_layers(src: Any, layer_names: List[str]) -> Tuple[Dict[str, bytes], Di
             raise ValueError("image read budget of %d bytes exceeded" % MAX_TOTAL)
 
     for i, lname in enumerate(layer_names[:MAX_LAYERS]):
+        if inflated[0] > MAX_TOTAL_INFLATED:
+            errors.append("decompression budget used up: the last %d layer(s) were not read" % (len(layer_names[:MAX_LAYERS]) - i))
+            break
         raw = src.read(lname, MAX_LAYER_RAW)
         if raw is None:
             errors.append("%s: missing or over the %d byte layer limit, not read" % (lname, MAX_LAYER_RAW))
             continue
         try:
-            tf = _open_layer_tar(raw)
-            members = tf.getmembers()[:MAX_ENTRIES_PER_LAYER]
+            tf = _open_layer_tar(raw, inflated)
+            members = []
+            for m in tf:                                  # one by one: never more entries in memory than the limit
+                if len(members) >= MAX_ENTRIES_PER_LAYER:
+                    errors.append("%s: more than %d entries, the rest of the layer was not read" % (lname, MAX_ENTRIES_PER_LAYER))
+                    break
+                members.append(m)
         except (tarfile.TarError, ValueError, EOFError, OSError, zlib.error) as exc:
             errors.append("%s: %s: %s" % (lname, type(exc).__name__, exc))
             continue
@@ -334,15 +396,12 @@ def _scan_layers(src: Any, layer_names: List[str]) -> Tuple[Dict[str, bytes], Di
             kind = _watch_kind(nm)
             if kind:
                 additions.append((nm, m, kind))
-        for opaque, affected in deletions:
-            if opaque:
-                prefix = affected + "/"
-                for key in [k for k in contents if k == affected or k.startswith(prefix)]:
-                    contents.pop(key, None)
-                    provenance.pop(key, None)
-            else:
-                contents.pop(affected, None)
-                provenance.pop(affected, None)
+        for _opaque, affected in deletions:
+            # a whiteout of a directory (opaque or not) removes everything beneath it, not only an entry of that name
+            prefix = affected + "/"
+            for key in [k for k in contents if k == affected or k.startswith(prefix)]:
+                contents.pop(key, None)
+                provenance.pop(key, None)
         for nm, m, kind in additions:
             limit = _WATCH_LIMIT.get(kind, MAX_MEMBER)
             if kind == "jar":
@@ -434,7 +493,10 @@ def _dpkg_packages(data: bytes) -> List[Dict[str, str]]:
                 fields[key] = value.strip()
                 last = key
         if fields.get("Package") and "installed" in fields.get("Status", "").lower():
-            out.append({"name": fields["Package"], "version": fields.get("Version", ""), "arch": fields.get("Architecture", "")})
+            src = fields.get("Source", "").split()                   # "name" or "name (version)": advisories name the source
+            out.append({"name": fields["Package"], "version": fields.get("Version", ""), "arch": fields.get("Architecture", ""),
+                        "source": src[0] if src else fields["Package"],
+                        "source_version": src[1].strip("()") if len(src) > 1 else fields.get("Version", "")})
     return out
 
 
@@ -455,6 +517,8 @@ def _apk_packages(data: bytes) -> List[Dict[str, str]]:
                 cur["version"] = value
             elif tag == "A":
                 cur["arch"] = value
+            elif tag == "o":
+                cur["source"] = value
     if cur.get("name"):
         out.append(cur)
     return out
@@ -493,15 +557,20 @@ def rpm_header(blob: bytes) -> Dict[int, Any]:
     return out
 
 
-def _rpm_packages_from_sqlite(data: bytes) -> List[Dict[str, str]]:
-    """Writes the (already size-bounded) rpmdb.sqlite bytes to a throw-away temp file - sqlite3 has no in-memory
-    byte-buffer API - opens it read-only, reads it, then always deletes it."""
+def _rpm_packages_from_sqlite(data: bytes, wal: bytes = b"") -> List[Dict[str, str]]:
+    """Writes the (already size-bounded) rpmdb.sqlite bytes, and its write-ahead log when the image has one, to a
+    throw-away private folder - sqlite3 has no in-memory byte-buffer API - reads them, then always deletes them."""
     out: List[Dict[str, str]] = []
-    fd, tmp = tempfile.mkstemp(suffix=".sqlite", prefix="bts_rpmdb_")
+    folder = tempfile.mkdtemp(prefix="bts_rpmdb_")
+    tmp = os.path.join(folder, "rpmdb.sqlite")
     try:
-        with os.fdopen(fd, "wb") as fh:
+        with open(tmp, "wb") as fh:
             fh.write(data)
-        con = sqlite3.connect(Path(tmp).as_uri() + "?mode=ro&immutable=1", uri=True)
+        if wal:
+            with open(tmp + "-wal", "wb") as fh:
+                fh.write(wal)
+        # "immutable" makes SQLite skip the log, so it is used only when there is no log to apply
+        con = sqlite3.connect(Path(tmp).as_uri() + ("" if wal else "?mode=ro&immutable=1"), uri=True)
         try:
             for (blob,) in con.execute("SELECT blob FROM Packages"):
                 if not isinstance(blob, (bytes, bytearray)) or len(blob) > 4_000_000:
@@ -525,10 +594,7 @@ def _rpm_packages_from_sqlite(data: bytes) -> List[Dict[str, str]]:
     except sqlite3.Error as exc:
         raise ValueError("rpmdb.sqlite: %s" % exc) from exc
     finally:
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
+        shutil.rmtree(folder, ignore_errors=True)
     return out
 
 
@@ -601,6 +667,21 @@ def _purl(ecosystem: str, name: str, version: str) -> str:
     return base + ("@" + version if version else "")
 
 
+def _distro_qualifiers(ecosystem: str, name: str, version: str, source: str, source_version: str) -> str:
+    """``?distro=debian-12&upstream=openssl`` - what a reader of the SBOM needs to look the package up: the release
+    and, when it differs, the SOURCE package advisories are filed under (the Syft / purl convention)."""
+    base, _, release = ecosystem.partition(":")
+    if base not in ("debian", "ubuntu", "alpine"):
+        return ""
+    quals = []
+    if release:
+        quals.append("distro=%s-%s" % (base, release.lstrip("v")))
+    if source and (source != name or (source_version and source_version != version)):
+        upstream = source + ("@" + source_version if source_version and source_version != version else "")
+        quals.append("upstream=" + urllib.parse.quote(upstream, safe=".-_~"))
+    return "?" + "&".join(quals) if quals else ""
+
+
 class _Components:
     def __init__(self) -> None:
         self._rows: Dict[Tuple[str, str], Dict[str, Any]] = {}
@@ -615,7 +696,9 @@ class _Components:
                     return
             else:
                 return
-        row = dict({"name": name, "version": version, "ecosystem": ecosystem, "purl": _purl(ecosystem, name, version),
+        purl = _purl(ecosystem, name, version) + _distro_qualifiers(ecosystem, name, version, extra.get("source", ""),
+                                                                   extra.get("source_version", ""))
+        row = dict({"name": name, "version": version, "ecosystem": ecosystem, "purl": purl,
                     "found_in": found_in, "confidence": confidence, "layer": layer}, **extra)
         self._rows[key] = row
 
@@ -638,6 +721,8 @@ def inspect(path: str) -> Dict[str, Any]:
             config, layer_names = _read_docker_save(src, errors)
         else:
             raise ValueError("not a recognised container image layout (need index.json+oci-layout, or manifest.json): %s" % path)
+        if not layer_names:        # nothing to read is a failure, never an empty inventory
+            raise ValueError("no layers found in the image: %s" % path)
         contents, provenance, layer_errors = _scan_layers(src, layer_names)
         errors += layer_errors
         return _build_result(kind, config, layer_names, contents, provenance, errors)
@@ -669,25 +754,33 @@ def _build_result(kind: str, config: Dict[str, Any], layer_names: List[str], con
         eco, _conf = _distro_ecosystem("dpkg", os_release)
         for p in _dpkg_packages(contents["var/lib/dpkg/status"]):
             comps.add(p["name"], p["version"], eco, "var/lib/dpkg/status", "declared",
-                      provenance.get("var/lib/dpkg/status"), arch=p.get("arch", ""))
+                      provenance.get("var/lib/dpkg/status"), arch=p.get("arch", ""), source=p["source"], source_version=p["source_version"])
 
     for apk_path in ("lib/apk/db/installed", "var/lib/apk/db/installed"):
         if apk_path in contents:
             eco, _conf = _distro_ecosystem("apk", os_release)
             for p in _apk_packages(contents[apk_path]):
-                comps.add(p["name"], p["version"], eco, apk_path, "declared", provenance.get(apk_path), arch=p.get("arch", ""))
+                comps.add(p["name"], p["version"], eco, apk_path, "declared", provenance.get(apk_path), arch=p.get("arch", ""),
+                          source=p.get("source") or p["name"])
             break
 
     rpm_sqlite_path = next((p for p in _RPM_SQLITE if p in contents), None)
     if rpm_sqlite_path:
         eco, _conf = _distro_ecosystem("rpm", os_release)
+        log_path = rpm_sqlite_path + "-wal"
+        log = contents.get(log_path, b"")
+        if log and provenance.get(log_path, 0) < provenance.get(rpm_sqlite_path, 0):
+            # SQLite would replay it onto a database it was not written for and report older packages
+            errors.append("%s: the write-ahead log is from an earlier layer than the database and was not applied" % log_path)
+            log = b""
         try:
-            for p in _rpm_packages_from_sqlite(contents[rpm_sqlite_path]):
+            for p in _rpm_packages_from_sqlite(contents[rpm_sqlite_path], log):
                 comps.add(p["name"], p["version"], eco, rpm_sqlite_path, "declared", provenance.get(rpm_sqlite_path), arch=p.get("arch", ""))
         except ValueError as exc:
             errors.append(str(exc))
     elif any(p in contents for p in _RPM_LEGACY):
         legacy = next(p for p in _RPM_LEGACY if p in contents)
+        errors.append("%s: a Berkeley DB/NDB rpm database, its packages were not read" % legacy)
         findings.append({"id": "IMG-RPM-UNSUPPORTED", "severity": "INFO",
                          "title": "rpm 데이터베이스가 있지만 Berkeley DB/NDB 형식은 해석하지 않는다 (sqlite 백엔드만 지원)",
                          "evidence": legacy, "cwe": ""})
@@ -725,8 +818,19 @@ def engine_sbom(inv: Dict[str, Any]) -> Dict[str, Any]:
     """The part the advisory lookup can answer, as the CycloneDX input the scan engine reads (same shape as
     ``bts_sbom_app.apppkg.engine_sbom``)."""
     return {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
-            "components": [{"type": "library", "name": c["name"], "version": c["version"], "purl": c["purl"]}
-                           for c in inv["components"] if queryable(c)]}
+            "components": [_engine_component(c) for c in inv["components"] if queryable(c)]}
+
+
+def _engine_component(c: Dict[str, Any]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {"type": "library", "name": c["name"], "version": c["version"], "purl": c["purl"]}
+    base, _, release = c["ecosystem"].partition(":")
+    if base in ("debian", "ubuntu", "alpine"):
+        out["osv_name"] = c.get("source") or c["name"]
+        osv = {"debian": "Debian", "ubuntu": "Ubuntu", "alpine": "Alpine"}[base]
+        out["osv_ecosystems"] = [osv + ":" + release if release else osv]
+        if c.get("source_version") and c["source_version"] != c["version"]:
+            out["osv_version"] = c["source_version"]        # the listed version stays the installed one
+    return out
 
 
 def record_component(c: Dict[str, Any]) -> Dict[str, Any]:
@@ -734,7 +838,7 @@ def record_component(c: Dict[str, Any]) -> Dict[str, Any]:
     SBOM, not looked up) - same shape as ``bts_sbom_app.apppkg.record_component``."""
     return {"name": c["name"], "version": c["version"], "ecosystem": c["ecosystem"], "purl": c["purl"], "relationship": "unknown",
             "depth": 0, "files": [c["found_in"]], "license": "", "license_raw": "", "license_source": "", "license_category": "unknown",
-            "query_status": "not_queried", "scope": None, "vulns": []}
+            "query_status": "not_queried", "scope": None, "vulns": 0}
 
 
 def summary(inv: Dict[str, Any]) -> Dict[str, Any]:

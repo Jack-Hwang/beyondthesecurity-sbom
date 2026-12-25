@@ -171,7 +171,7 @@ def diff(prev: Any, cur: Any, *, threshold: float = DEFAULT_THRESHOLD) -> Dict[s
             continue
         gone, new = sorted(va - vb, key=_vkey), sorted(vb - va, key=_vkey)
         if gone and new:
-            d = versions.compare(new[-1], gone[-1])
+            d = versions.compare(new[-1], gone[-1], versions.scheme_of(pb[k][0].get("ecosystem", "")))
             direction = "upgrade" if d > 0 else ("downgrade" if d < 0 else "changed")
         else:
             direction = "changed"

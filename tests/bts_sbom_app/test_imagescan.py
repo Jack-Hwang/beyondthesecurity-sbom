@@ -342,9 +342,43 @@ def test_engine_sbom_record_component_and_render_md_shapes():
     sbom = imagescan.engine_sbom(inv)
     assert [c["purl"] for c in sbom["components"]] == ["pkg:pypi/requests@2.31.0", "pkg:deb/debian/bash@5.2.15-2+b2"]
     rec = imagescan.record_component(comps[0])
-    assert rec["ecosystem"] == "pypi" and rec["query_status"] == "not_queried" and rec["vulns"] == []
+    assert rec["ecosystem"] == "pypi" and rec["query_status"] == "not_queried" and rec["vulns"] == 0
     s = imagescan.summary(inv)
     assert s["component_count"] == 2
     md = imagescan.render_md(inv)
     assert "컨테이너 이미지 분석" in md and "requests" not in md            # render_md lists counts/findings, not every component by name
     del manifest_json                                                 # unused placeholder kept for readability of the fixture shape above
+
+
+def test_nested_index_as_saved_by_docker_is_followed_and_no_layers_is_an_error(tmp_path):
+    """AC: BSA-AC-1370 - measured on real `docker save` output (Docker 29): index -> platform index -> manifest; 0 layers never passes."""
+    import hashlib
+
+    def layer(files):
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w") as t:
+            for name, data in files.items():
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                t.addfile(info, io.BytesIO(data))
+        return buf.getvalue()
+
+    blobs = {}
+
+    def put(data):
+        digest = hashlib.sha256(data).hexdigest()
+        blobs["blobs/sha256/" + digest] = data
+        return "sha256:" + digest
+
+    lay = put(layer({"etc/os-release": b'ID=alpine\nVERSION_ID="3.20"\n', "lib/apk/db/installed": b"P:musl\nV:1.2.5-r0\nA:x86_64\n\n"}))
+    manifest = put(json.dumps({"config": {"digest": put(b"{}")}, "layers": [{"digest": lay}]}).encode())
+    inner = put(json.dumps({"manifests": [{"digest": "sha256:" + "0" * 64, "platform": {"os": "linux", "architecture": "arm64"}},
+                                          {"digest": manifest, "platform": {"os": "linux", "architecture": "amd64"}}]}).encode())
+    files = dict(blobs, **{"oci-layout": b"{}", "index.json": json.dumps({"manifests": [{"digest": inner}]}).encode()})
+    path = tmp_path / "saved.tar"
+    path.write_bytes(layer(files))
+    assert [c["name"] for c in imagescan.inspect(str(path))["components"]] == ["musl"]
+    empty = put(json.dumps({"layers": []}).encode())
+    path.write_bytes(layer(dict(blobs, **{"oci-layout": b"{}", "index.json": json.dumps({"manifests": [{"digest": empty}]}).encode()})))
+    with pytest.raises(ValueError, match="no layers"):
+        imagescan.inspect(str(path))

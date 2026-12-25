@@ -3,7 +3,7 @@
   {
    "check": "sink_producer_whitelist:bts_console.js",
    "pass": true,
-   "detail": "71/71 sinks trusted (4 via provenance)"
+   "detail": "76/76 sinks trusted (6 via provenance)"
   },
   {
    "check": "no_inline_handlers:bts_console.js",

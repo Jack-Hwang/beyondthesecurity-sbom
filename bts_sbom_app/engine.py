@@ -39,6 +39,16 @@ def _import_core():
         raise ImportError("bts_sbom is required: pip install bts-sbom (or set BTS_SBOM_PATH to its checkout)")
 
 
+def keep_cache_outside(tree: str) -> None:
+    """The advisory cache is never created inside the analysed original (the scan itself runs on a copy of it, so the
+    core cannot see that the working folder is the original)."""
+    _import_core()
+    from bts_sbom._internal import osv_local_db
+    keep = getattr(osv_local_db, "keep_outside", None)                # an older pinned core has no such guard
+    if keep:
+        keep(tree)
+
+
 def core_version() -> str:
     return str(getattr(_import_core(), "__version__", "unknown"))
 
@@ -100,9 +110,19 @@ def _canon(eco: str, name: str) -> str:
     return n.lower()
 
 
+def _release(qualifier: str) -> str:
+    """A distro release qualifier without the LTS marker (``22.04:LTS`` is ``22.04``; ``Pro:`` channels stay apart)."""
+    return re.sub(r":LTS$", "", qualifier.strip(), flags=re.I).lower()
+
+
 def _same_pkg(pk: Dict[str, Any], name: str, eco: str) -> bool:
-    pe = str(pk.get("ecosystem") or "").split(":", 1)[0].lower()
-    return pe == str(eco).lower() and _canon(eco, pk.get("name", "")) == _canon(eco, name)
+    """Is an advisory ``affected[].package`` this package?  ``Debian:12`` matches only the Debian 12 entry: every release
+    carries its own fixed version, so another release's entry must not supply one (BSA-AC-1403)."""
+    base, _, rel = str(eco).partition(":")
+    pbase, _, prel = str(pk.get("ecosystem") or "").partition(":")
+    if pbase.lower() != base.lower() or (rel and prel and _release(rel) != _release(prel)):
+        return False
+    return _canon(base, pk.get("name", "")) == _canon(base, name)
 
 
 def fixed_versions(osv: Dict[str, Any], name: str, eco: str, version: str) -> Tuple[List[str], bool]:
@@ -116,6 +136,7 @@ def fixed_versions(osv: Dict[str, Any], name: str, eco: str, version: str) -> Tu
     affected = False
     all_fixed: List[str] = []
     listed = False
+    order = versions.scheme_of(eco)                       # distro versions have their own ordering (+deb12u1, -r29)
     for aff in osv.get("affected") or []:
         if not _same_pkg(aff.get("package") or {}, name, eco):
             continue
@@ -140,21 +161,21 @@ def fixed_versions(osv: Dict[str, Any], name: str, eco: str, version: str) -> Tu
             for lo, hi, kind in intervals:
                 if kind == "fixed" and versions.is_version(hi):
                     all_fixed.append(hi)  # type: ignore[arg-type]
-                lo_ok = lo in ("0", "") or versions.compare(version, lo) >= 0
+                lo_ok = lo in ("0", "") or versions.compare(version, lo, order) >= 0
                 if hi is None:
                     hi_ok = True
                 elif kind == "fixed":
-                    hi_ok = versions.compare(version, hi) < 0
+                    hi_ok = versions.compare(version, hi, order) < 0
                 else:
-                    hi_ok = versions.compare(version, hi) <= 0
+                    hi_ok = versions.compare(version, hi, order) <= 0
                 if lo_ok and hi_ok:
                     affected = True
                     if kind == "fixed" and versions.is_version(hi):
                         fixes.append(hi)  # type: ignore[arg-type]
     if not fixes and listed:
         affected = True
-        nxt = versions.min_greater_or_equal(all_fixed, version)
-        if nxt and versions.compare(nxt, version) > 0:
+        nxt = versions.min_greater_or_equal(all_fixed, version, order)
+        if nxt and versions.compare(nxt, version, order) > 0:
             fixes.append(nxt)
     return uniq(fixes), affected
 
@@ -265,6 +286,10 @@ def normalize(native: Dict[str, Any], root: str, *, dedupe: bool = True, merge_r
                                   "vulns": 0, "license": "", "license_source": "", "license_raw": ""}
                 if platform:
                     c["purl"] = re.sub(r"@[^?#]*", "@" + ver, c["purl"]) if c["purl"] else ""
+                if p.get("advisory_package"):
+                    # distro packages: advisories name the SOURCE package and version, so every re-query must too
+                    c["query_name"] = str(p["advisory_package"].get("name") or name)
+                    c["query_version"] = str(p["advisory_package"].get("version") or ver)
                 for extra_key in ("version_expr", "version_reason", "version_evidence", "maven"):
                     if p.get(extra_key):                           # Maven: what the pom said / why it is unresolved / how it was resolved
                         c[extra_key] = p[extra_key]
@@ -301,14 +326,15 @@ def normalize(native: Dict[str, Any], root: str, *, dedupe: bool = True, merge_r
                 fx: List[str] = []
                 hits = False
                 for v in grp:
-                    fv, hit = fixed_versions(v, name, eco, ver)
+                    fv, hit = fixed_versions(v, c.get("query_name") or name, eco, c.get("query_version") or ver)
                     fx += fv
                     hits = hits or hit
                 fx = uniq(fx)
                 rec = {"id": pid, "aliases": [i for i in ids if i != pid],
                        "osv_ids": uniq([v.get("id", "") for v in grp]), "package": name, "version": ver,
                        "ecosystem": eco, "purl": c["purl"], "severity": label, "cvss": score,
-                       "score_source": src_kind, "malicious": malicious, "fixed_version": versions.max_version(fx) or "",
+                       "score_source": src_kind, "malicious": malicious,
+                       "fixed_version": versions.max_version(fx, versions.scheme_of(eco)) or "",
                        "fixed_candidates": fx, "affects_confirmed": hits,
                        "summary": clip(best.get("summary") or best.get("details") or "", 240),
                        "published": best.get("published", ""), "files": [f],
@@ -324,7 +350,7 @@ def normalize(native: Dict[str, Any], root: str, *, dedupe: bool = True, merge_r
     comp = native.get("completeness") or {}
     return {"components": sorted(comps.values(), key=lambda c: (c["ecosystem"], c["name"].lower(), c["version"])),
             "vulns": vulns, "sources": sources, "adjustments": adj,
-            "unsupported": [rel(p) for p in (native.get("unsupported_files") or [])],
+            "unsupported": [rel(e["path"]) for e in (comp.get("parse") or {}).get("unsupported") or [] if e.get("path")],
             "status": {k: status.get(k) for k in ("sources", "packages", "queried_online", "mode", "unqueried",
                                                    "version_unresolved", "network_fallback_offline", "maven_transitive")},
             "data_status": comp.get("data_status"), "vulnerability_presence": comp.get("vulnerability_presence"),

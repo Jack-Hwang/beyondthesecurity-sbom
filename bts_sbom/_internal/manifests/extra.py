@@ -27,6 +27,7 @@ import re
 from typing import List, Any
 
 from bts_sbom._internal.models import DetectedPackage
+from bts_sbom._internal.npm_names import yarn_name
 from bts_sbom._internal.manifests import cargo as raw_manifests
 
 try:
@@ -249,22 +250,29 @@ _YARN_VER_RE = re.compile(r'^\s+version:?\s+"?([^"\s]+)"?\s*$')
 
 def parse_yarn_lock(text: str, path: str = "") -> List[Any]:
     """Each block starts with an unindented `spec, spec:` header (name@range) and
-    carries an indented `version "x"` line. The package name is everything before
-    the LAST '@' in the first spec (keeps a leading '@' for scoped packages)."""
+    carries an indented `version "x"` line. The package name is the one the first
+    spec installs (an alias names another package; a workspace names none)."""
     out, current = [], None
     for line in text.splitlines():
         if line and not line[0].isspace() and not line.lstrip().startswith("#") \
                 and line.rstrip().endswith(":"):
             header = line.rstrip()[:-1]
-            first = header.split(",")[0].strip().strip('"')
-            at = first.rfind("@")
-            current = first[:at] if at > 0 else first
+            current = yarn_name(header.split(",")[0].strip().strip('"'))
         elif current:
             m = _YARN_VER_RE.match(line)
             if m:
                 out.append(_mk(current, m.group(1), "npm", f"pkg:npm/{current}@{m.group(1)}"))
                 current = None
     return out
+
+
+# ── JavaScript: pnpm-lock.yaml (lockfileVersion 5, 6 and 9) ───────────────────
+def parse_pnpm_lock(text: str, path: str = "") -> List[Any]:
+    """Every registry package of the lockfile, under the name it installs."""
+    from bts_sbom._internal.oss_manifests_extra import parse_pnpm_lock as entries
+    return [_mk(e["name"], e["version"], "npm", f"pkg:npm/{e['name']}@{e['version']}",
+                "direct" if e["direct"] else "transitive")
+            for e in entries(text, path)]
 
 
 # ── .NET: packages.lock.json (NuGet) ──────────────────────────────────────────

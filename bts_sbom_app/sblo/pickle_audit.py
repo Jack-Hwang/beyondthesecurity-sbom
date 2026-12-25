@@ -343,11 +343,11 @@ def _iter_files(root: str, max_files: int):
             if walked >= max_files:
                 return
             full = os.path.join(dp, fn)
-            if os.path.getsize(full) > MAX_FILE_BYTES:
-                continue
             if os.path.splitext(fn)[1].lower() not in TEXT_EXTS:
                 continue
             try:
+                if os.path.getsize(full) > MAX_FILE_BYTES:         # OSError: removed since the listing, or a dead link
+                    continue
                 with open(full, encoding="utf-8", errors="strict") as f:
                     text = f.read()
             except (OSError, UnicodeDecodeError):

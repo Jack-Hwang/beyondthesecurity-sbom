@@ -8,6 +8,7 @@
 import importlib.util
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # tests/bts_sbom_app -> tests -> repo root
 GATE = os.path.join(ROOT, "usertest", "uiux_gate.py")
@@ -52,3 +53,12 @@ def test_gate_fails_on_a_broken_fixture(tmp_path, monkeypatch):
     assert report["pass"] is False
     failed = {c["check"] for c in report["checks"] if not c["pass"]}
     assert "html.lang" in failed and "html.h1" in failed and "aria-live" in failed
+
+
+def test_every_asset_the_page_links_is_served():
+    """AC: BSA-AC-1328 — /css/semantic.css 는 링크만 있고 제공되지 않았다(정적 파일은 /static/ 아래): 시맨틱 계층이 한 번도 적용되지 않았다."""
+    from bts_sbom_app import server
+    with open(os.path.join(ROOT, "bts_sbom_app", "web", "index.html"), encoding="utf-8") as fh:
+        linked = re.findall(r'(?:href|src)="(/[^"?#]*)"', fh.read())
+    served = server.static_files()
+    assert linked and not [u for u in linked if not (u.startswith("/static/") and u[len("/static/"):] in served)]

@@ -26,6 +26,8 @@ limitation is visible downstream as ``graph_known: false``.
 """
 from __future__ import annotations
 
+from bts_sbom._internal.npm_names import is_project_folder, npm_identity, yarn_name
+
 import base64
 import binascii
 import json
@@ -142,12 +144,11 @@ def _npm_v2(data: Dict[str, Any], facts: LockFacts) -> None:
     packages: Dict[str, Any] = data["packages"]
     path_key: Dict[str, Key] = {}
     for pkg_path, meta in packages.items():
-        if pkg_path == "" or not isinstance(meta, dict) or meta.get("link"):
+        if pkg_path == "" or not isinstance(meta, dict) or meta.get("link") or is_project_folder(pkg_path):
             continue
-        version = meta.get("version")
+        name, version = npm_identity(_npm_name_from_path(pkg_path), meta)
         if not version:
             continue
-        name = _npm_name_from_path(pkg_path)
         hashes = []
         h = sri_to_hash(meta.get("integrity"))
         if h:
@@ -183,7 +184,8 @@ def _npm_v1(data: Dict[str, Any], facts: LockFacts, lock_dir: str) -> None:
             if not isinstance(meta, dict) or not meta.get("version"):
                 continue
             h = sri_to_hash(meta.get("integrity"))
-            node_key[id(meta)] = facts.add(name, meta["version"],
+            real, version = npm_identity(name, meta)
+            node_key[id(meta)] = facts.add(real, version,
                                            download=meta.get("resolved") or None,
                                            hashes=[h] if h else [])
             register(meta.get("dependencies") or {})
@@ -249,9 +251,6 @@ def _npm(path: str, text: str) -> Optional[LockFacts]:
 
 
 # ---------------------------------------------------------------------- yarn
-_YARN_SPEC = re.compile(r'^(?P<name>@?[^@\s"]+)@(?P<rng>.+)$')
-
-
 def _yarn_v1(path: str, text: str) -> Optional[LockFacts]:
     if "__metadata:" in text:                    # yarn berry: different grammar
         return None
@@ -288,11 +287,10 @@ def _yarn_v1(path: str, text: str) -> Optional[LockFacts]:
     spec_key: Dict[str, Key] = {}
     block_key: List[Optional[Key]] = []
     for b in blocks:
-        if not b["version"]:
+        name = yarn_name(b["specs"][0])
+        if not b["version"] or not name:
             block_key.append(None)
             continue
-        m = _YARN_SPEC.match(b["specs"][0])
-        name = m.group("name") if m else b["specs"][0]
         h = sri_to_hash(b["integrity"])
         url = (b["resolved"] or "").split("#", 1)[0] or None
         k = facts.add(name, b["version"], download=url, hashes=[h] if h else [])

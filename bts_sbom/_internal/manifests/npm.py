@@ -4,6 +4,7 @@ import json
 from typing import List, Any
 
 from bts_sbom._internal.models import DetectedPackage
+from bts_sbom._internal.npm_names import is_project_folder, npm_identity
 
 
 def _mk(name, version, relationship, depth, parents):
@@ -35,23 +36,23 @@ def parse(text: str, path: str = "") -> List[Any]:
                 continue
             # v3 lockfiles include workspace symlinks with "link": true.
             # These are local path aliases, not real npm packages; skip them.
-            if meta.get("link"):
+            if meta.get("link") or is_project_folder(pkg_path):
                 continue
-            version = meta.get("version")
+            # "node_modules/a/node_modules/b" → folder b, depth 2
+            segs = [s for s in pkg_path.split("node_modules/") if s]
+            folder = segs[-1].strip("/") if segs else pkg_path
+            name, version = npm_identity(folder, meta)
             if not version:
                 continue
-            # "node_modules/a/node_modules/b" → name b, depth 2
-            segs = [s for s in pkg_path.split("node_modules/") if s]
-            name = segs[-1].strip("/") if segs else pkg_path
             depth = pkg_path.count("node_modules/")
-            relationship = "direct" if (depth == 1 and name in direct_names) else "transitive"
+            relationship = "direct" if (depth == 1 and folder in direct_names) else "transitive"
             out.append(_mk(name, version, relationship, max(0, depth - 1), []))
         return out
 
     # lockfileVersion 1 fallback: nested "dependencies" tree.
     def walk(deps, depth, parents):
-        for name, meta in (deps or {}).items():
-            ver = meta.get("version")
+        for folder, meta in (deps or {}).items():
+            name, ver = npm_identity(folder, meta)
             if ver:
                 rel = "direct" if depth == 0 else "transitive"
                 out.append(_mk(name, ver, rel, depth, parents))

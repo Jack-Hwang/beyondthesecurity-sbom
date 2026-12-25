@@ -56,8 +56,13 @@ def run(a: argparse.Namespace, evidence: str, record: Any, store: Any) -> int:
         return 0 if res.status == "measured" else 1
     if cmd == "import-sbom":
         from . import pipeline, sbom_import
-        with open(a.file, "rb") as fh:
-            rec = sbom_import.import_sbom(fh.read(sbom_import.MAX_BYTES + 1), name=a.name or None, source=os.path.basename(a.file), supplied_by=a.supplied_by)
+        try:
+            with open(a.file, "rb") as fh:
+                data = fh.read(sbom_import.MAX_BYTES + 1)
+        except OSError as exc:
+            print(console_text("ERROR: cannot read %s: %s" % (a.file, exc.strerror or exc)), file=sys.stderr)
+            return 2
+        rec = sbom_import.import_sbom(data, name=a.name or None, source=os.path.basename(a.file), supplied_by=a.supplied_by)
         if rec.get("error"):
             print(console_text("ERROR: %s" % rec["error"]), file=sys.stderr)
             return 2
@@ -68,17 +73,29 @@ def run(a: argparse.Namespace, evidence: str, record: Any, store: Any) -> int:
     if cmd in ("sign", "verify-sign"):
         from . import sbom_sign
         if cmd == "verify-sign":
-            res = sbom_sign.verify_sbom(a.file, read_json(a.sig))
+            doc = read_json(a.sig)
+            if not isinstance(doc, dict):
+                print(console_text("ERROR: cannot read a signature document from %s" % a.sig), file=sys.stderr)
+                return 2
+            res = sbom_sign.verify_sbom(a.file, doc)
             _emit(res)
             return 0 if res["ok"] else 1
-        if a.gen_key:
-            if os.path.exists(a.key):
-                print("ERROR: the key file already exists; it is not overwritten", file=sys.stderr)
-                return 2
-            private, public = sbom_sign.generate_keypair()
-            sbom_sign.write_private_key(a.key, private)
-            sbom_sign.write_public_key(a.key + ".pub", public)
-        _emit(sbom_sign.sign_sbom(a.file, sbom_sign.read_private_key(a.key)), a.out or a.file + ".sig.json")
+        if not os.path.isfile(a.file):
+            print(console_text("ERROR: %s is not a file" % a.file), file=sys.stderr)
+            return 2
+        try:
+            if a.gen_key:
+                if os.path.exists(a.key):
+                    print("ERROR: the key file already exists; it is not overwritten", file=sys.stderr)
+                    return 2
+                private, public = sbom_sign.generate_keypair()
+                sbom_sign.write_private_key(a.key, private)
+                sbom_sign.write_public_key(a.key + ".pub", public)
+            signature = sbom_sign.sign_sbom(a.file, sbom_sign.read_private_key(a.key))
+        except (OSError, ValueError) as exc:
+            print(console_text("ERROR: %s" % exc), file=sys.stderr)
+            return 2
+        _emit(signature, a.out or a.file + ".sig.json")
         return 0
 
     folder, rec = record(a.project, evidence)

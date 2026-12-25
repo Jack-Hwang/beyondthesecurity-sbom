@@ -192,6 +192,7 @@ _MANIFEST_FORMAT = {
     "pipfile.lock": "json", "packages.lock.json": "json",
     "cargo.lock": "toml", "cargo.toml": "toml",
     "poetry.lock": "toml", "pyproject.toml": "toml",
+    "pnpm-lock.yaml": "pnpm",
 }
 
 # Directory walks: files whose NAME is a known dependency manifest we have no
@@ -202,6 +203,7 @@ _MANIFEST_FORMAT = {
 _KNOWN_UNSUPPORTED_MANIFESTS = {
     "composer.json", "pipfile", "podfile", "cartfile", "build.sbt",
     "packages.config", "project.json", "shard.yml", "deno.json",
+    "bun.lock", "bun.lockb", "deno.lock",
     # disclosed, never silent: a setup.py holds install_requires but has no lock-grade pins, so it is not
     # parsed - u-boot's tools/ship several and they used to vanish from the scan report entirely
     "setup.py",
@@ -220,6 +222,10 @@ def _probe_manifest_integrity(path: str, stype: str) -> Optional[str]:
         if fmt == "json":
             with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
                 json.load(fh)
+        elif fmt == "pnpm":
+            from bts_sbom._internal import oss_manifests_extra
+            with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
+                oss_manifests_extra.load_pnpm_documents(fh.read())
         else:
             import tomllib
             with open(path, "rb") as fh:
@@ -765,6 +771,10 @@ def _parse_sbom(path: str) -> List[Dict[str, Any]]:
         for c in doc.get("components", []) or []:
             purl = c.get("purl")
             eco = _purl_ecosystem(purl) if purl else None
+            # a distro package is advised per release and by SOURCE package name: the image reader states both
+            distro = purl and purl.startswith(("pkg:deb/", "pkg:apk/")) and c.get("osv_ecosystems")
+            if distro:
+                eco = str(c["osv_ecosystems"][0])
             lic = None
             for entry in c.get("licenses", []) or []:
                 lic = (entry.get("license", {}) or {}).get("id") or (entry.get("license", {}) or {}).get("name") or entry.get("expression")
@@ -774,6 +784,8 @@ def _parse_sbom(path: str) -> List[Dict[str, Any]]:
                 "name": c.get("name", ""),
                 # fw-distro pass-through (see SPDX branch above)
                 **({"osv_name": c["osv_name"]} if c.get("osv_name") else {}),
+                **({"query_name": c["osv_name"]} if distro and c.get("osv_name") else {}),
+                **({"query_version": c["osv_version"]} if distro and c.get("osv_version") else {}),
                 **({"osv_ecosystems": c["osv_ecosystems"]}
                    if c.get("osv_ecosystems") else {}),
                 "version": c.get("version", "") or "",
@@ -808,6 +820,7 @@ def _npm_lock_scopes(path: str, pkgs: List[Dict[str, Any]]) -> None:
     dev-only would invite false downgrades). Ecosystems whose lockfiles record no
     scope keep scope={dev: None, optional: None} — the limitation is disclosed,
     never guessed."""
+    from bts_sbom._internal.npm_names import npm_identity
     try:
         with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
             data = json.load(fh)
@@ -815,8 +828,8 @@ def _npm_lock_scopes(path: str, pkgs: List[Dict[str, Any]]) -> None:
         return
     flag_map: Dict[Tuple[str, str], Dict[str, List[bool]]] = {}
 
-    def _record(name: str, meta: dict) -> None:
-        ver = meta.get("version")
+    def _record(folder: str, meta: dict) -> None:
+        name, ver = npm_identity(folder, meta)
         if not ver:
             return
         f = flag_map.setdefault((str(name).lower(), str(ver)), {"dev": [], "opt": []})
@@ -1123,7 +1136,7 @@ class OsvScanner:
             if self._client is None:
                 self._client = OsvClient()
         payload = {"version": version, "package": {"name": name, "ecosystem": osv_eco}}
-        data, ok = self._client.post_query(self._client.api_url, payload)
+        data, ok = self._client.post_query_all(self._client.api_url, payload)
         if not ok:
             return None, False
         return (data.get("vulns", []) if data else []), True
@@ -1188,7 +1201,7 @@ class OsvScanner:
             for p in src.packages:
                 if not is_exact_version(p.get("version")):
                     continue
-                key = (normalize_ecosystem(p["ecosystem"]), p["name"], p["version"])
+                key = (normalize_ecosystem(p["ecosystem"]), p.get("query_name") or p["name"], p.get("query_version") or p["version"])
                 if key not in seen:
                     seen.add(key)
                     keys.append(key)
@@ -1234,7 +1247,9 @@ class OsvScanner:
         self._pom_roots = []                                            # ... and one set of folders a local parent POM may be read from
         self._dry_run = bool(dry_run)
 
-        from bts_sbom._internal import maven_pom
+        from bts_sbom._internal import maven_pom, osv_local_db
+        for t in targets:
+            osv_local_db.keep_outside(t)                       # a scan started inside its target writes no cache there
         self._pom_roots = [maven_pom.allowed_root(t) for t in targets if os.path.exists(t)]
 
         sources: List[ScanSource] = []
@@ -1282,7 +1297,7 @@ class OsvScanner:
             for p in s.packages:
                 all_pkg_dicts.append(p)
                 osv_eco = normalize_ecosystem(p["ecosystem"])
-                raw, st = self._query_package(p["name"], p["version"], osv_eco)
+                raw, st = self._query_package(p.get("query_name") or p["name"], p.get("query_version") or p["version"], osv_eco)
                 # fw-distro fallback (2026-11-15): firmware packages arrive as
                 # generic/OpenWRT purls that OSV answers 0/400 for.  When the
                 # primary eco produced no ANSWERED result AND the package carries
@@ -1327,6 +1342,10 @@ class OsvScanner:
                 if st in ANSWERED_STATUSES:
                     entry["query_status_detail"] = (
                         "no_vuln_found" if not raw else "vulns_found")
+                if p.get("query_name") or p.get("query_version") or (_fb_eco and p.get("osv_name")):
+                    # what was actually asked (a distro SOURCE package / a fallback name): re-queries must use it too
+                    entry["advisory_package"] = {"name": p.get("query_name") or (_fb_eco and p.get("osv_name")) or p["name"],
+                                                 "version": p.get("query_version") or p["version"]}
                 if withdrawn:
                     entry["withdrawn"] = [{"id": w.get("id", ""),
                                            "withdrawn": w.get("withdrawn", "")} for w in withdrawn]

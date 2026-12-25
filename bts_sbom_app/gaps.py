@@ -83,6 +83,17 @@ def of(rec: Dict[str, Any]) -> List[Dict[str, str]]:
                         % int(pkg["unchecked"]), "app_package.unchecked"))
     if pkg.get("errors"):
         out.append(_gap("app_package_errors", "%d part(s) of the application package could not be read" % len(pkg["errors"]), "app_package.errors"))
+    img = rec.get("image") if isinstance(rec.get("image"), dict) else {}
+    if img.get("errors"):
+        out.append(_gap("image_errors", "parts of the container image were not analysed (%s)" % "; ".join(str(x)[:90] for x in img["errors"][:3]),
+                        "image.errors"))
+    if int(img.get("unchecked") or 0) > 0:
+        out.append(_gap("image_components_unchecked", "%d component(s) of the container image have no advisory source and were not checked"
+                        % int(img["unchecked"]), "image.unchecked"))
+    if rec.get("imported"):
+        said = "; ".join(str(x)[:160] for x in list(rec.get("import_gaps") or [])[:3])
+        out.append(_gap("imported_sbom", "components and findings are the supplier document's statement, no advisories were matched here%s"
+                        % (" (%s)" % said if said else ""), "imported"))
     errs = rec.get("stage_errors") if isinstance(rec.get("stage_errors"), dict) else {}
     if errs:
         out.append(_gap("stage_errors", "pipeline stage(s) failed: %s" % ", ".join(sorted(errs)), "stage_errors"))

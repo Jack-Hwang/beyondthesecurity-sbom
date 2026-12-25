@@ -24,10 +24,14 @@ never a local path, a file, or a secret/token value.
 
 Honesty contract: a component whose advisory re-query fails online AND has no local-DB entry (or when the
 caller passes ``offline=True``) is reported as ``unmeasured`` with a reason - never silently "0 new findings".
+So is one that cannot be asked at all (no advisory ecosystem; a distro package without its source name). The
+stored findings of every component that was not re-checked are carried over unchanged: "not checked" is never
+reported as "resolved".
 """
 from __future__ import annotations
 
 import json
+import concurrent.futures
 import logging
 import os
 import urllib.parse
@@ -92,13 +96,43 @@ def _components_of(rec: Dict[str, Any]) -> List[Tuple[str, str, str]]:
     return out
 
 
-def _vulns_from_osv_raw(raw: List[Dict[str, Any]], name: str, version: str, ecosystem: str, purl: str = "") -> List[Dict[str, Any]]:
+def _asked_as(rec: Dict[str, Any]) -> Dict[Tuple[str, str, str], Tuple[str, str]]:
+    """component -> the (name, version) its advisories are filed under, where the scan recorded one (distro
+    packages are advised by SOURCE package)."""
+    out: Dict[Tuple[str, str, str], Tuple[str, str]] = {}
+    for c in rec.get("components") or []:
+        if c.get("query_name"):
+            key = (str(c.get("ecosystem") or ""), str(c.get("name") or "").strip(), str(c.get("version") or "").strip())
+            out[key] = (str(c["query_name"]), str(c.get("query_version") or key[2]))
+    return out
+
+
+def _why_not_asked(ecosystem: str, has_source_name: bool) -> str:
+    """A reason when querying this component would answer nothing and so read as clean; "" when it can be asked."""
+    from bts_sbom._internal.osv_client import OsvClient
+    base = ecosystem.split(":", 1)[0].strip().lower()
+    if base != "oss-fuzz" and OsvClient().map_ecosystem(ecosystem) == "OSS-Fuzz":
+        return "no_advisory_ecosystem"
+    if base == "alpine" and ":" not in ecosystem:
+        return "release_unknown"                              # OSV answers nothing for "Alpine" without a release
+    if base in ("debian", "ubuntu", "alpine") and not has_source_name:
+        return "source_package_unknown"                       # stored by an older scan: re-analyse the image
+    return ""
+
+
+def _finding_key(ecosystem: Any, name: Any, version: Any) -> Tuple[str, str, str]:
+    eco = str(ecosystem or "")
+    return eco.lower(), engine._canon(eco, str(name or "")), str(version or "").strip()
+
+
+def _vulns_from_osv_raw(raw: List[Dict[str, Any]], name: str, version: str, ecosystem: str, purl: str = "",
+                        asked: Optional[Tuple[str, str]] = None) -> List[Dict[str, Any]]:
     """Raw OSV ``vulns`` for ONE package -> the same finding shape ``engine.normalize()`` builds, so
     ``changes.diff``'s alert logic (written against that shape) applies unchanged. Reuses engine's own
     merge/scoring/fixed-version helpers; nothing re-derived here."""
     from . import cvss as cvssmod
     out: List[Dict[str, Any]] = []
-    for grp in engine._merge_vulns(raw or []):
+    for grp in engine._merge_vulns([v for v in raw or [] if not v.get("withdrawn")]):     # a withdrawn advisory is no finding
         ids = engine.uniq([i for v in grp for i in [v.get("id", "")] + list(v.get("aliases") or []) if i])
         pid = engine._primary_id(ids)
         best = max(grp, key=lambda v: (cvssmod.severity_of(v)[1] or -1))
@@ -109,14 +143,15 @@ def _vulns_from_osv_raw(raw: List[Dict[str, Any]], name: str, version: str, ecos
         fx: List[str] = []
         hits = False
         for v in grp:
-            fv, hit = engine.fixed_versions(v, name, ecosystem, version)
+            fv, hit = engine.fixed_versions(v, asked[0] if asked else name, ecosystem, asked[1] if asked else version)
             fx += fv
             hits = hits or hit
         fx = engine.uniq(fx)
         out.append({"id": pid, "aliases": [i for i in ids if i != pid], "osv_ids": engine.uniq([v.get("id", "") for v in grp]),
                     "package": name, "version": version, "ecosystem": ecosystem, "purl": purl, "severity": label,
                     "cvss": score, "score_source": src_kind, "malicious": malicious,
-                    "fixed_version": versions.max_version(fx) or "", "fixed_candidates": fx, "affects_confirmed": hits})
+                    "fixed_version": versions.max_version(fx, versions.scheme_of(ecosystem)) or "",
+                    "fixed_candidates": fx, "affects_confirmed": hits})
     return out
 
 
@@ -138,31 +173,58 @@ def rematch_project(name: str, rec: Dict[str, Any], *, offline: bool = False,
     cur_vulns: List[Dict[str, Any]] = []
     unmeasured: List[Dict[str, Any]] = []
     queried = 0
+    checked: set = set()
+    source_of = _asked_as(rec)
+    skip = {c: why for c in comps if c[2] for why in [_why_not_asked(c[0], c in source_of)] if why}
+    answers: Dict[Tuple[str, str, str], Tuple[Optional[List[Dict[str, Any]]], bool]] = {}
+    if not offline:                                             # one request per package: thousands in a row take many minutes
+        def ask(key: Tuple[str, str, str]) -> Tuple[Optional[List[Dict[str, Any]]], bool]:
+            qname, qver = source_of.get(key, (key[1], key[2]))
+            try:
+                return qf(qname, qver, key[0])
+            except Exception as exc:                            # noqa: BLE001 - a query failure is a gap, not a crash
+                logger.warning("watch: OSV query failed for %s@%s (%s): %s", qname, qver, key[0], exc)
+                return None, False
+
+        todo = [c for c in comps if c[2] and c not in skip]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            answers = dict(zip(todo, pool.map(ask, todo)))
     for eco, nm, ver in comps:
-        if not ver:
-            unmeasured.append({"name": nm, "version": ver, "ecosystem": eco, "reason": "no_version"})
+        key = (eco, nm, ver)
+        if not ver or key in skip:
+            unmeasured.append({"name": nm, "version": ver, "ecosystem": eco, "reason": skip.get(key) or "no_version"})
             continue
+        qname, qver = source_of.get(key, (nm, ver))
         raw: Optional[List[Dict[str, Any]]] = None
         if offline:
-            raw = ldb(nm, ver, eco)
+            raw = ldb(qname, qver, eco)
             reason = "offline"
         else:
-            ok = False
-            try:
-                raw, ok = qf(nm, ver, eco)
-            except Exception as exc:                            # noqa: BLE001 - a query failure is a gap, not a crash
-                logger.warning("watch: OSV query failed for %s@%s (%s): %s", nm, ver, eco, exc)
-                raw, ok = None, False
+            raw, ok = answers[key]
             if raw is None and not ok:
-                raw = ldb(nm, ver, eco)
+                raw = ldb(qname, qver, eco)
             reason = "osv_unreachable_no_local_db"
         if raw is None:
             unmeasured.append({"name": nm, "version": ver, "ecosystem": eco, "reason": reason})
             continue
         queried += 1
+        checked.add(_finding_key(eco, nm, ver))
         purl = purl_of.get((eco, nm.lower(), ver), "")
-        cur_vulns.extend(_vulns_from_osv_raw(raw, nm, ver, eco, purl))
+        cur_vulns.extend(_vulns_from_osv_raw(raw, nm, ver, eco, purl, (qname, qver)))
 
+    listed: Dict[Tuple[str, str], List[Tuple[str, str, str]]] = {}     # package -> every version the inventory lists
+    for c in comps:
+        listed.setdefault(_finding_key(*c)[:2], []).append(_finding_key(*c))
+
+    def still_open(v: Dict[str, Any]) -> bool:
+        """A stored finding stays unless this run settled it: its own version was re-checked, or the inventory now lists
+        the package only at other versions and every one of those was answered (an upgrade)."""
+        key = _finding_key(v.get("ecosystem"), v.get("package"), v.get("version"))
+        now = listed.get(key[:2])
+        return key not in checked and not (now and key not in now and all(k in checked for k in now))
+
+    # what was not re-checked keeps its stored findings: unknown is not "resolved"
+    cur_vulns.extend(v for v in rec.get("vulns") or [] if still_open(v))
     components = rec.get("components") or []
     prev_snapshot = {"kind": "record", "name": rec.get("name", name), "components": components, "vulns": rec.get("vulns") or []}
     cur_snapshot = {"kind": "record", "name": rec.get("name", name), "components": components, "vulns": cur_vulns}

@@ -3,6 +3,14 @@ analysis, EXAONE-assisted proposals and a grounded RAG chatbot, across regulated
 
 Pure standard library; the SBOM/OSV core is the ``bts_sbom`` package.
 """
+import sys as _sys
+
+# ``python -m`` puts the working folder first on the import path. That folder can be the project being analysed, which
+# is read and never executed: a module it ships (json.py, ...) must not be imported in place of ours or the standard one.
+if _sys.argv[:1] == ["-m"] and any(a.startswith(("bts_sbom", "-mbts_sbom")) for a in getattr(_sys, "orig_argv", [])[1:]):
+    import os as _os                                  # loaded by the interpreter's start-up, so not from that folder
+    if _sys.path and _sys.path[0] in ("", _os.getcwd()):
+        _sys.path[0] = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 
 
 def _read_version():

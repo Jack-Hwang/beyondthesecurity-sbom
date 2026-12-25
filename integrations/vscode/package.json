@@ -15,6 +15,9 @@
     "onStartupFinished"
   ],
   "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false, "description": "BTS-SBOM starts a Python process over the workspace's files." }
+  },
   "contributes": {
     "commands": [
       { "command": "btsSbom.scanWorkspace", "title": "BTS-SBOM: Scan Workspace" },
@@ -25,8 +28,15 @@
       "properties": {
         "btsSbom.pythonPath": {
           "type": "string",
+          "scope": "machine",
           "default": "python",
-          "description": "Python interpreter used to run `python -m bts_sbom_app` (must have BTS-SBOM importable, e.g. run from a checkout or a venv where it is installed)."
+          "description": "Python interpreter used to run `python -m bts_sbom_app`. A user/machine setting only: a workspace cannot choose the program that runs."
+        },
+        "btsSbom.repoPath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Folder of your BTS-SBOM checkout. Empty: the checkout this extension ships in, else the package installed for pythonPath. A user/machine setting only."
         },
         "btsSbom.offline": {
           "type": "boolean",
@@ -35,6 +45,7 @@
         },
         "btsSbom.extraArgs": {
           "type": "array",
+          "scope": "machine",
           "items": { "type": "string" },
           "default": [],
           "description": "Extra arguments appended to the `scan` command, e.g. [\"--arch-online\"]."
