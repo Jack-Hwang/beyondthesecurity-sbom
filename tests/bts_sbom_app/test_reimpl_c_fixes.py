@@ -2,7 +2,8 @@
 zlib untgz component exposed - (1) the clean-room interface captured a program's main() as API, so the
 generated contract test's own main collided at compile; (2) zlib's zconf.h is build-generated and absent
 from the git tree, leaving z_off64_t undefined in the self-contained header; (3) a RELATIVE --out made the
-compiler's work-dir cwd double-nest the source paths, fatal-errored on 'No such file'."""
+compiler's work-dir cwd double-nest the source paths, fatal-errored on 'No such file'.
+AC: BSA-AC-1282 (the spec line this suite always implemented, registered 2026-12-26)."""
 from __future__ import annotations
 
 import os

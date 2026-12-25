@@ -219,3 +219,20 @@ def openvex(name: str, vulns: Iterable[Dict[str, Any]], *, fixed_ids: Iterable[s
         stmts.append(st)
     return {"@context": "https://openvex.dev/ns/v0.2.0", "@id": "https://bts_sbom_app.local/vex/" + _uuid5(name + str(len(stmts))),
             "author": author, "timestamp": timestamp or now_iso(), "version": 1, "statements": stmts}
+
+
+def intoto_statement(doc: Dict[str, Any], *, timestamp: Optional[str] = None) -> Dict[str, Any]:
+    """An in-toto Statement v1 whose subject digest is the SHA-256 of the predicate SBOM document's
+    own canonical bytes - a consumer re-verified the binding without trusting this tool. The
+    predicateType is the CycloneDX BOM. Signature-free by construction: the stdlib has no
+    asymmetric signer, so the statement declares that signing (cosign / DSSE) is an explicit
+    external step - absence is stated, never implied. AC: BSA-AC-1440."""
+    canonical = json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    digest = hashlib.sha256(canonical).hexdigest()
+    name = ((doc.get("metadata") or {}).get("component") or {}).get("name") or str(doc.get("name") or "sbom")
+    return {"_type": "https://in-toto.io/Statement/v1",
+            "subject": [{"name": name, "digest": {"sha256": digest}}],
+            "predicateType": "https://cyclonedx.org/bom",
+            "predicate": doc,
+            "metadata": {"timestamp": timestamp or now_iso(),
+                         "signing": "not-signed (stdlib-only tool; sign this statement externally with cosign/DSSE if required)"}}

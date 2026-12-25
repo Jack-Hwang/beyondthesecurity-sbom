@@ -18,7 +18,9 @@ from .util import console_text, read_json, write_json
 
 COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom", "csaf", "spdx3", "sign", "verify-sign", "snippet-scan",
             "install-gate", "issues-file", "govgate", "secretscan", "audit", "access-token", "prompts", "evalsets", "ai-impact", "datasheet", "maturity", "escalations", "conformance", "diff", "vex", "review", "fleet", "coverage", "srcscan", "binscan", "selfcheck",
-            "trace", "portfolio", "proof", "consulting-pack", "cra-roadmap", "app-inspect")
+            "trace", "portfolio", "proof", "consulting-pack", "cra-roadmap", "app-inspect",
+            "install-bundle", "monthly-report", "attack-report", "rfp-pack", "cleanroom-frame",
+            "behaviors", "rewrite-candidates", "attest")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -193,6 +195,41 @@ def add_commands(sub: Any) -> None:
     cr.add_argument("--baseline", default=None, help="an earlier bundle folder (or its diagnosis.json): adds progress.md; needs --out")
     cr.add_argument("--client", default=None, help="client name on the cover (default: the project name)")
     ev(cr)
+    ib = sub.add_parser("install-bundle", help="portable install bundle: the two stdlib-only package trees, the self SBOM (dependency-0 proof), the air-gap guide and a SHA256SUMS ledger")
+    ib.add_argument("--out", required=True, help="folder to assemble the bundle into (must be outside the tool's source tree)")
+    ev(ib)
+    mr = sub.add_parser("monthly-report", help="the fixed 6-section monthly monitoring report (totals vs previous, new/resolved advisories, gates, top risks, licence changes, advice) for one project or the whole portfolio")
+    mr.add_argument("--project", action="append", help="project name (repeatable; default: every analysed project)")
+    mr.add_argument("--month", default=None, help="report month YYYY-MM (default: the current month)")
+    mr.add_argument("--out", required=True, help="root folder for 월간/month_<MM>/<project>/ and the index")
+    ev(mr)
+    ar = sub.add_parser("attack-report", help="supply-chain attack detection report: typosquat/confusion/homoglyph candidates, clone groups, integrity checklist; defence perspective only")
+    ar.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    ar.add_argument("--root", default=None, help="the project's source tree (enables the clone section; without it the section says not measured)")
+    ar.add_argument("--out", required=True, help="folder to write attack_report.md/.json into")
+    ev(ar)
+    rp = sub.add_parser("rfp-pack", help="KISA incident-response RFP proposal pack: requirement-mapping template (human-confirmed), SLA table, deliverables, tool proof, disclaimer")
+    rp.add_argument("--rfp", required=True, help="the RFP text file")
+    rp.add_argument("--out", required=True, help="folder to write rfp_pack.md into")
+    ev(rp)
+    cf = sub.add_parser("cleanroom-frame", help="clean-room reimplementation service frame: proposal, WBS over the existing reimpl workbench, measured legal checklist, deliverables, executive summary")
+    cf.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    cf.add_argument("--client", default=None, help="client name (default: the project name)")
+    cf.add_argument("--out", required=True, help="folder to write the 5 frame documents into")
+    ev(cf)
+    bh = sub.add_parser("behaviors", help="package-behavior audit: every package.json lifecycle script in the tree scored against the offline install-script attack patterns (fetch-pipe-shell, eval, base64, remote npx)")
+    bh.add_argument("--root", required=True, help="the source tree to walk")
+    bh.add_argument("--out", default=None, help="folder to write behaviors.md/.json into")
+    ev(bh)
+    rc = sub.add_parser("rewrite-candidates", help="which components a clean-room rewrite should consider, with measured reasons (licence category, advisories surviving the planned upgrade, EOL ledger, operator declaration); context-only signals never trigger alone")
+    rc.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    rc.add_argument("--incompatible", action="append", default=None, help="operator-declared incompatible package (repeatable; a measured primary reason)")
+    rc.add_argument("--out", default=None, help="folder to write rewrite_candidates.md/.json into")
+    ev(rc)
+    at = sub.add_parser("attest", help="in-toto Statement v1 binding an SBOM document (subject digest = the document's own SHA-256; signing is an explicit external step)")
+    at.add_argument("--source", required=True, help="a record file, a project name in the evidence folder, or a CycloneDX .json document")
+    at.add_argument("--out", default=None, help="folder to write statement.json into (default: print to stdout)")
+    ev(at)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -614,6 +651,103 @@ def run(a: argparse.Namespace) -> int:
                           "out": manifest["out"], "component_count": manifest.get("component_count"),
                           "cra_pct": (manifest.get("cra_readiness") or {}).get("score", {}).get("pct")},
                          ensure_ascii=False))
+        return 0
+    if a.cmd == "install-bundle":
+        from .install_bundle import make_bundle
+        try:
+            m = make_bundle(a.out)
+        except ValueError as exc:
+            print("ERROR: %s" % exc, file=sys.stderr)
+            return 2
+        _say(m, a.json, "bundle: %d files (%s), self SBOM %d components, ledger %d entries -> %s" % (
+            m["files"], ",".join(m["packages"]), m["self_sbom"]["components"], m["ledger"]["entries"], m["out"]))
+        return 0
+    if a.cmd == "monthly-report":
+        from .monthly_report import run_subscription
+        res = run_subscription(a.project, _evidence(a), a.out, a.month)
+        _say({"month": res["month"], "reports": [{"project": r["project"], "first": r["first"],
+                                                  "components": r["components"], "vulns": r["vulns"]} for r in res["reports"]],
+              "missing": res["missing"], "index": res["index"]},
+             a.json, "monthly-report %s: %d reports%s, index %s" % (
+                 res["month"], len(res["reports"]),
+                 " (missing: %s)" % ", ".join(res["missing"]) if res["missing"] else "", res["index"]))
+        return 0
+    if a.cmd == "attack-report":
+        from .attack_report import attack_report
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        res = attack_report(rec, a.root, a.out)
+        _say(res.get("data"), a.json, "attack-report %s: typosquat %d, confusion %d, homoglyph %d, clone groups %s -> %s" % (
+            res["project"], res["typosquat"], res["confusion"], res["homoglyph"],
+            res["clone_groups"] if res["clone_groups"] is not None else "not measured", a.out))
+        return 0
+    if a.cmd == "rfp-pack":
+        from .rfp_pack import rfp_pack
+        if not os.path.isfile(a.rfp):
+            print("ERROR: RFP file %r not found" % a.rfp, file=sys.stderr)
+            return 2
+        res = rfp_pack(a.rfp, a.out)
+        _say(res, a.json, "rfp-pack: %d RFP lines, %d capabilities, dependency-0=%s, %d tests (counted) -> %s" % (
+            res["rfp_lines"], res["capabilities"], res["dependency0"], res["test_count"], res["out"]))
+        return 0
+    if a.cmd == "cleanroom-frame":
+        from .cleanroom_service import service_frame
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        m = service_frame(rec, folder, a.out, a.client or "")
+        _say(m, a.json, "cleanroom-frame: %d documents for %s (client %s), EULA files %d, ai-ban=%s -> %s" % (
+            len(m["artifacts"]), m["project"], m["client"], m["eula_files"], m["ai_ban"], m["out"]))
+        return 0
+    if a.cmd == "behaviors":
+        from . import pkg_behaviors
+        if not os.path.isdir(a.root):
+            print("ERROR: --root %r is not a directory" % a.root, file=sys.stderr)
+            return 2
+        data = pkg_behaviors.audit(a.root)
+        arts = pkg_behaviors.write_report(data, a.out) if a.out else []
+        _say(data, a.json, pkg_behaviors.render_md(data) + ("\nwrote: %s" % ", ".join(arts) if arts else ""))
+        return 0
+    if a.cmd == "rewrite-candidates":
+        from .rewrite_candidates import build_report
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        res = build_report(rec, a.out, operator_incompatible=a.incompatible)
+        _say({k: res[k] for k in ("project", "count")}, a.json, res["report"])
+        return 0
+    if a.cmd == "attest":
+        from .sbom import intoto_statement
+        from .consulting_pack import record_document
+        doc = None
+        if os.path.isfile(a.source):
+            obj = read_json(a.source, None)
+            if isinstance(obj, dict) and obj.get("bomFormat"):
+                doc = obj
+            elif isinstance(obj, dict) and obj.get("schema"):
+                doc = record_document(obj, os.path.dirname(os.path.abspath(a.source)))
+        else:
+            path, rec = _record(a.source, _evidence(a))
+            if rec is not None:
+                folder = os.path.dirname(os.path.abspath(path)) if path and os.path.isfile(path) else (path or "")
+                doc = record_document(rec, folder)
+        if not isinstance(doc, dict):
+            print("ERROR: no SBOM document behind %r (need a CycloneDX .json, a record or a project)" % a.source, file=sys.stderr)
+            return 2
+        st = intoto_statement(doc)
+        if a.out:
+            os.makedirs(a.out, exist_ok=True)
+            p = os.path.join(a.out, "statement.json")
+            with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(json.dumps(st, ensure_ascii=False, indent=1))
+            _say({"out": p, "subject": st["subject"]}, a.json, "attest: subject %s sha256=%s -> %s" % (
+                st["subject"][0]["name"], st["subject"][0]["digest"]["sha256"][:16] + "...", p))
+        else:
+            _say(st, a.json, "attest: subject %s (unsigned - see metadata.signing)" % st["subject"][0]["name"])
         return 0
     return 2
 

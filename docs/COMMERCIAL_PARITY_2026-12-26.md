@@ -1,0 +1,45 @@
+# 상용 SCA/SBOM 도구 대비 객관 비교 (2026-12-26)
+
+대상: Snyk · Mend(WhiteSource) · Black Duck(Synopsys) · FOSSA · Endor Labs · Socket.dev ·
+Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 기준.
+판정은 이 저장소 코드의 실측 존재 여부로 했다(문장이 아니라 파일·함수·테스트 근거).
+
+## 축별 비교
+
+| 축 | 상용 | 본 도구 | 판정 |
+|---|---|---|---|
+| 매니페스트/잠금파일 파서 | 수십 생태계 | npm/yarn/pnpm/bun(AC-1432)·Maven·Composer·Go·distro·pip 등 | 대등(주류 생태계) |
+| 이명(alias)·identity 정정 | 있음 | npm alias→실설치 판정(AC-1430/1431, lockfile identity) | 대등 |
+| 취약점 DB | 자체 DB+OSV | OSV(OSV-Scanner 호환 쿼리)·로컬 캐시·페이지 전수(AC-1402) | 대등(오프라인 우위) |
+| 디스트로 어드바이저리 | 있음 | dpkg/apk/rpm 소스명·릴리스 규칙(AC-1403/1412/1420/1426) | 대등 |
+| 도달가능성(reachability) | Snyk/Endor 상급 | reach 분석+5줄 미만 미보고(AC-1401) | **부분 — 빌드그래프 기반 상급 대비 열세** |
+| 자동 수정 PR | Snyk/Mend/Dependabot | 플랜+검증+HITL 패치 적용(remediate·fin 라운드) — PR 발사 없음 | **갭(의도적 경계: HITL)** |
+| 악성 설치스크립트 탐지 | Socket 핵심 | **신규 구현** — behaviors(AC-1438, curl-pipe-sh/eval/base64/npx) + typosquat/confusion/homoglyph + MAL- 어드바이저리(AC-1398) | 격차 해소 |
+| SBOM 포맷 | SPDX·CDX·in-toto | SPDX 2.3·CDX 1.5·SPDX 3.0(AC-1401)·OpenVEX | **in-toto 갭 → 신규 구현(AC-1440)** |
+| 증명 서명 | cosign/DSSE 표준 | 자체 sign/verify-sign | **표준 편직 갭 — attest로 Statement v1 제공, 비대칭 서명은 외부 단계 선언** |
+| 티켓팅/알림 | Slack·Jira·Teams | Jira/GitHub 이슈 화일링(AC-1396/1397)·SSE 콘솔 | 대등(이슈 트래커), 채널 알림(웹훅) 부재 |
+| VEX | 소비자+생산자 | 생산자(OpenVEX fail-closed)·수입 시 갭 보고(AC-1413) | 부분(소비자 적용은 import 경로) |
+| 정책 게이트 | 조직 정책 엔진 | govgate 6게이트·RCL03 정책 레이어·install-gate(AC-1398/1399/1406) | 대등 |
+| 포트폴리오/모니터링 | 대시보드 | fleet·diff·watch·월간 구독 리포트(AC-1434) | 대등 |
+| IDE/편집기 | VS Code 등 | VS Code 확장(AC-1414..1417/1425) | 대등 |
+| 컨테이너 | 레지스트리 직접 | 로컬 이미지 심층(rpm WAL·6GiB 한도·갭 정직 AC-1410/1420/1422/1426) | **레지스트리 직접 견인 갭(오프라인 경계)** |
+| 컴플라이언스 | CRA·NTIA·BSI·CISA | 5체제 적합도+CRA 준비도+roadmap(AC-1345 계열) | 우위(한국어 경영 요약·서비스 프레임 포함) |
+| 에이전트/LLM 통합 | 없음(대부분) | duet Planner/Worker·MCP 22툴·A2UI·정책 게이트 | **우위** |
+| REA/클린룸 | 없음 | reimpl 워크벤치+복사 게이트+EULA 경계(AC-1437)+재구현 후보 분류(AC-1439) | **우위(유일)** |
+
+## 냉정한 잔여 격차 (구현하지 않은 것 — 경계 선언)
+
+1. **도달가능성 정밀도**: Endor/Snyk의 호출그래프 우선순위 대비, 우리 reach는 정적 분석 수준.
+   빌드그래프(sblo)와 결합하는 후속 과제.
+2. **레지스트리 직접 견인**(ECR/GCR/ACR): 오프라인-우선 설계와 충돌 — 네트워크 경계로 유지.
+3. **자동 PR 발사**: HITL 원칙 유지(패치 생성·검증은 있고 발사는 사람).
+4. **비대칭 서명**: stdlib-only 정책 하 cosign 외부 단계 선언(AC-1440이 정직 처리).
+5. **웹훅 알림 채널**(Slack/Teams): 미구현 — 후속 후보.
+
+## 토큰 컷된 클로드 세션 흔적 처리 (2026-12-26 실측)
+
+| 흔적 | 판정 | 조치 |
+|---|---|---|
+| 병행 레인 WIP 52파일+npm_names+테스트 3종 | **구현 완료·38/38 green, 커밋만 남음** | 복구 커밋(구현+스펙 AC-1401..1432 동봉) |
+| keen-feistel worktree 16커밋 | qa.py는 main 흡수 ✓, CHAT-FIRST UI는 이후 dock 라인업으로 대체 | UI 미포팅(판정 근거: nodrawer 0·dock 상재), AC-1282 스펙 미등록분 등록 |
+| lucid-lederberg edd58cf(rewrite 34파일) | main 미병합 확인(—rea·/api/rewrite·REA_INTEGRATION.md 부재, dossier만 흡수) | 현 아키텍처 재구현: rewrite-candidates(AC-1439)+docs/REA_INTEGRATION.md |
