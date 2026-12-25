@@ -50,3 +50,12 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | 병행 레인 WIP 52파일+npm_names+테스트 3종 | **구현 완료·38/38 green, 커밋만 남음** | 복구 커밋(구현+스펙 AC-1401..1432 동봉) |
 | keen-feistel worktree 16커밋 | qa.py는 main 흡수 ✓, CHAT-FIRST UI는 이후 dock 라인업으로 대체 | UI 미포팅(판정 근거: nodrawer 0·dock 상재), AC-1282 스펙 미등록분 등록 |
 | lucid-lederberg edd58cf(rewrite 34파일) | main 미병합 확인(—rea·/api/rewrite·REA_INTEGRATION.md 부재, dossier만 흡수) | 현 아키텍처 재구현: rewrite-candidates(AC-1439)+docs/REA_INTEGRATION.md |
+
+## 라운드 4 (2026-12-26) — 격차 추가 해소 (소유자 지시: "더 파서 gap을 줄여")
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| 수정 PR (Snyk/Mend 일상 기능) | **갭(HITL 경계)** — PR 미생성 | **해소**: fixpr — 업그레이드 계획별 PR 원고(Why/What/Verification/Rollback)+rollup+브랜치 명령. 발사만 사람(AC-1444) |
+| CI 회귀 게이트 (snyk test식) | **갭** — 단일 명령 부재 | **해소**: ci-gate — 신규 critical/high·라이선스 deny·공급망 고위험·데이터 완결성 측정 한도 판정, exit code 0/1, 첫 실행 모드 명시(AC-1445) |
+| 도달 기반 우선순위 (Endor 핵심 주장) | **갭** | **부분 해소**: priority — 이 레코드의 reach 근거로 3단 정직 등급(called/imported·no-usage·not-measured)+KEV/EPSS 가산 정렬(AC-1446) |
+| wrapper 계열 패턴 13종 미구현 | **갭** | **8종 완성**: db가 수신자 신호(attr_ctor·attr_param) 수집 → decorator·proxy·adapter·composite(우선)·facade 추가(AC-1447), 잔여 5종(bridge·chain·flyweight·iterator·mediator·memento·prototype·abstract-factory)은 경계 유지 |

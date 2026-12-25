@@ -164,6 +164,8 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                             ra += 1
                 # design-pattern body signals (measured, per method - patterns.py reads these):
                 ni = rs = cc = 0
+                params = {a.arg for a in (child.args.args + child.args.kwonlyargs +
+                                          getattr(child.args, "posonlyargs", [])) if isinstance(a, ast.arg)}
                 for c in ast.walk(child):
                     if isinstance(c, ast.Raise) and "NotImplementedError" in ast.dump(c.exc or c):
                         ni = 1
@@ -176,6 +178,18 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                         if isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id in ("self", "cls"):
                             db.add_ref(eid, "attr_set", None, tgt.attr, file_id, getattr(c, "lineno", None))
                             ra += 1
+                            val = getattr(c, "value", None)
+                            if isinstance(val, ast.Call):            # self.x = Something() - the wrapper-family signal
+                                cname = (val.func.id if isinstance(val.func, ast.Name)
+                                         else getattr(val.func, "attr", None))
+                                if cname:
+                                    db.add_ref(eid, "attr_ctor", None, str(cname), file_id, getattr(c, "lineno", None))
+                                    ra += 1
+                            elif isinstance(val, ast.Name) and val.id in params:
+                                # self.x = <a constructor PARAMETER> - a HELD (passed-in) receiver, the
+                                # decorator/proxy/adapter construction shape (their type stays unknown)
+                                db.add_ref(eid, "attr_param", None, tgt.attr, file_id, getattr(c, "lineno", None))
+                                ra += 1
                 if ni:
                     db.set_metric(eid, "sig_notimplemented", 1.0)
                 if rs:

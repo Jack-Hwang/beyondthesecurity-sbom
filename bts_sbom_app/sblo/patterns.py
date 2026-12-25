@@ -23,6 +23,11 @@ _COURSE = {
     "strategy": "L11-2 오퍼레이션패턴",
     "state": "L11-2 오퍼레이션패턴",
     "command": "L12 커멘드·데코레이터·반복자",
+    "decorator": "L12 커멘드·데코레이터·반복자",
+    "proxy": "L8-2 책임패턴(2)",
+    "adapter": "L6 인터페이스패턴",
+    "facade": "L6 인터페이스패턴",
+    "composite": "L7 컴포지트·브리지",
 }
 
 
@@ -38,9 +43,9 @@ class _Graph:
             elif e.get("kind") == "py function":
                 longname = e.get("longname") or ""
                 m = {"name": e["name"], "longname": longname, "metrics": db.metrics(e["id"]),
-                     "calls": set(), "attr_sets": set()}
+                     "calls": set(), "attr_sets": set(), "attr_ctors": set(), "attr_params": set()}
                 methods_by_class.setdefault(longname.rsplit(".", 1)[0] if "." in longname else "", {})[e["name"]] = m
-        # attach methods to their classes, then read the refs (base edges + call/attr_set names)
+        # attach methods to their classes, then read the refs (base edges + call/attr_set/attr_ctor names)
         for cid, cls in self.classes.items():
             cls["methods"] = methods_by_class.get(cid, {})
         conn = db.conn
@@ -61,10 +66,19 @@ class _Graph:
                     self.classes[frm]["bases"].append(name)
                 continue
             cls, _, meth = frm.rpartition(".")
-            if r["kind"] in ("call", "attr_set") and meth and cls in self.classes:
+            if r["kind"] in ("call", "attr_set", "attr_ctor", "attr_param") and meth and cls in self.classes:
                 m = self.classes[cls]["methods"].get(meth)
                 if m is not None:
-                    m.setdefault("calls" if r["kind"] == "call" else "attr_sets", set()).add(name)
+                    key = {"call": "calls", "attr_set": "attr_sets",
+                           "attr_ctor": "attr_ctors", "attr_param": "attr_params"}[r["kind"]]
+                    m.setdefault(key, set()).add(name)
+
+    def held_ctors(self, cls: str) -> set:
+        """The constructor names behind this class's stored attributes (the wrapper-family signal)."""
+        out: set = set()
+        for m in self.classes.get(cls, {}).get("methods", {}).values():
+            out |= m.get("attr_ctors", set())
+        return out
 
     def subclasses_of(self, base_name: str) -> List[str]:
         return sorted(c for c, v in self.classes.items() if base_name in v["bases"])
@@ -186,6 +200,84 @@ def detect(db: Db) -> Dict[str, Any]:
         if "execute" in c["methods"] and "undo" in c["methods"]:
             out["command"].append({"class": cid, "signals": [
                 "execute() + undo() pair [O]"], "course": _COURSE["command"]})
+
+    # ---- wrapper family (round 4): receivers are measured two ways - a CONSTRUCTOR stored on
+    # self (attr_ctor, type known) or a constructor PARAMETER stored on self (attr_param, the
+    # passed-in wrapped object, type unknown). decorator / proxy / adapter / composite / facade
+    # recognizers run on these signals.
+    def _forwards(c: Dict[str, Any]) -> List[str]:
+        """Methods whose body calls a method of the SAME name on the held object (pass-through)."""
+        return sorted(n for n, m in c["methods"].items() if n in m.get("calls", set()))
+
+    def _holds_receiver(cid: str, c: Dict[str, Any]) -> Optional[str]:
+        ctors = {h for h in g.held_ctors(cid) if h in g.classes}
+        if ctors:
+            return sorted(ctors)[0]
+        # a stored PARAMETER is the classic decorator/proxy construction (type stays unknown)
+        for m in c["methods"].values():
+            if m.get("attr_params"):
+                return "param:" + ", ".join(sorted(m["attr_params"])[:2])
+        return None
+
+    # composite (L7) first: a self-typed child plus recursion is ALSO proxy-shaped, so the
+    # composite label wins and the class is excluded from the wrapper family below.
+    labelled: set = set()
+    for cid, c in g.classes.items():
+        own = c["name"]
+        if own not in g.held_ctors(cid):
+            continue
+        recursing = sorted(n for n, m in c["methods"].items() if n in m.get("calls", set()))
+        if recursing:
+            out["composite"].append({"class": cid, "signals": [
+                "자기 타입 자식 저장 (%s)" % own, "같은 오퍼레이션 재귀: %s" % ", ".join(recursing[:3])],
+                "course": _COURSE["composite"]})
+            labelled.add(cid)
+
+    for cid, c in g.classes.items():
+        if cid in labelled:
+            continue
+        recv = _holds_receiver(cid, c)
+        if not recv:
+            continue
+        fwd = _forwards(c)
+        # decorator (L12): same-name forwarding AND a base class that itself defines a forwarded
+        # method (the same-interface evidence - inheritance with real behaviour, not a stub)
+        qualifies = [b for b in c["bases"] if b in g.classes and any(f in g.classes[b]["methods"] for f in fwd)]
+        if fwd and qualifies:
+            out["decorator"].append({"class": cid, "signals": [
+                "%s 상속(같은 인터페이스 구현)" % ", ".join(sorted(qualifies)),
+                "수신자 저장(%s) 후 같은 이름 전달: %s" % (recv, ", ".join(fwd[:4]))],
+                "course": _COURSE["decorator"]})
+        else:
+            # proxy (L8-2): same-name pass-through WITHOUT a qualifying base
+            if fwd:
+                out["proxy"].append({"class": cid, "signals": [
+                    "수신자 저장(%s) 후 같은 이름 전달(동일 인터페이스 상속 없음): %s" % (recv, ", ".join(fwd[:4]))],
+                    "course": _COURSE["proxy"]})
+        # adapter (L6): delegates to DIFFERENTLY-NAMED methods that belong to another known class
+        # (the translation) - measured as: calls landing in some other class's method set
+        translated = sorted({x for m in c["methods"].values() for x in m.get("calls", set())
+                             if x not in c["methods"] and x not in fwd
+                             and any(x in cv["methods"] for cl, cv in g.classes.items() if cl != cid)})
+        if translated:
+            out["adapter"].append({"class": cid, "signals": [
+                "수신자 저장(%s) 후 이름 변환 위임: %s" % (recv, ", ".join(translated[:4]))],
+                "course": _COURSE["adapter"]})
+        labelled.add(cid)
+
+    # facade (L6): one public front method calling into >=3 distinct other classes
+    for cid, c in g.classes.items():
+        if cid in labelled:
+            continue
+        for mname, m in c["methods"].items():
+            backs = {next((cl for cl, cv in g.classes.items() if cl != cid and x in cv["methods"]), None)
+                     for x in m.get("calls", set())}
+            backs.discard(None)
+            if len(backs) >= 3:
+                out["facade"].append({"class": cid, "signals": [
+                    "%s()가 %d개 서브시스템의 메서드를 앞에서 호출: %s" % (mname, len(backs), ", ".join(sorted(backs)[:4]))],
+                    "course": _COURSE["facade"]})
+                break
 
     total = sum(len(v) for v in out.values())
     return {"patterns": out, "counts": {k: len(v) for k, v in out.items()}, "candidates": total,

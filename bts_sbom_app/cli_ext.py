@@ -20,7 +20,8 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "install-gate", "issues-file", "govgate", "secretscan", "audit", "access-token", "prompts", "evalsets", "ai-impact", "datasheet", "maturity", "escalations", "conformance", "diff", "vex", "review", "fleet", "coverage", "srcscan", "binscan", "selfcheck",
             "trace", "portfolio", "proof", "consulting-pack", "cra-roadmap", "app-inspect",
             "install-bundle", "monthly-report", "attack-report", "rfp-pack", "cleanroom-frame",
-            "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns")
+            "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
+            "fixpr", "ci-gate", "priority")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -242,10 +243,29 @@ def add_commands(sub: Any) -> None:
     va.add_argument("--vex", required=True, help="the OpenVEX .json document")
     va.add_argument("--out", default=None, help="folder to write vex_applied.md/.json into")
     ev(va)
-    pt = sub.add_parser("patterns", help="design-pattern recognizers over the sblo graph store: singleton, factory method, builder, template method, strategy, state, observer, command - every candidate carries its measured AST signals, a class matching nothing yields no claim")
+    pt = sub.add_parser("patterns", help="design-pattern recognizers over the sblo graph store: singleton, factory method, builder, template method, strategy, state, observer, command, decorator, proxy, adapter, facade, composite - every candidate carries its measured AST signals, a class matching nothing yields no claim")
     pt.add_argument("--root", required=True, help="the Python source tree to scan")
     pt.add_argument("--out", default=None, help="folder to write patterns.md/.json into")
     ev(pt)
+    fp = sub.add_parser("fixpr", help="fix-PR pack: a ready-to-use PR body per upgrade plan (why/what/verification/rollback) + the rollup and branch commands; pressing the button stays human - nothing is pushed")
+    fp.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    fp.add_argument("--branch-prefix", default="bts-sbom/fix", help="the suggested branch prefix")
+    fp.add_argument("--out", required=True, help="folder to write the PR pack into")
+    ev(fp)
+    cg = sub.add_parser("ci-gate", help="CI regression gate vs the kept previous analysis: new criticals/highs, licence-policy denies, supply-chain highs, advisory-data completeness; exit code 0/1 is what CI consumes")
+    cg.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    cg.add_argument("--prev", default=None, help="baseline record file (default: the project's kept .prev.json; without it the CURRENT state is judged, labelled first-run)")
+    cg.add_argument("--max-new-critical", type=int, default=0)
+    cg.add_argument("--max-new-high", type=int, default=0)
+    cg.add_argument("--deny", action="append", default=None, help="extra licence category/SPDX id to deny (repeatable)")
+    cg.add_argument("--distribution", default="binary", choices=("binary", "internal", "saas"))
+    cg.add_argument("--require-complete", action="store_true", help="fail when the advisory data status is not complete")
+    cg.add_argument("--out", default=None, help="folder to write ci_gate.md into")
+    ev(cg)
+    pr = sub.add_parser("priority", help="reach-evidence prioritization: severity + reach grade (called/imported vs analyzed-no-usage vs not_measured) + KEV/EPSS, one ordered list with the evidence column")
+    pr.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    pr.add_argument("--out", default=None, help="folder to write priority.md/.json into")
+    ev(pr)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -817,6 +837,51 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         from .sblo.patterns import render_md
         _say(res["counts"], a.json, render_md(res))
+        return 0
+    if a.cmd == "fixpr":
+        from .fixpr_pack import pr_pack
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        res = pr_pack(rec, a.out, branch_prefix=a.branch_prefix)
+        _say({k: res[k] for k in ("project", "prs", "no_fix")}, a.json,
+              "fixpr: %d PR bodies (+%d no_fix listed) -> %s — 발사는 사람 몫" % (res["prs"], res["no_fix"], a.out))
+        return 0
+    if a.cmd == "ci-gate":
+        from .ci_gate import evaluate, render_md
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        prev = None
+        if a.prev:
+            prev = read_json(a.prev, None)
+        elif folder:
+            base_dir = os.path.dirname(os.path.abspath(folder)) if os.path.isfile(folder) else folder
+            stem = os.path.basename(os.path.normpath(base_dir))
+            p = read_json(os.path.join(base_dir, stem + ".prev.json"))
+            prev = p if isinstance(p, dict) else None
+        res = evaluate(rec, prev if isinstance(prev, dict) else None,
+                       max_new_critical=a.max_new_critical, max_new_high=a.max_new_high,
+                       licence_deny=a.deny, distribution=a.distribution, require_complete=a.require_complete)
+        if a.out:
+            os.makedirs(a.out, exist_ok=True)
+            with open(os.path.join(a.out, "ci_gate.md"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(render_md(res))
+        _say(res, a.json, render_md(res))
+        return res["exit_code"]
+    if a.cmd == "priority":
+        from .priority import rank, write_report
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        res = rank(rec)
+        if a.out:
+            write_report(res, a.out)
+        from .priority import render_md
+        _say({"counts": res["counts"], "findings": res["findings"]}, a.json, render_md(res))
         return 0
     return 2
 
