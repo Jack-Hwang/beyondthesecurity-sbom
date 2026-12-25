@@ -34,7 +34,14 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 2. **레지스트리 직접 견인**(ECR/GCR/ACR): 오프라인-우선 설계와 충돌 — 네트워크 경계로 유지.
 3. **자동 PR 발사**: HITL 원칙 유지(패치 생성·검증은 있고 발사는 사람).
 4. **비대칭 서명**: stdlib-only 정책 하 cosign 외부 단계 선언(AC-1440이 정직 처리).
-5. **웹훅 알림 채널**(Slack/Teams): 미구현 — 후속 후보.
+
+## 라운드 2 (2026-12-26 오후) — 격차 추가 해소
+
+| 항목 | 결과 |
+|---|---|
+| 웹훅 알림 채널 | watch의 SSRF 가드를 재사용하는 범용 **이벤트 통지**(diff/monthly/attack, AC-1441) — 정정: watch에 웹훅이 이미 존재했고 이번 확장으로 이벤트 계열 커버 |
+| VEX 소비자 | 외부 OpenVEX 0.2.0을 레코드에 **fail-closed 적용**(AC-1442) — id+제품 식별자 동시 일치에만 적용, 근거 없는 not_affected·미기재 어드바이저리·제품 불일치는 전부 계수·명시 |
+| VEX 소비/생산 | 생산자(기존)+소비자(신규) → Dependency-Track 계열과 대등 |
 
 ## 토큰 컷된 클로드 세션 흔적 처리 (2026-12-26 실측)
 

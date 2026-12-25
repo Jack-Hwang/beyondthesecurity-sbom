@@ -20,7 +20,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "install-gate", "issues-file", "govgate", "secretscan", "audit", "access-token", "prompts", "evalsets", "ai-impact", "datasheet", "maturity", "escalations", "conformance", "diff", "vex", "review", "fleet", "coverage", "srcscan", "binscan", "selfcheck",
             "trace", "portfolio", "proof", "consulting-pack", "cra-roadmap", "app-inspect",
             "install-bundle", "monthly-report", "attack-report", "rfp-pack", "cleanroom-frame",
-            "behaviors", "rewrite-candidates", "attest")
+            "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -230,6 +230,22 @@ def add_commands(sub: Any) -> None:
     at.add_argument("--source", required=True, help="a record file, a project name in the evidence folder, or a CycloneDX .json document")
     at.add_argument("--out", default=None, help="folder to write statement.json into (default: print to stdout)")
     ev(at)
+    ne = sub.add_parser("notify-event", help="one webhook attempt with the diff / monthly / attack event payload, under the same SSRF guard as watch (OFF without --url, dry-run by default; counts and ids only)")
+    ne.add_argument("--event", required=True, choices=("diff", "monthly", "attack"))
+    ne.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    ne.add_argument("--url", default="", help="the webhook endpoint (or BTS_SBOM_WEBHOOK_URL); never appears in the result")
+    ne.add_argument("--send", action="store_true", help="actually POST (default: dry-run)")
+    ne.add_argument("--out", default=None, help="folder to write the payload JSON into")
+    ev(ne)
+    va = sub.add_parser("vex-apply", help="apply an external OpenVEX 0.2.0 document to a record's findings; a claim applies only when BOTH the advisory id and a listed product identifier match, and not_affected needs its justification")
+    va.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    va.add_argument("--vex", required=True, help="the OpenVEX .json document")
+    va.add_argument("--out", default=None, help="folder to write vex_applied.md/.json into")
+    ev(va)
+    pt = sub.add_parser("patterns", help="design-pattern recognizers over the sblo graph store: singleton, factory method, builder, template method, strategy, state, observer, command - every candidate carries its measured AST signals, a class matching nothing yields no claim")
+    pt.add_argument("--root", required=True, help="the Python source tree to scan")
+    pt.add_argument("--out", default=None, help="folder to write patterns.md/.json into")
+    ev(pt)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -748,6 +764,59 @@ def run(a: argparse.Namespace) -> int:
                 st["subject"][0]["name"], st["subject"][0]["digest"]["sha256"][:16] + "...", p))
         else:
             _say(st, a.json, "attest: subject %s (unsigned - see metadata.signing)" % st["subject"][0]["name"])
+        return 0
+    if a.cmd == "notify-event":
+        from .notify import notify_event
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        prev = None
+        if folder:
+            base_dir = os.path.dirname(os.path.abspath(folder)) if os.path.isfile(folder) else folder
+            stem = os.path.basename(os.path.normpath(base_dir))
+            p = read_json(os.path.join(base_dir, stem + ".prev.json"))
+            prev = p if isinstance(p, dict) else None
+        url = a.url or os.environ.get("BTS_SBOM_WEBHOOK_URL", "")
+        res = notify_event(a.event, rec, prev if isinstance(prev, dict) else None, url=url, dry_run=not a.send)
+        if a.out:
+            os.makedirs(a.out, exist_ok=True)
+            with open(os.path.join(a.out, "notify_payload.json"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(json.dumps({"payload": res["payload"], "text": res["text"], "sent": res["sent"],
+                                     "reason": res["reason"], "host": res["host"]}, ensure_ascii=False, indent=1))
+        _say({k: res[k] for k in ("payload", "sent", "reason", "host")}, a.json, res["text"] + "\n\nsent=%s reason=%s host=%s" % (
+            res["sent"], res["reason"] or "-", res["host"] or "-"))
+        return 0
+    if a.cmd == "vex-apply":
+        from .vex_consumer import apply as vex_apply_fn, write_report
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        doc = read_json(a.vex, None)
+        if not isinstance(doc, dict):
+            print("ERROR: VEX document %r is not readable JSON" % a.vex, file=sys.stderr)
+            return 2
+        try:
+            res = vex_apply_fn(rec, doc)
+        except ValueError as exc:
+            print("ERROR: %s" % exc, file=sys.stderr)
+            return 2
+        if a.out:
+            write_report(res, a.out)
+        from .vex_consumer import render_md
+        _say(res["counts"], a.json, render_md(res))
+        return 0
+    if a.cmd == "patterns":
+        from .sblo.patterns import detect_path, write_report
+        if not os.path.isdir(a.root):
+            print("ERROR: --root %r is not a directory" % a.root, file=sys.stderr)
+            return 2
+        res = detect_path(a.root, os.path.join(a.out or os.path.join(_evidence(a), "patterns"), ".sblo_patterns.db"))
+        if a.out:
+            write_report(res, a.out)
+        from .sblo.patterns import render_md
+        _say(res["counts"], a.json, render_md(res))
         return 0
     return 2
 
