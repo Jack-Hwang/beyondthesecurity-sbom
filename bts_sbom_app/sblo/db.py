@@ -162,6 +162,26 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                         if fname:
                             db.add_ref(eid, "call", None, fname, file_id, getattr(c, "lineno", None))
                             ra += 1
+                # design-pattern body signals (measured, per method - patterns.py reads these):
+                ni = rs = cc = 0
+                for c in ast.walk(child):
+                    if isinstance(c, ast.Raise) and "NotImplementedError" in ast.dump(c.exc or c):
+                        ni = 1
+                    elif isinstance(c, ast.Return) and isinstance(c.value, ast.Name) and c.value.id == "self":
+                        rs += 1
+                    elif isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id == "cls":
+                        cc += 1
+                    elif isinstance(c, (ast.Assign, ast.AnnAssign)):
+                        tgt = c.targets[0] if isinstance(c, ast.Assign) else c.target
+                        if isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id in ("self", "cls"):
+                            db.add_ref(eid, "attr_set", None, tgt.attr, file_id, getattr(c, "lineno", None))
+                            ra += 1
+                if ni:
+                    db.set_metric(eid, "sig_notimplemented", 1.0)
+                if rs:
+                    db.set_metric(eid, "sig_returns_self", float(rs))
+                if cc:
+                    db.set_metric(eid, "sig_cls_call", float(cc))
                 walk(child, longname + ".")
             elif isinstance(child, ast.ClassDef):
                 longname = prefix + child.name
@@ -169,6 +189,11 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                                     getattr(child, "lineno", None))
                 name_ids.setdefault(child.name, eid)
                 ea += 1
+                for b in child.bases:                            # the inheritance edges a pattern detector needs
+                    bname = getattr(b, "id", None) or getattr(b, "attr", None)
+                    if bname:
+                        db.add_ref(eid, "base", None, str(bname), file_id, getattr(child, "lineno", None))
+                        ra += 1
                 walk(child, longname + ".")
 
     for node in tree.body:                                   # module-level imports = file dependency refs
