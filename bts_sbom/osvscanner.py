@@ -857,8 +857,20 @@ def _npm_lock_scopes(path: str, pkgs: List[Dict[str, Any]]) -> None:
 class OsvScanner:
     """Thin OSV-Scanner-compatible driver over AutoGuard's SCA plumbing."""
 
-    def __init__(self, offline: bool = False):
+    def __init__(self, offline: bool = False, *, pom_fetcher=None, graph_fetcher=None, transitive: bool = False):
         self.offline = offline
+        # Maven (AC-1319..AC-1323): where a parent/BOM POM (``pom_fetcher``: url -> text) and a deps.dev dependency graph
+        # (``graph_fetcher``: url -> JSON) come from.  None = the stdlib default when online (the same trust as the OSV
+        # queries), nothing when offline; the app layer injects its own guarded transport.  ``transitive`` is opt-in: a
+        # pom.xml lists only what the project declares, and the scan says so (scan_status.maven_transitive).
+        self.pom_fetcher = pom_fetcher
+        self.graph_fetcher = graph_fetcher
+        self.transitive = bool(transitive)
+        self._dry_run = False                           # a dry run is discovery only: no parent POM fetch, no graph lookup
+        self._pom_ctx = None
+        self._pom_roots: List[str] = []                 # folders a local parent POM may be read from (reset every scan())
+        self._graph_cache: Dict[str, Any] = {}
+        self._maven: Dict[str, Any] = self._new_maven_report()
         self._client = None
         self.notes: List[str] = []
         # ── per-scan completeness evidence (Batch C1) ──
@@ -872,6 +884,94 @@ class OsvScanner:
         self._lock = threading.Lock()                  # guards the counters above under prefetch
         self._prefetched: Dict[Tuple[str, str, str], Tuple[List[dict], str]] = {}
 
+    # -- Maven (pom.xml) ----------------------------------------------------------
+    @staticmethod
+    def _new_maven_report() -> Dict[str, Any]:
+        return {"poms": 0, "declared": 0, "unresolved": 0, "expanded": 0, "added": 0, "mediated": 0, "calls": 0,
+                "skipped_scope": 0, "failed": []}
+
+    def _pom_context(self):
+        from bts_sbom._internal import maven_pom
+        if self._pom_ctx is None:
+            fetch = None if (self.offline or self._dry_run) else (self.pom_fetcher or maven_pom.default_central_fetcher)
+            self._pom_ctx = maven_pom.PomContext(fetcher=fetch)
+            self._pom_ctx.roots = list(self._pom_roots)
+        return self._pom_ctx
+
+    def _maven_transitive_status(self) -> Dict[str, Any]:
+        """The recorded fact behind "is this Maven SBOM direct-only?": never inferred from the component list."""
+        m = self._maven
+        if not self.transitive:
+            mode = "not_requested"
+        elif self.offline or self._dry_run:                 # no network was used: the closure was not looked up
+            mode = "offline"
+        elif m["failed"] or m["unresolved"]:
+            mode = "partial"
+        else:
+            mode = "complete"
+        out = {"mode": mode, "poms": m["poms"], "declared": m["declared"], "unresolved_direct": m["unresolved"],
+               "expanded": m["expanded"], "added": m["added"], "mediated": m["mediated"],
+               "skipped_scope": m["skipped_scope"], "failed": list(m["failed"])[:20]}
+        if mode in ("partial", "complete"):
+            from bts_sbom._internal import maven_graph
+            out["approximation"] = maven_graph.APPROXIMATION
+        return out
+
+    def _packages_from_pom(self, path: str) -> Tuple[str, List[Dict[str, Any]], str]:
+        """pom.xml -> package dicts.  A dependency whose version cannot be resolved stays in the list with an EMPTY version
+        and its reason (status version_unresolved): it is never dropped, so the scan cannot read as '0 components'."""
+        from bts_sbom._internal import maven_pom
+        try:
+            with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
+                text = fh.read()
+        except OSError as exc:
+            return "lockfile", [], "cannot read pom.xml: %s" % type(exc).__name__
+        ctx = self._pom_context()
+        res = maven_pom.resolve_pom(text, path, ctx=ctx)
+        if res.error:
+            return "lockfile", [], "pom.xml is not usable: %s" % res.error
+        pkgs = [maven_pom.scan_package(d) for d in res.deps]
+        unresolved = [d for d in res.deps if not d.resolved]
+        self._maven["poms"] += 1
+        self._maven["declared"] += len(res.deps)
+        self._maven["unresolved"] += len(unresolved)
+        for n in res.notes[:5]:
+            self.notes.append("%s: %s" % (path, n))
+        if res.missing:
+            self.notes.append("pom model incomplete for %s: %s" % (path, "; ".join(res.missing[:3])))
+        if res.fetches:
+            self.notes.append("pom model of %s read %d parent/BOM POM(s) from Maven Central" % (path, res.fetches))
+        if unresolved:
+            self.notes.append("%s: %d of %d dependenc%s without a resolved version (%s)" % (
+                path, len(unresolved), len(res.deps), "y" if len(unresolved) == 1 else "ies",
+                ", ".join("%s %s" % (d.name, d.version_expr or "(inherited)") for d in unresolved[:3])))
+        if self.transitive and not self.offline and not self._dry_run:
+            self._expand_maven(res, pkgs)
+        return "lockfile", pkgs, ""
+
+    def _expand_maven(self, res: Any, pkgs: List[Dict[str, Any]]) -> None:
+        """Add the transitive artifacts of the pom's declared dependencies (deps.dev graph, nearest-wins, exclusions)."""
+        from bts_sbom._internal import maven_graph, maven_pom
+        directs = [maven_graph.Direct(d.name, d.version, d.scope, list(d.exclusions)) for d in res.deps
+                   if d.resolved and not maven_pom.where_is_plugin(d.where)]
+        exp = maven_graph.expand(directs, self.graph_fetcher or maven_graph.default_json_fetcher, cache=self._graph_cache)
+        for t in exp.added:
+            g, _, a = t.name.partition(":")
+            pkgs.append({"name": t.name, "version": t.version, "ecosystem": "maven", "purl": "pkg:maven/%s/%s@%s" % (g, a, t.version),
+                         "license": None, "relationship": "transitive", "depth": t.depth, "dependency_parents": list(t.parents),
+                         "scope": {"dev": False, "optional": None}, "scope_basis": "deps.dev-closure",
+                         "version_evidence": "transitive via %s (deps.dev dependency graph, nearest-wins)" % ", ".join(t.via[:3])})
+        m = self._maven
+        m["expanded"] += len(exp.expanded)
+        m["added"] += len(exp.added)
+        m["mediated"] += exp.mediated
+        m["calls"] += exp.calls
+        m["skipped_scope"] += len(exp.skipped_scope)
+        m["failed"].extend(exp.failed)
+        self.notes.append("maven transitive: %d declared dependenc%s expanded, %d artifact(s) added, %d dropped by nearest-wins, %d not expanded (%s)" % (
+            len(exp.expanded), "y" if len(exp.expanded) == 1 else "ies", len(exp.added), exp.mediated,
+            len(exp.failed) + len(exp.skipped_scope), "approximation: " + maven_graph.APPROXIMATION))
+
     # -- discovery --------------------------------------------------------------
     def _packages_from(self, path: str) -> Tuple[str, List[Dict[str, Any]], str]:
         """Return (source_type, package_dicts, parse_error) for one file."""
@@ -883,6 +983,8 @@ class OsvScanner:
             pkgs = _parse_sbom(path)
             self._attach_sbom_scopes(path, pkgs)
             return "sbom", pkgs, ""
+        if os.path.basename(path).lower() == "pom.xml":
+            return self._packages_from_pom(path)
         if manifests.parser_for(path) is not None:
             err = _probe_manifest_integrity(path, "lockfile")
             if err:
@@ -1128,6 +1230,12 @@ class OsvScanner:
         self.parse_report, self.unsupported_files = [], []
         self.parse_failures, self.target_missing = [], []
         self._network_failures, self._offline_ts, self._advisory_ts = 0, [], []
+        self._maven, self._pom_ctx = self._new_maven_report(), None     # one POM-fetch budget and one Maven fact sheet per scan
+        self._pom_roots = []                                            # ... and one set of folders a local parent POM may be read from
+        self._dry_run = bool(dry_run)
+
+        from bts_sbom._internal import maven_pom
+        self._pom_roots = [maven_pom.allowed_root(t) for t in targets if os.path.exists(t)]
 
         sources: List[ScanSource] = []
         for t in targets:
@@ -1141,6 +1249,9 @@ class OsvScanner:
                   "withdrawn_filtered": 0,
                   "mode": "offline" if self.offline else "online",
                   "dry_run": dry_run}
+        if self._maven["poms"]:
+            # a pom.xml lists what the project DECLARES: whether the transitive artifacts were added is a recorded fact
+            status["maven_transitive"] = self._maven_transitive_status()
 
         if dry_run:
             # discovery only — no OSV query, no network, no DB read.
@@ -1227,6 +1338,9 @@ class OsvScanner:
                 if scope is not None:
                     entry["scope"] = scope
                     entry["scope_basis"] = p.get("scope_basis", "unavailable")
+                for extra_key in ("version_expr", "version_reason", "version_evidence", "maven"):
+                    if p.get(extra_key):                       # Maven: what the pom said, why it is unresolved, how it was resolved
+                        entry[extra_key] = p[extra_key]
                 pkg_entries.append(entry)
                 for v in raw:
                     cve_objs.append(self._to_cve(v, p, osv_eco))
@@ -1289,6 +1403,8 @@ class OsvScanner:
                         "unqueried": "OSV.dev unreachable and no cached answer",
                         "version_unresolved": "version is a range or empty — not queryable",
                     }.get(st, st)
+                    if st == "version_unresolved" and pe.get("version_reason"):
+                        row["reason"] = "version %s: %s" % (pe.get("version_expr") or "(inherited)", pe["version_reason"])
                 per_component.append(row)
 
         component_count = sum(len(s.packages) for s in sources)

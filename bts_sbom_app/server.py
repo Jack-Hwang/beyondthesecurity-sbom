@@ -3,6 +3,7 @@
 GET  /                                     -> the page (web/index.html); its assets are served under /static/<file> from a fixed allow-list
 POST /api/scan   {source, patch?, approved?, approval_token?, offline?, use_llm?}  -> {job}
                                            (background thread; the origin is never modified; ``approved`` needs the digest of the reviewed plan)
+POST /api/upload?name=<file>  (header X-BTS-Upload: 1, raw body) -> {source} for one /api/scan of an app package
 GET  /api/jobs/<id>                        -> status + metrics + artifact paths
 POST /api/chat   {question, project?, use_llm?}  -> grounded answer with verified claims
 POST /api/llm    {api_key, base_url?, model?, remember?} -> connect the AI for this process (never returns the key; ``remember`` keeps
@@ -15,6 +16,9 @@ GET  /api/engine                           -> core version, LLM state, evidence 
 GET  /api/view/<project>                   -> console report + data of every pane
 GET  /api/sbom/<project>?format=cdx|spdx|vex , GET /api/doc/<project>   -> downloads
 GET|POST /api/triage                       -> "ignore with reason" decisions (stored next to the evidence; optional justification, expires, scope, by)
+GET  /api/exploit|csaf|spdx3/<project>      -> KEV/EPSS priority, CSAF 2.0 VEX, SPDX 3.0 JSON-LD
+GET|POST /api/cra14/<project>              -> Article 14 candidates and drafts; POST {id, aware_at} records awareness
+POST /api/sbom-import , POST /api/watch    -> ingest a supplier SBOM; dry-run re-match of stored projects
 GET  /api/vex/<project>                    -> OpenVEX with the triage decisions applied (fail-closed, see triage.py)
 GET  /api/coverage/<project>               -> decision coverage graph: verdict per advisory, the worklist, the decision lineage and chains
 GET  /api/policy/<project>?distribution=   -> license-policy findings recomputed for binary|saas|internal (includes the project's own copyleft duty)
@@ -55,10 +59,11 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from . import parity_api, sso
 from . import __version__, access, agent_guard, cra_api, escalation as escmod, actions as actionsmod, arch_api, books, books_api, chat as chatmod, chat_stream, conformance, console, conversation, coverage, engine, events, evals, feedback as feedback_mod, fleet, incidents as incidentsmod, licenses, messages_api as messages_api_mod, oss_api, pipeline, rag, rbac as rbac_mod, report, sbom, selfcheck, triage as triagemod, workspace
 from .cli import evidence_chunks, load_projects, project_records
 from .llm import ChatClient
-from .util import clip, csv_safe, read_json, write_json
+from .util import clip, csv_safe, read_json, safe_name, write_json
 
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 _CTYPES = {".html": "text/html", ".js": "application/javascript", ".css": "text/css"}
@@ -482,6 +487,22 @@ def _safe_source(src: str) -> Optional[str]:
     return None
 
 
+UPLOAD_ENV = "BTS_SBOM_UPLOAD_MAX_MB"                 # application-package upload limit (default 300 MB, 0 = uploads off)
+UPLOAD_EXTENSIONS = (".apk", ".msix", ".appx", ".msixbundle", ".appxbundle", ".asar", ".tar")
+
+
+def _upload_root(evidence: str) -> str:
+    """Where uploaded packages wait for their scan: inside the first allowed source root when roots are declared."""
+    from .workspace import allowed_roots
+    roots = allowed_roots()
+    return os.path.join(os.path.realpath(roots[0] if roots else evidence), ".uploads")
+
+
+def _upload_limit() -> int:
+    raw = os.environ.get(UPLOAD_ENV, "300").strip()
+    return int(raw) * 1024 * 1024 if raw.isdigit() else 300 * 1024 * 1024
+
+
 def _mtime_iso(path: str) -> Optional[str]:
     try:
         return datetime.datetime.fromtimestamp(os.path.getmtime(path)).astimezone().isoformat(timespec="seconds")
@@ -649,6 +670,18 @@ def make_handler(st: State):
             When BTS_SBOM_ROLES names a workspace the gate becomes per-user RBAC (rbac.py, ROA02): the
             credential must belong to a configured member and the request path needs its effective
             permission (GETs/probes read, POSTs chat) - a denial is a 403 carrying the machine cause."""
+            sso_cfg = None if access.exempt(path) else sso.configured()
+            if sso_cfg is not None:
+                header = self.headers.get("Authorization") or ""
+                if header.startswith("Bearer ") and header.count(".") == 2:
+                    res = sso.verify_bearer(header[7:].strip(), config=sso_cfg)
+                    if res.ok and sso.permission_ok(res.claims, rbac_mod.permission_for_path(self.command, path)):
+                        return True
+                    self._send(403 if res.ok else 401, {"error": "not permitted" if res.ok else "authentication required"}, headers=access.challenge())
+                    return False
+                if not st.access_token and rbac_mod.configured() is None:   # SSO alone: no token means no entry
+                    self._send(401, {"error": "authentication required"}, headers=access.challenge())
+                    return False
             if access.exempt(path) or (not st.access_token and rbac_mod.configured() is None):
                 return True
             caller = _caller_id(self)
@@ -974,6 +1007,8 @@ def make_handler(st: State):
                                                           version=(q.get("version") or [None])[0]))
                 except ValueError as exc:
                     return self._send(400, {"error": str(exc)})
+            if path.startswith(parity_api.PREFIXES):
+                return self._send(*parity_api.route("GET", path, q, {}, st))
             for prefix in ("/api/conformance/", "/api/changes/", "/api/vex/", "/api/coverage/", "/api/policy/"):
                 if path.startswith(prefix):
                     hit = st.project(urllib.parse.unquote(path[len(prefix):]))
@@ -1140,15 +1175,63 @@ def make_handler(st: State):
                 except OSError:
                     pass
 
+        def _upload(self, query: str) -> None:
+            """POST /api/upload?name=app.apk, raw bytes: keep one application package until its scan has run.  The custom
+            header makes a cross-site page preflight (and fail); the name is reduced to a safe basename of a known type."""
+            def refuse(code: int, error: str) -> None:
+                self._send(code, {"error": error})
+                self._linger()
+
+            raw = (self.headers.get("Content-Length") or "").strip()
+            limit = _upload_limit()
+            if self.headers.get("X-BTS-Upload") != "1":
+                return refuse(403, "missing X-BTS-Upload header")
+            if not raw.isdigit() or int(raw) == 0:
+                return refuse(400, "invalid Content-Length")
+            if int(raw) > limit:
+                return refuse(413, "package larger than %d bytes (%s)" % (limit, UPLOAD_ENV))
+            name = safe_name(os.path.basename((urllib.parse.parse_qs(query).get("name") or [""])[0].replace("\\", "/")))
+            if os.path.splitext(name)[1].lower() not in UPLOAD_EXTENSIONS:
+                return refuse(400, "name must end in one of: %s" % " ".join(UPLOAD_EXTENSIONS))
+            root = _upload_root(st.evidence)
+            left, folder = int(raw), ""
+            try:
+                os.makedirs(root, exist_ok=True)
+                for old in os.listdir(root):                        # an upload that was never scanned expires after an hour
+                    if time.time() - os.path.getmtime(os.path.join(root, old)) > 3600:
+                        shutil.rmtree(os.path.join(root, old), ignore_errors=True)
+                if len(os.listdir(root)) >= 3:
+                    return refuse(429, "too many uploads are waiting for a scan")
+                folder = tempfile.mkdtemp(dir=root)
+                with open(os.path.join(folder, name), "wb") as fh:
+                    while left:
+                        block = self.rfile.read(min(left, 1 << 20))
+                        if not block:
+                            break
+                        fh.write(block)
+                        left -= len(block)
+            except OSError:
+                left = left or 1
+            if left:
+                if folder:
+                    shutil.rmtree(folder, ignore_errors=True)
+                return refuse(400, "the upload did not arrive completely or could not be stored")
+            return self._send(200, {"ok": True, "source": os.path.join(folder, name), "size": int(raw)})
+
         def _do_post(self) -> None:
             if not self._gate(urllib.parse.urlsplit(self.path).path):      # before the body is read: an unauthenticated POST costs nothing
                 return self._linger()
+            if urllib.parse.urlsplit(self.path).path == "/api/upload":
+                return self._upload(urllib.parse.urlsplit(self.path).query)
             try:
                 b = self._body()
             except _BadBody as exc:
                 self._send(exc.code, {"error": str(exc)})
                 return self._linger()
             path = urllib.parse.urlsplit(self.path).path
+            own = parity_api.route("POST", path, {}, b, st, self.headers, tuple(self.server.server_address[:2]))
+            if own is not None:
+                return self._send(*own)
             if path.startswith("/api/db/query"):
                 dbp = st.db_path()
                 if not os.path.exists(dbp):
@@ -1201,6 +1284,8 @@ def make_handler(st: State):
                         _scan_work()
                     finally:
                         release()
+                        if os.path.dirname(os.path.dirname(os.path.realpath(src))) == _upload_root(st.evidence):
+                            shutil.rmtree(os.path.dirname(os.path.realpath(src)), ignore_errors=True)   # an uploaded package is scanned once
 
                 def _scan_work() -> None:
                     wdir = tempfile.mkdtemp(prefix="bts_sbom_job_")

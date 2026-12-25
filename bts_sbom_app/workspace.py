@@ -108,10 +108,15 @@ def normalize_source(src: str) -> Dict[str, str]:
     return {"kind": "local", "path": path}
 
 
-def git(path: str, *args: str, timeout: float = 180.0):
+#: the baseline snapshot commit carries no meaningful time: a fixed date makes the same input tree produce the same commit hash, so two
+#: scans of byte-identical input no longer differ in ``bts-sbom:lineage:commit`` (QA-FMT-05). Identity is fixed in ``git()`` below.
+SNAPSHOT_DATE = "2000-01-01T00:00:00+0000"
+
+
+def git(path: str, *args: str, timeout: float = 180.0, env_extra: Optional[Mapping[str, str]] = None):
     return run(["git", "-C", path, "-c", "user.email=bts-sbom@local", "-c", "user.name=bts-sbom",
                 "-c", "commit.gpgsign=false", "-c", "core.hooksPath=" + _hooks_dir(), *args],
-               timeout=timeout, env=_GIT_ENV)
+               timeout=timeout, env=dict(_GIT_ENV, **env_extra) if env_extra else _GIT_ENV)
 
 
 def head(path: str) -> Dict[str, str]:
@@ -222,16 +227,24 @@ def prepare(src: str, work_root: str, *, ref: Optional[str] = None, depth: int =
         shutil.copytree(p, dest, ignore=_IGNORE, symlinks=True)
         kind = "local-copy"
     dirty = False
+    origin_commit = ""                                              # the SOURCE repository's real HEAD (read before any snapshot commit exists)
     if shutil.which("git"):
         if not os.path.isdir(os.path.join(dest, ".git")):
             git(dest, "init", "-q")
         else:
             rc, st, _ = git(dest, "status", "--porcelain")
             dirty = rc == 0 and bool(st.strip())
+            origin_commit = head(dest).get("commit", "")
         git(dest, "add", "-A")
-        git(dest, "commit", "-q", "--allow-empty", "-m", "bts-sbom: baseline snapshot of work copy")
+        if dirty or not origin_commit:                              # the snapshot commit only carries uncommitted / non-git content; a clean repo needs none
+            git(dest, "commit", "-q", "--allow-empty", "-m", "bts-sbom: baseline snapshot of work copy",
+                env_extra={"GIT_AUTHOR_DATE": SNAPSHOT_DATE, "GIT_COMMITTER_DATE": SNAPSHOT_DATE})
     lin = head(dest)
     lin.update(source=p, uncommitted_changes_included=dirty)
+    if origin_commit:                                               # provenance names the revision a reader can actually check out
+        if lin.get("commit") and lin["commit"] != origin_commit:
+            lin["snapshot_commit"] = lin["commit"]                  # work-copy-only commit that holds the uncommitted changes (never fetchable)
+        lin["commit"] = origin_commit
     return {"ok": True, "path": dest, "kind": kind, "name": nm, "lineage": lin}
 
 

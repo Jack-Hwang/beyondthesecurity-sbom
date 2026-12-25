@@ -1,0 +1,56 @@
+{
+  "name": "bts-sbom-vscode",
+  "displayName": "BTS-SBOM",
+  "description": "Run the BTS-SBOM CLI against the open workspace and show its license/vulnerability findings as editor diagnostics.",
+  "version": "0.1.0",
+  "publisher": "beyondthesecurity",
+  "license": "SEE LICENSE IN ../../bts_sbom/LICENSE",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": ["Linters", "Other"],
+  "activationEvents": [
+    "onCommand:btsSbom.scanWorkspace",
+    "onCommand:btsSbom.clearFindings",
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "btsSbom.scanWorkspace", "title": "BTS-SBOM: Scan Workspace" },
+      { "command": "btsSbom.clearFindings", "title": "BTS-SBOM: Clear Findings" }
+    ],
+    "configuration": {
+      "title": "BTS-SBOM",
+      "properties": {
+        "btsSbom.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "description": "Python interpreter used to run `python -m bts_sbom_app` (must have BTS-SBOM importable, e.g. run from a checkout or a venv where it is installed)."
+        },
+        "btsSbom.offline": {
+          "type": "boolean",
+          "default": true,
+          "description": "Pass --offline --no-llm to the scan so it never makes a network call from inside the editor."
+        },
+        "btsSbom.extraArgs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Extra arguments appended to the `scan` command, e.g. [\"--arch-online\"]."
+        },
+        "btsSbom.scanOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Re-run the scan automatically whenever a recognized manifest/lockfile is saved (requirements*.txt, package.json, package-lock.json, pom.xml, go.mod, go.sum, Gemfile.lock, Cargo.lock)."
+        },
+        "btsSbom.minSeverity": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+          "default": "LOW",
+          "description": "Lowest severity reported as a diagnostic."
+        }
+      }
+    }
+  }
+}

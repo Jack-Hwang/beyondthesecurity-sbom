@@ -28,7 +28,8 @@ def _client(root: str, no_llm: bool, cfg: Optional[str]) -> Optional[ChatClient]
 def _settings(a: argparse.Namespace) -> Dict[str, Any]:
     s: Dict[str, Any] = {"offline": a.offline, "online_license": not a.no_license_online, "license_extra_registries": not a.no_license_extra, "use_llm": not a.no_llm, "lang": a.lang,
                          "arch_online": a.arch_online}
-    s["engine_opts"] = {"dedupe": not a.no_dedupe, "merge_ruby_platforms": not a.no_ruby_merge, "go_mvs": not a.no_go_mvs}
+    s["engine_opts"] = {"dedupe": not a.no_dedupe, "merge_ruby_platforms": not a.no_ruby_merge, "go_mvs": not a.no_go_mvs,
+                        "transitive": bool(getattr(a, "transitive", False))}
     if getattr(a, "industries", None):
         s["industries"] = [x.strip() for x in a.industries.split(",") if x.strip()]
     if getattr(a, "policy", None):
@@ -60,6 +61,9 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--industries", default=None)
     p.add_argument("--policy", default=None)
     p.add_argument("--json", action="store_true")
+    p.add_argument("--transitive", action="store_true",
+                   help="Maven pom.xml: also add the transitive dependencies (deps.dev graph, nearest-wins, online; an approximation of the class path). "
+                        "Without it a pom.xml SBOM lists the declared dependencies only and the coverage line says so")
 
 
 def _patch_args(p: argparse.ArgumentParser) -> None:

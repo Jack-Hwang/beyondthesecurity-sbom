@@ -100,7 +100,10 @@
           <label>&#128230; Lockfile / manifest / folder on this machine</label>
           <input id="lockPath" placeholder="D:\src\project   or   /repo   or   requirements.txt" spellcheck="false">
           <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="run" id="runLock" style="margin-left:auto">&#9654; Analyze path</button></div>
-          <div class="ex">Give a path that exists on the machine running this service. Pasting or uploading file content is not supported. The result appears under <b>Git repo</b>.</div>
+          <div class="ex">Give a path that exists on the machine running this service. Pasting file content is not supported. The result appears under <b>Git repo</b>.</div>
+          <label style="margin-top:14px;display:block">&#128241; Application package (APK &middot; MSIX &middot; ASAR)</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="file" id="pkgFile" accept=".apk,.msix,.appx,.msixbundle,.appxbundle,.asar,.tar"><button class="run" id="runPkg" style="margin-left:auto">&#9654; Analyze package</button></div>
+          <div class="ex">The file is uploaded to this service, analyzed without running it, and deleted after the scan (limit 300 MB by default).</div>
         </div></div>
         <div class="rpane" data-sv="container"><div class="bts-note" id="paneContainer"></div></div>
 

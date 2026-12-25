@@ -105,6 +105,12 @@ def major(v: str) -> Optional[int]:
     return nums[0] if nums else None
 
 
+def is_prerelease(v: str) -> bool:
+    """True when a qualifier ranks below the plain release (dev/snapshot/alpha/beta/milestone/rc/preview...)."""
+    _, toks = _tokens(v)
+    return any(t[0] == 0 and t[1] < 0 for t in toks)
+
+
 def lt(a: str, b: str) -> bool:
     return compare(a, b) < 0
 

@@ -1520,3 +1520,46 @@ T2: 패치 계획기가 Maven Central에 없는 버전(`log4j:log4j` 2.0, `bcpro
 - BSA-AC-1352 [Event] When a macOS .app folder is inspected, the analyzer shall read XML and binary Info.plist, framework versions, LaunchAgents and LaunchDaemons and the embedded entitlements, and shall report 1 finding for a plain HTTP update feed and 1 for an update channel without a public key.
 - BSA-AC-1353 [Event] When the pipeline is given an application package, it shall query advisories only for maven and npm components with a written version, list every other component in the SBOM, record 1 coverage gap naming the number not checked, mark the SBOM lifecycle post-build and leave the source file byte-identical.
 - BSA-AC-1354 [Event] When a package was analysed, the consulting pack shall add 1 app_surface.md, the chat overview shall state the finding count, and app-inspect shall write 3 files with 0 network calls and exit 2 for a path that is not a package.
+- BSA-AC-1355 [Event] When a package is posted to /api/upload, the console shall accept it only with the X-BTS-Upload header (else 403), 1 of 7 package or image extensions (else 400) and at most 300 MB by default (else 413), and shall delete the uploaded copy after 1 scan.
+
+## Commercial SCA parity (2026-12-25)
+
+- BSA-AC-1356 [Event] When a record's vulnerabilities are enriched, the enricher shall stamp 4 fields (epss, percentile, kev, source) from the live FIRST.org/CISA feeds or the offline table, and a finding with no CVE id or no hit shall be priority unmeasured, never a measured 0.
+- BSA-AC-1357 [Event] When enriched findings are ranked, the ranker shall use 5 bands (kev_confirmed, critical at EPSS 0.5, high at 0.1, watch at 0.01, low) and shall exclude every unmeasured finding from the top list.
+- BSA-AC-1358 [Event] When a finding is flagged KEV, cra14 shall list it as a candidate, and declaring awareness shall require an explicit aware_at for each of the 2 Article 14 kinds.
+- BSA-AC-1359 [Event] When awareness is declared, cra14 shall draft the 24h early warning and 72h notification with every unknown field marked TODO, and an undeclared id shall give status not_declared.
+- BSA-AC-1360 [Event] When no mitigation date is recorded, the final report shall be awaiting_input; with one it shall be due 14 days later for aev, and 0 drafts shall ever be submitted anywhere.
+- BSA-AC-1361 [Event] When deadlines are polled, cra14 shall append 1 ledger line per declared entry with its 3 deadline statuses.
+- BSA-AC-1362 [Event] When a stored project is re-matched, watch shall report only the 1 or more alerts absent from the stored record and shall mark an unqueryable component unmeasured, never 0 vulnerabilities.
+- BSA-AC-1363 [Unwanted] If no webhook URL is given or dry_run is on, watch shall send 0 requests; a sent payload shall carry 0 local paths and a URL the SSRF guard blocks shall be refused.
+- BSA-AC-1364 [Event] When a project's advisories are unchanged, watch shall report 0 new alerts without reading the analysed repository.
+- BSA-AC-1370 [Event] When a docker-save tar or OCI layout is inspected, the analyzer shall report packages with layer provenance after applying whiteouts, bounding each raw layer to 300 MB.
+- BSA-AC-1371 [Event] When an rpm database is found, the analyzer shall decode the sqlite backend and report the 2 other backends as 1 named gap, never as 0 packages.
+- BSA-AC-1372 [Event] When distro packages are recorded, the analyzer shall tag debian, ubuntu and alpine with a version-qualified ecosystem and keep the 3 rpm-family tags out of the queryable set.
+- BSA-AC-1373 [Event] When a member or layer is hostile, the analyzer shall skip it, record 1 named error and continue.
+- BSA-AC-1374 [Unwanted] If a path is neither image format, the analyzer shall raise 1 error and never return an empty component list.
+- BSA-AC-1375 [Event] When vulnerable components are checked for usage, each shall get 1 of 4 verdicts, and not_found shall never be emitted after a truncated walk.
+- BSA-AC-1376 [Event] When a C/C++ CVE is in the engine's 11-entry function table, the wrapper shall give file:line evidence for every hop of the call path.
+- BSA-AC-1377 [Event] When the native engine returns unknown, the wrapper shall carry that 1 verdict unchanged.
+- BSA-AC-1378 [Event] When no CVE id is in the table, the wrapper shall skip the native engine and use the text scan alone, reporting 1 count of native-eligible files.
+- BSA-AC-1379 [Event] When measured on the 4-component labelled fixture, the wrapper shall classify 4 of 4 correctly.
+- BSA-AC-1380 [Event] When a supplier CycloneDX or SPDX document is imported, the importer shall write the project-record shape with provenance for 2 of 2 formats and invent 0 vulnerabilities.
+- BSA-AC-1381 [Unwanted] If an imported document is oversized or malformed, the importer shall refuse it in 4 of 4 cases with empty components, and shall count a truncation as a gap.
+- BSA-AC-1382 [Event] When an imported record is evaluated, triage and diff shall apply to it as to 1 scanned project.
+- BSA-AC-1383 [Event] When CSAF is built, an undecided finding shall be known_affected and not_affected shall need a justification and a reason of at least 10 characters.
+- BSA-AC-1384 [Event] When a CSAF document is validated, the validator shall reject the 4 defect classes (missing flag, bad label, unknown product, no id).
+- BSA-AC-1385 [Event] When data is signed with Ed25519, the signer shall reproduce 3 of 3 RFC 8032 vectors and reject a flipped bit.
+- BSA-AC-1386 [Event] When a signed SBOM is verified, any of 4 tamper kinds shall fail and the private key shall appear in 0 outputs.
+- BSA-AC-1387 [Event] When a record is exported as SPDX 3.0, the exporter shall emit 1 SpdxDocument and 1 package per component.
+- BSA-AC-1388 [Event] When SPDX 3.0 is validated, a dangling relationship and 0 or 2 documents shall be reported, and at least 3 unvalidated areas named.
+- BSA-AC-1390 [Event] When a tree is scanned against a reference index, each copied range shall be reported as file and 1-based lines with similarity, and an unrelated file shall give 0 matches.
+- BSA-AC-1391 [Unwanted] If no reference index is configured, 100% of snippet scans shall be unmeasured.
+- BSA-AC-1392 [Event] When measured on the synthetic fixture, snippet detection shall find 2 of 3 copies with precision 1.0.
+- BSA-AC-1393 [Event] When no OIDC issuer is configured, a token shall be refused as sso_not_configured for 1 of 1 tokens.
+- BSA-AC-1394 [Unwanted] If a token fails any of 10 checks (algorithm, key, padding, time, audience, issuer, kid, JWKS, shape), verification shall refuse it with a reason.
+- BSA-AC-1395 [Event] When a verified token carries a mapped group, it shall map to 1 of the 4 built-in roles.
+- BSA-AC-1396 [Event] When a finding is filed twice, at most 1 request shall be sent, and filing shall default to a dry run.
+- BSA-AC-1397 [Unwanted] If a tracker URL is non-public or not https, 0 bytes shall be sent to it.
+- BSA-AC-1398 [Event] When a package has a MAL- advisory or a typosquat flag, the install gate shall exit 1.
+- BSA-AC-1399 [Unwanted] If an advisory lookup fails, the install gate shall exit 1 unless unverified packages are explicitly allowed.
+- BSA-AC-1400 [Event] When the parity features are wired, the console API shall answer the 4 project routes, import 1 supplier SBOM, require a token from 100% of requests when SSO alone is configured, and refuse its 3 write routes with 403 for a cross-origin request or an open address with no access control.

@@ -54,8 +54,25 @@ def of(rec: Dict[str, Any]) -> List[Dict[str, str]]:
         out.append(_gap("unqueried", "%d package(s) were never queried" % n_unq, "engine.status.unqueried"))
     n_ver = int(st.get("version_unresolved") or 0)
     if n_ver > 0:
-        out.append(_gap("version_unresolved", "%d package(s) have no resolved version, so no version-specific check was possible" % n_ver,
+        named = [c for c in rec.get("components") or [] if isinstance(c, dict) and c.get("version_expr")][:3]       # Maven: what the pom said
+        eg = (" (e.g. %s)" % ", ".join("%s %s" % (c.get("name"), c.get("version_expr")) for c in named)) if named else ""
+        out.append(_gap("version_unresolved", "%d package(s) have no resolved version, so no version-specific check was possible%s" % (n_ver, eg),
                         "engine.status.version_unresolved"))
+    mt = st.get("maven_transitive")
+    if isinstance(mt, dict) and mt.get("mode") in ("not_requested", "offline", "partial"):
+        mode, declared = mt["mode"], int(mt.get("declared") or 0)
+        if mode == "not_requested":
+            detail = ("Maven pom.xml lists the %d declared dependenc%s only: their transitive dependencies were not resolved (re-run with --transitive)"
+                      % (declared, "y" if declared == 1 else "ies"))
+        elif mode == "offline":
+            detail = ("Maven transitive dependencies need the deps.dev graph and the scan ran offline: the SBOM covers the %d declared dependenc%s only"
+                      % (declared, "y" if declared == 1 else "ies"))
+        else:
+            failed = list(mt.get("failed") or [])
+            detail = ("Maven transitive expansion is incomplete: %d declared dependenc%s could not be expanded (%s)" % (
+                len(failed) + int(mt.get("unresolved_direct") or 0), "y" if len(failed) + int(mt.get("unresolved_direct") or 0) == 1 else "ies",
+                "; ".join(str(x)[:90] for x in failed[:2]) or "unresolved versions"))
+        out.append(_gap("maven_transitive:" + mode, detail, "engine.status.maven_transitive"))
     unsupported = eng.get("unsupported") or []
     if unsupported:
         out.append(_gap("unsupported_files", "%d file(s) have no supported parser (%s)" % (len(unsupported), ", ".join(str(x) for x in list(unsupported)[:3])),

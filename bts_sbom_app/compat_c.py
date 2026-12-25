@@ -239,6 +239,12 @@ def compare(usage: Dict[str, Any], old: Dict[str, Any], new: Dict[str, Any]) -> 
                     findings.append(_finding(sym, REVIEW, "CMP-C-RET", "return type changed: %s -> %s" % (a["ret_norm"], b["ret_norm"]), sites))
                 if b.get("deprecated") and not a.get("deprecated"):
                     findings.append(_finding(sym, REVIEW, "CMP-C-DEPRECATED", "newly marked deprecated in the target", sites))
+            else:                                       # the function became a function-like macro: the same arity question, against the macro's parameter list (QA-GATE-12)
+                for c in info["calls"]:
+                    calls_checked += 1
+                    if any(_accepts(f, c["npos"]) for f in ofn[sym]) and not (c["npos"] == len(nm["params"]) or nm.get("variadic")):
+                        findings.append(_finding(sym, BREAKING, "CMP-C-CALL", "macro call at %s:%d passes %d argument(s) but the target macro takes %d" % (
+                            c["file"], c["line"], c["npos"], len(nm["params"])), [{"file": c["file"], "line": c["line"]}]))
             continue
         if sym in omac:
             o = omac[sym]
@@ -246,6 +252,13 @@ def compare(usage: Dict[str, Any], old: Dict[str, Any], new: Dict[str, Any]) -> 
             if n is None:
                 if sym in nfn or sym in nenum or sym in nvar:
                     verified += 1
+                    if sym in nfn and o["params"] is not None:      # the macro became a real function: its call shapes are checked against the prototype(s) (QA-GATE-11)
+                        for c in info["calls"]:
+                            calls_checked += 1
+                            if (c["npos"] == len(o["params"]) or o.get("variadic")) and not any(_accepts(f, c["npos"]) for f in nfn[sym]):
+                                findings.append(_finding(sym, BREAKING, "CMP-C-CALL", "the call at %s:%d passes %d argument(s) but the target prototype takes %s" % (
+                                    c["file"], c["line"], c["npos"], " or ".join(sorted({str(len(f["params"])) + ("+" if f["variadic"] else "") for f in nfn[sym]}))),
+                                    [{"file": c["file"], "line": c["line"]}]))
                     continue
                 findings.append(_finding(sym, BREAKING, "CMP-C-REMOVED", "macro `%s` is defined in the current release but not in the target%s" % (sym, _hint(sym, new)), sites))
                 continue

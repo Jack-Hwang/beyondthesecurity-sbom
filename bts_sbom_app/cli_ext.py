@@ -16,7 +16,8 @@ from . import binscan, changes, conformance, coverage, fleet, portfolio, sbom, s
 from .llm import ChatClient
 from .util import console_text, read_json, write_json
 
-COMMANDS = ("govgate", "secretscan", "audit", "access-token", "prompts", "evalsets", "ai-impact", "datasheet", "maturity", "escalations", "conformance", "diff", "vex", "review", "fleet", "coverage", "srcscan", "binscan", "selfcheck",
+COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom", "csaf", "spdx3", "sign", "verify-sign", "snippet-scan",
+            "install-gate", "issues-file", "govgate", "secretscan", "audit", "access-token", "prompts", "evalsets", "ai-impact", "datasheet", "maturity", "escalations", "conformance", "diff", "vex", "review", "fleet", "coverage", "srcscan", "binscan", "selfcheck",
             "trace", "portfolio", "proof", "consulting-pack", "cra-roadmap", "app-inspect")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
@@ -128,6 +129,55 @@ def add_commands(sub: Any) -> None:
     pr.add_argument("--out", default=None, help="evidence sidecar folder (default: <repo>/evidence/proof)")
     pr.add_argument("--only", default=None, choices=PROOF_COMMAND_NAMES, help="run just this one command")
     pr.add_argument("--json", action="store_true")
+    def parity(p: Any) -> Any:
+        p.add_argument("--evidence", default="evidence")
+        p.add_argument("--out", default="")
+        return p
+
+    x = parity(sub.add_parser("exploit", help="CISA KEV + EPSS priority of a project's vulnerabilities (unmeasured stays unmeasured)"))
+    x.add_argument("project")
+    x.add_argument("--offline", action="store_true")
+    x.add_argument("--limit", type=int, default=10)
+    x = parity(sub.add_parser("cra14", help="EU CRA Article 14: candidates, deadlines and report drafts (never submitted)"))
+    x.add_argument("project")
+    x.add_argument("--id", default="")
+    x.add_argument("--aware-at", default="", help="ISO time you became aware; records the declaration")
+    x.add_argument("--kind", default="aev", choices=["aev", "incident"])
+    x = parity(sub.add_parser("watch", help="re-match stored projects against current advisories; webhook only with --send"))
+    x.add_argument("--offline", action="store_true")
+    x.add_argument("--webhook-url", default="")
+    x.add_argument("--send", action="store_true")
+    x = parity(sub.add_parser("image-inspect", help="container image (docker save tar or OCI layout): packages per layer, no daemon"))
+    x.add_argument("path")
+    x = parity(sub.add_parser("reach", help="usage evidence for vulnerable components: called / imported / not_found / unknown"))
+    x.add_argument("project")
+    x.add_argument("--source", default="")
+    x = parity(sub.add_parser("import-sbom", help="ingest a supplier's CycloneDX / SPDX JSON as a project"))
+    x.add_argument("file")
+    x.add_argument("--name", default="")
+    x.add_argument("--supplied-by", default="")
+    x = parity(sub.add_parser("csaf", help="CSAF 2.0 VEX of a project with the triage decisions applied (fail-closed)"))
+    x.add_argument("--triage", default="")
+    x.add_argument("project")
+    x = parity(sub.add_parser("spdx3", help="SPDX 3.0 JSON-LD of a project"))
+    x.add_argument("project")
+    x = parity(sub.add_parser("sign", help="detached Ed25519 signature of an SBOM file (not constant-time)"))
+    x.add_argument("file")
+    x.add_argument("--key", required=True)
+    x.add_argument("--gen-key", action="store_true")
+    x = parity(sub.add_parser("verify-sign", help="verify a detached SBOM signature; exit 1 on any change"))
+    x.add_argument("file")
+    x.add_argument("--sig", required=True)
+    x = parity(sub.add_parser("snippet-scan", help="copied code ranges against reference sources you supply"))
+    x.add_argument("target")
+    x.add_argument("--reference", action="append", default=[], help="<folder>::<name>::<version>[::<license>]")
+    x = parity(sub.add_parser("install-gate", help="block known-malicious / suspicious packages before install (exit 1)"))
+    x.add_argument("targets", nargs="+")
+    x.add_argument("--allow-unverified", action="store_true")
+    x = parity(sub.add_parser("issues-file", help="file findings as Jira / GitHub issues (dry run unless --apply)"))
+    x.add_argument("project")
+    x.add_argument("--tracker", required=True, choices=["jira", "github"])
+    x.add_argument("--apply", action="store_true")
     ai_p = sub.add_parser("app-inspect", help="static analysis of an application package (APK, MSIX, ASAR, macOS .app): SBOM, permissions, findings; no network")
     ai_p.add_argument("path")
     ai_p.add_argument("--out", default=None, help="write app_package.json, app_report.md and sbom.cdx.json into this folder")
@@ -170,6 +220,9 @@ def _store(a: argparse.Namespace) -> Dict[str, Any]:
 
 
 def run(a: argparse.Namespace) -> int:
+    if a.cmd in ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom", "csaf", "spdx3", "sign", "verify-sign", "snippet-scan", "install-gate", "issues-file"):
+        from . import cli_parity
+        return cli_parity.run(a, _evidence(a), _record, lambda: _store(a))
     if a.cmd == "conformance":
         evidence = _evidence(a)
         path = a.source

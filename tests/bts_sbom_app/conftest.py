@@ -17,7 +17,7 @@ sys.path.insert(0, ROOT)
 if _BTS and os.path.isdir(os.path.join(_BTS, "bts_sbom")):
     sys.path.insert(0, _BTS)
 
-from bts_sbom_app import llm, net, osv  # noqa: E402
+from bts_sbom_app import llm, maven_registry, net, osv  # noqa: E402
 
 V3_98 = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
 V3_75 = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
@@ -150,6 +150,7 @@ class FakeWorld:
 def no_network():
     net.TRANSPORT, llm.TRANSPORT = _forbid, _forbid_llm
     osv.clear_cache()
+    maven_registry.clear_cache()      # module-level per-process cache: must not leak a fake Central answer across tests
     net.reset_stats()
     yield
     net.TRANSPORT, llm.TRANSPORT = None, None

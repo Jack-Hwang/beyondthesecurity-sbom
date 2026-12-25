@@ -1,5 +1,6 @@
 """Human-readable reports (Markdown + self-contained HTML) for one project and for a batch."""
 from __future__ import annotations
+from . import gaps
 from .util import kv
 
 import html
@@ -19,7 +20,12 @@ def project_md(rec: Dict[str, Any], top: int = 15) -> str:
           "- components: %s - vulnerabilities: %s %s" % (m.get("components"), m.get("vulns"), kv(m.get("severity"))),
           "- license resolved: %s of %s (%s) from %s" % (m.get("license_resolved"), m.get("license_total"), m.get("license_resolved_rate"), kv(m.get("license_sources"))),
           "- project license: %s (%s)" % ((rec.get("license") or {}).get("project_license") or "not detected", (rec.get("license") or {}).get("project_license_source") or "-"),
-          "- SBOM: CycloneDX valid=%s, SPDX valid=%s, affects refs resolved=%s" % (m.get("cyclonedx_valid"), m.get("spdx_valid"), m.get("sbom_ref_rate")), ""]
+          "- SBOM: CycloneDX valid=%s, SPDX valid=%s, affects refs resolved=%s" % (m.get("cyclonedx_valid"), m.get("spdx_valid"), m.get("sbom_ref_rate"))]
+    gp = sorted(gaps.of(rec), key=lambda g: 0 if g["code"] == "version_unresolved" else 1 if g["code"].startswith("maven_transitive") else 2)
+    if gp:                                               # a count with no coverage line reads as "nothing there" (AC-1320); the project's own gaps lead
+        L.append("- coverage: **partial** (%d gap%s) - %s%s" % (len(gp), "" if len(gp) == 1 else "s", "; ".join(g["detail"] for g in gp[:3]),
+                                                                  " ..." if len(gp) > 3 else ""))
+    L.append("")
     vs = sorted(rec.get("vulns") or [], key=lambda v: (_SEV_ORDER.index(v["severity"]) if v["severity"] in _SEV_ORDER else 9, -(v.get("cvss") or 0)))[:top]
     if vs:
         L += ["## Top vulnerabilities", "", "| id | package | version | severity | CVSS | fixed in |", "|---|---|---|---|---|---|"]
@@ -29,6 +35,22 @@ def project_md(rec: Dict[str, Any], top: int = 15) -> str:
     if ups:
         L += ["## Remediation plan (verified against OSV)", "", "| component | from | to | clears | major | verified clean |", "|---|---|---|---|---|---|"]
         L += ["| %s | %s | %s | %d | %s | %s |" % (p["component"], p["current_version"], p["safe_version"], len(p["clears"]), p["major_bump"], p["verification"].get("clean")) for p in ups]
+        L.append("")
+    maven_checked = [p for p in rec.get("plans") or [] if p.get("unpublished_candidate") or p.get("relocation")][:top]
+    if maven_checked:                                    # AC-1324/1326: the advisory's "fixed in" is not always a version that exists on Central
+        L += ["## Maven Central check of the plan", "", "| component | from | advisory fix | registry |", "|---|---|---|---|"]
+        for p in maven_checked:
+            rel, parts = p.get("relocation") or {}, []
+            if p.get("unpublished_candidate"):
+                reason = (p.get("verification") or {}).get("exists_reason") or ("%s is not published" % p["unpublished_candidate"])
+                parts.append("NOT APPLICABLE - " + reason)
+            if rel:
+                frm = rel.get("from_version")
+                parts.append("coordinate relocated to %s%s%s" % (
+                    rel.get("to", ""), (" (declared by the POM of %s)" % frm) if frm else "",
+                    (" - %s" % rel["message"]) if rel.get("message") else ""))
+            L.append("| %s | %s | %s | %s |" % (p["component"], p["current_version"], p.get("unpublished_candidate") or p.get("safe_version") or "-",
+                                                 ("; ".join(parts) or "-").replace("|", "/")))
         L.append("")
     pa = rec.get("patch") or {}
     if pa.get("status") not in (None, "not_requested"):

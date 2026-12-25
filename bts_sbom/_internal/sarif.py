@@ -231,7 +231,7 @@ def build_sca_sarif(vulns: List[Any], tool_name: str = "AutoGuard SCA Guard",
                     "tags": ["security", "sca", "cve",
                              f"severity:{getattr(v, 'severity', 'UNKNOWN')}"],
                     "security-severity": f"{float(getattr(v, 'cvss_score', 0.0) or 0.0):.1f}",
-                    "cwe": None,
+                    "cwe": getattr(v, "cwe", None),
                 },
             }
         pkg = getattr(v, "package_name", "")

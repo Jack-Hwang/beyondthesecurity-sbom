@@ -164,11 +164,16 @@ def to_report(rec: Dict[str, Any], triage: Optional[Dict[str, Dict[str, Any]]] =
 
 def _trim_patch(p: Dict[str, Any]) -> Dict[str, Any]:
     keep = ("approved", "status", "note", "digest", "before", "after", "rescan_fixed_total", "applied_components", "estimated_fixed_by_plan",
-            "regenerate", "branch", "commit", "diff", "delivery")
+            "regenerate", "branch", "commit", "diff", "delivery", "compat_runtime", "compat_error")
     out = {k: p[k] for k in keep if k in p}
-    out["rounds"] = [{k: r.get(k) for k in ("round", "status", "applied", "blocked", "manual", "vulns_before", "vulns_after", "fixed", "introduced")}
+    out["rounds"] = [{k: r.get(k) for k in ("round", "status", "applied", "held", "blocked", "manual", "vulns_before", "vulns_after", "fixed", "introduced")}
                      for r in p.get("rounds") or []]
-    out["plans"] = [{k: x.get(k) for k in ("component", "current_version", "safe_version", "breaking_risk")} for x in (p.get("plans") or [])[:60]]
+    out["plans"] = [{k: x.get(k) for k in ("component", "current_version", "safe_version", "breaking_risk", "compat")} for x in (p.get("plans") or [])[:60]]
+    if isinstance(p.get("compat"), dict):                    # the measured compatibility gate (compat.py): per-plan verdicts + what was held back
+        cp = p["compat"]
+        out["compat"] = {"mode": cp.get("mode"), "summary": cp.get("summary") or {}, "held": cp.get("held") or {},
+                         "plans": [{k: x.get(k) for k in ("component", "from", "to", "status", "reason", "coverage", "counts", "findings", "key", "basis")}
+                                   for x in (cp.get("plans") or [])[:60]]}
     d = out.get("diff")                       # patch.diff() returns {"stat": str, "patch": str}; accept a bare string too
     if isinstance(d, str):
         d = {"stat": "", "patch": d}
@@ -223,7 +228,7 @@ def build_view(rec: Dict[str, Any], triage: Optional[Dict[str, Dict[str, Any]]] 
                           "recommendation": f.get("recommendation")} for f in rec.get("supply_chain") or []],
         "sbom_check": rec.get("sbom_check") or {}, "plan_summary": rec.get("plan_summary") or {},
         "plans": [{k: p.get(k) for k in ("component", "ecosystem", "current_version", "safe_version", "status", "cve_count", "max_severity", "max_cvss",
-                                          "major_bump", "breaking_risk", "verification")} for p in rec.get("plans") or []],
+                                          "major_bump", "breaking_risk", "verification", "compat")} for p in rec.get("plans") or []],
         "patch": _trim_patch(rec.get("patch") or {}),
         "proposals": {k: (rec.get("proposals") or {}).get(k) for k in ("source", "model", "items", "summary", "llm_note")},
         "license": {"project_license": (rec.get("license") or {}).get("project_license"),

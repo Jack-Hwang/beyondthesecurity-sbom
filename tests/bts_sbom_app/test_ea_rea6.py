@@ -16,6 +16,8 @@ import json
 import os
 import re
 
+import pytest
+
 from bts_sbom_app.sblo import ea_rea6
 from bts_sbom_app.sblo.model_db import ModelDb
 
@@ -83,8 +85,10 @@ def test_stage_b_ea_33_catalog_loads_and_validates_all():
     assert "UML::UseCase" in names and "Common" in names and "DatabaseEngineering::DataModeling" in names
     # every carved EA document passes the SAME grammar validator (33/33 measured)
     import glob
-    passed = sum(1 for p in sorted(glob.glob(os.path.join(
-        "C:/firebaseprojects/REA", "scitools", "r6_evidence", "umlprofile_*.xml")))
+    carved = sorted(glob.glob(os.path.join("C:/firebaseprojects/REA", "scitools", "r6_evidence", "umlprofile_*.xml")))
+    if not carved:
+        pytest.skip("NOT MEASURED: the carved EA documents are not on this machine (the catalog asserts above ran)")
+    passed = sum(1 for p in carved
         if os.path.isfile(p) and ea_rea6.validate_umlprofile(
             open(p, encoding="utf-8", errors="replace").read())["ok"])
     assert passed == 33

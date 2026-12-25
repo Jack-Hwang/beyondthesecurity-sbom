@@ -48,12 +48,49 @@ def core_info() -> Dict[str, str]:
     return {"version": str(getattr(m, "__version__", "unknown")), "path": os.path.dirname(os.path.dirname(os.path.abspath(m.__file__)))}
 
 
-def scan(path: str, *, offline: bool = False, scanner: Any = None) -> Dict[str, Any]:
-    """Run the core OSV scan on a file or directory and return its native result dict."""
+def _wire_maven(scanner: Any, offline: bool, transitive: bool) -> bool:
+    """Hand the app's guarded transport (egress allowlist, circuit breaker, test hook) to a core scanner for the two Maven
+    lookups it may make: parent/BOM POMs (Maven Central) and the deps.dev dependency graph. Offline = no lookup at all.
+    Returns False when ``transitive`` was asked for but this core cannot do it (an older pinned snapshot)."""
+    from . import net
+
+    def pom_text(url: str) -> Optional[str]:
+        return net.http_text(url, timeout=15, retries=1, limit=1_000_000)
+
+    def graph_json(url: str) -> Optional[Dict[str, Any]]:
+        doc = net.http_json(url, timeout=20, retries=1)
+        return doc if isinstance(doc, dict) else None
+
+    if hasattr(scanner, "pom_fetcher"):
+        scanner.pom_fetcher = None if offline else pom_text
+    if hasattr(scanner, "graph_fetcher"):
+        scanner.graph_fetcher = None if offline else graph_json
+    if transitive:
+        if not hasattr(scanner, "transitive"):
+            return False
+        scanner.transitive = True
+    return True
+
+
+def scan(path: str, *, offline: bool = False, scanner: Any = None, transitive: bool = False) -> Dict[str, Any]:
+    """Run the core OSV scan on a file or directory and return its native result dict.
+
+    ``transitive`` (Maven, opt-in): also add the transitive artifacts of every pom.xml dependency through the deps.dev
+    dependency graph; without it the scan records that a pom.xml SBOM is direct-only (scan_status.maven_transitive)."""
+    supported = True
     if scanner is None:
         core = _import_core()
         scanner = core.OsvScanner(offline=offline)
-    return scanner.scan(path, with_licenses=False, guided_remediation=False)
+        supported = _wire_maven(scanner, offline, transitive)
+    elif transitive:                       # a caller-supplied scanner keeps its own fetchers: only the switch is flipped
+        if hasattr(scanner, "transitive"):
+            scanner.transitive = True
+        else:
+            supported = False
+    native = scanner.scan(path, with_licenses=False, guided_remediation=False)
+    if not supported and isinstance(native, dict):
+        native.setdefault("notes", []).append("transitive expansion was requested but this core version cannot do it: Maven SBOMs are direct-only")
+    return native
 
 
 def _canon(eco: str, name: str) -> str:
@@ -228,6 +265,11 @@ def normalize(native: Dict[str, Any], root: str, *, dedupe: bool = True, merge_r
                                   "vulns": 0, "license": "", "license_source": "", "license_raw": ""}
                 if platform:
                     c["purl"] = re.sub(r"@[^?#]*", "@" + ver, c["purl"]) if c["purl"] else ""
+                for extra_key in ("version_expr", "version_reason", "version_evidence", "maven"):
+                    if p.get(extra_key):                           # Maven: what the pom said / why it is unresolved / how it was resolved
+                        c[extra_key] = p[extra_key]
+                if ident.get("dependency_path"):
+                    c["parents"] = list(ident["dependency_path"])[:5]
             elif platform:
                 adj["ruby_platform_variants_merged"] += 1
             if platform:
@@ -284,7 +326,7 @@ def normalize(native: Dict[str, Any], root: str, *, dedupe: bool = True, merge_r
             "vulns": vulns, "sources": sources, "adjustments": adj,
             "unsupported": [rel(p) for p in (native.get("unsupported_files") or [])],
             "status": {k: status.get(k) for k in ("sources", "packages", "queried_online", "mode", "unqueried",
-                                                   "version_unresolved", "network_fallback_offline")},
+                                                   "version_unresolved", "network_fallback_offline", "maven_transitive")},
             "data_status": comp.get("data_status"), "vulnerability_presence": comp.get("vulnerability_presence"),
             "notes": [clip(n, 240) for n in (native.get("notes") or [])][:40]}
 
@@ -297,4 +339,5 @@ def severity_counts(vulns: List[Dict[str, Any]]) -> Dict[str, int]:
 
 
 def analyze(path: str, *, offline: bool = False, scanner: Any = None, **opts: Any) -> Dict[str, Any]:
-    return normalize(scan(path, offline=offline, scanner=scanner), path, **opts)
+    transitive = bool(opts.pop("transitive", False))              # a scan option, not a normalisation switch
+    return normalize(scan(path, offline=offline, scanner=scanner, transitive=transitive), path, **opts)

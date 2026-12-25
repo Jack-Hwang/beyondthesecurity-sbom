@@ -169,9 +169,9 @@ def _spdx_facts(doc: dict) -> Dict[str, Any]:
     products = _spdx_described_products(doc)
     pkgs = [p for p in (doc.get("packages") or [])
             if isinstance(p, dict) and p.get("SPDXID") not in products]
-    related = set()
+    related = set()                            # only component-to-component edges count: a DESCRIBES edge from the document is not a dependency relationship (QA-FMT-01)
     for r in doc.get("relationships") or []:
-        if isinstance(r, dict):
+        if isinstance(r, dict) and r.get("relationshipType") in _COMPONENT_RELS:
             related.add(r.get("spdxElementId"))
             related.add(r.get("relatedSpdxElement"))
     per = {

@@ -135,12 +135,26 @@ def lookup_exact(ecosystem: str, name: str, version: str) -> Optional[List[dict]
 # (multiple introduced/fixed pairs) and last_affected inclusive ends.
 
 
-def _vuln_affects(vuln: dict, name: str, version: str) -> bool:
+def _vuln_affects(vuln: dict, name: str, version: str, queried_ecosystem: Optional[str] = None) -> bool:
     """Does this OSV vuln affect name@version?
 
     Ecosystem-aware: the affected entry's package ecosystem (npm, PyPI,
     Maven, Go, ...) selects the comparator. Falls back to the generic
     tolerant comparator for unknown ecosystems; never raises.
+
+    ``queried_ecosystem`` (the ecosystem the CALLER actually looked up) only fills in where the record itself names no
+    version syntax of its own (empty, or an ecosystem string this module does not recognise - e.g. a mirror snapshot
+    that stores a PyPI package's advisories under a vendor label like ``Bitnami``): a record that already names a real
+    ecosystem (``npm``, ``PyPI``, ``Maven``, ...) keeps deciding in its own syntax regardless (QA-MATCH-01).
+
+    OSV ``GIT`` ranges hold commit hashes (``introduced``/``fixed`` are SHAs, "0" = start of
+    history), not package versions, so they can never be compared with ``version``. Reading a
+    SHA's leading digits as a semver major made a patched release look vulnerable and a
+    vulnerable one look fixed (QA-SBOM-01/02, 2026-12-11). They are skipped here; the version
+    projection OSV itself computes for such a range is the record's ``versions`` list, which is
+    matched above. A record whose only evidence for this package is a GIT range with no
+    ``versions`` list therefore stays *unevaluated* by this function (it returns False for it)
+    - it is not evidence of "not affected".
     """
     name_l = name.lower()
     for aff in vuln.get("affected", []):
@@ -148,10 +162,14 @@ def _vuln_affects(vuln: dict, name: str, version: str) -> bool:
         if pkg.get("name", "").lower() != name_l:
             continue
         eco = pkg.get("ecosystem", "")
+        if queried_ecosystem and version_ranges._ecosystem_ordering(eco) in (None, "generic"):
+            eco = queried_ecosystem            # the record names no version syntax of its own: fall back to the queried package's
         # explicit version list wins when present
         if version in aff.get("versions", []):
             return True
         for rng in aff.get("ranges", []):
+            if str(rng.get("type") or "").upper() == "GIT":
+                continue
             if version_ranges.affects(
                 version, eco,
                 events=rng.get("events") or [],
@@ -182,7 +200,7 @@ def lookup_by_package(ecosystem: str, name: str, version: str) -> Optional[List[
                 vuln = json.loads(vj)
             except Exception:
                 continue
-            if _vuln_affects(vuln, name, version):
+            if _vuln_affects(vuln, name, version, ecosystem):
                 matched.append(vuln)
         return matched  # may be [] (package known, this version not affected)
     except Exception as e:

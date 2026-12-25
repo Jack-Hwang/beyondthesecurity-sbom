@@ -129,6 +129,10 @@ def build_spdx_document(packages: List[Dict[str, Any]],
             entry["supplier"] = "Organization: " + sup
         if checksums:
             entry["checksums"] = checksums
+        purl = str(p.get("purl") or "").strip()
+        if purl:                                   # SPDX 2.3 carries the purl as an external ref - without it NTIA unique-id / CISA purl can never pass on SPDX (QA-FMT-03)
+            entry["externalRefs"] = [{"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl",
+                                      "referenceLocator": purl}]
         comments = [c for c in (lic_comment, str(p.get("comment", "") or "")) if c]
         if comments:
             entry["comment"] = "; ".join(comments)
@@ -144,7 +148,9 @@ def build_spdx_document(packages: List[Dict[str, Any]],
             continue
         out_rels.append({"spdxElementId": a, "relationshipType": "DEPENDS_ON",
                          "relatedSpdxElement": b})
-    for p in out_packages:                      # the document DESCRIBES every root
+    depended_on = {r["relatedSpdxElement"] for r in out_rels}
+    roots = [p for p in out_packages if p["SPDXID"] not in depended_on] or out_packages    # a root = nothing depends on it (all of them when there is no graph)
+    for p in roots:                             # the document DESCRIBES every root; dependencies are reached through DEPENDS_ON
         out_rels.append({"spdxElementId": "SPDXRef-DOCUMENT",
                          "relationshipType": "DESCRIBES",
                          "relatedSpdxElement": p["SPDXID"]})
@@ -171,7 +177,7 @@ def build_spdx_document(packages: List[Dict[str, Any]],
         },
         "packages": out_packages,
         "relationships": out_rels,
-        "documentDescribes": [p["SPDXID"] for p in out_packages],
+        "documentDescribes": [p["SPDXID"] for p in roots],        # same set as the DESCRIBES edges: the roots, not every dependency
         "comment": doc_comment,
     }
     return doc

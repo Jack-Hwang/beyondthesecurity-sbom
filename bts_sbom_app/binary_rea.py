@@ -121,6 +121,8 @@ def parse_elf_needed(data: bytes) -> Dict[str, Any]:
     file offset through the PT_LOAD segments before the names are read."""
     if data[:4] != b"ELF":
         raise ValueError("not an ELF image")
+    if len(data) < 52:                                       # smallest ELF header (32-bit); a 4-byte magic alone used to IndexError
+        raise ValueError("truncated ELF header (%d bytes)" % len(data))
     ei_class, ei_data = data[4], data[5]
     if ei_class not in (1, 2) or ei_data not in (1, 2):
         raise ValueError("unknown ELF class/data encoding")
@@ -266,7 +268,7 @@ def inspect(path: str) -> Dict[str, Any]:
         else:
             kind = "unknown"
             err = "no structural parser for this magic"
-    except (ValueError, struct.error, OSError) as exc:
+    except (ValueError, struct.error, OSError, IndexError, OverflowError) as exc:   # a hostile/truncated image is an evidence gap, never a crash of the whole scan
         err = str(exc)[:160]
     if kind == "asar" and ev is None:
         try:

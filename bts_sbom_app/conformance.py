@@ -211,10 +211,11 @@ def _spdx_facts(doc: Dict[str, Any]) -> Dict[str, Any]:
             parents.add(r.get("spdxElementId"))
     products = {d for d in described if d in parents}
     pkgs = [p for p in doc.get("packages") or [] if isinstance(p, dict) and p.get("SPDXID") not in products]
-    related = set()
+    related = set()                                # only component-to-component edges count: a DESCRIBES edge from the document is not a dependency relationship (QA-FMT-01)
     for r in rels:
-        related.add(r.get("spdxElementId"))
-        related.add(r.get("relatedSpdxElement"))
+        if r.get("relationshipType") in _COMPONENT_RELS:
+            related.add(r.get("spdxElementId"))
+            related.add(r.get("relatedSpdxElement"))
     info = doc.get("creationInfo") if isinstance(doc.get("creationInfo"), dict) else {}
     creators = [str(c) for c in info.get("creators") or [] if _present(c)]
     named = [c for c in creators if not c.lower().startswith("tool:")]

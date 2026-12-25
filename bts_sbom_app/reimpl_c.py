@@ -33,13 +33,15 @@ import sys
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from . import __version__, arch_map, cparse
+from .util import clip, contained_path
 
 SCHEMA = "bts-sbom.reimpl.v1"
 TOKEN_N = 12
 TOKEN_THRESHOLD = 0.30
 LINE_THRESHOLD = 0.05
 LINE_N = 3
-MIN_BODY_TOKENS = 60
+MIN_BODY_TOKENS = 30            # QA-GATE-21/21b (2026-12-12): a 60-token floor let 33/60 (55%) of trivially-transformed small-function
+                                 # copies pass as "unreliable" overlap; 30 tokens judges them (and still marks genuinely tiny bodies unreliable)
 COMPILE_TIMEOUT = 90
 RUN_TIMEOUT = 30
 MAX_CASES = 160
@@ -97,8 +99,12 @@ _CHAR_LIKE = {"char", "signed char", "unsigned char", "uint8_t", "int8_t", "void
 _LEN_NAMES = re.compile(r"^(len|length|size|sz|n|num|count|nbytes|bytes|siz|buflen|datalen|ilen|olen|chunk_sz|nmemb)$", re.I)
 _OUT_NAMES = re.compile(r"^(out|dst|dest|output|result|res|buf|buffer|obuf|ob|to|ret)$", re.I)
 _INT_POOL = [0, 1, 2, 3, 7, 8, 15, 16, 31, 32, 100, 127, 128, 255, 256, 1000, 32767, 32768, 65535, 65536, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF]
-_LEN_POOL = [0, 1, 2, 3, 5, 8, 16, 31, 64, 100]
+_LEN_POOL = [0, 1, 2, 3, 5, 8, 16, 31, 64, 100, 128, 256, 512]            # 128/256/512 exercise the _MAX_LEN cap below (QA-GATE-22): the old pool
+                                                                           # stopped at 100, so a hidden cap at 128/256/512 was never reached
 _STR_POOL = ["", "a", "hello world", "0x1f", "  42abc", "-17", "ABCdef012", "tab\tsep", "9999999999999999999999", "x=1;y=2"]
+_MAX_LEN = 150                      # the largest value a length-looking parameter is allowed to sample as (sizes ob/nb and the pool below)
+_OB_SIZE = 4 * _MAX_LEN             # >= 4 bytes of output per input byte: the whole (enlarged) output buffer is what gets compared
+_POOL_SIZE = 300 + _MAX_LEN         # input offsets reach 299 (see build_differential); the longest sampled input must still fit in the pool
 
 
 # ============================================================================================ toolchain
@@ -229,7 +235,9 @@ def _type_universe(source_root: str, idx: Dict[str, List[str]], start: List[str]
 
 def extract_interface_c(source_root: str, component: str) -> Dict[str, Any]:
     """Public interface of one C/C++ component. Implementation bodies are never read into the result (the parser does not keep them)."""
-    path = os.path.join(source_root, component)
+    path = contained_path(source_root, component)               # an absolute / drive-lettered component must never replace the source root (QA-SEC-01c)
+    if path is None:
+        raise ValueError("component is not a plain relative path inside the source root: %s" % clip(component, 120))
     model = cparse.parse_file(path)
     module = os.path.splitext(os.path.basename(component))[0]
     idx = _index_headers(source_root)
@@ -861,7 +869,7 @@ def build_differential(iface: Dict[str, Any], seed: int = 7) -> Dict[str, Any]:
     rnd = random.Random(seed)
     tmap = {t["name"]: t.get("target", "") for t in iface.get("types", []) if t["kind"] == "typedef"}
     enums = {t["name"] for t in iface.get("types", []) if t["kind"] == "enum"}
-    pool = bytes(rnd.randrange(256) for _ in range(512))
+    pool = bytes(rnd.randrange(256) for _ in range(_POOL_SIZE))
     lines: List[str] = []
     comparable: List[str] = []
     skipped: List[Dict[str, str]] = []
@@ -884,7 +892,8 @@ def build_differential(iface: Dict[str, Any], seed: int = 7) -> Dict[str, Any]:
         decls.append("extern %s orig_%s(%s);" % (f["ret"] or "void", f["name"], ", ".join(p["text"] for p in f["params"]) or "void"))
         cases = min(MAX_CASES, 24 + 12 * len(f["params"]))
         for ci in range(cases):
-            blk: List[str] = ["    { /* %s #%d */" % (f["name"], ci), "      static unsigned char ob[1024], nb[1024]; (void)ob; (void)nb;"]       # >= 4 bytes of output per input byte (len <= 150)
+            blk: List[str] = ["    { /* %s #%d */" % (f["name"], ci),
+                               "      static unsigned char ob[%d], nb[%d]; (void)ob; (void)nb;" % (_OB_SIZE, _OB_SIZE)]
             blk.append("      memset(ob, 0xA5, sizeof ob); memset(nb, 0xA5, sizeof nb);")
             args_o: List[str] = []
             args_n: List[str] = []
@@ -900,7 +909,7 @@ def build_differential(iface: Dict[str, Any], seed: int = 7) -> Dict[str, Any]:
                     is_len = bool(_LEN_NAMES.match(p["name"] or "")) and (prev_buf or (nxt is None and any(x["kind"] in ("inbuf", "outbuf", "cstr") for x in cls)))
                     v = rnd.choice(_LEN_POOL if is_len else _INT_POOL)
                     if is_len:
-                        v = min(v, 150)
+                        v = min(v, _MAX_LEN)
                     lit = _c_lit(v, c["base"], c["signed"])
                     args_o.append(lit)
                     args_n.append(lit)
@@ -955,7 +964,7 @@ def build_differential(iface: Dict[str, Any], seed: int = 7) -> Dict[str, Any]:
                 cond = " || ".join(["(ro != rn)"] + outs)
                 shown = ", ro, rn"
             label = ("%s(%s)" % (f["name"], ", ".join(desc))).replace("%", "%%").replace("\\", "\\\\").replace('"', '\\"')
-            diff_at = "int di = first_diff(ob, nb, 1024); unsigned ob_b = di >= 0 ? ob[di] : 0, nb_b = di >= 0 ? nb[di] : 0;" if has_ob else \
+            diff_at = ("int di = first_diff(ob, nb, %d); unsigned ob_b = di >= 0 ? ob[di] : 0, nb_b = di >= 0 ? nb[di] : 0;" % _OB_SIZE) if has_ob else \
                 "int di = -1; unsigned ob_b = 0, nb_b = 0;"
             tail_fmt = " out_diff_at=%d orig_byte=%u new_byte=%u"       # a C format fragment (substituted as a value, not re-formatted)
             if ret_kind == "void":
@@ -1081,6 +1090,10 @@ def run(source_root: str, component: str, out_dir: str, *, client: Any = None, w
                                         "component": component, "started": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
                                         "copy_threshold": copy_threshold, "stages": []})
     res.update(language="c++" if _lang_of(component) == "c++" else "c", copy_threshold=copy_threshold)
+    if contained_path(source_root, component) is None:          # the lane's own gate, for callers that do not come through reimpl.reimpl()
+        res.update(verdict="refused", reason="component must be a plain relative path inside the source root: %s" % clip(component, 120))
+        _emit(progress, "refused", reason=res["reason"])
+        return res
     tc = toolchain_override or toolchain()
     res["toolchain"] = {k: (os.path.basename(v) if v else None) for k, v in tc.items()}
     os.makedirs(out_dir, exist_ok=True)

@@ -654,8 +654,18 @@ class _Use(ast.NodeVisitor):
             return None
         return self.alias[head] + ("." + rest if rest else "")
 
+    def _getattr_chain(self, node: ast.AST) -> Optional[str]:
+        """``getattr(pkg, "name")`` - exactly two arguments, so no default catches a removed name - as the dotted symbol ``pkg.name``.
+        A plugin table / serializer registry that reaches the API this way is a real use of it (QA-GATE-01)."""
+        if not (isinstance(node, ast.Call) and (_dotted(node.func) or "") == "getattr" and len(node.args) == 2 and not node.keywords):
+            return None
+        base, name = self._chain(node.args[0]), node.args[1]
+        if base is None or not (isinstance(name, ast.Constant) and isinstance(name.value, str) and name.value.isidentifier()):
+            return None
+        return base + "." + name.value
+
     def visit_Call(self, node: ast.Call) -> None:
-        ch = self._chain(node.func)
+        ch = self._chain(node.func) or self._getattr_chain(node.func)            # pkg.f(...)  or  getattr(pkg, "f")(...)
         if ch:
             self._rec(ch, node.lineno, "call", {
                 "npos": sum(1 for a in node.args if not isinstance(a, ast.Starred)),
@@ -663,6 +673,9 @@ class _Use(ast.NodeVisitor):
                 "kw": [k.arg for k in node.keywords if k.arg],
                 "dstar": any(k.arg is None for k in node.keywords)})
         else:
+            gc = self._getattr_chain(node)                                       # getattr(pkg, "f") used as a value (stored / passed on)
+            if gc:
+                self._rec(gc, node.lineno, "ref")
             if isinstance(node.func, ast.Attribute):
                 self.attr_calls[node.func.attr] += 1
             fname = _dotted(node.func) or ""
@@ -832,6 +845,10 @@ def compare(usage: Dict[str, Any], old: Surface, new: Surface) -> Dict[str, Any]
                 findings.append(_finding(sym, REVIEW, "CMP-METHOD", "method(s) %s no longer exist on the class and the project calls attribute(s) with the same name" % ", ".join(matched[:5]), info["sites"]))
             elif info["base"] and gone:
                 findings.append(_finding(sym, REVIEW, "CMP-BASE", "subclassed by the project; method(s) removed upstream: %s" % ", ".join(gone[:5]), info["sites"]))
+            flipped = sorted(n for n, m0 in mo.methods.items()      # still there, but a call became attribute access: x.f() -> TypeError on the returned value
+                             if not n.startswith("_") and m0.kind == "func" and n in mn.methods and mn.methods[n].kind == "var" and usage["attr_calls"].get(n))
+            if flipped:
+                findings.append(_finding(sym, REVIEW, "CMP-METHOD-KIND", "method(s) %s became attribute(s)/property(ies) on the class and the project calls attribute(s) with the same name" % ", ".join(flipped[:5]), info["sites"]))
     return {"findings": findings, "used": len(used) - modules, "modules": modules, "verified": verified, "unresolved": unresolved,
             "call_sites_checked": checked_calls}
 

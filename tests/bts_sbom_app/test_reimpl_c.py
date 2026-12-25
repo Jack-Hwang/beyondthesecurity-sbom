@@ -424,15 +424,21 @@ def test_real_u_boot_crc8_is_reimplemented_and_verified_against_the_real_origina
     differential oracle compares 2 functions on >= 100 cases with 0 mismatches against the real implementation -> verdict ok, not contract_only."""
     good = _d('''
         #include "crc8_cr.h"
+        static unsigned char crc8_cycle(unsigned short v)
+        {
+            for (int k = 0; k < 8; k++)
+                v = (unsigned short)((v & 0x8000u) ? ((v ^ (0x1070u << 3)) << 1) : (v << 1));
+            return (unsigned char)(v >> 8);
+        }
         unsigned int crc8(unsigned int crc, const unsigned char *vptr, int len)
         {
-            unsigned int c = crc & 0xFFu;
-            for (int i = 0; i < len; i++) {
-                c ^= vptr[i];
-                for (int b = 0; b < 8; b++)
-                    c = (c & 0x80u) ? (((c << 1) ^ 0x07u) & 0xFFu) : ((c << 1) & 0xFFu);
-            }
-            return c;
+            /* len==0 must leave crc untouched (no masking here): the real u-boot crc8() returns the
+               raw accumulator unchanged when the loop never runs, even if the caller passed a value
+               above 0xFF (QA: an earlier reference masked crc unconditionally and mismatched the real
+               implementation on exactly this case, 1 of 132 sampled: 1000 in, 232 (masked) vs 1000 (real)). */
+            for (int i = 0; i < len; i++)
+                crc = crc8_cycle((unsigned short)((crc ^ vptr[i]) << 8));
+            return crc;
         }
         void crc8_wd_buf(const unsigned char *input, unsigned int len, unsigned char output[1], unsigned int chunk_sz)
         {

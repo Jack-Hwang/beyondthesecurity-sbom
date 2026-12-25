@@ -1,0 +1,263 @@
+"""bts_sbom_app/install_gate.py — before-install blocking gate.
+
+Commercial SCA tools (Socket.dev, Snyk) can sit in front of ``npm install``/``pip install`` and refuse a
+dependency BEFORE it lands on disk. This module gives BTS-SBOM the same shape of check, built only from
+stdlib + this repo's own engine pieces:
+
+* **Inputs**: a lockfile/manifest path (``requirements*.txt``, ``package.json`` pinned deps, ``package-lock.json``
+  / ``npm-shrinkwrap.json``) OR one bare coordinate (``pypi:requests@2.19.0`` / ``pkg:npm/lodash@4.17.11``).
+* **Checks**: (1) OSV malicious-package advisories — any advisory id/alias starting with ``MAL-`` (the SAME
+  signal ``engine.py`` already escalates to CRITICAL for a completed scan; this module asks the question
+  BEFORE install, not after); (2) ``bts_sbom.supply_chain``'s offline typosquat/homoglyph/dependency-confusion
+  analyzer, which needs no network at all.
+* **Exit code**: 0 = clear to install, 1 = blocked, 2 = a target could not be parsed at all. Designed to run
+  as a pre-install hook (a thin wrapper script around ``pip install``/``npm install``, a git pre-commit hook,
+  or a CI step) via ``python -m bts_sbom_app.install_gate <target> [...]``.
+* **Fail-closed on a failed lookup.** ``osv.query_batch`` reports a per-coordinate query failure as ``None``
+  (never as "no advisories"); this gate treats that ``None`` as BLOCKING by default — ``--allow-unverified``
+  (or ``BTS_SBOM_INSTALL_GATE_ALLOW_UNVERIFIED=1``) is the one explicit, loud way to let an unverified
+  coordinate through anyway.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from . import osv
+from bts_sbom import supply_chain
+
+ENV_ALLOW_ON_FAILURE = "BTS_SBOM_INSTALL_GATE_ALLOW_UNVERIFIED"
+
+_ECO_ALIASES = {"pip": "PyPI", "pypi": "PyPI", "python": "PyPI", "npm": "npm", "node": "npm",
+                "cargo": "crates.io", "crates": "crates.io", "rust": "crates.io",
+                "gem": "RubyGems", "rubygems": "RubyGems", "ruby": "RubyGems",
+                "maven": "Maven", "go": "Go", "golang": "Go"}
+
+
+def _canon_eco(raw: str) -> str:
+    return _ECO_ALIASES.get(raw.strip().lower(), raw.strip())
+
+
+@dataclass(frozen=True)
+class Coordinate:
+    ecosystem: str
+    name: str
+    version: str
+    source: str = ""
+
+
+@dataclass(frozen=True)
+class GateFinding:
+    coordinate: Coordinate
+    kind: str                   # malicious_advisory | supply_chain | lookup_failed
+    severity: str
+    detail: str
+    advisory_ids: Tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class GateResult:
+    findings: List[GateFinding]
+    unverified: List[Coordinate]
+    checked: int
+    blocked: bool
+    allowed_unverified: bool
+
+
+# --------------------------------------------------------------------------------------- coordinate parsing
+
+_PURL_RE = re.compile(r"^pkg:([A-Za-z.\-]+)/(.+?)@([^?#]+)")
+_SIMPLE_RE = re.compile(r"^([A-Za-z.\-]+):([^@]+)@(.+)$")
+
+
+def parse_coordinate(text: str) -> Optional[Coordinate]:
+    """``pkg:npm/lodash@4.17.11`` (a purl) or ``pypi:requests@2.19.0`` (ecosystem:name@version). ``None`` when
+    ``text`` matches neither shape — the caller then tries it as a manifest path instead."""
+    t = text.strip()
+    m = _PURL_RE.match(t)
+    if m:
+        eco, name, ver = m.groups()
+        return Coordinate(_canon_eco(eco), name, ver, source=text)
+    m = _SIMPLE_RE.match(t)
+    if m:
+        eco, name, ver = m.groups()
+        return Coordinate(_canon_eco(eco), name, ver, source=text)
+    return None
+
+
+_REQ_LINE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9_.\-]*)\s*==\s*([^\s;#]+)")
+
+
+def parse_requirements_txt(text: str, path: str = "requirements.txt") -> List[Coordinate]:
+    """``name==version`` pins only — a range/unpinned spec names no single version to check and is skipped
+    (never guessed at)."""
+    out: List[Coordinate] = []
+    for i, line in enumerate(text.splitlines(), 1):
+        m = _REQ_LINE.match(line)
+        if m:
+            out.append(Coordinate("PyPI", m.group(1), m.group(2), source="%s:%d" % (path, i)))
+    return out
+
+
+_SEMVER_PIN = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.\-]+)?$")
+
+
+def parse_package_json(text: str, path: str = "package.json") -> List[Coordinate]:
+    """Exact-version (pinned) direct dependencies only, from ``dependencies`` and ``devDependencies``. A
+    caret/tilde/range spec names no single version and is skipped."""
+    try:
+        doc = json.loads(text)
+    except ValueError:
+        return []
+    if not isinstance(doc, dict):
+        return []
+    out: List[Coordinate] = []
+    for section in ("dependencies", "devDependencies"):
+        deps = doc.get(section)
+        if not isinstance(deps, dict):
+            continue
+        for name, spec in deps.items():
+            spec_s = str(spec)
+            if _SEMVER_PIN.match(spec_s):
+                out.append(Coordinate("npm", str(name), spec_s, source="%s#%s" % (path, name)))
+    return out
+
+
+def _walk_npm_v1(deps: Dict[str, Any], path: str, out: List[Coordinate]) -> None:
+    for name, meta in deps.items():
+        if isinstance(meta, dict) and meta.get("version"):
+            out.append(Coordinate("npm", str(name), str(meta["version"]), source="%s#%s" % (path, name)))
+            nested = meta.get("dependencies")
+            if isinstance(nested, dict):
+                _walk_npm_v1(nested, path, out)
+
+
+def parse_npm_lock(text: str, path: str = "package-lock.json") -> List[Coordinate]:
+    """npm v7+ ``packages`` shape or the older v1/v2 ``dependencies`` tree."""
+    try:
+        doc = json.loads(text)
+    except ValueError:
+        return []
+    if not isinstance(doc, dict):
+        return []
+    out: List[Coordinate] = []
+    pkgs = doc.get("packages")
+    if isinstance(pkgs, dict):
+        for key, meta in pkgs.items():
+            if not key or not isinstance(meta, dict):
+                continue
+            name = meta.get("name") or key.rsplit("node_modules/", 1)[-1]
+            ver = meta.get("version")
+            if name and ver:
+                out.append(Coordinate("npm", str(name), str(ver), source="%s#%s" % (path, key)))
+        return out
+    deps = doc.get("dependencies")
+    if isinstance(deps, dict):
+        _walk_npm_v1(deps, path, out)
+    return out
+
+
+def load_targets(path: str) -> List[Coordinate]:
+    """Parse ``path`` by its recognized basename; raises :class:`ValueError` for anything else (never a
+    silent empty result for a manifest type this module does not understand)."""
+    base = os.path.basename(path).lower()
+    with open(path, "r", encoding="utf-8") as fh:
+        text = fh.read()
+    if base == "package.json":
+        return parse_package_json(text, path)
+    if base in ("package-lock.json", "npm-shrinkwrap.json"):
+        return parse_npm_lock(text, path)
+    if base.startswith("requirements") and base.endswith(".txt"):
+        return parse_requirements_txt(text, path)
+    raise ValueError("unrecognized manifest: %r (supported: requirements*.txt, package.json, package-lock.json, npm-shrinkwrap.json)" % path)
+
+
+# --------------------------------------------------------------------------------------- the gate
+
+def check(coords: Sequence[Coordinate], *, allow_on_failure: Optional[bool] = None,
+          internal_names: Optional[Sequence[str]] = None) -> GateResult:
+    """Run both checks over ``coords``: OSV MAL- advisories (fail-closed on a lookup failure) and
+    ``bts_sbom.supply_chain``'s offline typosquat/confusion analyzer (always runs, needs no network)."""
+    allow = (os.environ.get(ENV_ALLOW_ON_FAILURE, "").strip() == "1") if allow_on_failure is None else bool(allow_on_failure)
+    findings: List[GateFinding] = []
+    unverified: List[Coordinate] = []
+
+    query_coords = [(c.ecosystem, c.name, c.version) for c in coords]
+    osv_result: Dict[Tuple[str, str, str], Optional[List[str]]] = osv.query_batch(query_coords) if query_coords else {}
+    for c in coords:
+        ids = osv_result.get((c.ecosystem, c.name, c.version))
+        if ids is None:
+            unverified.append(c)
+            findings.append(GateFinding(c, "lookup_failed", "blocked_unverified",
+                                        "OSV lookup failed for %s %s@%s — treated as blocking, never as clean"
+                                        % (c.ecosystem, c.name, c.version)))
+            continue
+        mal = [i for i in ids if i.startswith("MAL-")]
+        if mal:
+            findings.append(GateFinding(c, "malicious_advisory", "CRITICAL",
+                                        "%s %s@%s is flagged by an OSV malicious-package advisory" % (c.ecosystem, c.name, c.version),
+                                        advisory_ids=tuple(mal)))
+
+    analyzer = supply_chain.SupplyChainAnalyzer(internal_names=internal_names)
+    for c in coords:
+        hit = analyzer.analyze_one(c.name, c.ecosystem)
+        if hit:
+            findings.append(GateFinding(c, "supply_chain", hit["confidence"], hit["description"]))
+
+    blocking = [f for f in findings if f.kind != "lookup_failed" or not allow]
+    return GateResult(findings=findings, unverified=unverified, checked=len(coords), blocked=bool(blocking), allowed_unverified=allow)
+
+
+def format_report(result: GateResult) -> str:
+    lines = ["install-gate: checked %d coordinate(s)" % result.checked]
+    for f in result.findings:
+        lines.append("  [%s] %s %s@%s - %s" % (f.severity, f.coordinate.ecosystem, f.coordinate.name, f.coordinate.version, f.detail))
+    if not result.findings:
+        lines.append("  no malicious-advisory or supply-chain findings")
+    if result.unverified:
+        lines.append("  %d coordinate(s) UNVERIFIED (OSV lookup failed)%s" %
+                     (len(result.unverified),
+                      " - allowed through (%s=1)" % ENV_ALLOW_ON_FAILURE if result.allowed_unverified else " - BLOCKING"))
+    lines.append("install-gate: %s" % ("BLOCKED" if result.blocked else "OK"))
+    return "\n".join(lines)
+
+
+# --------------------------------------------------------------------------------------- CLI entry point
+
+def run_cli(argv: Optional[Sequence[str]] = None) -> int:
+    """``python -m bts_sbom_app.install_gate <target> [...]``. Exit 0 = clear to install, 1 = blocked, 2 = a
+    target could not be parsed as a coordinate OR a recognized manifest path."""
+    ap = argparse.ArgumentParser(prog="bts-sbom-install-gate",
+                                 description="Block installing a dependency flagged by an OSV MAL- advisory or bts_sbom's supply-chain analyzer.")
+    ap.add_argument("targets", nargs="+", help="a manifest path (requirements*.txt, package.json, package-lock.json) or a coordinate (eco:name@version / purl)")
+    ap.add_argument("--allow-unverified", action="store_true", help="let a failed OSV lookup pass instead of blocking")
+    args = ap.parse_args(argv)
+
+    coords: List[Coordinate] = []
+    for t in args.targets:
+        c = parse_coordinate(t)
+        if c is not None:
+            coords.append(c)
+            continue
+        if os.path.isfile(t):
+            try:
+                coords.extend(load_targets(t))
+            except ValueError as exc:
+                print("install-gate: %s" % exc, file=sys.stderr)
+                return 2
+        else:
+            print("install-gate: cannot parse %r as a coordinate or a readable manifest path" % t, file=sys.stderr)
+            return 2
+
+    result = check(coords, allow_on_failure=(True if args.allow_unverified else None))
+    print(format_report(result))
+    return 1 if result.blocked else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_cli())

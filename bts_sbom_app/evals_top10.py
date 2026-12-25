@@ -484,7 +484,10 @@ def write_report(result: Optional[Dict[str, Any]] = None, path: str = REPORT_PAT
         fh.write("\n".join(lines) + "\n")
     with open(scores_path, "w", encoding="utf-8") as fh:            # the stored run the next Δ compares against
         json.dump(r["scores"], fh, ensure_ascii=False, indent=1, sort_keys=True)
-    append_history(r)                                               # C04: the rolling baseline reads this history
+    # C04: the rolling baseline reads this history. A caller that redirected the scores file (tests, a scratch run) must NOT also append to the tracked
+    # live history: it goes next to the redirected scores file instead (QA: a single test run used to grow evidence/chat_features/top10_history.jsonl)
+    append_history(r, SCORES_HIST if os.path.abspath(scores_path) == os.path.abspath(SCORES_PATH)
+                   else os.path.join(os.path.dirname(os.path.abspath(scores_path)), os.path.basename(SCORES_HIST)))
     return path
 
 

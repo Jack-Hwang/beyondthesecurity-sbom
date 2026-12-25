@@ -211,14 +211,27 @@ def _check_structurally_parseable(low: str, text: str, rel: str) -> Optional[str
 
 
 def _parse_reused(manager: str, low: str, text: str, rel: str, ap: str,
-                   sibling_reader: Callable[[str], Optional[str]]) -> List[Dict[str, Any]]:
+                   sibling_reader: Callable[[str], Optional[str]],
+                   warn: Optional[List[str]] = None, maven_ctx: Any = None) -> List[Dict[str, Any]]:
     fn = _manifests.parser_for(rel)   # parser_for already matches the requirements*.txt pattern itself
     if fn is None:
         return []
     # the ABSOLUTE path is passed to the parser (some, e.g. Cargo.lock, resolve a sibling manifest via
     # os.path.dirname(path) - that only works against a real filesystem path, not a walk-relative one);
     # the relative path is kept separately for source_path / evidence in the report.
-    detected = fn(text, path=ap) or []
+    if low == "pom.xml":
+        # the pom model resolves ${property} / inherited / managed versions; what it still cannot resolve is a WARNING
+        # naming the dependencies - never a silent omission (AC-1320)
+        res = _manifests.extra.parse_pom_xml_full(text, path=ap, ctx=maven_ctx)
+        detected = _manifests.extra.pom_result_packages(res)
+        unresolved = [d for d in res.deps if not d.resolved]
+        if unresolved and warn is not None:
+            warn.append("dependency scan: %s: %d of %d dependenc%s ha%s no resolved version (%s) and %s not listed" % (
+                rel, len(unresolved), len(res.deps), "y" if len(unresolved) == 1 else "ies", "s" if len(unresolved) == 1 else "ve",
+                ", ".join("%s %s" % (d.name, d.version_expr or "(inherited)") for d in unresolved[:3]) +
+                (" ..." if len(unresolved) > 3 else ""), "is" if len(unresolved) == 1 else "are"))
+    else:
+        detected = fn(text, path=ap) or []
     direct_names = None
     if low == "yarn.lock":
         sibling = sibling_reader("package.json")
@@ -280,6 +293,10 @@ def scan(root: str, *, excludes: Tuple[str, ...] = (), recursive: bool = True, o
     files_processed = 0
     warn_count = 0
 
+    from bts_sbom._internal import maven_pom
+    maven_ctx = maven_pom.PomContext(fetcher=(fetcher if online else None))
+    maven_ctx.roots = [maven_pom.allowed_root(root)]          # a scanned tree is untrusted: confine local <relativePath> reads to it (AC-1321)
+
     def _sibling_reader_for(rel_dir: str) -> Callable[[str], Optional[str]]:
         def _read(basename: str) -> Optional[str]:
             cand = (rel_dir + "/" + basename) if rel_dir else basename
@@ -304,7 +321,11 @@ def scan(root: str, *, excludes: Tuple[str, ...] = (), recursive: bool = True, o
                         report.warnings.append("dependency scan: could not parse %s: %s" % (rel, problem))
                         warn_count += 1
                         continue
-                    rows = _parse_reused(manager, low, text, rel, ap, _sibling_reader_for(d))
+                    pom_warnings: List[str] = []
+                    rows = _parse_reused(manager, low, text, rel, ap, _sibling_reader_for(d), pom_warnings, maven_ctx)
+                    for w in pom_warnings:
+                        report.warnings.append(w)
+                        warn_count += 1
                 else:
                     parse_fn = (_extra.parse_csproj if key == "*.csproj" else
                                _extra.parse_unity_manifest if key == _UNITY_MANIFEST_SUFFIX else

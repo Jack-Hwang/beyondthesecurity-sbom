@@ -79,8 +79,13 @@ def compare(a: str, b: str) -> int:
             # e.g. 1.0 vs 1.a -> 0 > a, numeric is greater.
             return 1 if ka == 0 else -1
         if va != vb:
-            if ka == 0:
-                return -1 if va < vb else 1
+            if ka == 1:
+                # two words at the same position: a pre-release word sorts BELOW any other word. Lexical order alone contradicts the
+                # end-of-version rule below ("1.0.2a" > "1.0.2" > "1.0.2alpha" but "a" < "alpha" made 1.0.2a < 1.0.2alpha): the
+                # comparator was not transitive, so sorted()/max() answered differently per input order (QA-FUZZ-01/02).
+                pre_a, pre_b = va in _PRERELEASE, vb in _PRERELEASE
+                if pre_a != pre_b:
+                    return -1 if pre_a else 1
             return -1 if va < vb else 1
     if len(ta) == len(tb):
         return 0

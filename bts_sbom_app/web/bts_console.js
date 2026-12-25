@@ -159,7 +159,7 @@
   }
   function setBusy(b) {
     S.busy = b;
-    ['#runScaReport', '#scaDemoBtn', '#runLock'].forEach(function (s) { var e = $(s); if (e) { e.disabled = b; } });
+    ['#runScaReport', '#scaDemoBtn', '#runLock', '#runPkg'].forEach(function (s) { var e = $(s); if (e) { e.disabled = b; } });
     $$('[data-act="plan"],[data-act="apply"]').forEach(function (e) { e.disabled = b || (e.getAttribute('data-act') === 'apply' && !($('#ackPlan') || {}).checked); });
   }
 
@@ -819,6 +819,9 @@
     out += '<div class="bts-actions">' + btn('⬇ CycloneDX JSON', 'dl', '', ' data-url="/api/sbom/' + n + '?format=cdx"') +
       btn('⬇ SPDX JSON', 'dl', '', ' data-url="/api/sbom/' + n + '?format=spdx"') +
       btn('⬇ OpenVEX JSON (as analysed)', 'dl', '', ' data-url="/api/sbom/' + n + '?format=vex"') +
+      btn('⬇ SPDX 3.0 JSON-LD', 'dl', '', ' data-url="/api/spdx3/' + n + '" data-fname="' + n + '.spdx3.json"') +
+      btn('⬇ CSAF 2.0 VEX', 'dl', '', ' data-url="/api/csaf/' + n + '" data-fname="' + n + '.csaf.json"') +
+      btn('⬇ KEV/EPSS priority', 'dl', '', ' data-url="/api/exploit/' + n + '" data-fname="' + n + '.exploit.json"') +
       btn('⬇ Report (Markdown)', 'dl', '', ' data-url="/api/doc/' + n + '"') + '</div>';
     return out + note('The OpenVEX file above is the one written when the project was analysed, <b>without</b> later decisions; the <b>VEX &middot; Decisions</b> tab downloads it with them applied. ' +
       'NTIA 2021 and three more regimes are checked per element on the <button type="button" class="bts-link" data-act="goto" data-sv="conformance">SBOM conformance</button> tab.');
@@ -1309,6 +1312,21 @@
     $('#scaGitUrl').addEventListener('keydown', function (e) { if (e.key === 'Enter') { analyse($('#scaGitUrl').value); } });
     $('#scaDemoBtn').addEventListener('click', function () { $('#scaGitUrl').value = 'https://github.com/adeyosemanputra/pygoat.git'; analyse($('#scaGitUrl').value); });
     $('#runLock').addEventListener('click', function () { var p = $('#lockPath').value.trim(); $('#scaGitUrl').value = p; activate('git'); analyse(p); });
+    $('#runPkg').addEventListener('click', function () {
+      var f = $('#pkgFile').files[0];
+      if (!f || S.busy) { return; }
+      setBusy(true);
+      setStep(1, 'Uploading ' + f.name + ' (' + Math.round(f.size / 1048576) + ' MB).');
+      fetch('/api/upload?name=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'X-BTS-Upload': '1' }, body: f })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
+        .catch(function (e) { return { ok: false, status: 0, data: { error: String(e) } }; })
+        .then(function (r) {
+          setBusy(false);
+          if (!r.ok) { setStep(1, (r.data && r.data.error) || ('HTTP ' + r.status), true); return; }
+          activate('git');
+          analyse(r.data.source);
+        });
+    });
     $('#projSel').addEventListener('change', function () { selectProject($('#projSel').value); });
     $('#engineRefresh').addEventListener('click', function () { loadEngine(); loadHistory(); loadLlm(); });
     $('#llmConnect').addEventListener('click', connectLlm);

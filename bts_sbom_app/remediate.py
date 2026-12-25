@@ -10,9 +10,10 @@ verify() re-queries OSV for the candidate (package, safe) itself; if it is still
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List
 
-from . import engine, osv, versions
+from . import engine, maven_registry, osv, versions
 
 _SEV = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1, "UNKNOWN": 0, "NONE": 0}
 
@@ -44,12 +45,112 @@ def plan(components: List[Dict[str, Any]], vulns: List[Dict[str, Any]]) -> List[
     return plans
 
 
+def _is_maven(p: Dict[str, Any]) -> bool:
+    return str(p.get("ecosystem") or "").lower() == "maven" and ":" in str(p.get("component") or "")
+
+
+def _set_candidate(p: Dict[str, Any], version: str) -> None:
+    p["safe_version"] = version
+    p["major_bump"] = versions.major(version) != versions.major(p["current_version"])
+    p["breaking_risk"] = "high" if p["major_bump"] else "low"
+
+
+def _check_published(plans: List[Dict[str, Any]]) -> None:
+    """AC-1324: is each Maven candidate PUBLISHED?  Records verification.exists (True / False / None) and, for an unpublished
+    candidate, replaces it by the smallest published release above it - or, when none exists, turns the plan into no_fix."""
+    if not plans:
+        return
+    regs = maven_registry.listings([p["component"] for p in plans])
+    for p in plans:
+        v, lst, cand = p["verification"], regs[p["component"]], p["safe_version"]
+        has = lst.has(cand)
+        v["exists"] = has
+        if has is None:                                         # not read (unreachable / not on Central): unverified, not "missing"
+            v["exists_reason"] = lst.reason
+            continue
+        if has:
+            v.pop("exists_reason", None)
+            continue
+        # the index does not list it: ask a second time, against the version's OWN pom (an index can lag a real release)
+        confirmed = maven_registry.pom_exists(p["component"], cand)
+        if confirmed:
+            v["exists"] = True
+            v["exists_reason"] = "%s is not (yet) listed in Maven Central's index (index lags); its own POM exists on Central" % cand
+            continue
+        if confirmed is None:
+            v["exists"] = None
+            v["exists_reason"] = "%s is absent from Maven Central's index and could not be checked against its own POM" % cand
+            continue
+        repl = maven_registry.next_published(lst, cand)
+        listed = "Maven Central lists %d version(s), the last is %s" % (len(lst.versions), lst.last() or "-")
+        if repl:
+            v["adjusted_from"] = v.get("adjusted_from") or cand
+            v["exists"] = True
+            v["exists_reason"] = "%s is not published (%s); the next published release is %s" % (cand, listed, repl)
+            _set_candidate(p, repl)
+            continue
+        v.update(clean=False, stopped="not_published", exists_reason="%s is not published and no later release exists (%s)" % (cand, listed))
+        p.update(status="no_fix", unpublished_candidate=cand, safe_version="", major_bump=False, breaking_risk="low",
+                 uncleared=sorted(set(p.get("uncleared") or []) | set(p.get("clears") or [])), clears=[])
+
+
+def _align_families(plans: List[Dict[str, Any]]) -> None:
+    """AC-1325: Maven plans with the same groupId AND the same current version are one release family - they end on ONE target
+    (the highest member candidate), only when it is published for every member and OSV knows no advisory for it."""
+    groups: Dict[tuple, List[Dict[str, Any]]] = {}
+    for p in plans:
+        v = p.get("verification") or {}
+        if _is_maven(p) and p.get("status") == "upgrade" and p.get("safe_version") and v.get("exists") is not False and v.get("clean") is True:
+            groups.setdefault((p["component"].split(":", 1)[0], p["current_version"]), []).append(p)
+    for (group, cur), members in groups.items():
+        if len(members) < 2:
+            continue
+        target = versions.max_version(m["safe_version"] for m in members) or ""
+        fam: Dict[str, Any] = {"group": group, "from": cur, "members": sorted(m["component"] for m in members), "target": target, "aligned": True}
+        changing = [m for m in members if m["safe_version"] != target]
+        if changing:
+            regs = maven_registry.listings([m["component"] for m in members])
+            gone = [m["component"] for m in members if regs[m["component"]].has(target) is not True]
+            if gone:
+                fam.update(aligned=False, reason="%s is not (verifiably) published for %s - not forced on the family" % (target, ", ".join(sorted(gone))))
+            else:
+                coords = [(m["ecosystem"], m["component"], target) for m in changing]
+                res = osv.query_batch(coords)
+                bad = [c[1] for c in coords if res.get(c) != []]
+                if bad:
+                    fam.update(aligned=False, reason="%s is not verified clean for %s - not forced on the family" % (target, ", ".join(sorted(bad))))
+                else:
+                    for m in changing:
+                        m["verification"]["aligned_from"] = m["safe_version"]
+                        _set_candidate(m, target)
+        for m in members:
+            m["verification"]["family"] = dict(fam)
+
+
+def _record_relocations(plans: List[Dict[str, Any]]) -> None:
+    """AC-1326: a relocation declared by the last published POM of a planned Maven coordinate is recorded on the plan."""
+    maven = [p for p in plans if _is_maven(p)]
+    names = sorted({p["component"] for p in maven})
+    if not names:
+        return
+    regs = maven_registry.listings(names)
+    with ThreadPoolExecutor(max_workers=max(1, min(8, len(names)))) as pool:
+        rels = dict(zip(names, pool.map(lambda n: maven_registry.relocation(n, regs[n]), names)))
+    for p in maven:
+        if rels.get(p["component"]):
+            p["relocation"] = dict(rels[p["component"]])
+
+
 def verify(plans: List[Dict[str, Any]], max_rounds: int = 3) -> List[Dict[str, Any]]:
     active = [p for p in plans if p.get("safe_version")]
     for p in active:
         p["verification"] = {"clean": None, "method": "osv_recheck", "rounds": 0, "residual": [], "bumped_from": None}
+        if _is_maven(p):
+            p["verification"]["exists"] = None
     for rnd in range(1, max_rounds + 1):
         pend = [p for p in active if p["verification"]["clean"] is None and not p["verification"].get("stopped")]
+        _check_published([p for p in pend if _is_maven(p)])           # may adjust a candidate or turn the plan into no_fix
+        pend = [p for p in pend if not p["verification"].get("stopped")]
         if not pend:
             break
         res = osv.query_batch([(p["ecosystem"], p["component"], p["safe_version"]) for p in pend])
@@ -95,6 +196,8 @@ def verify(plans: List[Dict[str, Any]], max_rounds: int = 3) -> List[Dict[str, A
         if p["verification"]["clean"] is None and p["verification"].get("rounds", 0) >= max_rounds \
                 and not p["verification"].get("stopped"):
             p["verification"]["stopped"] = "max_rounds"
+    _align_families(plans)
+    _record_relocations(plans)
     return plans
 
 
@@ -104,4 +207,6 @@ def summary(plans: List[Dict[str, Any]]) -> Dict[str, Any]:
             "verified_clean": sum(1 for p in up if p["verification"]["clean"] is True),
             "verified_dirty": sum(1 for p in up if p["verification"]["clean"] is False),
             "unverified": sum(1 for p in up if p["verification"]["clean"] is None),
-            "major_bumps": sum(1 for p in up if p["major_bump"])}
+            "major_bumps": sum(1 for p in up if p["major_bump"]),
+            "unpublished": sum(1 for p in plans if (p.get("verification") or {}).get("exists") is False),
+            "registry_unchecked": sum(1 for p in up if _is_maven(p) and (p.get("verification") or {}).get("exists") is None)}

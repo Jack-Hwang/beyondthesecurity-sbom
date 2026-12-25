@@ -30,6 +30,7 @@ import threading
 from typing import Any, Dict, List, Optional
 
 from . import __version__, sbom
+from .util import csv_safe
 
 SCHEMA = "bts-sbom.cra.v1"
 MIN_SUPPORT_YEARS = 5                                        # Article 13(8): 최소 5년 (예상 사용 기간 반영)
@@ -363,11 +364,11 @@ def _csv(header: List[str], rows: List[List[Any]], tail: str = "") -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(header)
-    for r in rows:
-        w.writerow(r)
+    for r in rows:                                 # component names / versions come out of the scanned project: formula-neutralised
+        w.writerow([csv_safe(x) for x in r])
     if tail:
         w.writerow([])
-        w.writerow([tail])
+        w.writerow([csv_safe(tail)])
     return buf.getvalue()
 
 

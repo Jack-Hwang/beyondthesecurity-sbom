@@ -83,7 +83,23 @@ class _Budget:
             raise TargetError("archive expands beyond %d bytes - refusing (possible bomb)" % MAX_TOTAL_BYTES)
 
 
+_WIN_DEVICE = re.compile(r"^(con|prn|aux|nul|conin\$|conout\$|com[1-9\u00b9\u00b2\u00b3]|lpt[1-9\u00b9\u00b2\u00b3])(\..*)?$", re.IGNORECASE)
+
+
+def _device_safe_name(name: str) -> str:
+    """``name`` with every path part that is a DOS device name (nul, con, aux, prn, com1-9, lpt1-9 - with or without an extension, any case,
+    trailing dots / spaces ignored) prefixed by an underscore. On Windows opening such a part does not create a file: the write goes to the
+    device and the member's content silently vanishes (QA-FUZZ-04). Renamed, the content is still scanned."""
+    parts = name.replace("\\", "/").split("/")
+    return "/".join("_" + p if _WIN_DEVICE.match(p.rstrip(" .")) else p for p in parts)
+
+
 def _write_member(dest: str, name: str, stream: Any, budget: _Budget, warnings: List[str], declared: int) -> None:
+    if os.name == "nt":
+        safe_name = _device_safe_name(name)
+        if safe_name != name.replace("\\", "/"):
+            warnings.append("archive member %r uses a Windows reserved device name; extracted as %r" % (name[:120], safe_name[:120]))
+            name = safe_name
     target = safe_join(dest, name)
     if target is None:
         warnings.append("skipped unsafe archive path: %r" % name[:120])

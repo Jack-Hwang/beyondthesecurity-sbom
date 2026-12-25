@@ -13,6 +13,11 @@ python -m bts_sbom_app scan <패키지>                        # 기존 파이�
 `scan`은 패키지 경로를 받으면 자동으로 이 분석을 앞에 붙인다. 결과 레코드의 `app_package`에 표면·점검 결과가 남고,
 컨설팅 팩(`consulting-pack`, `cra-roadmap --out`)에는 `app_surface.md`가 함께 들어간다.
 
+### 웹 콘솔에서 올리기
+
+잠금 파일 탭의 "Analyze package"는 APK·MSIX·APPX·번들·ASAR 파일 1개를 `/api/upload`로 올린 뒤 바로 분석한다(macOS `.app`은 폴더라 올릴 수 없다).
+기본 상한은 300 MB(`BTS_SBOM_UPLOAD_MAX_MB`)이고, 올린 사본은 분석 1회 후 삭제한다. 위 실측의 781 MB MSIX는 기본 상한을 넘는다.
+
 ## 무엇을 읽나
 
 | 대상 | 식별·권한·진입점 | 구성요소 (버전 근거) | 서명·갱신 |

@@ -135,11 +135,13 @@ def build(root: str, *, max_binaries: int = MAX_BINARIES) -> Dict[str, Any]:
 def to_csv(c: Dict[str, Any]) -> str:
     import csv
     import io
+    from .util import csv_safe
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["Binary", "Bytes", "License strings", "Copyright lines"])
     for b in c.get("binaries") or []:
-        w.writerow([b["file"], b["bytes"], "; ".join(b.get("license_strings") or []), " | ".join(b.get("copyrights") or [])])
+        w.writerow([csv_safe(b["file"]), b["bytes"], csv_safe("; ".join(b.get("license_strings") or [])),
+                    csv_safe(" | ".join(b.get("copyrights") or []))])   # scanned text never reaches a spreadsheet as a formula (QA-SEC-02)
     return buf.getvalue()
 
 

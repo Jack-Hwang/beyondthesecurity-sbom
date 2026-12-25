@@ -10,8 +10,10 @@ pypi→PyPI, maven→Maven), so adding a parser here directly widens how many of
 project's real dependencies get an authoritative OSV vulnerability query.
 
 HONESTY: only pinned/resolved versions are emitted. A pom.xml dependency whose
-version is a `${property}` (not a literal) is skipped — never guessed — so the SBOM
-never carries a fabricated coordinate.
+version is a `${property}` is resolved from the pom model (properties, parent chain,
+dependencyManagement, imported BOMs - see ``maven_pom``); one that still cannot be
+resolved is never guessed here, and the scanner reports it as an unresolved
+component (a coverage gap) instead of dropping it silently.
 
 pyproject.toml: Poetry version specs are typically version ranges (``^2.28``), not
 pinned versions.  We strip leading range operators to obtain the floor version
@@ -209,35 +211,36 @@ def parse_pipfile_lock(text: str, path: str = "") -> List[Any]:
     return out
 
 
-# ── Maven: pom.xml (XML; only literal versions) ───────────────────────────────
-def parse_pom_xml(text: str, path: str = "") -> List[Any]:
-    import xml.etree.ElementTree as ET
-    try:
-        root = ET.fromstring(text)
-    except Exception:
-        return []
+# ── Maven: pom.xml (the pom model resolves property / inherited / managed versions) ──────────────────
+def parse_pom_xml_full(text: str, path: str = "", ctx: Any = None) -> Any:
+    """The full resolution of one pom.xml: resolved AND unresolved dependencies with the reason (a ``PomResult``).
 
-    def _local(tag):   # strip the {namespace}
-        return tag.rsplit("}", 1)[-1]
+    ``ctx`` is a ``maven_pom.PomContext`` (fetcher + cache shared across the poms of one scan); without one nothing
+    outside the scanned tree is read."""
+    from bts_sbom._internal import maven_pom
+    return maven_pom.resolve_pom(text, path, ctx=ctx)
 
+
+def pom_result_packages(res: Any) -> List[Any]:
+    """The RESOLVED dependencies of a ``PomResult`` as DetectedPackage rows (an unresolved one has no version to report)."""
     out = []
-    for dep in root.iter():
-        if _local(dep.tag) != "dependency":
+    for d in res.deps:
+        if not d.resolved:
             continue
-        g = a = v = None
-        for child in dep:
-            lt = _local(child.tag)
-            if lt == "groupId":
-                g = (child.text or "").strip()
-            elif lt == "artifactId":
-                a = (child.text or "").strip()
-            elif lt == "version":
-                v = (child.text or "").strip()
-        # skip unresolved (property/parent-managed) versions — never fabricate one
-        if g and a and v and not v.startswith("${"):
-            name = f"{g}:{a}"
-            out.append(_mk(name, v, "maven", f"pkg:maven/{g}/{a}@{v}"))
+        pkg = _mk(d.name, d.version, "maven", f"pkg:maven/{d.group}/{d.artifact}@{d.version}")
+        if d.evidence:
+            pkg.evidence = "; ".join(d.evidence)
+        out.append(pkg)
     return out
+
+
+def parse_pom_xml(text: str, path: str = "") -> List[Any]:
+    """Direct dependencies of a pom.xml whose version is KNOWN: a literal, a ``${property}`` (own properties and the parent
+    chain readable from the scanned tree) or a version taken from dependencyManagement / an imported BOM.
+
+    HONESTY: a dependency whose version still cannot be resolved is not returned here (never guessed); the scanner and the
+    OSS dependency report call ``parse_pom_xml_full`` and show those as coverage gaps instead of dropping them silently."""
+    return pom_result_packages(parse_pom_xml_full(text, path))
 
 
 # ── JavaScript: yarn.lock (custom text) ───────────────────────────────────────

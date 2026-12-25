@@ -13,7 +13,7 @@ import shutil
 import time
 from typing import Any, Callable, Dict, List, Optional
 
-from . import ai, apppkg, arch as archmod, changes as changesmod, compat as compatmod, compat_runtime as compatrt, conformance, deliver as delivermod, engine, impact as impactmod, licenses, patch as patchmod, remediate, review as reviewmod, sbom, sectors, workspace
+from . import ai, apppkg, arch as archmod, changes as changesmod, compat as compatmod, compat_runtime as compatrt, conformance, deliver as delivermod, engine, impact as impactmod, licenses, patch as patchmod, remediate, review as reviewmod, sbom, sectors, workspace, exploit, imagescan, reach
 from .llm import ChatClient
 from bts_sbom.supply_chain import SupplyChainAnalyzer
 from .util import safe_name, tree_hash, write_json
@@ -133,6 +133,18 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
         engine_path = os.path.join(work_root, "%s.apppkg" % rec["name"])
         write_json(os.path.join(engine_path, "bom.cdx.json"), apppkg.engine_sbom(inventory))
 
+    # a container image (docker save tar / OCI layout) likewise: its package databases are the engine's input
+    image = None
+    if origin and inventory is None and imagescan.kind_of(origin):
+        image = S.run("image_scan", lambda: imagescan.inspect(origin))
+        if image is None:
+            rec["error"] = "container image analysis failed: " + rec["stage_errors"].get("image_scan", "?")
+            rec["elapsed_s"] = round(time.time() - t0, 1)
+            return rec
+        rec["image"] = imagescan.summary(image)
+        engine_path = os.path.join(work_root, "%s.imgscan" % rec["name"])
+        write_json(os.path.join(engine_path, "bom.cdx.json"), imagescan.engine_sbom(image))
+
     eopts = dict(engine_opts or {})
     ana = S.run("analyze", lambda: engine.analyze(engine_path, offline=offline, scanner=scanner, **eopts))
     if ana is None:
@@ -144,6 +156,12 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
                      "status": ana["status"], "adjustments": ana["adjustments"], "data_status": ana["data_status"], "vulnerability_presence": ana["vulnerability_presence"],
                      "notes": ana["notes"]}
 
+    # exploitation priority (KEV / EPSS) and usage evidence: both say "unmeasured" / "unknown" rather than "safe"
+    if rec["vulns"]:
+        rec["exploit"] = S.run("exploit", lambda: exploit.enrich_vulns(rec["vulns"], offline=offline or scanner is not None), {})
+        if inventory is None and image is None:
+            rec["reach"] = S.run("reach", lambda: reach.analyze_record(rec), {})
+
     lic_stats = S.run("licenses", lambda: licenses.resolve(rec["components"], path, online=online_license and not offline, cache_dir=cache_dir,
                                                          extra_registries=license_extra_registries), {})
     tree = S.run("license_tree", lambda: licenses.scan_tree(path), {})
@@ -152,6 +170,9 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
                       "policy": licenses.policy_findings(rec["components"], policy, (tree or {}).get("project_license", ""))}
     if inventory:          # components without advisory data belong in the SBOM too; ``gaps`` says they were not checked
         rec["components"] = rec["components"] + [apppkg.record_component(c) for c in inventory["components"] if not apppkg.queryable(c)]
+
+    if image:
+        rec["components"] = rec["components"] + [imagescan.record_component(c) for c in image["components"] if not imagescan.queryable(c)]
 
     rec["plans"] = S.run("plan", lambda: remediate.plan(rec["components"], rec["vulns"]), [])
     if rec["plans"] and not offline:
@@ -162,7 +183,7 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
         # generation context (CISA 2025 draft): analysing manifests / lockfiles of source is pre-build; a supplied SBOM says nothing about it
         kinds = {str(s.get("type") or "") for s in rec["engine"].get("sources") or []}
         doc = sbom.cyclonedx(rec["name"], rec["components"], rec["vulns"], lineage=rec["lineage"], project_license=rec["license"]["project_license"],
-                             lifecycle="post-build" if inventory else "pre-build" if kinds and kinds != {"sbom"} else "")
+                             lifecycle="post-build" if inventory or image else "pre-build" if kinds and kinds != {"sbom"} else "")
         errs = sbom.validate_cyclonedx(doc)
         spd = S.run("spdx", lambda: sbom.spdx(rec["name"], rec["components"]))
         spd_err = S.run("spdx_validate", lambda: sbom.validate_spdx(spd), ["spdx not built"]) if spd else ["spdx not built"]
@@ -325,7 +346,8 @@ def _patch_loop_core(rec: Dict[str, Any], path: str, *, approved: bool, token: O
                  "blocked": sum(1 for r in pr["results"] if r["status"] == "blocked"), "manual": sum(1 for r in pr["results"] if r["status"] == "manual"),
                  "held": sum(1 for r in pr["results"] if r["status"] == "held"),
                  "results": pr["results"][:60], "regenerate": pr.get("regenerate", [])}
-        last = pr
+        if pr["status"] == "applied" or last.get("status") != "applied":
+            last = pr                                              # a later "nothing_applied" round must not erase the round that made the commit
         for r in pr["results"]:
             eco = str(r.get("ecosystem") or "")
             k = (eco.lower(), engine._canon(eco, str(r.get("component") or "")), str(r.get("from") or ""))

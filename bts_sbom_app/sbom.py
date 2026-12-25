@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from typing import Any, Dict, Iterable, List, Optional, Set
 
@@ -19,10 +20,19 @@ from .util import now_iso
 _SEV_MAP = {"CRITICAL": "critical", "HIGH": "high", "MEDIUM": "medium", "LOW": "low", "NONE": "none", "UNKNOWN": "unknown"}
 _SPDX_ATOM = re.compile(r"^[A-Za-z0-9.+\-]+$")
 _PHASES = ("design", "pre-build", "build", "post-build", "operations", "discovery", "decommission")
+_SPDX_ROOT_COMMENT = "the analysed application (root of the dependency graph)"
 
 
 def _ref(c: Dict[str, Any]) -> str:
     return c.get("purl") or "pkg:generic/%s@%s" % (c["name"], c.get("version", ""))
+
+
+def _public_source(src: str) -> str:
+    """What may leave the machine in a shared SBOM: a remote URL without credentials, or only the FOLDER NAME of a local source
+    (an absolute path would leak the user name and the directory layout into a document meant for customers and registries)."""
+    if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", src) or re.match(r"^[\w.-]+@[\w.-]+:", src):
+        return re.sub(r"^([A-Za-z][A-Za-z0-9+.-]*://)[^/@]*@", r"\1", src)               # never carry user:token@ into the document
+    return os.path.basename(src.replace("\\", "/").rstrip("/")) or "local-folder"
 
 
 def _license_entry(expr: str) -> Optional[List[Dict[str, Any]]]:
@@ -88,7 +98,7 @@ def cyclonedx(name: str, components: List[Dict[str, Any]], vulns: List[Dict[str,
     props = []
     for k, val in (lineage or {}).items():
         if val not in ("", None):
-            props.append({"name": "bts-sbom:lineage:" + k, "value": str(val)})
+            props.append({"name": "bts-sbom:lineage:" + k, "value": _public_source(str(val)) if k == "source" else str(val)})
     doc = {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
            "serialNumber": "urn:uuid:" + _uuid5(name + json.dumps(sorted(used))),
            "metadata": {"timestamp": created or now_iso(),
@@ -156,10 +166,17 @@ def ref_integrity(doc: Dict[str, Any]) -> Dict[str, Any]:
 def spdx(name: str, components: List[Dict[str, Any]], *, created: Optional[str] = None) -> Dict[str, Any]:
     """SPDX 2.3 JSON via the bts_sbom core builder (validated by the core's own validator)."""
     core = engine._import_core()
-    pkgs = [{"name": c["name"], "version": c.get("version", ""), "license": c.get("license") or None,
+    pkgs = [{"name": c["name"], "version": c.get("version", ""), "license": c.get("license") or None, "purl": c.get("purl") or "",
              "comment": ("license source: " + c["license_source"]) if c.get("license_source") else ""} for c in components]
-    rels = [(name, c["name"]) for c in components if c.get("relationship") == "direct"]
+    root = name if name not in {c["name"] for c in components} else "%s (application)" % name   # relationships resolve by package NAME: the root must not share a component's
+    rels = [(root, d) for d in dict.fromkeys(c["name"] for c in components if c.get("relationship") == "direct")]
+    if rels:                                           # the analysed application is the root of the graph: without it as a package every edge is dropped
+        pkgs.append({"name": root, "version": "", "license": None, "comment": _SPDX_ROOT_COMMENT})
     doc = core.build_spdx_document(pkgs, rels, doc_name=name, created=created, tool_version=__version__)
+    for p in doc.get("packages") or []:
+        if rels and p.get("name") == root and "versionInfo" not in p and _SPDX_ROOT_COMMENT in p.get("comment", ""):
+            p["primaryPackagePurpose"] = "APPLICATION"  # SPDX 2.3: what the root package is
+            p["comment"] = _SPDX_ROOT_COMMENT           # the application's own license is not part of this analysis: no "empty license declaration" noise
     # Workaround for bts-sbom 0.1.1 (see docs/CORE_ISSUES.md #2): its expression normaliser ends with .strip("()"), which also
     # removes the closing parenthesis of "A AND (B OR C)" and writes an unbalanced value that the core validator then rejects.
     # The original expression was produced by our own structure-preserving parser, so it is restored verbatim.

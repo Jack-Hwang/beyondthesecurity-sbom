@@ -24,6 +24,9 @@ from bts_sbom_app import agent_guard, duet, evals, mcp_server
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 JSONC = os.path.join(REPO, "evidence", "deepdive", "runs", "work", "json-c")
+# The tree is a local clone (a gitlink in the repository), so a fresh checkout such as CI has an empty folder.
+needs_jsonc = pytest.mark.skipif(not os.path.isfile(os.path.join(JSONC, "json_object.c")),
+                                 reason="NOT MEASURED: the local json-c tree is not in this checkout")
 
 
 class FakePlanner:
@@ -78,6 +81,7 @@ def test_unit_plan_truncation_and_reviewer(tmp_path):
 
 
 # ── integration: real tools over the real json-c tree ─────────────────────────
+@needs_jsonc
 def test_integration_duet_executes_real_tools(tmp_path):
     s = _session(tmp_path)
     d = duet.DuetRunner(FakePlanner([PLAN2]), _runner(s), str(tmp_path))
@@ -145,6 +149,7 @@ def test_ui_console_gate_still_green():
 
 
 # ── E2E: plan -> fail -> replan -> verdict (all against the real tree) ────────
+@needs_jsonc
 def test_e2e_replan_recovers_from_a_bad_first_plan(tmp_path):
     s = _session(tmp_path)
     bad = json.dumps({"task": "audit json-c", "steps": [

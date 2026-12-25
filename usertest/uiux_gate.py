@@ -31,7 +31,11 @@ OUT = os.path.join(ROOT, "evidence", "uiux_gate.json")
 
 
 def _rel(path: str) -> str:
-    return os.path.relpath(path, ROOT).replace("\\", "/")
+    try:
+        path = os.path.relpath(path, ROOT)
+    except ValueError:                     # Windows: another drive than the repository has no relative path
+        pass
+    return path.replace("\\", "/")
 
 
 def _read(path: str) -> str:

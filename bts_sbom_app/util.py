@@ -192,26 +192,20 @@ def contained_path(root: str, rel: str) -> Optional[str]:
     stays inside ``root``.
 
     ``os.path.join(root, rel)`` is not a containment check: an absolute ``rel`` replaces ``root``
-    on every platform, and on Windows a drive (``C:/x``), a UNC prefix or a leading backslash
-    discards it too (QA-SEC-01). Refused: empty or NUL bytes, rooted / drive-lettered / UNC /
-    backslash-rooted paths, any ``..`` segment or empty segment, and a resolution that escapes
-    ``root``. (Same recovery provenance as ``csv_safe``.)"""
-    if not rel or "\x00" in rel:
+    on every platform, and on Windows a drive (``C:\\x``), a UNC prefix or a leading backslash
+    discards it too (QA-SEC-01). Refused: empty or NUL, rooted / drive-lettered / UNC forms, a
+    ``..`` part, and anything whose real path (symlinks resolved) leaves ``root``. A bare ``.`` or
+    a doubled ``/`` is a no-op segment, not a refusal. (Same recovery provenance as ``csv_safe``.)"""
+    s = str(rel or "").replace("\\", "/")
+    if not s or "\x00" in s or s.startswith("/") or re.match(r"^[A-Za-z]:", s) or ".." in s.split("/"):
         return None
-    rel_norm = rel.replace("\\", "/")
-    if re.match(r"^[A-Za-z]:", rel_norm) or rel_norm.startswith("//") or rel_norm.startswith("/"):
-        return None
-    parts = rel_norm.split("/")
-    if any(seg in ("..", "") for seg in parts):
-        return None
+    base = os.path.realpath(root)
+    full = os.path.realpath(os.path.join(base, *[p for p in s.split("/") if p not in ("", ".")]))
     try:
-        real_root = os.path.realpath(root)
-        candidate = os.path.realpath(os.path.join(root, *parts))
-        if os.path.commonpath([real_root, candidate]) != real_root:
-            return None
-    except (OSError, ValueError):
+        inside = os.path.normcase(os.path.commonpath([full, base])) == os.path.normcase(base)
+    except ValueError:                                   # a different drive
         return None
-    return candidate
+    return full if inside else None
 
 
 def uniq(seq: Iterable[Any]) -> List[Any]:

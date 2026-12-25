@@ -153,11 +153,13 @@ def to_csv(c: Dict[str, Any]) -> str:
     """The FOSSLight-report-shaped CSV (source sheet): one row per file with its SPDX identifiers and copyright lines."""
     import csv
     import io
+    from .util import csv_safe
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["File", "License (detected)", "SPDX identifiers", "Copyright lines"])
     for f in c.get("files") or []:
-        w.writerow([f["file"], f.get("license") or "", "; ".join(f.get("spdx") or []), " | ".join(f.get("copyrights") or [])])
+        w.writerow([csv_safe(f["file"]), csv_safe(f.get("license") or ""), csv_safe("; ".join(f.get("spdx") or [])),
+                    csv_safe(" | ".join(f.get("copyrights") or []))])   # scanned text never reaches a spreadsheet as a formula (QA-SEC-02)
     return buf.getvalue()
 
 

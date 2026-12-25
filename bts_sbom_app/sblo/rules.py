@@ -20,6 +20,8 @@ import os
 import sys
 from typing import Any, Dict, List, Optional
 
+from ..util import csv_safe
+
 REQUIRED_CONTRACT = ("ids", "name", "tags", "detailed_description", "test_language",
                      "test_entity", "check", "define_options", "test_global")
 MARKER = "SBLO_Violation"
@@ -136,8 +138,8 @@ def validate_rule(rule: Rule) -> Dict[str, Any]:
     ok = (len(actual) == len(rule.marked_expected())) if rule.marked_expected() else bool(actual) or True
     rows = [["check_id", "text", "file", "marked_expected"]]
     for v in actual:
-        rows.append([v["id"], v["text"], v.get("file", ""), "yes" if v.get("file", "") in expected or
-                     actual_lines else "n/a"])
+        rows.append([csv_safe(v["id"]), csv_safe(v["text"]), csv_safe(v.get("file", "")),
+                     "yes" if v.get("file", "") in expected or actual_lines else "n/a"])
     buf = io.StringIO()
     csv.writer(buf).writerows(rows)
     return {"rule": os.path.basename(rule.path), "ids": list(rule.ids), "violations": len(actual),
@@ -148,6 +150,6 @@ def export_csv(violations: List[Dict[str, Any]]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["check_id", "text", "file", "rule_folder"])
-    for v in violations:
-        w.writerow([v.get("id"), v.get("text"), v.get("file"), v.get("rule_folder")])
+    for v in violations:                           # the text and file name carry the scanned project's own strings: formula-neutralised
+        w.writerow([csv_safe(x) for x in (v.get("id"), v.get("text"), v.get("file"), v.get("rule_folder"))])
     return buf.getvalue()

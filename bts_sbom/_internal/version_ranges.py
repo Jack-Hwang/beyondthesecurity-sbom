@@ -56,23 +56,35 @@ _RANGE_TYPE_ORDERINGS = {
 }
 
 
+def _ecosystem_ordering(ecosystem: Optional[str]) -> Optional[str]:
+    """The comparator the ecosystem itself uses ("generic" for an unknown one, None when no ecosystem is given)."""
+    eco = (ecosystem or "").strip().lower()
+    if not eco:
+        return None
+    # distro-qualified ecosystems: "Debian:12", "Alpine:v3.18" -> distro part
+    base = eco.split(":", 1)[0].strip()
+    for prefix, name in _ECOSYSTEM_ORDERINGS:
+        if base == prefix or base.startswith(prefix):
+            return name
+    return "generic" if base else None
+
+
 def detect_ordering(ecosystem: Optional[str],
                     range_type: Optional[str] = None) -> str:
-    """Pick the comparator name for an ecosystem / OSV range type."""
-    if range_type:
-        t = _RANGE_TYPE_ORDERINGS.get((range_type or "").strip().upper())
+    """Pick the comparator name for an ecosystem / OSV range type.
+
+    A ``SEMVER`` range type normally selects the semver comparator - but not for an ecosystem whose own version syntax is
+    not semver (PyPI -> PEP 440, Maven): CVE-mirror / Bitnami records label PyPI ranges ``SEMVER``, and reading the installed
+    ``1.11.post1`` as an unparsable semver put a vulnerable version *below* the window (a silent false negative, QA-MATCH-01).
+    Those packages keep their ecosystem ordering."""
+    rtype = (range_type or "").strip().upper()
+    if rtype:
+        t = _RANGE_TYPE_ORDERINGS.get(rtype)
         if t:
+            if rtype == "SEMVER" and _ecosystem_ordering(ecosystem) in ("pep440", "maven"):
+                return _ecosystem_ordering(ecosystem) or t
             return t
-    eco = (ecosystem or "").strip().lower()
-    if eco:
-        # distro-qualified ecosystems: "Debian:12", "Alpine:v3.18" -> distro part
-        base = eco.split(":", 1)[0].strip()
-        for prefix, name in _ECOSYSTEM_ORDERINGS:
-            if base == prefix or base.startswith(prefix):
-                return name
-        if base:
-            return "generic"
-    return "generic"
+    return _ecosystem_ordering(ecosystem) or "generic"
 
 
 # --------------------------------------------------------------------------
@@ -100,7 +112,7 @@ def _semver_key(v: str) -> Optional[Tuple]:
             if tok.isdigit():
                 ids.append((0, int(tok), ""))   # numeric < alphanumeric
             else:
-                ids.append((1, 0, tok.lower()))
+                ids.append((1, 0, tok))         # SemVer 2.0.0 rule 11: lexical ASCII order, CASE-SENSITIVE ("Beta" < "alpha") (QA-FUZZ-07)
         ids.append((-1, 0, ""))       # shorter pre-list sorts first
         pre_key = (0, tuple(ids))
     return (maj, mi, pa, pre_key)
