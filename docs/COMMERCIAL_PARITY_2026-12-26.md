@@ -66,3 +66,18 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 |---|---|---|
 | 도달 정밀도 (빌드그래프 결합) | 부분 해소(reach 근거 3단) | **심화**: entry_reach — sblo 호출 그래프에서 사용 지점→루트 함수 역추적, entry-reachable/library-only/unmapped 3등급(AC-1448), priority에 +18 가산·CLI `priority --root` |
 | 패턴 잔여 (iterator·prototype·chain) | 경계 유지 | **완성**: iterator(__iter__ self+__next__)·prototype(deepcopy(self)/self.__class__())·chain(세터 수신자+동명 전달, proxy 우선 판정) (AC-1449) — **총 16종** |
+
+## 라운드 6 (2026-12-26) — 컨테이너 레지스트리 격차 해소 + 패턴 18종
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| 컨테이너: 레지스트리 직접 견인 | **갭(오프라인 경계)** | **해소(옵트인 네트워크)**: registry-scan — OCI v2 API(알려진 호스트 토큰·인덱스→플랫폼 해석·config/레이어 블로그 다운로드 **sha256 무결성 검증**·용량 한도 초과 레이어는 명명된 갭) → OCI 레이아웃 조립 → docker-save와 **동일 imagescan**·동일 SBOM 포맷(AC-1450) |
+| 패턴 잔여 (flyweight·abstract-factory) | 경계 유지 | **완성**: flyweight(캐시 컬렉션+캐시 원소 반환)·abstract-factory(2개 이상 제품 클래스 생성) (AC-1451) — **총 18종** |
+
+## 라운드 7 (2026-12-26) — CI 하드닝·SBOM 병합·생태계 연동
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| CI 워크플로 하드닝 (Socket/StepSecurity식) | **갭** | **해소**: workflow-gate — SHA 미고정 uses·pull_request_target+PR head 체크아웃·비신뢰 문맥 시크릿·self-hosted 비신뢰 트리거·curl\|sh 라인 신호, 파일:라인 근거, --fail-on-high CI 게이트 (AC-1452) |
+| 다문서 SBOM 병합 (포트폴리오) | **갭** | **해소**: sbom-merge — purl 중복제거(이름+버전 대체·기준 계수)·구성요소별 출처 프로젝트 추적·어드바이저리 병합·동일 검증기 (AC-1453) |
+| Dependency-Track 연동 | **갭** | **해소**: publish-dtrack — dry-run 기본·1회 시도·SSRF 가드·API 키는 파일(출력 미노출)·실패 보고 무재시도 (AC-1454) |
