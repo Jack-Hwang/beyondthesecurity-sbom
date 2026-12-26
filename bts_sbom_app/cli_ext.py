@@ -21,7 +21,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "trace", "portfolio", "proof", "consulting-pack", "cra-roadmap", "app-inspect",
             "install-bundle", "monthly-report", "attack-report", "rfp-pack", "cleanroom-frame",
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
-            "fixpr", "ci-gate", "priority")
+            "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -267,6 +267,28 @@ def add_commands(sub: Any) -> None:
     pr.add_argument("--root", default=None, help="the project's source tree (enables the entry-reachable backward walk; without it the entry grade is unmapped)")
     pr.add_argument("--out", default=None, help="folder to write priority.md/.json into")
     ev(pr)
+    rs = sub.add_parser("registry-scan", help="pull one image reference through the OCI v2 API (token for docker.io/ghcr.io, digest-verified blobs) into an OCI layout and analyse it with the SAME image scanner as docker-save - opt-in network, explicit layer caps, oversize layers named as gaps")
+    rs.add_argument("ref", help="the image reference, e.g. ubuntu:24.04 or ghcr.io/owner/img:v1")
+    rs.add_argument("--out", required=True, help="folder for the OCI layout, app_package.json, app_report.md and sbom.cdx.json")
+    rs.add_argument("--max-layers", type=int, default=20)
+    rs.add_argument("--max-layer-mb", type=int, default=200)
+    ev(rs)
+    wg = sub.add_parser("workflow-gate", help="GitHub Actions hardening gate: unpinned actions, pull_request_target+PR-head checkout, secrets in untrusted context, self-hosted on untrusted triggers, fetch-pipe-shell - line-level evidence, no YAML dependency, --fail-on-high for CI")
+    wg.add_argument("--root", required=True, help="the repository root containing .github/workflows")
+    wg.add_argument("--fail-on-high", action="store_true", help="exit 1 when any HIGH finding exists")
+    wg.add_argument("--out", default=None, help="folder to write workflow_gate.md/.json into")
+    ev(wg)
+    sm = sub.add_parser("sbom-merge", help="merge several analysed projects into ONE CycloneDX document - purl dedup (name+version fallback, basis counted), source-project provenance per component, advisories merged by id+product")
+    sm.add_argument("--project", action="append", required=True, help="project name in the evidence folder (repeatable)")
+    sm.add_argument("--out", required=True, help="folder for merged.cdx.json, merge_stats.json and merge_report.md")
+    ev(sm)
+    pd = sub.add_parser("publish-dtrack", help="upload the record's CycloneDX SBOM to a Dependency-Track BOM endpoint - dry-run by default, 1 attempt, SSRF-guarded, the API key travels in a file and never in any output")
+    pd.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    pd.add_argument("--url", required=True, help="the Dependency-Track base URL")
+    pd.add_argument("--api-key-file", required=True, help="file holding the DT API key (never the command line)")
+    pd.add_argument("--dt-project", required=True, help="the Dependency-Track project id")
+    pd.add_argument("--send", action="store_true", help="actually POST (default: dry-run)")
+    ev(pd)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -892,6 +914,63 @@ def run(a: argparse.Namespace) -> int:
         from .priority import render_md
         _say({"counts": res["counts"], "entry_counts": res.get("entry_counts") or {}, "findings": res["findings"]},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "registry-scan":
+        from .registry_scan import run
+        try:
+            inv = run(a.ref, a.out, max_layers=a.max_layers, max_layer_mb=a.max_layer_mb)
+        except ValueError as exc:
+            print("ERROR: %s" % exc, file=sys.stderr)
+            return 2
+        reg = inv.get("registry") or {}
+        _say({"registry": reg, "component_count": len(inv.get("components") or []),
+              "errors": inv.get("errors") or []}, a.json,
+             "registry-scan %s: %d layers fetched, %d components, %d gaps -> %s" % (
+                 reg.get("ref"), reg.get("layers_fetched", 0), len(inv.get("components") or []),
+                 len(reg.get("gaps") or []), a.out))
+        return 0
+    if a.cmd == "workflow-gate":
+        from .workflow_gate import high_count, scan, write_report
+        if not os.path.isdir(a.root):
+            print("ERROR: --root %r is not a directory" % a.root, file=sys.stderr)
+            return 2
+        data = scan(a.root)
+        if a.out:
+            write_report(data, a.out)
+        from .workflow_gate import render_md
+        rc = 1 if (a.fail_on_high and high_count(data) > 0) else 0
+        _say({"workflows": data.get("workflows"), "findings": len(data.get("findings") or []),
+              "high": high_count(data)}, a.json, render_md(data))
+        return rc
+    if a.cmd == "sbom-merge":
+        from .sbom_merge import merge_records, write_report
+        from .cli import project_records
+        projs = project_records(_evidence(a))
+        missing = [p for p in a.project if p not in projs]
+        if missing:
+            print("ERROR: projects not found in %s: %s" % (_evidence(a), ", ".join(missing)), file=sys.stderr)
+            return 2
+        recs = [projs[p][1] for p in a.project]
+        res = merge_records(recs)
+        if a.out:
+            write_report(res, a.out, project=", ".join(a.project))
+        _say(res["stats"], a.json, "sbom-merge: %s" % json.dumps(res["stats"], ensure_ascii=True))
+        return 0
+    if a.cmd == "publish-dtrack":
+        from .publish_dtrack import load_key, publish
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        from .consulting_pack import record_document
+        folder_real = os.path.dirname(os.path.abspath(folder)) if folder and os.path.isfile(folder) else (folder or "")
+        doc = record_document(rec, folder_real)
+        if not isinstance(doc, dict):
+            print("ERROR: no SBOM document behind %r" % a.project, file=sys.stderr)
+            return 2
+        key = load_key(a.api_key_file)
+        res = publish(doc, url=a.url, api_key=key, project_id=a.dt_project, dry_run=not a.send)
+        _say(res, a.json, "publish-dtrack: sent=%s reason=%s host=%s" % (res["sent"], res["reason"] or "-", res["host"] or "-"))
         return 0
     return 2
 

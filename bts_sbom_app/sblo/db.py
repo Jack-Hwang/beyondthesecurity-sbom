@@ -163,7 +163,7 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                             db.add_ref(eid, "call", None, fname, file_id, getattr(c, "lineno", None))
                             ra += 1
                 # design-pattern body signals (measured, per method - patterns.py reads these):
-                ni = rs = cc = cl = 0
+                ni = rs = cc = cl = rc = 0
                 params = {a.arg for a in (child.args.args + child.args.kwonlyargs +
                                           getattr(child.args, "posonlyargs", [])) if isinstance(a, ast.arg)}
                 for c in ast.walk(child):
@@ -180,11 +180,18 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                     elif isinstance(c, ast.Return) and isinstance(c.value, ast.Call) \
                             and isinstance(c.value.func, ast.Attribute) and c.value.func.attr in ("__class__", "class"):
                         cl = 1                                          # prototype: self.__class__() returned
+                    elif isinstance(c, ast.Return) and isinstance(c.value, ast.Subscript) \
+                            and isinstance(c.value.value, ast.Attribute) \
+                            and isinstance(c.value.value.value, ast.Name) and c.value.value.value.id == "self":
+                        rc = 1                                          # flyweight: return self.<cache>[key]
                     elif isinstance(c, (ast.Assign, ast.AnnAssign)):
                         tgt = c.targets[0] if isinstance(c, ast.Assign) else c.target
                         if isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id in ("self", "cls"):
                             db.add_ref(eid, "attr_set", None, tgt.attr, file_id, getattr(c, "lineno", None))
                             ra += 1
+                            if isinstance(getattr(c, "value", None), (ast.Dict, ast.List, ast.Set)):
+                                db.add_ref(eid, "attr_coll", None, tgt.attr, file_id, getattr(c, "lineno", None))
+                                ra += 1                          # a collection attr - the flyweight cache shape
                             val = getattr(c, "value", None)
                             if isinstance(val, ast.Call):            # self.x = Something() - the wrapper-family signal
                                 cname = (val.func.id if isinstance(val.func, ast.Name)
@@ -205,6 +212,8 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                     db.set_metric(eid, "sig_cls_call", float(cc))
                 if cl:
                     db.set_metric(eid, "sig_clone", 1.0)
+                if rc:
+                    db.set_metric(eid, "sig_returns_cache", 1.0)
                 walk(child, longname + ".")
             elif isinstance(child, ast.ClassDef):
                 longname = prefix + child.name

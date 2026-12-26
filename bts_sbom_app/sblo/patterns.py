@@ -31,6 +31,8 @@ _COURSE = {
     "iterator": "L12 커멘드·데코레이터·반복자",
     "prototype": "L11-1 생성패턴(2)",
     "chain_of_responsibility": "L8-2 책임패턴(2)",
+    "flyweight": "L8-2 책임패턴(2)",
+    "abstract_factory": "L10 생성패턴",
 }
 
 
@@ -46,7 +48,8 @@ class _Graph:
             elif e.get("kind") == "py function":
                 longname = e.get("longname") or ""
                 m = {"name": e["name"], "longname": longname, "metrics": db.metrics(e["id"]),
-                     "calls": set(), "attr_sets": set(), "attr_ctors": set(), "attr_params": set()}
+                     "calls": set(), "attr_sets": set(), "attr_ctors": set(), "attr_params": set(),
+                     "attr_colls": set()}
                 methods_by_class.setdefault(longname.rsplit(".", 1)[0] if "." in longname else "", {})[e["name"]] = m
         # attach methods to their classes, then read the refs (base edges + call/attr_set/attr_ctor names)
         for cid, cls in self.classes.items():
@@ -69,11 +72,11 @@ class _Graph:
                     self.classes[frm]["bases"].append(name)
                 continue
             cls, _, meth = frm.rpartition(".")
-            if r["kind"] in ("call", "attr_set", "attr_ctor", "attr_param") and meth and cls in self.classes:
+            if r["kind"] in ("call", "attr_set", "attr_ctor", "attr_param", "attr_coll") and meth and cls in self.classes:
                 m = self.classes[cls]["methods"].get(meth)
                 if m is not None:
-                    key = {"call": "calls", "attr_set": "attr_sets",
-                           "attr_ctor": "attr_ctors", "attr_param": "attr_params"}[r["kind"]]
+                    key = {"call": "calls", "attr_set": "attr_sets", "attr_ctor": "attr_ctors",
+                           "attr_param": "attr_params", "attr_coll": "attr_colls"}[r["kind"]]
                     m.setdefault(key, set()).add(name)
 
     def held_ctors(self, cls: str) -> set:
@@ -285,6 +288,23 @@ def detect(db: Db) -> Dict[str, Any]:
         if it is not None and _signal(it, "sig_returns_self") >= 1 and "__next__" in c["methods"]:
             out["iterator"].append({"class": cid, "signals": [
                 "__iter__() returns self [O]", "__next__ defined"], "course": _COURSE["iterator"]})
+
+    # flyweight (L8-2): a cache collection on self + a method handing out cache[key]
+    for cid, c in g.classes.items():
+        caches = {a for m in c["methods"].values() for a in m.get("attr_colls", set())}
+        getters = [mname for mname, m in c["methods"].items() if _signal(m, "sig_returns_cache") >= 1]
+        if caches and getters:
+            out["flyweight"].append({"class": cid, "signals": [
+                "캐시 컬렉션 저장: %s" % ", ".join(sorted(caches)[:2]),
+                "캐시 원소 반환: %s()" % ", ".join(getters[:2])], "course": _COURSE["flyweight"]})
+
+    # abstract factory (L10): one factory class constructing >=2 distinct KNOWN product classes
+    for cid, c in g.classes.items():
+        products = {x for m in c["methods"].values() for x in m.get("calls", set()) if x in g.classes}
+        if len(products) >= 2 and len(c["methods"]) >= 2:
+            out["abstract_factory"].append({"class": cid, "signals": [
+                "%d개 서로 다른 제품 클래스를 생성: %s" % (len(products), ", ".join(sorted(products)[:4]))],
+                "course": _COURSE["abstract_factory"]})
 
     # prototype (L11-1): a method returning deepcopy(self) or self.__class__() (self-replication)
     for cid, c in g.classes.items():
