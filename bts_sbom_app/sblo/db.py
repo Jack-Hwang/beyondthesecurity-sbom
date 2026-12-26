@@ -134,6 +134,17 @@ class Db:
 
 # -- the scan walker ---------------------------------------------------------------
 
+def _refs_self(args: List[Any]) -> bool:
+    """True when any call argument references self directly or through attribute chains."""
+    for a in args:
+        v = a
+        while isinstance(v, (ast.Attribute, ast.Subscript)):
+            v = v.value
+        if isinstance(v, ast.Name) and v.id == "self":
+            return True
+    return False
+
+
 def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, int]:
     """Python parse: module entity + top-level functions/classes as entities, imports and calls as
     refs. Returns (entities_added, refs_added). Unresolved callees keep their NAME - never guessed."""
@@ -173,10 +184,10 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                         rs += 1
                     elif isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id == "cls":
                         cc += 1
-                    elif isinstance(c, ast.Call) and any(isinstance(a, ast.Name) and a.id == "self" for a in c.args) \
+                    elif isinstance(c, ast.Call) and _refs_self(c.args) \
                             and ((isinstance(c.func, ast.Name) and c.func.id == "deepcopy")
                                  or (isinstance(c.func, ast.Attribute) and c.func.attr == "deepcopy")):
-                        cl = 1                                          # prototype: copy.deepcopy(self) returned
+                        cl = 1                                          # prototype/memento: deepcopy(self...)
                     elif isinstance(c, ast.Return) and isinstance(c.value, ast.Call) \
                             and isinstance(c.value.func, ast.Attribute) and c.value.func.attr in ("__class__", "class"):
                         cl = 1                                          # prototype: self.__class__() returned
@@ -189,10 +200,13 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                         if isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id in ("self", "cls"):
                             db.add_ref(eid, "attr_set", None, tgt.attr, file_id, getattr(c, "lineno", None))
                             ra += 1
-                            if isinstance(getattr(c, "value", None), (ast.Dict, ast.List, ast.Set)):
+                            val = getattr(c, "value", None)
+                            if isinstance(val, ast.Attribute) and isinstance(val.value, ast.Name):
+                                db.add_ref(eid, "attr_restore", None, tgt.attr, file_id, getattr(c, "lineno", None))
+                                ra += 1                          # self.x = <param>.y - the memento restore
+                            if isinstance(val, (ast.Dict, ast.List, ast.Set)):
                                 db.add_ref(eid, "attr_coll", None, tgt.attr, file_id, getattr(c, "lineno", None))
                                 ra += 1                          # a collection attr - the flyweight cache shape
-                            val = getattr(c, "value", None)
                             if isinstance(val, ast.Call):            # self.x = Something() - the wrapper-family signal
                                 cname = (val.func.id if isinstance(val.func, ast.Name)
                                          else getattr(val.func, "attr", None))

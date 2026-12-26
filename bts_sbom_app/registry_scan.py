@@ -67,7 +67,10 @@ def _get_json(url: str, token: str, *, accept: str = "application/json") -> Tupl
     return oc.data, ("truncated_at_limit" if oc.state == PARTIAL_RESULT else "")
 
 
-def _token(host: str, repo: str) -> str:
+def _token(host: str, repo: str, explicit: str = "") -> str:
+    """An explicitly supplied token (a file the operator read) wins; known hosts use their token endpoint."""
+    if explicit:
+        return explicit
     known = _KNOWN_TOKEN.get(host)
     if not known:
         return ""                                                   # anonymous pull; a 401 host becomes a named gap
@@ -78,11 +81,20 @@ def _token(host: str, repo: str) -> str:
     return str((oc.data or {}).get("token") or (oc.data or {}).get("access_token") or "")
 
 
-def pull(ref: str, out_dir: str, *, max_layers: int = 20, max_layer_mb: int = 200) -> Tuple[Dict[str, Any], str, List[str]]:
+def read_token_file(path: str) -> str:
+    """The registry token travels in a FILE, like every other credential in this tool."""
+    if not path or not os.path.isfile(path):
+        return ""
+    with open(path, "r", encoding="utf-8") as fh:
+        return fh.read().strip()
+
+
+def pull(ref: str, out_dir: str, *, max_layers: int = 20, max_layer_mb: int = 200,
+         token: str = "") -> Tuple[Dict[str, Any], str, List[str]]:
     """Pull one image reference into an OCI layout under ``out_dir`` and analyse it with imagescan."""
     host, repo, tag = parse_ref(ref)
     base = "https://" + host
-    token = _token(host, repo)
+    token = _token(host, repo, explicit=token)
     gaps: List[str] = []
     doc, warn = _get_json("%s/v2/%s/manifests/%s" % (base, repo, tag), token, accept=_MANIFEST_ACCEPT)
     if doc is None:
@@ -165,10 +177,10 @@ def pull(ref: str, out_dir: str, *, max_layers: int = 20, max_layer_mb: int = 20
     return inv, layout, gaps
 
 
-def run(ref: str, out_dir: str, *, max_layers: int = 20, max_layer_mb: int = 200) -> Dict[str, Any]:
+def run(ref: str, out_dir: str, *, max_layers: int = 20, max_layer_mb: int = 200, token: str = "") -> Dict[str, Any]:
     """Pull + analyse + write the artifacts (app_package.json, app_report.md, sbom.cdx.json) like image-inspect."""
     os.makedirs(out_dir, exist_ok=True)
-    inv, layout, gaps = pull(ref, out_dir, max_layers=max_layers, max_layer_mb=max_layer_mb)
+    inv, layout, gaps = pull(ref, out_dir, max_layers=max_layers, max_layer_mb=max_layer_mb, token=token)
     from .util import write_json
     dump = {k: (list(v) if k == "components" else v) for k, v in inv.items()}
     write_json(os.path.join(out_dir, "app_package.json"), dump)

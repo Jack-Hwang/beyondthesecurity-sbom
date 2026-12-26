@@ -33,6 +33,9 @@ _COURSE = {
     "chain_of_responsibility": "L8-2 책임패턴(2)",
     "flyweight": "L8-2 책임패턴(2)",
     "abstract_factory": "L10 생성패턴",
+    "memento": "L11-1 생성패턴(2)",
+    "mediator": "L8-1 책임패턴(1)",
+    "bridge": "L7 컴포지트·브리지",
 }
 
 
@@ -49,7 +52,7 @@ class _Graph:
                 longname = e.get("longname") or ""
                 m = {"name": e["name"], "longname": longname, "metrics": db.metrics(e["id"]),
                      "calls": set(), "attr_sets": set(), "attr_ctors": set(), "attr_params": set(),
-                     "attr_colls": set()}
+                     "attr_colls": set(), "attr_restores": set()}
                 methods_by_class.setdefault(longname.rsplit(".", 1)[0] if "." in longname else "", {})[e["name"]] = m
         # attach methods to their classes, then read the refs (base edges + call/attr_set/attr_ctor names)
         for cid, cls in self.classes.items():
@@ -72,11 +75,12 @@ class _Graph:
                     self.classes[frm]["bases"].append(name)
                 continue
             cls, _, meth = frm.rpartition(".")
-            if r["kind"] in ("call", "attr_set", "attr_ctor", "attr_param", "attr_coll") and meth and cls in self.classes:
+            if r["kind"] in ("call", "attr_set", "attr_ctor", "attr_param", "attr_coll", "attr_restore") and meth and cls in self.classes:
                 m = self.classes[cls]["methods"].get(meth)
                 if m is not None:
                     key = {"call": "calls", "attr_set": "attr_sets", "attr_ctor": "attr_ctors",
-                           "attr_param": "attr_params", "attr_coll": "attr_colls"}[r["kind"]]
+                           "attr_param": "attr_params", "attr_coll": "attr_colls",
+                           "attr_restore": "attr_restores"}[r["kind"]]
                     m.setdefault(key, set()).add(name)
 
     def held_ctors(self, cls: str) -> set:
@@ -305,6 +309,66 @@ def detect(db: Db) -> Dict[str, Any]:
             out["abstract_factory"].append({"class": cid, "signals": [
                 "%d개 서로 다른 제품 클래스를 생성: %s" % (len(products), ", ".join(sorted(products)[:4]))],
                 "course": _COURSE["abstract_factory"]})
+
+    # memento (L11-1): a state restore (self.x = <param>.y) + a self-replicating snapshot method
+    for cid, c in g.classes.items():
+        restores = [mname for mname, m in c["methods"].items() if m.get("attr_restores")]
+        snapshots = [mname for mname, m in c["methods"].items() if _signal(m, "sig_clone") >= 1]
+        if restores and snapshots:
+            out["memento"].append({"class": cid, "signals": [
+                "상태 복원(self.x = <param>.y): %s" % ", ".join(restores[:2]),
+                "스냅샷 생성: %s()" % ", ".join(snapshots[:2])], "course": _COURSE["memento"]})
+
+    # mediator (L8-1): >=2 colleagues construct and call into the ONE same central class
+    for target in list(g.classes.keys()):
+        tname = g.classes[target]["name"]
+        colleagues = []
+        for cid, c in g.classes.items():
+            if cid == target:
+                continue
+            ctors = {h for h in g.held_ctors(cid) if h == tname}
+            if not ctors:
+                continue
+            calls_into = any(x in (g.classes[target].get("methods") or {}) and x not in c["methods"]
+                             for m in c["methods"].values() for x in m.get("calls", set()))
+            if calls_into:
+                colleagues.append(cid)
+        if len(colleagues) >= 2:
+            out["mediator"].append({"class": target, "signals": [
+                "%d개 동료 클래스가 중앙 객체로 호출을 집중: %s" % (len(colleagues), ", ".join(colleagues[:4]))],
+                "course": _COURSE["mediator"]})
+
+    # bridge (L7): >=2 subclasses of ONE abstraction base, each holding a KNOWN receiver of a
+    # SHARED implementor base, delegating to receiver methods - the two families measured apart
+    from collections import Counter
+    for base_a in list(g.classes.keys()):
+        subs_a = [s for s in g.subclasses_of(g.classes[base_a]["name"]) if s != base_a]
+        holders: Dict[str, Dict[str, set]] = {}
+        for s in subs_a:
+            held = {h for h in g.held_ctors(s) if h in g.classes}
+            deleg: Dict[str, set] = {}
+            for h in held:
+                hm = g.classes[h].get("methods") or {}
+                d = {x for m in g.classes[s]["methods"].values() for x in m.get("calls", set()) if x in hm}
+                if d:
+                    deleg[h] = d
+            if deleg:
+                holders[s] = deleg
+        if len(holders) < 2:
+            continue
+        hb = Counter()
+        for s, deleg in holders.items():
+            for h in deleg:
+                for b in g.classes[h]["bases"]:
+                    hb[b] += 1
+        common = [b for b, n in hb.items() if n >= 2 and b in g.classes]
+        if common:
+            hits = sorted({x for deleg in holders.values() for d in deleg.values() for x in d})
+            out["bridge"].append({"class": base_a, "signals": [
+                "추상 패밀리 %s 하위 %d개" % (base_a, len(holders)),
+                "구현 패밀리 공통 베이스 %s" % ", ".join(common[:2]),
+                "위임: %s" % ", ".join(hits[:3])], "course": _COURSE["bridge"]})
+            break
 
     # prototype (L11-1): a method returning deepcopy(self) or self.__class__() (self-replication)
     for cid, c in g.classes.items():

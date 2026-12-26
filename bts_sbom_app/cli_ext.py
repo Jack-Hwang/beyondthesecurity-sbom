@@ -274,6 +274,7 @@ def add_commands(sub: Any) -> None:
     rs.add_argument("--out", required=True, help="folder for the OCI layout, app_package.json, app_report.md and sbom.cdx.json")
     rs.add_argument("--max-layers", type=int, default=20)
     rs.add_argument("--max-layer-mb", type=int, default=200)
+    rs.add_argument("--token-file", default=None, help="file holding a registry bearer token for PRIVATE registries (never the command line)")
     ev(rs)
     wg = sub.add_parser("workflow-gate", help="GitHub Actions hardening gate: unpinned actions, pull_request_target+PR-head checkout, secrets in untrusted context, self-hosted on untrusted triggers, fetch-pipe-shell - line-level evidence, no YAML dependency, --fail-on-high for CI")
     wg.add_argument("--root", required=True, help="the repository root containing .github/workflows")
@@ -934,9 +935,10 @@ def run(a: argparse.Namespace) -> int:
              a.json, render_md(res))
         return 0
     if a.cmd == "registry-scan":
-        from .registry_scan import run
+        from .registry_scan import read_token_file, run
         try:
-            inv = run(a.ref, a.out, max_layers=a.max_layers, max_layer_mb=a.max_layer_mb)
+            inv = run(a.ref, a.out, max_layers=a.max_layers, max_layer_mb=a.max_layer_mb,
+                      token=read_token_file(a.token_file) if a.token_file else "")
         except ValueError as exc:
             print("ERROR: %s" % exc, file=sys.stderr)
             return 2

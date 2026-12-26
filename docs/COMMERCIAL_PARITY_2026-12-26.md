@@ -89,3 +89,10 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | 환경(설치) 모드 스캔 — Snyk/Trivy 핵심 모드 | **갭(잠금파일 의존)** | **해소**: env-scan — Python(importlib.metadata, 인터프리터 환경 명시)+node_modules 트리(패키지별 package.json), 라이선스 미기록은 관측 그대로, purl 중복제거 (AC-1455) |
 | 레이어 원인 추적 — Docker Scout 핵심 뷰 | **갭** | **해소**: image-blame — 컴포넌트별 도입 레이어+history 명령(스캐너 자체 best-effort 주석 계승·not attested 정직), 빌드 명령별 공격면 랭킹 (AC-1456) |
 | EOL 신선도 (Snyk EOL 뷰) | rewrite-candidates에 ledger 계약만 존재, 피드 없음 | **해소**: eol-sync — endoflife.date 피드→EOL 원장 계약(eol/scheduled/supported, 1개 측정일 기준), 제품별 실패 기록, `rewrite-candidates --eol` 소비 — scheduled는 여전히 문맥 전용 (AC-1457) |
+
+## 라운드 9 (2026-12-26) — 패턴 21종 완성 + 프라이빗 레지스트리
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| memento·mediator·bridge | 경계(계층 추적 필요) | **완성**: memento(복원 self.x=<param>.y+자기복제 스냅샷)·mediator(≥2 동료가 1 중앙 클래스로 호출 집중)·bridge(추상 패밀리 2하위×공통 구현 베이스 수신기+번역 위임) (AC-1458) — **총 21종** |
+| 레지스트리 프라이빗 인증 | 경계(토큰 연동 미정) | **해소**: --token-file — Bearer 헤더 파일 주입, 명령행·출력 미노출, 미제공 시 기존 known-host 흐름 유지 (AC-1459) |
