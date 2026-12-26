@@ -59,3 +59,10 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | CI 회귀 게이트 (snyk test식) | **갭** — 단일 명령 부재 | **해소**: ci-gate — 신규 critical/high·라이선스 deny·공급망 고위험·데이터 완결성 측정 한도 판정, exit code 0/1, 첫 실행 모드 명시(AC-1445) |
 | 도달 기반 우선순위 (Endor 핵심 주장) | **갭** | **부분 해소**: priority — 이 레코드의 reach 근거로 3단 정직 등급(called/imported·no-usage·not-measured)+KEV/EPSS 가산 정렬(AC-1446) |
 | wrapper 계열 패턴 13종 미구현 | **갭** | **8종 완성**: db가 수신자 신호(attr_ctor·attr_param) 수집 → decorator·proxy·adapter·composite(우선)·facade 추가(AC-1447), 잔여 5종(bridge·chain·flyweight·iterator·mediator·memento·prototype·abstract-factory)은 경계 유지 |
+
+## 라운드 5 (2026-12-26) — 도달 정밀도 심화 + 패턴 16종 완성
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| 도달 정밀도 (빌드그래프 결합) | 부분 해소(reach 근거 3단) | **심화**: entry_reach — sblo 호출 그래프에서 사용 지점→루트 함수 역추적, entry-reachable/library-only/unmapped 3등급(AC-1448), priority에 +18 가산·CLI `priority --root` |
+| 패턴 잔여 (iterator·prototype·chain) | 경계 유지 | **완성**: iterator(__iter__ self+__next__)·prototype(deepcopy(self)/self.__class__())·chain(세터 수신자+동명 전달, proxy 우선 판정) (AC-1449) — **총 16종** |

@@ -27,7 +27,7 @@ def _write(path: str, text: str) -> None:
         fh.write(text)
 
 
-def rank(rec: Dict[str, Any]) -> Dict[str, Any]:
+def rank(rec: Dict[str, Any], entry: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     reach_rows: Dict[str, Dict[str, Any]] = {}
     for r in (rec.get("reach") or {}).get("components") or []:
         reach_rows[str(r.get("purl") or "")] = r
@@ -61,25 +61,44 @@ def rank(rec: Dict[str, Any]) -> Dict[str, Any]:
                      "reach_evidence": (r or {}).get("evidence") or [],
                      "kev": kev, "epss": epss, "priority_score": score})
     rows.sort(key=lambda x: (-x["priority_score"], str(x["id"])))
+    if entry is not None:
+        from .entry_reach import apply_grades
+        apply_grades(entry, rows)
     counts: Dict[str, int] = {}
     for r in rows:
         counts[r["reach_grade"]] = counts.get(r["reach_grade"], 0) + 1
+    entry_counts: Dict[str, int] = {}
+    if entry is not None:
+        for r in rows:
+            entry_counts[r.get("entry_grade", "unmapped")] = entry_counts.get(r.get("entry_grade", "unmapped"), 0) + 1
     return {"project": rec.get("name", ""), "rows": rows, "counts": counts,
-            "findings": len(rows), "reach_analyzed": has_reach,
-            "note": "analyzed-no-usage는 '안전'이 아니라 '사용 근거 미발견'이다; not_measured는 미측정이다."}
+            "findings": len(rows), "reach_analyzed": has_reach, "entry": (entry or {}).get("grades"),
+            "entry_counts": entry_counts,
+            "note": "analyzed-no-usage는 '안전'이 아니라 '사용 근거 미발견'이다; not_measured는 미측정이다."
+                    + (" library-only도 안전이 아니라 자체 진입면에서 닿지 않음이다." if entry is not None else "")}
 
 
 def render_md(res: Dict[str, Any]) -> str:
     lines = ["# 도달 근거 기반 취약점 우선순위 — %s" % res["project"], "",
-             "등급 산식: 심각도 + 도달 근거(called +25 / imported +12) + KEV +15 + EPSS(최대 +10). "
-             "도달 근거는 이 레코드의 reach 분석에서 온다.", "",
-             "등급 분포: " + ", ".join("%s %d" % (k, v) for k, v in sorted(res["counts"].items())), ""]
+             "등급 산식: 심각도 + 도달 근거(called +25 / imported +12) + KEV +15 + EPSS(최대 +10)"
+             + (" + 진입점 역추적(entry-reachable +18)." if res.get("entry") else ".")
+             + " 도달 근거는 이 레코드의 reach 분석에서 온다.", "",
+             "등급 분포: " + ", ".join("%s %d" % (k, v) for k, v in sorted(res["counts"].items()))]
+    if res.get("entry_counts"):
+        lines.append("진입 등급: " + ", ".join("%s %d" % (k, v) for k, v in sorted(res["entry_counts"].items())))
+    lines.append("")
     if res["rows"]:
-        lines += ["| 순위 | 취약점 | 패키지 | 심각도 | 도달 등급 | KEV | EPSS | 점수 |", "|---|---|---|---|---|---|---|---|"]
-        lines += ["| %d | %s | %s | %s | %s | %s | %s | %d |" % (
-            i + 1, r["id"], r["package"], r["severity"], r["reach_grade"],
-            "KEV" if r["kev"] else "-", ("%.1f%%" % (r["epss"] * 100)) if r["epss"] is not None else "-",
-            r["priority_score"]) for i, r in enumerate(res["rows"][:25])]
+        has_entry = bool(res.get("entry"))
+        head = "| 순위 | 취약점 | 패키지 | 심각도 | 도달 등급 | " + ("진입 | " if has_entry else "") + "KEV | EPSS | 점수 |"
+        lines.append(head)
+        lines.append("|---|" * (5 + (1 if has_entry else 0) + 3))
+        for i, r in enumerate(res["rows"][:25]):
+            cells = [str(i + 1), str(r["id"]), str(r["package"]), str(r["severity"]), str(r["reach_grade"])]
+            if has_entry:
+                cells.append(str(r.get("entry_grade", "unmapped")))
+            cells += ["KEV" if r["kev"] else "-",
+                      ("%.1f%%" % (r["epss"] * 100)) if r["epss"] is not None else "-", str(r["priority_score"])]
+            lines.append("| " + " | ".join(cells) + " |")
         if len(res["rows"]) > 25:
             lines.append("- 외 %d건 (priority.json)" % (len(res["rows"]) - 25))
     else:

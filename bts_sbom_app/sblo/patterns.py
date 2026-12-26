@@ -28,6 +28,9 @@ _COURSE = {
     "adapter": "L6 인터페이스패턴",
     "facade": "L6 인터페이스패턴",
     "composite": "L7 컴포지트·브리지",
+    "iterator": "L12 커멘드·데코레이터·반복자",
+    "prototype": "L11-1 생성패턴(2)",
+    "chain_of_responsibility": "L8-2 책임패턴(2)",
 }
 
 
@@ -240,6 +243,17 @@ def detect(db: Db) -> Dict[str, Any]:
         if not recv:
             continue
         fwd = _forwards(c)
+        # chain of responsibility (L8-2) takes precedence over the proxy shape: the receiver
+        # arrives through a SETTER (a non-init method stores a constructor parameter), which is
+        # the successor link, and a method forwards same-name along that link
+        setter_stored = any(mname != "__init__" and m.get("attr_params")
+                            for mname, m in c["methods"].items())
+        if setter_stored and fwd:
+            out["chain_of_responsibility"].append({"class": cid, "signals": [
+                "수신자를 세터로 저장(%s)" % recv,
+                "같은 이름 전달: %s" % ", ".join(fwd[:3])], "course": _COURSE["chain_of_responsibility"]})
+            labelled.add(cid)
+            continue
         # decorator (L12): same-name forwarding AND a base class that itself defines a forwarded
         # method (the same-interface evidence - inheritance with real behaviour, not a stub)
         qualifies = [b for b in c["bases"] if b in g.classes and any(f in g.classes[b]["methods"] for f in fwd)]
@@ -264,6 +278,22 @@ def detect(db: Db) -> Dict[str, Any]:
                 "수신자 저장(%s) 후 이름 변환 위임: %s" % (recv, ", ".join(translated[:4]))],
                 "course": _COURSE["adapter"]})
         labelled.add(cid)
+
+    # iterator (L12): __iter__ returning self + __next__ (the dunder pair, measured)
+    for cid, c in g.classes.items():
+        it = g.method(cid, "__iter__")
+        if it is not None and _signal(it, "sig_returns_self") >= 1 and "__next__" in c["methods"]:
+            out["iterator"].append({"class": cid, "signals": [
+                "__iter__() returns self [O]", "__next__ defined"], "course": _COURSE["iterator"]})
+
+    # prototype (L11-1): a method returning deepcopy(self) or self.__class__() (self-replication)
+    for cid, c in g.classes.items():
+        for mname, m in c["methods"].items():
+            if _signal(m, "sig_clone") >= 1:
+                out["prototype"].append({"class": cid, "signals": [
+                    "%s() 자기 복제 반환 (deepcopy(self) 또는 self.__class__()) [O]" % mname],
+                    "course": _COURSE["prototype"]})
+                break
 
     # facade (L6): one public front method calling into >=3 distinct other classes
     for cid, c in g.classes.items():

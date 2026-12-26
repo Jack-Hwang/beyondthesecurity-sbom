@@ -163,7 +163,7 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                             db.add_ref(eid, "call", None, fname, file_id, getattr(c, "lineno", None))
                             ra += 1
                 # design-pattern body signals (measured, per method - patterns.py reads these):
-                ni = rs = cc = 0
+                ni = rs = cc = cl = 0
                 params = {a.arg for a in (child.args.args + child.args.kwonlyargs +
                                           getattr(child.args, "posonlyargs", [])) if isinstance(a, ast.arg)}
                 for c in ast.walk(child):
@@ -173,6 +173,13 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                         rs += 1
                     elif isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id == "cls":
                         cc += 1
+                    elif isinstance(c, ast.Call) and any(isinstance(a, ast.Name) and a.id == "self" for a in c.args) \
+                            and ((isinstance(c.func, ast.Name) and c.func.id == "deepcopy")
+                                 or (isinstance(c.func, ast.Attribute) and c.func.attr == "deepcopy")):
+                        cl = 1                                          # prototype: copy.deepcopy(self) returned
+                    elif isinstance(c, ast.Return) and isinstance(c.value, ast.Call) \
+                            and isinstance(c.value.func, ast.Attribute) and c.value.func.attr in ("__class__", "class"):
+                        cl = 1                                          # prototype: self.__class__() returned
                     elif isinstance(c, (ast.Assign, ast.AnnAssign)):
                         tgt = c.targets[0] if isinstance(c, ast.Assign) else c.target
                         if isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.value.id in ("self", "cls"):
@@ -196,6 +203,8 @@ def _py_file_entities(rel: str, full: str, file_id: int, db: Db) -> Tuple[int, i
                     db.set_metric(eid, "sig_returns_self", float(rs))
                 if cc:
                     db.set_metric(eid, "sig_cls_call", float(cc))
+                if cl:
+                    db.set_metric(eid, "sig_clone", 1.0)
                 walk(child, longname + ".")
             elif isinstance(child, ast.ClassDef):
                 longname = prefix + child.name

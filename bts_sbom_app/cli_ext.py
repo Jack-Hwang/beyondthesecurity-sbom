@@ -262,8 +262,9 @@ def add_commands(sub: Any) -> None:
     cg.add_argument("--require-complete", action="store_true", help="fail when the advisory data status is not complete")
     cg.add_argument("--out", default=None, help="folder to write ci_gate.md into")
     ev(cg)
-    pr = sub.add_parser("priority", help="reach-evidence prioritization: severity + reach grade (called/imported vs analyzed-no-usage vs not_measured) + KEV/EPSS, one ordered list with the evidence column")
+    pr = sub.add_parser("priority", help="reach-evidence prioritization: severity + reach grade (called/imported vs analyzed-no-usage vs not_measured) + KEV/EPSS, one ordered list with the evidence column; --root adds entry-point backtrace grades from the sblo call graph")
     pr.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    pr.add_argument("--root", default=None, help="the project's source tree (enables the entry-reachable backward walk; without it the entry grade is unmapped)")
     pr.add_argument("--out", default=None, help="folder to write priority.md/.json into")
     ev(pr)
 
@@ -877,11 +878,20 @@ def run(a: argparse.Namespace) -> int:
         if rec is None:
             print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
             return 2
-        res = rank(rec)
+        entry = None
+        if a.root:
+            if not os.path.isdir(a.root):
+                print("ERROR: --root %r is not a directory" % a.root, file=sys.stderr)
+                return 2
+            from .entry_reach import analyze as entry_analyze
+            pkgs = sorted({str(v.get("package") or "") for v in rec.get("vulns") or [] if v.get("package")})
+            entry = entry_analyze(a.root, pkgs)
+        res = rank(rec, entry)
         if a.out:
             write_report(res, a.out)
         from .priority import render_md
-        _say({"counts": res["counts"], "findings": res["findings"]}, a.json, render_md(res))
+        _say({"counts": res["counts"], "entry_counts": res.get("entry_counts") or {}, "findings": res["findings"]},
+             a.json, render_md(res))
         return 0
     return 2
 
