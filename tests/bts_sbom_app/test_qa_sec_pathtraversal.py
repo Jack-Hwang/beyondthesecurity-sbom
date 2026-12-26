@@ -14,6 +14,7 @@ import json
 import os
 import threading
 import time
+import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 
@@ -51,9 +52,13 @@ def _start(tmp_path):
 def _run_reimpl_job(base, source, component, timeout=60.0):
     body = json.dumps({"source": source, "component": component, "use_llm": False}).encode()
     req = urllib.request.Request(base + "/api/reimpl", data=body, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        assert r.status == 202
-        jid = json.loads(r.read())["job"]
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            assert r.status == 202
+            jid = json.loads(r.read())["job"]
+    except urllib.error.HTTPError as e:      # refused at the API boundary: what a "/..." path gets on Linux
+        assert e.code == 400 and "no traversal" in json.loads(e.read())["error"], e
+        return "", {"verdict": "refused"}
     deadline = time.time() + timeout
     job = {}
     while time.time() < deadline:
