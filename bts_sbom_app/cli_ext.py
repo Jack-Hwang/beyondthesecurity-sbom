@@ -21,7 +21,8 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "trace", "portfolio", "proof", "consulting-pack", "cra-roadmap", "app-inspect",
             "install-bundle", "monthly-report", "attack-report", "rfp-pack", "cleanroom-frame",
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
-            "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack")
+            "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
+            "env-scan", "image-blame", "eol-sync")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -225,6 +226,7 @@ def add_commands(sub: Any) -> None:
     rc = sub.add_parser("rewrite-candidates", help="which components a clean-room rewrite should consider, with measured reasons (licence category, advisories surviving the planned upgrade, EOL ledger, operator declaration); context-only signals never trigger alone")
     rc.add_argument("--project", required=True, help="analysed project name in the evidence folder")
     rc.add_argument("--incompatible", action="append", default=None, help="operator-declared incompatible package (repeatable; a measured primary reason)")
+    rc.add_argument("--eol", default=None, help="an eol_ledger.json from eol-sync - merges its entries into the record's ledger before classifying")
     rc.add_argument("--out", default=None, help="folder to write rewrite_candidates.md/.json into")
     ev(rc)
     at = sub.add_parser("attest", help="in-toto Statement v1 binding an SBOM document (subject digest = the document's own SHA-256; signing is an explicit external step)")
@@ -289,6 +291,18 @@ def add_commands(sub: Any) -> None:
     pd.add_argument("--dt-project", required=True, help="the Dependency-Track project id")
     pd.add_argument("--send", action="store_true", help="actually POST (default: dry-run)")
     ev(pd)
+    es = sub.add_parser("env-scan", help="environment-mode scan: the INSTALLED truth - Python packages from this interpreter's importlib.metadata plus Node packages from every node_modules tree under --root; same component shape, downstream unchanged")
+    es.add_argument("--root", default=None, help="a root containing node_modules trees (optional)")
+    es.add_argument("--out", default=None, help="folder to write env_scan.md/.json into")
+    ev(es)
+    ib = sub.add_parser("image-blame", help="layer blame for an analysed image: every component names the layer that introduced it and the best-effort history command, so the fix happens at the build step that created the package")
+    ib.add_argument("path", help="a docker-save tar or OCI layout folder already on disk")
+    ib.add_argument("--out", default=None, help="folder to write image_blame.md/.json into")
+    ev(ib)
+    esy = sub.add_parser("eol-sync", help="fetch endoflife.date feeds into the EOL-ledger contract rewrite-candidates consumes - opt-in network, one attempt per product, per-product failures recorded instead of invented verdicts")
+    esy.add_argument("--products", required=True, help="comma-separated endoflife.date product slugs (e.g. ubuntu,python,nodejs)")
+    esy.add_argument("--out", required=True, help="folder to write eol_ledger.json and eol_report.md into")
+    ev(esy)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -776,6 +790,10 @@ def run(a: argparse.Namespace) -> int:
         if rec is None:
             print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
             return 2
+        if a.eol:
+            from .eol_sync import load_ledger
+            rec = dict(rec)
+            rec["eol_ledger"] = list(rec.get("eol_ledger") or []) + load_ledger(a.eol)
         res = build_report(rec, a.out, operator_incompatible=a.incompatible)
         _say({k: res[k] for k in ("project", "count")}, a.json, res["report"])
         return 0
@@ -928,6 +946,35 @@ def run(a: argparse.Namespace) -> int:
              "registry-scan %s: %d layers fetched, %d components, %d gaps -> %s" % (
                  reg.get("ref"), reg.get("layers_fetched", 0), len(inv.get("components") or []),
                  len(reg.get("gaps") or []), a.out))
+        return 0
+    if a.cmd == "env-scan":
+        from .env_scan import render_md, scan, write_report
+        data = scan(a.root)
+        if a.out:
+            write_report(data, a.out)
+        _say({"sources": data.get("sources"), "components": len(data.get("components") or [])},
+             a.json, render_md(data))
+        return 0
+    if a.cmd == "image-blame":
+        from .image_blame import blame_path
+        if not os.path.exists(a.path):
+            print("ERROR: image %r not found" % a.path, file=sys.stderr)
+            return 2
+        res = blame_path(a.path, a.out)
+        _say({"layers": res.get("layers"), "components": len(res.get("rows") or []),
+              "not_attested": res.get("not_attested")}, a.json,
+             "image-blame: %d layers, %d components, %d not-attested -> %s" % (
+                 res.get("layers", 0), len(res.get("rows") or []), res.get("not_attested", 0), a.out))
+        return 0
+    if a.cmd == "eol-sync":
+        from .eol_sync import render_md, sync
+        products = [p.strip() for p in a.products.split(",") if p.strip()]
+        ledger = sync(products, a.out)
+        if a.out:
+            os.makedirs(a.out, exist_ok=True)
+            with open(os.path.join(a.out, "eol_report.md"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(render_md(ledger))
+        _say({"counts": ledger.get("counts"), "errors": ledger.get("errors")}, a.json, render_md(ledger))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report

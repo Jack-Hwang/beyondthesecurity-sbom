@@ -81,3 +81,11 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | CI 워크플로 하드닝 (Socket/StepSecurity식) | **갭** | **해소**: workflow-gate — SHA 미고정 uses·pull_request_target+PR head 체크아웃·비신뢰 문맥 시크릿·self-hosted 비신뢰 트리거·curl\|sh 라인 신호, 파일:라인 근거, --fail-on-high CI 게이트 (AC-1452) |
 | 다문서 SBOM 병합 (포트폴리오) | **갭** | **해소**: sbom-merge — purl 중복제거(이름+버전 대체·기준 계수)·구성요소별 출처 프로젝트 추적·어드바이저리 병합·동일 검증기 (AC-1453) |
 | Dependency-Track 연동 | **갭** | **해소**: publish-dtrack — dry-run 기본·1회 시도·SSRF 가드·API 키는 파일(출력 미노출)·실패 보고 무재시도 (AC-1454) |
+
+## 라운드 8 (2026-12-26) — 20년차 재분석: 설치 진실·레이어 원인·EOL 신선도
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| 환경(설치) 모드 스캔 — Snyk/Trivy 핵심 모드 | **갭(잠금파일 의존)** | **해소**: env-scan — Python(importlib.metadata, 인터프리터 환경 명시)+node_modules 트리(패키지별 package.json), 라이선스 미기록은 관측 그대로, purl 중복제거 (AC-1455) |
+| 레이어 원인 추적 — Docker Scout 핵심 뷰 | **갭** | **해소**: image-blame — 컴포넌트별 도입 레이어+history 명령(스캐너 자체 best-effort 주석 계승·not attested 정직), 빌드 명령별 공격면 랭킹 (AC-1456) |
+| EOL 신선도 (Snyk EOL 뷰) | rewrite-candidates에 ledger 계약만 존재, 피드 없음 | **해소**: eol-sync — endoflife.date 피드→EOL 원장 계약(eol/scheduled/supported, 1개 측정일 기준), 제품별 실패 기록, `rewrite-candidates --eol` 소비 — scheduled는 여전히 문맥 전용 (AC-1457) |
