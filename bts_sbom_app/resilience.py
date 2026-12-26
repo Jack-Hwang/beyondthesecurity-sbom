@@ -22,7 +22,7 @@ from __future__ import annotations
 import os
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Optional, Tuple
 from urllib.parse import urlsplit
 
@@ -57,6 +57,8 @@ class Outcome:
     status: Optional[int] = None
     reason: str = ""
     attempts: int = 0
+    #: response headers of a refused request (e.g. the WWW-Authenticate challenge of a 401); empty otherwise
+    headers: Dict[str, str] = field(default_factory=dict)
 
 
 def _env_threshold() -> int:
@@ -144,6 +146,19 @@ class CircuitBreaker:
             self._consecutive_failures = 0
             self._opened_at = None
             self._probe_in_flight = False
+
+    def on_neutral(self, gen: Optional[int] = None) -> None:
+        """The host answered with neither a success nor a failure (404, a redirect that was not followed). Nothing is
+        counted, but a half-open probe that ends this way closes the breaker: the host is reachable, and otherwise the
+        probe slot is never given back and every later call is turned away."""
+        if not self.enabled:
+            return
+        with self._lock:
+            if self._state == HALF_OPEN and (gen is None or gen == self._gen):
+                self._state = CLOSED
+                self._consecutive_failures = 0
+                self._opened_at = None
+                self._probe_in_flight = False
 
     def on_failure(self, gen: Optional[int] = None) -> None:
         if not self.enabled:

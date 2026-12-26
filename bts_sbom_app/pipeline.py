@@ -180,7 +180,11 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
     part = image or inventory
     if part is not None:
         unread = [e for e in part.get("errors") or [] if "image entries listed" not in e]     # picking one platform loses nothing
-        if unread or any(c.get("query_status") == "not_queried" for c in rec["components"]):
+        support = part.get("os_support") or {}
+        # "none found" proves nothing for a release that gets no new advisories, nor for one of a known distribution
+        # that the support table does not name
+        unproven = support.get("state") == "end_of_life" or (support.get("state") == "unverified" and support.get("listed"))
+        if unread or unproven or any(c.get("query_status") == "not_queried" for c in rec["components"]):
             if rec["engine"]["data_status"] in ("complete", "empty_project"):
                 rec["engine"]["data_status"] = "query_missing"
             if rec["engine"]["vulnerability_presence"] != "found":

@@ -21,6 +21,13 @@ _SEV_MAP = {"CRITICAL": "critical", "HIGH": "high", "MEDIUM": "medium", "LOW": "
 _SPDX_ATOM = re.compile(r"^[A-Za-z0-9.+\-]+$")
 _PHASES = ("design", "pre-build", "build", "post-build", "operations", "discovery", "decommission")
 _SPDX_ROOT_COMMENT = "the analysed application (root of the dependency graph)"
+#: CycloneDX hash algorithm names this tool writes, and the EXACT hex length of their digest (CycloneDX 1.5
+#: hashAlg enum). ``_hash_entries`` re-checks every incoming ``c["hashes"]`` entry against this table itself,
+#: never trusting an upstream caller's shape: a go.sum ``h1:<base64>`` token, a truncated digest, or any other
+#: non-artifact value cannot pass as a well-formed hex digest here and so is dropped, never written as the
+#: component's own file hash (CISA 2026 Component Hash Value/Algorithm).
+_HASH_HEXLEN = {"MD5": 32, "SHA-1": 40, "SHA-256": 64, "SHA-384": 96, "SHA-512": 128, "SHA3-256": 64, "SHA3-384": 96, "SHA3-512": 128}
+_HEX_DIGEST = re.compile(r"^[0-9a-f]+$")
 
 
 def _ref(c: Dict[str, Any]) -> str:
@@ -43,6 +50,32 @@ def _license_entry(expr: str) -> Optional[List[Dict[str, Any]]]:
     return [{"expression": expr}]
 
 
+#: CISA 2026 Minimum Elements property marking a per-component field this tool could not fill, never inventing
+#: a value instead (bts_sbom_app/CLAUDE.md honesty contract) - read back by conformance.py's declared-unknown count.
+UNKNOWN_PROPERTY = "bts-sbom:unknown"
+
+
+def _hash_entries(c: Dict[str, Any]) -> List[Dict[str, str]]:
+    """CycloneDX ``hashes`` straight from the lockfile digests the engine already resolved (``c["hashes"]``,
+    ``[{"alg", "content"}]`` - see ``bts_sbom/_internal/lockfile_facts.py``). A malformed entry is dropped,
+    never repaired, so a component with no well-formed digest carries no ``hashes`` key (CISA 2026 Component
+    Hash Value/Algorithm). This re-validates every entry itself (alg a recognised CycloneDX name, content a
+    well-formed lowercase hex digest of exactly that algorithm's length) rather than trusting the caller's
+    shape - a go.sum ``h1:<base64>`` token or any other non-artifact value never reaches the document."""
+    out: List[Dict[str, str]] = []
+    for h in c.get("hashes") or []:
+        if not isinstance(h, dict):
+            continue
+        alg, content = str(h.get("alg") or ""), str(h.get("content") or "").strip().lower()
+        want = _HASH_HEXLEN.get(alg)
+        if not want or len(content) != want or not _HEX_DIGEST.match(content):
+            continue
+        entry = {"alg": alg, "content": content}
+        if entry not in out:
+            out.append(entry)
+    return out
+
+
 def cyclonedx(name: str, components: List[Dict[str, Any]], vulns: List[Dict[str, Any]], *,
               lineage: Optional[Dict[str, Any]] = None, created: Optional[str] = None,
               project_license: str = "", lifecycle: str = "") -> Dict[str, Any]:
@@ -60,6 +93,11 @@ def cyclonedx(name: str, components: List[Dict[str, Any]], vulns: List[Dict[str,
         lic = _license_entry(c.get("license", ""))
         if lic:
             item["licenses"] = lic
+        hashes = _hash_entries(c)
+        if hashes:
+            item["hashes"] = hashes
+        if c.get("supplier") or c.get("manufacturer") or c.get("publisher") or c.get("author"):
+            item["supplier"] = c["supplier"] if isinstance(c.get("supplier"), dict) else {"name": str(c.get("supplier") or c.get("manufacturer") or c.get("publisher") or c.get("author"))}
         props = [{"name": "bts-sbom:relationship", "value": c.get("relationship") or "unknown"}]
         if c.get("license_source"):
             props.append({"name": "bts-sbom:license-source", "value": c["license_source"]})
@@ -67,6 +105,12 @@ def cyclonedx(name: str, components: List[Dict[str, Any]], vulns: List[Dict[str,
             props.append({"name": "bts-sbom:scope", "value": str(c["scope"])})
         for f in (c.get("files") or [])[:3]:
             props.append({"name": "bts-sbom:manifest", "value": f})
+        # CISA 2026 Minimum Elements, "Explicitly Identifying Unknown Information": a field this tool genuinely
+        # cannot fill is NAMED unknown (a property), never left to read as simply absent-and-unasked-about.
+        for field, missing in (("producer", "supplier" not in item), ("version", not item["version"]),
+                               ("hash", not hashes), ("license", not lic)):
+            if missing:
+                props.append({"name": UNKNOWN_PROPERTY, "value": field})
         item["properties"] = props
         comps.append(item)
     root_ref = "app:" + name
@@ -138,6 +182,9 @@ def validate_cyclonedx(doc: Dict[str, Any]) -> List[str]:
         for l in c.get("licenses") or []:
             if not (("license" in l and (l["license"].get("id") or l["license"].get("name"))) or "expression" in l):
                 errs.append("bad license entry on %s" % c.get("name"))
+        for h in c.get("hashes") or []:
+            if not (isinstance(h, dict) and h.get("alg") and h.get("content")):
+                errs.append("bad hash entry on %s" % c.get("name"))
     for v in doc.get("vulnerabilities") or []:
         if not v.get("id"):
             errs.append("vulnerability without id")

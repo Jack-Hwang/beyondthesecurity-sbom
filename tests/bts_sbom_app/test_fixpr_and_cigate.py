@@ -77,6 +77,79 @@ def test_cli_fixpr(tmp_path):
     assert rc == 0 and os.path.isfile(tmp_path / "out" / "fixpr.json")
 
 
+def test_each_ecosystem_edit_is_filled_and_runnable():
+    """AC: BSA-AC-1474 - the target-file and change lines were swapped (placeholders shipped), Maven ran versions:set on the
+    PROJECT version, and a Go target without the v prefix is read by go get as a branch name."""
+    def body(eco, name, cur, safe, relationship="direct"):
+        p = dict(_rec()["plans"][0], ecosystem=eco, component=name, current_version=cur, safe_version=safe,
+                 relationship=relationship)
+        return pr_body(_rec(), p)["body"]
+
+    py = body("PyPI", "requests", "2.31.0", "2.32.0")
+    assert "- 대상 파일: `requirements.txt / pyproject.toml`" in py
+    assert "`requests==2.31.0` → `requests==2.32.0`" in py
+    mvn = body("Maven", "org.apache.logging.log4j:log4j-core", "2.14.1", "2.17.1")
+    assert "mvn versions:use-dep-version -Dincludes=\"org.apache.logging.log4j:log4j-core\" -DdepVersion=2.17.1" in mvn
+    assert "versions:set " not in mvn
+    assert "-Dincludes=\"*:log4j-core\"" in body("Maven", "log4j-core", "2.14.1", "2.17.1")
+    go = body("Go", "golang.org/x/net", "v0.10.0", "0.17.0")
+    assert "go get golang.org/x/net@v0.17.0" in go and "require golang.org/x/net v0.10.0 → v0.17.0" in go
+    std = body("Go", "stdlib", "1.22.1", "1.22.5")
+    assert "go get toolchain@go1.22.5" in std and "stdlib@" not in std
+    npm = body("npm", "minimist", "1.2.0", "1.2.6", relationship="transitive")
+    assert '"overrides": {"minimist": "1.2.6"}' in npm and "npm install minimist@" not in npm
+    deep = body("Maven", "com.fasterxml.jackson.core:jackson-databind", "2.9.8", "2.9.10.8", relationship="transitive")
+    assert "<dependencyManagement>" in deep and "use-dep-version" not in deep
+    composer = body("composer", "guzzlehttp/guzzle", "7.4.0", "7.4.5")
+    assert '"guzzlehttp/guzzle": "7.4.0" → "7.4.5"' in composer
+    held = body("composer", "psr/http-message", "1.0.1", "1.1", relationship="transitive")
+    assert "composer update psr/http-message -W" in held and "composer why-not psr/http-message 1.1" in held
+    assert "composer require" not in held and '"psr/http-message": "^1.1"' not in held        # stays transitive
+    for text in (py, mvn, go, std, npm, deep, composer, held):
+        assert not any(mark in text for mark in ("<pkg>", "<CURRENT>", "<SAFE>"))
+
+
+def test_a_yarn_pnpm_or_bun_project_is_relocked_by_its_own_package_manager():
+    """AC: BSA-AC-1474 - "npm install" in a yarn, pnpm or bun project writes a second lockfile and leaves the real one stale."""
+    def body(lock, relationship):
+        p = dict(_rec()["plans"][0], ecosystem="npm", component="minimist", current_version="1.2.0", safe_version="1.2.6",
+                 relationship=relationship, files=["package.json", "web/" + lock])
+        return pr_body(_rec(), p)["body"]
+
+    keys = {"yarn.lock": '"resolutions": {"minimist": "1.2.6"}', "pnpm-lock.yaml": '"pnpm": {"overrides": {"minimist": "1.2.6"}}',
+            "bun.lock": '"overrides": {"minimist": "1.2.6"}'}
+    for lock, override in keys.items():
+        manager = lock.split("-")[0].split(".")[0]
+        direct, deep = body(lock, "direct"), body(lock, "transitive")
+        assert "`%s install`" % manager in direct and "`npm install" not in direct, lock   # "pnpm install" holds "npm install"
+        assert override in deep and "`%s install`" % manager in deep and "`npm install" not in deep, lock
+    assert "npm install minimist@1.2.6" in body("package-lock.json", "direct")
+
+
+def test_unknown_ecosystem_falls_back_honestly_not_with_a_fabricated_command():
+    """AC: BSA-AC-1474 - gradle/cargo/nuget (and any other ecosystem this tool has no fix template for) must
+    read as "we don't know the exact command", never pretend one of the other ecosystems' commands applies."""
+    for eco in ("gradle", "cargo", "nuget", "rubygems"):
+        p = dict(_rec()["plans"][0], ecosystem=eco, component="somepkg", current_version="1.0.0", safe_version="1.0.1")
+        body = pr_body(_rec(), p)["body"]
+        assert not any(mark in body for mark in ("<pkg>", "<CURRENT>", "<SAFE>"))
+        assert "표준 upgrade 명령" in body                 # the honest "the package manager's own standard command" label
+        for wrong in ("pip install", "npm install", "mvn ", "composer update", "go get"):
+            assert wrong not in body                        # never another ecosystem's command on an unmatched one
+
+
+def test_pr_pack_writes_a_maven_coordinate_component_without_crashing_on_windows(tmp_path):
+    """AC: BSA-AC-1444/1474 - a Maven component is named ``groupId:artifactId`` (remediate.py's own ``_is_maven``
+    test for it); on Windows a bare ``:`` in a path segment is a drive separator and ``os.makedirs`` raised
+    ``NotADirectoryError`` before the component name was sanitized for every reserved character, not just ``/``."""
+    rec = dict(_rec(), plans=[dict(_rec()["plans"][0], ecosystem="maven",
+                                    component="org.apache.logging.log4j:log4j-core",
+                                    current_version="2.14.1", safe_version="2.17.1")])
+    res = pr_pack(rec, str(tmp_path / "out"))
+    assert res["prs"] == 1
+    assert os.path.isfile(tmp_path / "out" / "org.apache.logging.log4j_log4j-core" / "PR_BODY.md")
+
+
 def test_gate_passes_within_limits_with_baseline():
     rec, prev = _rec(), _rec()["__prev__"]
     res = evaluate(rec, prev, max_new_critical=0, max_new_high=1)

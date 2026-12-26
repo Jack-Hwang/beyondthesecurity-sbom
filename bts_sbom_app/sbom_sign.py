@@ -15,10 +15,22 @@ Key handling: a private key is a raw 32-byte Ed25519 seed; a public key is its r
 NEITHER key is ever written to a log line, a print(), or an exception message by this module - every
 exception message below names a PATH or a LENGTH, never key bytes or their hex. ``write_private_key()``
 is the only place a private key touches a file, and it best-effort tightens permissions to owner-only.
+
+DSSE (``dsse_sign``/``dsse_verify``, AC: BSA-AC-1473): an in-toto/DSSE envelope
+(https://github.com/secure-systems-lab/dsse) over the same Ed25519 primitives above. The signed message is the
+DSSE v1 Pre-Authentication Encoding (``pae()``) of the payload type and bytes, never the raw payload - this
+binds the payload TYPE into the signature so a verifier cannot be tricked into accepting a statement meant for
+a different payload type. ``public_key_to_pem``/``public_key_from_pem`` encode/decode the raw 32-byte point as
+an RFC 8410 SubjectPublicKeyInfo (the PEM ``PUBLIC KEY`` an external, non-Python verifier such as
+``openssl pkeyutl -verify -pubin`` understands) - built from first principles (a tiny DER TLV reader/writer),
+not a hardcoded byte blob, so the ASN.1 shape is auditable against RFC 8410 Section 4 / RFC 5280 Section 4.1.2.7.
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
+import json
 import os
 from typing import Any, Dict, Optional, Tuple
 
@@ -27,6 +39,7 @@ from .util import now_iso
 NOT_CONSTANT_TIME = True   # see module docstring - this is a documented property, not an oversight
 SCHEMA = "bts-sbom.sign.v1"
 ALGORITHM = "ed25519"
+DSSE_INTOTO_PAYLOAD_TYPE = "application/vnd.in-toto+json"
 
 # ---------------------------------------------------------------- RFC 8032 Section 5.1 field arithmetic
 _P = 2 ** 255 - 19
@@ -244,6 +257,164 @@ def read_public_key(path: str) -> bytes:
     return data
 
 
-__all__ = ["NOT_CONSTANT_TIME", "SCHEMA", "ALGORITHM", "generate_keypair", "public_key_from", "sign_bytes",
+# ---------------------------------------------------------------- RFC 8410 SubjectPublicKeyInfo (PEM)
+_ED25519_OID = bytes((0x2B, 0x65, 0x70))   # 1.3.101.112 id-Ed25519, RFC 8410 Section 3
+
+
+def _der_len(n: int) -> bytes:
+    if n < 0x80:
+        return bytes((n,))
+    enc = n.to_bytes((n.bit_length() + 7) // 8, "big")
+    return bytes((0x80 | len(enc),)) + enc
+
+
+def _der_tlv(tag: int, content: bytes) -> bytes:
+    return bytes((tag,)) + _der_len(len(content)) + content
+
+
+def _der_read_tlv(data: bytes, offset: int) -> Tuple[int, bytes, int]:
+    if offset + 2 > len(data):
+        raise ValueError("truncated DER TLV at offset %d" % offset)
+    tag, first_len = data[offset], data[offset + 1]
+    if first_len & 0x80:
+        n = first_len & 0x7F
+        start = offset + 2 + n
+        if n == 0 or start > len(data):
+            raise ValueError("malformed DER length at offset %d" % offset)
+        length = int.from_bytes(data[offset + 2:start], "big")
+    else:
+        length, start = first_len, offset + 2
+    if start + length > len(data):
+        raise ValueError("DER TLV at offset %d runs past the end of the data" % offset)
+    return tag, data[start:start + length], start + length
+
+
+def _spki_der(public_key: bytes) -> bytes:
+    """RFC 8410 SubjectPublicKeyInfo DER (44 bytes: a fixed 12-byte Ed25519 AlgorithmIdentifier/BIT STRING
+    header, built TLV by TLV below rather than hardcoded, plus the 32 raw public-key bytes)."""
+    if len(public_key) != 32:
+        raise ValueError("an Ed25519 public key must be 32 bytes, got %d" % len(public_key))
+    algorithm = _der_tlv(0x30, _der_tlv(0x06, _ED25519_OID))     # AlgorithmIdentifier ::= SEQUENCE { OID }
+    bit_string = _der_tlv(0x03, b"\x00" + public_key)            # BIT STRING, 0 unused bits
+    return _der_tlv(0x30, algorithm + bit_string)                # SubjectPublicKeyInfo ::= SEQUENCE { .. }
+
+
+def _spki_public_key(der: bytes) -> bytes:
+    tag, content, _ = _der_read_tlv(der, 0)
+    if tag != 0x30:
+        raise ValueError("not a DER SEQUENCE (SubjectPublicKeyInfo)")
+    alg_tag, alg_content, pos = _der_read_tlv(content, 0)
+    if alg_tag != 0x30:
+        raise ValueError("not a DER SEQUENCE (AlgorithmIdentifier)")
+    oid_tag, oid, _ = _der_read_tlv(alg_content, 0)
+    if oid_tag != 0x06 or oid != _ED25519_OID:
+        raise ValueError("SubjectPublicKeyInfo algorithm is not Ed25519 (OID 1.3.101.112)")
+    bs_tag, bs_content, _ = _der_read_tlv(content, pos)
+    if bs_tag != 0x03 or not bs_content or bs_content[0] != 0x00:
+        raise ValueError("malformed Ed25519 BIT STRING in SubjectPublicKeyInfo")
+    key = bs_content[1:]
+    if len(key) != 32:
+        raise ValueError("Ed25519 public key in SubjectPublicKeyInfo must be 32 bytes, got %d" % len(key))
+    return key
+
+
+def public_key_to_pem(public_key: bytes) -> str:
+    """The raw 32-byte Ed25519 public key as a PEM ``PUBLIC KEY`` (RFC 8410 SubjectPublicKeyInfo) - the form
+    ``openssl pkeyutl -verify -pubin`` and other non-Python verifiers accept."""
+    b64 = base64.b64encode(_spki_der(public_key)).decode("ascii")
+    lines = [b64[i:i + 64] for i in range(0, len(b64), 64)]
+    return "-----BEGIN PUBLIC KEY-----\n" + "\n".join(lines) + "\n-----END PUBLIC KEY-----\n"
+
+
+def public_key_from_pem(pem: str) -> bytes:
+    """The raw 32-byte Ed25519 public key out of a PEM ``PUBLIC KEY`` written by ``public_key_to_pem`` (or by
+    an external tool, as long as it is an Ed25519 SubjectPublicKeyInfo)."""
+    body = "".join(line.strip() for line in pem.strip().splitlines() if line.strip() and "-----" not in line)
+    try:
+        der = base64.b64decode(body, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("not a valid base64 PEM body: %s" % exc) from None
+    return _spki_public_key(der)
+
+
+def write_public_key_pem(path: str, public_key: bytes) -> None:
+    with open(path, "w", encoding="ascii", newline="\n") as fh:
+        fh.write(public_key_to_pem(public_key))
+
+
+def read_public_key_pem(path: str) -> bytes:
+    with open(path, "r", encoding="ascii") as fh:
+        return public_key_from_pem(fh.read())
+
+
+# ---------------------------------------------------------------- DSSE (Dead Simple Signing Envelope)
+def pae(payload_type: str, payload: bytes) -> bytes:
+    """DSSE v1 Pre-Authentication Encoding: ``"DSSEv1" SP LEN(type) SP type SP LEN(body) SP body`` - ``SP`` is
+    a single ASCII space and ``LEN`` the ASCII decimal byte length. This, not the raw payload, is what gets
+    signed/verified, so a signature cannot be replayed onto an envelope that merely changes ``payloadType``."""
+    pt = payload_type.encode("utf-8")
+    return b"DSSEv1 " + str(len(pt)).encode("ascii") + b" " + pt + b" " + str(len(payload)).encode("ascii") + b" " + payload
+
+
+def dsse_sign(payload: bytes, private_key: bytes, *, payload_type: str = DSSE_INTOTO_PAYLOAD_TYPE,
+              keyid: str = "") -> Dict[str, Any]:
+    """A DSSE envelope ``{"payloadType", "payload" (base64), "signatures": [{"sig" (base64)[, "keyid"]}]}``
+    signing ``pae(payload_type, payload)`` with the Ed25519 ``private_key``. AC: BSA-AC-1473."""
+    sig = sign_bytes(private_key, pae(payload_type, payload))
+    signature: Dict[str, str] = {"sig": base64.b64encode(sig).decode("ascii")}
+    if keyid:
+        signature["keyid"] = keyid
+    return {"payloadType": payload_type, "payload": base64.b64encode(payload).decode("ascii"), "signatures": [signature]}
+
+
+def dsse_sign_statement(statement: Dict[str, Any], private_key: bytes, *, keyid: str = "") -> Dict[str, Any]:
+    """``dsse_sign`` of an in-toto statement dict (``payloadType`` fixed to ``application/vnd.in-toto+json``),
+    serialised once (deterministically) so the bytes a recipient re-parses are exactly the bytes signed."""
+    payload = json.dumps(statement, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return dsse_sign(payload, private_key, payload_type=DSSE_INTOTO_PAYLOAD_TYPE, keyid=keyid)
+
+
+def dsse_verify(envelope: Dict[str, Any], public_key: bytes) -> Dict[str, Any]:
+    """``{"ok": bool, "reason": str}``. Recomputes ``pae()`` from the envelope's own ``payloadType``/``payload``
+    and checks every signature in ``signatures`` against ``public_key`` - any tampering of the payload, the
+    declared payload type, or a signature itself is rejected (fail-closed: an envelope with no signature, or
+    one whose fields cannot even be decoded, is ``False`` with a named reason, never an exception escaping)."""
+    if not isinstance(envelope, dict):
+        return {"ok": False, "reason": "not a DSSE envelope (not a JSON object)"}
+    try:
+        payload_type = str(envelope["payloadType"])
+        payload = base64.b64decode(str(envelope["payload"]), validate=True)
+    except KeyError as exc:
+        return {"ok": False, "reason": "DSSE envelope missing %s" % exc}
+    except (binascii.Error, ValueError) as exc:
+        return {"ok": False, "reason": "DSSE envelope has a malformed payload: %s" % exc}
+    sigs = envelope.get("signatures") or []
+    if not sigs:
+        return {"ok": False, "reason": "DSSE envelope carries no signatures"}
+    msg = pae(payload_type, payload)
+    for s in sigs:
+        if not isinstance(s, dict):
+            continue
+        try:
+            sig = base64.b64decode(str(s.get("sig") or ""), validate=True)
+        except (binascii.Error, ValueError):
+            continue
+        try:
+            if verify_bytes(public_key, msg, sig):
+                return {"ok": True, "reason": ""}
+        except ValueError:
+            continue
+    return {"ok": False, "reason": "no DSSE signature verifies against the given public key"}
+
+
+def dsse_payload_json(envelope: Dict[str, Any]) -> Any:
+    """The envelope's ``payload`` decoded from base64 and parsed as JSON - call only after ``dsse_verify``
+    says ``ok`` (this does not itself verify anything)."""
+    return json.loads(base64.b64decode(str(envelope["payload"]), validate=True).decode("utf-8"))
+
+
+__all__ = ["NOT_CONSTANT_TIME", "SCHEMA", "ALGORITHM", "DSSE_INTOTO_PAYLOAD_TYPE", "generate_keypair", "public_key_from", "sign_bytes",
            "verify_bytes", "sign_sbom", "verify_sbom", "write_private_key", "read_private_key",
-           "write_public_key", "read_public_key"]
+           "write_public_key", "read_public_key", "public_key_to_pem", "public_key_from_pem",
+           "write_public_key_pem", "read_public_key_pem", "pae", "dsse_sign", "dsse_sign_statement",
+           "dsse_verify", "dsse_payload_json"]

@@ -97,11 +97,11 @@ def send(url: str, payload: Dict[str, Any], *, send_fn=None, dry_run: bool = Tru
     sf = send_fn
     if sf is None:
         def sf(u: str, body: Dict[str, Any]) -> Any:             # noqa: F811 - default sender, SSRF-guarded again
-            return net.fetch_json(u, body=body)
+            return net.post_webhook(u, body)                        # one attempt; any 2xx is a delivery
     try:
         outcome = sf(url, payload)
     except Exception as exc:                                     # noqa: BLE001 - a send failure is recorded, never fatal
-        return {"sent": False, "reason": "send_failed: %s" % str(exc)[:160], "host": _host_only(url)}
+        return {"sent": False, "reason": "send_failed: %s" % net.error_name(exc), "host": _host_only(url)}
     state = getattr(outcome, "state", None)
     from . import resilience
     ok = state in (resilience.SUCCESS, resilience.PARTIAL_RESULT) if state is not None else bool(outcome)

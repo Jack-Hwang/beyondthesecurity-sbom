@@ -47,6 +47,7 @@ _BY_NAME = {
     "pom.xml": extra.parse_pom_xml,
     "yarn.lock": extra.parse_yarn_lock,
     "pnpm-lock.yaml": extra.parse_pnpm_lock,
+    "bun.lock": extra.parse_bun_lock,
     "packages.lock.json": extra.parse_nuget_lock,
     "gradle.lockfile": extra.parse_gradle_lock,
     "build.gradle": extra.parse_gradle_build,

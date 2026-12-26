@@ -185,7 +185,11 @@ def test_conformance_pane_shows_5_verdicts_the_draft_flag_and_the_legal_line(gov
     for rid, r in conf["regimes"].items():
         row = row_with(out, "<code>%s</code>" % rid)
         assert re.search(r'bts-pill \w+">%s<' % r["verdict"], row), rid                  # 5 of 5 verdicts
-    assert out.count('bts-pill warn">DRAFT<') == 1 and 'bts-pill warn">DRAFT<' in row_with(out, "<code>cisa-2025-draft</code>")   # the draft flag on 1 of 5
+    assert not any(r["draft"] for r in conf["regimes"].values()) and 'bts-pill warn">DRAFT<' not in out      # 0 of 5: the CISA 2026 text is final
+    marked = dict(conf, regimes=dict(conf["regimes"], **{"cisa-2026": dict(conf["regimes"]["cisa-2026"], draft=True)}))
+    flagged = render("renderConformance", ok(marked))                                     # a regime the service does mark draft is flagged, once
+    assert flagged.count('bts-pill warn">DRAFT<') == 1 and 'bts-pill warn">DRAFT<' in row_with(flagged, "<code>cisa-2026</code>")
+    assert "published for comment" in text(flagged) and "published for comment" not in text(out)
     assert text(out).count("Not a legal assessment") == 1 and "not a legal conformity assessment" in text(out)
     for eid in conf["elements"]:                                                          # per-element coverage, one row each
         assert "<code>%s</code>" % eid in out

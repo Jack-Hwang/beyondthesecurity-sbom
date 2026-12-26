@@ -16,6 +16,7 @@ from . import __version__
 from . import netaddr, resilience
 from bts_sbom import ossscan
 
+import http.client
 import json
 import logging
 import os
@@ -58,13 +59,13 @@ _LOG = logging.getLogger(__name__)
 #: a hosts file can point one at an internal address. Tests keep their lookups off the network by stubbing
 #: ``socket.getaddrinfo`` (tests/bts_sbom_app/conftest.py).
 #:
-#: Known limitation (stated, not silently dropped): this only re-checks the URL the caller gave; a redirect the
-#: remote host sends back is followed by plain ``urlopen`` without a second host check, same as every caller of this
-#: module already got before this guard existed. Re-checking the redirect target too (as bts_sbom/ossscan.py's own
-#: ``_GuardedRedirect`` does for the OSS-scanner download path) needs a custom opener, and this module's existing
-#: tests replace ``urllib.request.urlopen`` directly to simulate the network - installing a custom opener would
-#: either bypass those tests' stub or (via ``install_opener``) leak a process-global opener into unrelated
-#: ``urlopen`` callers such as ossscan's own. Left for a follow-up that revisits the test-mocking convention too.
+#: Redirects: a caller that passes ``check_redirects=True`` (the registry pull, whose blob downloads redirect to a
+#: CDN) gets every redirect target re-checked by the same guard through :class:`_GuardedRedirect`. Other callers
+#: keep plain ``urlopen``, which follows redirects without a second host check (stated, not silently dropped): the
+#: existing tests replace ``urllib.request.urlopen`` directly, so a process-wide opener would bypass their stub.
+#: An ``Authorization`` header is never forwarded to a redirect target, for every caller. A POST that delivers or
+#: creates something (webhook, ticket, upload, completion) follows no redirect: urllib replays it as a GET without its
+#: body, so nothing was delivered. A 3xx that is left over is a failure.
 
 #: This app's own well-known public API hosts (pypi/npm/maven/osv/endoflife - every literal host this codebase's own
 #: licenses.py/compat.py/arch.py/osv.py already fetch from). Classified as public without a DNS lookup; the test
@@ -239,14 +240,20 @@ def _retry_after_seconds(resp_headers: Dict[str, str]) -> Optional[float]:
 
 
 def _classify(status: Optional[int], parsed: Any, breaker: "resilience.CircuitBreaker", attempts: int,
-              truncated: bool, gen: Optional[int] = None) -> resilience.Outcome:
-    """Turn one attempt's (status, parsed) into an Outcome AND tell the breaker about it (except for 404,
-    which is neutral - the host answered, so it is neither a success nor a failure for breaker purposes)."""
+              truncated: bool, gen: Optional[int] = None, headers: Optional[Dict[str, str]] = None) -> resilience.Outcome:
+    """Turn one attempt's (status, parsed) into an Outcome AND tell the breaker about it (404 and a 3xx are
+    neutral - the host answered, so it is neither a success nor a failure for breaker purposes)."""
     if status == 404:
         _count(True)
         _count_tag("empty")
+        breaker.on_neutral(gen)
         return resilience.Outcome(resilience.EMPTY_RESULT, None, 404, "not_found", attempts)
-    if status is not None and status < 400:
+    if status is not None and 300 <= status < 400:    # a followed redirect ends in 2xx: one that is left over was not carried out
+        _count(False, "http %d" % status)
+        breaker.on_neutral(gen)
+        return resilience.Outcome(resilience.ACCESS_FAILURE, None, status, "http_%d" % status, attempts,
+                                  headers=dict(headers or {}))
+    if status is not None and status < 300:
         _count(True)
         breaker.on_success(gen)
         if truncated:
@@ -256,7 +263,7 @@ def _classify(status: Optional[int], parsed: Any, breaker: "resilience.CircuitBr
     _count(False, "http %s" % status if status else "transport_error")
     breaker.on_failure(gen)
     reason = "http_%s" % status if status else "transport_error"
-    return resilience.Outcome(resilience.ACCESS_FAILURE, None, status, reason, attempts)
+    return resilience.Outcome(resilience.ACCESS_FAILURE, None, status, reason, attempts, headers=dict(headers or {}))
 
 
 _TL = threading.local()
@@ -269,17 +276,70 @@ def thread_access_failures() -> int:
     return getattr(_TL, "failures", 0)
 
 
+class _GuardedRedirect(urllib.request.HTTPRedirectHandler):
+    """Re-run the egress guard on every redirect target (a registry redirects blob downloads to a CDN host)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        refusal = _egress_refusal(newurl)
+        if refusal is not None:
+            raise urllib.error.URLError("redirect refused (%s)" % refusal)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open(req: "urllib.request.Request", timeout: float, check_redirects: bool):
+    if check_redirects:
+        return urllib.request.build_opener(_GuardedRedirect).open(req, timeout=timeout)
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirected upload or completion request would arrive as a GET without its body - so it never happened - and
+    would carry the API key to whatever host the redirect names. The 3xx is raised to the caller instead."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def open_without_redirects(req: "urllib.request.Request", timeout: float):
+    """For a request that carries a key and a body: ``HTTPError`` for every 3xx."""
+    return urllib.request.build_opener(_NoRedirect).open(req, timeout=timeout)
+
+
+def error_name(exc: BaseException) -> str:
+    """What failed, as exception class names only. A message can quote the URL (a webhook URL is the secret) or a
+    header value, so it never goes into a result or a ledger."""
+    cause = getattr(exc, "reason", None)
+    if isinstance(cause, BaseException):
+        return "%s (%s)" % (type(exc).__name__, type(cause).__name__)
+    return type(exc).__name__
+
+
+_CREDENTIAL_HEADERS = ("authorization", "x-api-key", "api-key")
+
+
+def _build_request(url: str, data: Optional[bytes], headers: Dict[str, str]) -> "urllib.request.Request":
+    """A credential header is attached so that urllib never forwards it to a redirect target."""
+    req = urllib.request.Request(url, data=data,
+                                 headers={k: v for k, v in headers.items() if k.lower() not in _CREDENTIAL_HEADERS})
+    for key, value in headers.items():
+        if key.lower() in _CREDENTIAL_HEADERS:
+            req.add_unredirected_header(key, value)
+    return req
+
+
 def _fetch(url: str, *, method_headers: Dict[str, str], body: Optional[Any], timeout: float, retries: int,
-           limit: Optional[int], as_text: bool, as_bytes: bool = False) -> resilience.Outcome:
+           limit: Optional[int], as_text: bool, as_bytes: bool = False, check_redirects: bool = False,
+           follow_redirects: bool = True) -> resilience.Outcome:
     oc = _fetch_once(url, method_headers=method_headers, body=body, timeout=timeout, retries=retries, limit=limit,
-                     as_text=as_text, as_bytes=as_bytes)
+                     as_text=as_text, as_bytes=as_bytes, check_redirects=check_redirects, follow_redirects=follow_redirects)
     if oc.state == resilience.ACCESS_FAILURE:
         _TL.failures = getattr(_TL, "failures", 0) + 1
     return oc
 
 
 def _fetch_once(url: str, *, method_headers: Dict[str, str], body: Optional[Any], timeout: float, retries: int,
-                limit: Optional[int], as_text: bool, as_bytes: bool = False) -> resilience.Outcome:
+                limit: Optional[int], as_text: bool, as_bytes: bool = False, check_redirects: bool = False,
+                follow_redirects: bool = True) -> resilience.Outcome:
     pol = policy_check(url, "POST" if body is not None else "GET")
     if pol is not None and not pol["allowed"]:
         _LOG.warning("net: policy refusing host=%r (%s)", pol["host"], pol["reason"])
@@ -314,7 +374,7 @@ def _fetch_once(url: str, *, method_headers: Dict[str, str], body: Optional[Any]
         # breaker's own tests need (it opens/closes on CALLS, not on retries within one call).
         status, parsed, _hdrs = _call_transport(url, method_headers, body)
         truncated = bool(limit) and ((as_text and isinstance(parsed, str)) or (as_bytes and isinstance(parsed, (bytes, bytearray))))             and len(parsed) >= limit
-        return _classify(status, parsed, breaker, 1, truncated, gen)
+        return _classify(status, parsed, breaker, 1, truncated, gen, _hdrs)
 
     data_bytes = json.dumps(body).encode("utf-8") if body is not None else None
     wait = 1.0
@@ -325,11 +385,15 @@ def _fetch_once(url: str, *, method_headers: Dict[str, str], body: Optional[Any]
         resp_headers: Dict[str, str] = {}
         truncated = False
         try:
-            req = urllib.request.Request(url, data=data_bytes, headers=method_headers)
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            req = _build_request(url, data_bytes, method_headers)
+            opened = _open(req, timeout, check_redirects) if follow_redirects else open_without_redirects(req, timeout)
+            with opened as resp:
                 raw = resp.read(limit) if limit else resp.read()
                 status = getattr(resp, "status", None) or 200
+                missing = getattr(resp, "length", None)           # bytes the server announced that have not arrived
             truncated = bool(limit) and len(raw) >= limit
+            if not truncated and isinstance(missing, int) and missing > 0:
+                raise http.client.IncompleteRead(raw, missing)    # read(n) returns a cut-off body without raising this
             if as_bytes:
                 parsed = raw
             elif as_text:
@@ -340,17 +404,21 @@ def _fetch_once(url: str, *, method_headers: Dict[str, str], body: Optional[Any]
             status = exc.code
             parsed = None
             resp_headers = dict(exc.headers.items()) if exc.headers is not None else {}
-        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError, http.client.HTTPException) as exc:
             status = None
             parsed = None
-            last_reason = "%s: %s" % (type(exc).__name__, str(exc)[:120])
+            # http.client quotes a header value or a port it rejects, and either can be a credential
+            detail = "invalid request header" if str(exc).startswith("Invalid header") else str(exc)[:120]
+            if isinstance(exc, http.client.InvalidURL):
+                detail = "invalid URL"
+            last_reason = "%s: %s" % (type(exc).__name__, detail)
 
         if status == 404 or (status is not None and status < 400):
             return _classify(status, parsed, breaker, attempts, truncated, gen)
 
         retryable = status is None or status in _RETRYABLE_STATUS
         if not retryable:
-            return _classify(status, parsed, breaker, attempts, truncated, gen)
+            return _classify(status, parsed, breaker, attempts, truncated, gen, resp_headers)
 
         last_status = status
         if not last_reason:
@@ -362,7 +430,8 @@ def _fetch_once(url: str, *, method_headers: Dict[str, str], body: Optional[Any]
             continue
 
     # retries exhausted: the breaker counts exactly one failure per call, not per attempt.
-    _count(False, last_reason + " " + url[:80])
+    # the host only: a webhook URL is itself the secret, and these statistics are written into run summaries
+    _count(False, "%s %s" % (last_reason, urllib.parse.urlsplit(url).hostname or ""))
     breaker.on_failure(gen)
     reason = "retries_exhausted" if last_status is None else "http_%s" % last_status
     return resilience.Outcome(resilience.ACCESS_FAILURE, None, last_status, reason, retries + 1)
@@ -375,22 +444,35 @@ def fetch_text(url: str, *, timeout: float = 20.0, retries: int = 1, limit: int 
     return _fetch(url, method_headers=hdrs, body=None, timeout=timeout, retries=retries, limit=limit, as_text=True)
 
 
-def fetch_bytes(url: str, *, timeout: float = 60.0, retries: int = 1, limit: int = 40_000_000) -> resilience.Outcome:
+def fetch_bytes(url: str, *, timeout: float = 60.0, retries: int = 1, limit: int = 40_000_000,
+                headers: Optional[Dict[str, str]] = None, check_redirects: bool = False) -> resilience.Outcome:
     """GET -> Outcome carrying the raw bytes (a package archive). Reads at most ``limit`` bytes; hitting the limit is
     reported as partial_result and a truncated archive is NOT usable - callers must treat that as a failure."""
     hdrs = {"User-Agent": UA, "Accept": "application/octet-stream,*/*"}
-    return _fetch(url, method_headers=hdrs, body=None, timeout=timeout, retries=retries, limit=limit, as_text=False, as_bytes=True)
+    hdrs.update(headers or {})
+    return _fetch(url, method_headers=hdrs, body=None, timeout=timeout, retries=retries, limit=limit, as_text=False,
+                  as_bytes=True, check_redirects=check_redirects)
 
 
 def fetch_json(url: str, *, body: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None,
-               timeout: float = 20.0, retries: int = 2, limit: int = MAX_JSON_BYTES) -> resilience.Outcome:
+               timeout: float = 20.0, retries: int = 2, limit: int = MAX_JSON_BYTES,
+               check_redirects: bool = False, follow_redirects: bool = True) -> resilience.Outcome:
     """GET (or POST when ``body``) -> Outcome carrying parsed JSON. An answer of ``limit`` bytes or more is
     ``partial_result`` with no data."""
     hdrs = {"User-Agent": UA, "Accept": "application/json"}
     hdrs.update(headers or {})
     if body is not None:
         hdrs["Content-Type"] = "application/json"
-    return _fetch(url, method_headers=hdrs, body=body, timeout=timeout, retries=retries, limit=limit, as_text=False)
+    return _fetch(url, method_headers=hdrs, body=body, timeout=timeout, retries=retries, limit=limit, as_text=False,
+                  check_redirects=check_redirects, follow_redirects=follow_redirects)
+
+
+def post_webhook(url: str, body: Dict[str, Any], *, timeout: float = 20.0) -> resilience.Outcome:
+    """One POST of ``body`` as JSON, redirects not followed. Any 2xx is a delivery whatever its body is: Slack answers
+    the text ``ok``, Discord and Teams workflows answer with an empty body."""
+    hdrs = {"User-Agent": UA, "Accept": "*/*", "Content-Type": "application/json"}
+    return _fetch(url, method_headers=hdrs, body=body, timeout=timeout, retries=0, limit=65536, as_text=True,
+                  follow_redirects=False)
 
 
 def http_json_oc(url: str, *, body: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None,

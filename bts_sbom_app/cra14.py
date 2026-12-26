@@ -118,7 +118,7 @@ def _vuln_lookup(rec: Optional[Dict[str, Any]], vid: str) -> Optional[Dict[str, 
     if not rec:
         return None
     for v in rec.get("vulns") or []:
-        ids = {str(v.get("id") or "").upper()} | {str(a).upper() for a in (v.get("aliases") or [])}
+        ids = {str(v.get("id") or "").upper()} | {str(a).upper() for a in (v.get("aliases") or []) + (v.get("upstream") or [])}
         if vid.upper() in ids:
             return v
     return None

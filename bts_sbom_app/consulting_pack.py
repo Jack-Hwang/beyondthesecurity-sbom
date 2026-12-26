@@ -172,7 +172,7 @@ def build_pack(rec: Dict[str, Any], folder: str, out_dir: str, *, today: Optiona
     # 2 - the conformance matrix (eu-cra-annex-i + bsi-tr-03183-2 by default)
     if isinstance(doc, dict):
         conf = conformance.compact(conformance.evaluate(
-            doc, regimes=("eu-cra-annex-i", "bsi-tr-03183-2", "cisa-2025-draft", "ntia-2021", "vuln-ready")))
+            doc, regimes=("eu-cra-annex-i", "bsi-tr-03183-2", "cisa-2026", "ntia-2021", "vuln-ready")))
         p = os.path.join(out_dir, "conformance.json")
         _write(p, json.dumps(conf, ensure_ascii=False, indent=1))
         manifest["artifacts"].append(p)

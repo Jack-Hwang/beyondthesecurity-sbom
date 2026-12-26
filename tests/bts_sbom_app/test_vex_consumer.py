@@ -31,10 +31,12 @@ def _doc(*statements):
             "statements": list(statements)}
 
 
-def _st(vid, status, products, justification=""):
+def _st(vid, status, products, justification="", reason=""):
     st = {"vulnerability": {"name": vid}, "products": [{"@id": p} for p in products], "status": status}
     if justification:
         st["justification"] = justification
+    if reason:
+        st["impact_statement"] = reason
     return st
 
 
@@ -62,10 +64,11 @@ def test_product_mismatch_stays_unapplied():
 
 
 def test_not_affected_without_justification_is_refused():
-    doc = _doc(_st("CVE-2024-35195", "not_affected", [PURL]))          # no justification
+    doc = _doc(_st("CVE-2024-35195", "not_affected", [PURL]))          # no justification, no reason
     res = apply(_rec(), doc)
     assert res["counts"]["missing_justification"] == 1
-    doc2 = _doc(_st("CVE-2024-35195", "not_affected", [PURL], "vulnerable_code_not_in_execute_path"))
+    doc2 = _doc(_st("CVE-2024-35195", "not_affected", [PURL], "vulnerable_code_not_in_execute_path",
+                    "confirmed unreachable by static review of the call graph"))
     res2 = apply(_rec(), doc2)
     assert res2["counts"]["applied"] == 1 and res2["rows"][0]["justification"].startswith("vulnerable_code")
 
@@ -84,7 +87,8 @@ def test_foreign_document_is_refused():
 
 
 def test_report_written(tmp_path):
-    doc = _doc(_st("CVE-2024-35195", "not_affected", [PURL], "vulnerable_code_not_in_execute_path"))
+    doc = _doc(_st("CVE-2024-35195", "not_affected", [PURL], "vulnerable_code_not_in_execute_path",
+                   "confirmed unreachable by static review of the call graph"))
     res = apply(_rec(), doc)
     arts = write_report(res, str(tmp_path / "out"))
     assert os.path.isfile(arts[0]) and os.path.isfile(arts[1])

@@ -133,7 +133,7 @@ def test_token_file_authorization_is_sent(tmp_path, monkeypatch):
     def transport(url, headers, body):
         seen_auth.append(headers.get("Authorization") or "")
         if url.endswith("/manifests/1.0"):
-            return 200, json.loads(manifest_raw)
+            return 200, manifest_raw
         if "/blobs/" in url:
             for raw in (cfg_raw, layer_raw):
                 if "sha256:" + hashlib.sha256(raw).hexdigest() in url:
@@ -166,7 +166,7 @@ def test_cli_registry_scan_private(tmp_path, monkeypatch):
 
     def transport(url, headers, body):
         if url.endswith("/manifests/2.0"):
-            return 200, json.loads(manifest_raw)
+            return 200, manifest_raw
         if "/blobs/" in url:
             for raw in (cfg_raw, layer_raw):
                 if "sha256:" + hashlib.sha256(raw).hexdigest() in url:

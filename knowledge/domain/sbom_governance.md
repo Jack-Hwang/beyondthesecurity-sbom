@@ -5,10 +5,10 @@ Origin: 6th FOSSLight Community Day, 2026-10-28. Commands: conformance, diff, ve
 ## conformance: SBOM regimes
 
 Command `bts-sbom-app conformance <sbom-file | project>`. One document is checked against five regimes at once.
-Regimes: ntia-2021 (7 NTIA fields), cisa-2025-draft (CISA 2025 draft: hash, license, tool name, generation context; DRAFT), eu-cra-annex-i (EU CRA Annex I Part II(1): machine-readable SBOM with top-level dependencies),
+Regimes: ntia-2021 (7 NTIA fields), cisa-2026 (CISA 2026 final, was 2025 draft: hash, license, tool name, generation context, signature), eu-cra-annex-i (EU CRA Annex I Part II(1): machine-readable SBOM with top-level dependencies),
 bsi-tr-03183-2 (BSI TR-03183 Part 2 data fields), vuln-ready (internal: exact version and purl per component).
 Verdict per regime: conformant, partial or gaps. Missing evidence is a gap, never a pass. The matrix is a subset of fields with a review date (as_of), not a legal assessment.
-Fix once, satisfy many: one missing field such as supplier blocks NTIA, the CISA draft and BSI together.
+Fix once, satisfy many: one missing field such as supplier blocks NTIA, CISA 2026 and BSI together.
 A component without version cannot get a version-specific vulnerability list (FOSSLight Hub behaves the same).
 Generation context: an SBOM made from source manifests declares lifecycle phase pre-build; an SBOM supplied by someone else declares none.
 

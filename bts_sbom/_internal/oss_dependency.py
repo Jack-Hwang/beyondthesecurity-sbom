@@ -67,6 +67,7 @@ _REQ_NAME_RE = re.compile(r"^(?:.+[-_.])?requirements(?:[-_.].+)?\.txt$")
 # Formats this module parses itself (oss_manifests_extra): basename (lowercase) -> (manager, parse_fn).
 _EXTRA_PARSERS: Dict[str, Tuple[str, Callable[[str, str], List[Dict[str, Any]]]]] = {
     "pnpm-lock.yaml": ("pnpm", _extra.parse_pnpm_lock),
+    "bun.lock": ("bun", _extra.parse_bun_lock),
     "podfile.lock": ("cocoapods", _extra.parse_podfile_lock),
     "cartfile.resolved": ("carthage", _extra.parse_cartfile_resolved),
     "package.resolved": ("swift", _extra.parse_package_resolved),
@@ -456,7 +457,7 @@ def _online_enrich(items: List[OssItem], fetcher: Optional[Callable[[str], Optio
     info = {"source": "npm registry / PyPI JSON / crates.io / Maven Central POM", "attempted": 0, "resolved": 0,
             "failed": 0, "skipped": 0}
     todo = [it for it in items if not it.licenses and it.oss_name and it.version
-            and it.extra.get("manager") in ("npm", "yarn", "pnpm", "pypi", "cargo", "maven", "gradle")]
+            and it.extra.get("manager") in ("npm", "yarn", "pnpm", "bun", "pypi", "cargo", "maven", "gradle")]
     if len(todo) > MAX_ONLINE_LOOKUPS:
         info["skipped"] = len(todo) - MAX_ONLINE_LOOKUPS
         todo = todo[:MAX_ONLINE_LOOKUPS]
@@ -466,7 +467,7 @@ def _online_enrich(items: List[OssItem], fetcher: Optional[Callable[[str], Optio
         info["attempted"] += 1
         lic = None
         try:
-            if manager in ("npm", "yarn", "pnpm"):
+            if manager in ("npm", "yarn", "pnpm", "bun"):
                 url = "https://registry.npmjs.org/%s/%s" % (urllib.parse.quote(name, safe="@"),
                                                               urllib.parse.quote(version, safe=""))
                 data = json.loads(do(url) or "null")

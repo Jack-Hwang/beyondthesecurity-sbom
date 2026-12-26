@@ -89,7 +89,8 @@ def ambiguous_projects(question: str, projects: Dict[str, Dict[str, Any]]) -> Li
              if len(c.get("name") or "") >= 3 and re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(c["name"].lower()), low)}
     hits = set()
     for pn, rec in projects.items():
-        has_id = ids and any(i in {str(v.get("id", "")).upper()} | {str(a).upper() for a in v.get("aliases") or []} for v in rec.get("vulns") or [] for i in ids)
+        has_id = ids and any(i in {str(v.get("id", "")).upper()} | {str(a).upper() for a in (v.get("aliases") or []) + (v.get("upstream") or [])}
+                             for v in rec.get("vulns") or [] for i in ids)
         has_name = names and any(str(c.get("name", "")).lower() in names for c in rec.get("components") or [])
         if has_id or has_name:
             hits.add(pn)

@@ -185,6 +185,30 @@ def sample_msix(tmp_path, signed=True, name="desk.msix"):
     return str(path)
 
 
+def _go_uvarint(n):
+    out = bytearray()
+    while True:
+        b = n & 0x7F
+        n >>= 7
+        if n:
+            out.append(b | 0x80)
+        else:
+            out.append(b)
+            break
+    return bytes(out)
+
+
+def go_exe(module, version, dep_name, dep_version, go_version="go1.21.5"):
+    """A minimal PE (``MZ``) stub carrying an embedded Go 1.18+ buildinfo marker, so ``binmeta`` recognises it
+    as a real Go binary even though the rest of the PE structure is not modelled."""
+    head = bytearray(32)
+    head[0:14] = b"\xff Go buildinf:"
+    head[15] = 0x02
+    mod = "mod\t%s\t%s\th1:a=\ndep\t%s\t%s\th1:b=\n" % (module, version, dep_name, dep_version)
+    payload = _go_uvarint(len(go_version)) + go_version.encode() + _go_uvarint(len(mod)) + mod.encode()
+    return b"MZ" + b"\x00" * 62 + bytes(head) + payload
+
+
 def sample_app(tmp_path, name="Desk.app"):
     root = tmp_path / name / "Contents"
 
@@ -262,6 +286,27 @@ def test_msix_surface_electron_archive_and_browser_version(tmp_path):
     assert "MSIX-UNSIGNED" in by_id(apppkg.inspect(sample_msix(tmp_path, signed=False, name="unsigned.msix")))
 
 
+def test_msix_embedded_go_exe_becomes_a_queryable_golang_component(tmp_path):
+    """AC: BSA-AC-1465 - a Go-built .exe shipped inside an application package has its embedded build info
+    decoded straight from its own bytes (no sibling file, no 200 KB cap) and becomes a golang component with
+    an exact version and purl, queryable by the OSV engine - "binaries inside packages" end up in the SBOM."""
+    members = {"AppxManifest.xml": MANIFEST_XML, "app/resources/app.asar": electron_asar(),
+               "app/helper.exe": go_exe("example.com/helper", "v1.4.0", "example.com/toolkit", "v0.3.2"),
+               "AppxBlockMap.xml": "<x/>", "AppxSignature.p7x": b"sig"}
+    path = tmp_path / "goapp.msix"
+    path.write_bytes(zipped(members))
+    inv = apppkg.inspect(str(path))
+    found = {c["name"]: c for c in inv["components"]}
+    assert found["example.com/helper"]["version"] == "v1.4.0" and found["example.com/helper"]["ecosystem"] == "golang"
+    assert found["example.com/helper"]["purl"] == "pkg:golang/example.com/helper@v1.4.0"
+    assert found["example.com/toolkit"]["version"] == "v0.3.2"
+    assert found["stdlib"]["version"] == "1.21.5"
+    for name in ("example.com/helper", "example.com/toolkit", "stdlib"):
+        assert apppkg.queryable(found[name]) is True
+    sbom_names = {c["name"] for c in apppkg.engine_sbom(inv)["components"]}
+    assert {"example.com/helper", "example.com/toolkit", "stdlib"} <= sbom_names
+
+
 def test_standalone_asar_and_bundle(tmp_path):
     """AC: BSA-AC-1351 - a bare app.asar and an msixbundle are read."""
     path = tmp_path / "app.asar"
@@ -286,6 +331,32 @@ def test_macos_bundle_plists_entitlements_and_update_channel(tmp_path):
     assert found["Sparkle"] == "2.5.0" and found["electron"] == "28.1.0" and found["lodash"] == "4.17.15"
     assert {"MAC-ATS-OFF", "MAC-UPDATE-HTTP", "MAC-UPDATE-UNSIGNED", "MAC-DEBUG", "MAC-UNSIGNED"} <= set(by_id(inv))
     assert inv["signing"]["entitlements"] == ["com.apple.security.get-task-allow"]
+
+
+def test_macapp_main_executable_go_binary_becomes_a_queryable_component(tmp_path):
+    """AC: BSA-AC-1465 - a macOS .app's MAIN EXECUTABLE is itself a binary "inside a package": a Go-built one
+    must be analysed for embedded build info exactly like a Windows .exe or an Android .so is, not skipped
+    just because the package format is macOS (no binary below 200 MiB is size-skipped, and no CONTAINER
+    format is skipped either)."""
+    root = tmp_path / "GoApp.app" / "Contents"
+    (root / "MacOS").mkdir(parents=True)
+    (root / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.example.goapp",
+                                                       "CFBundleShortVersionString": "1.0", "CFBundleExecutable": "GoApp"}))
+    (root / "MacOS" / "GoApp").write_bytes(go_exe("example.com/goapp", "v9.0.0", "example.com/libx", "v1.1.1"))
+    inv = apppkg.inspect(str(tmp_path / "GoApp.app"))
+    found = {c["name"]: c for c in inv["components"]}
+    assert found["example.com/goapp"]["version"] == "v9.0.0" and found["example.com/goapp"]["ecosystem"] == "golang"
+    assert found["example.com/libx"]["version"] == "v1.1.1"
+    assert found["stdlib"]["version"] == "1.21.5"
+    assert apppkg.queryable(found["example.com/goapp"]) is True
+
+
+def test_macapp_non_go_mach_o_executable_gets_a_named_gap_not_silence(tmp_path):
+    """AC: BSA-AC-1465 - cargo-auditable also ships on Mach-O, which this module does not decode; that must be
+    a NAMED gap (not_measured, not evidence the binary carries nothing), honoring the honesty contract."""
+    inv = apppkg.inspect(sample_app(tmp_path))
+    assert any("Mach-O" in e and "not decoded" in e for e in inv["not_measured"])
+    assert not any("Mach-O" in e for e in inv["errors"])            # the bytes were read; this is scope, not a read failure
 
 
 def test_hostile_input_is_refused_or_recorded_never_crashes(tmp_path):

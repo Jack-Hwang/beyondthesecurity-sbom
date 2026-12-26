@@ -66,6 +66,7 @@ class TicketResult:
     key: Optional[str] = None
     url: Optional[str] = None
     reason: str = ""
+    note: str = ""              # what a person must check before running again
 
 
 Sender = Callable[[str, Dict[str, Any], Dict[str, str]], "resilience.Outcome"]
@@ -192,7 +193,8 @@ def _build_request(tracker: str, cfg: Dict[str, str], finding: Finding) -> Tuple
 
 
 def _default_sender(url: str, body: Dict[str, Any], headers: Dict[str, str]) -> "resilience.Outcome":
-    return net.fetch_json(url, body=body, headers=headers, timeout=20)
+    return net.fetch_json(url, body=body, headers=headers, timeout=20,
+                          retries=0, follow_redirects=False)                # a retry files a second ticket
 
 
 def _parse_created(tracker: str, data: Any) -> Tuple[Optional[str], Optional[str]]:
@@ -238,15 +240,24 @@ def file_one(finding: Finding, tracker: str, *, evidence_dir: str, dry_run: bool
         return res
 
     send = sender or _default_sender
-    outcome = send(url, body, headers)
+    try:
+        outcome = send(url, body, headers)
+    except Exception as exc:                    # noqa: BLE001 - its message can quote the Authorization header: class only
+        outcome = resilience.Outcome(resilience.ACCESS_FAILURE, None, None, "send_failed: %s" % net.error_name(exc), 1)
     if outcome.state == resilience.SUCCESS and isinstance(outcome.data, dict):
         key, ticket_url = _parse_created(tracker, outcome.data)
         res = TicketResult(fp, tracker, "created", key=key, url=ticket_url)
         _append_ledger(evidence_dir, {"fingerprint": fp, "tracker": tracker, "status": res.status, "key": key, "url": ticket_url})
         return res
 
-    res = TicketResult(fp, tracker, "failed", reason=outcome.reason or "tracker request failed (status %s)" % outcome.status)
-    _append_ledger(evidence_dir, {"fingerprint": fp, "tracker": tracker, "status": res.status, "reason": res.reason})
+    # the request went out and nothing says the tracker rejected it: it may hold the ticket already
+    unconfirmed = outcome.attempts > 0 and (outcome.status is None or not 300 <= outcome.status < 500)
+    res = TicketResult(fp, tracker, "failed", reason=outcome.reason or "tracker request failed (status %s)" % outcome.status,
+                       note="no confirmation - the ticket may exist, check the tracker before filing again" if unconfirmed else "")
+    row = {"fingerprint": fp, "tracker": tracker, "status": res.status, "reason": res.reason}
+    if res.note:
+        row["note"] = res.note
+    _append_ledger(evidence_dir, row)
     return res
 
 

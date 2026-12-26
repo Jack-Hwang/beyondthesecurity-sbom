@@ -16,11 +16,12 @@ import os
 import plistlib
 import re
 import struct
+import urllib.parse
 import zipfile
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from xml.etree import ElementTree
 
-from . import secretscan
+from . import binmeta, secretscan
 
 SCHEMA = "bts-sbom-app-package/1"
 MAX_ENTRIES = 200_000                    # archive members
@@ -29,7 +30,7 @@ MAX_TOTAL = 1536 * 1024 * 1024           # decompressed bytes read per package
 MAX_INNER = 512 * 1024 * 1024            # an inner .msix of a bundle
 MAX_ASAR_HEADER = 32 * 1024 * 1024
 MAX_JS_BYTES = 40 * 1024 * 1024          # application script text read for the Electron checks
-QUERYABLE = ("maven", "npm")             # ecosystems with advisory data for the components found here
+QUERYABLE = ("maven", "npm", "golang", "cargo")   # ecosystems with advisory data for the components found here
 _EXACT_SECRETS = ("aws-access-key", "private-key-block", "anthropic-api-key", "openai-style-key",
                   "azure-storage-account-key", "password-in-url")     # forms that are rarely anything else
 _VERSION = re.compile(r"^v?\d+(\.\d+)*([.\-+][A-Za-z0-9.\-+]*)?$")
@@ -138,9 +139,54 @@ def _purl(ecosystem: str, name: str, version: str) -> str:
         base = "pkg:maven/%s/%s" % tuple(name.split(":", 1))
     elif ecosystem == "npm":
         base = "pkg:npm/" + name.replace("@", "%40", 1)
+    elif ecosystem == "golang":
+        base = "pkg:golang/" + urllib.parse.quote(name, safe="/")
+    elif ecosystem == "cargo":
+        base = "pkg:cargo/" + urllib.parse.quote(name, safe="")
     else:
         base = "pkg:generic/" + name.replace("@", "%40").replace(" ", "%20")
     return base + ("@" + version if version else "")
+
+
+def _apply_binmeta(inv: _Inventory, data: bytes, found_in: str) -> None:
+    """A native binary found inside the package (an ELF .so, a PE .dll/.exe): read straight out of its own
+    bytes any embedded Go/Rust build metadata, and add it to the component list with an exact version and
+    purl - no 200 KB text-scan cap, no sibling file on disk (AC-1465)."""
+    if not binmeta.is_candidate(data[:64]):
+        return
+    meta = binmeta.packages_from_bytes(data, path=found_in)
+    for pkg in meta.get("packages") or []:
+        if not pkg.get("name"):
+            continue
+        inv.component(pkg["name"], pkg.get("version", ""), pkg["ecosystem"], found_in, "declared",
+                      relationship=pkg.get("relationship", "unknown"))
+    # a binmeta note (an undecodable section, an unsupported container, a non-queryable module) is an expected,
+    # bounded gap - not_measured, like imagescan's treatment of the same notes, never inv.errors ("could not be
+    # read"): the bytes WERE read, this is honest scope, not a failure. packages_from_bytes(path=found_in)
+    # already prefixes every note with found_in, so these are used as-is.
+    inv.not_measured.extend(meta.get("errors") or [])
+
+
+def _apply_binmeta_from_path(inv: _Inventory, abspath: str, found_in: str) -> None:
+    """Like :func:`_apply_binmeta`, for a binary that sits directly on disk (a macOS .app's main executable)
+    rather than one already read out of an archive member - bounded the same way (AC-1465)."""
+    try:
+        size = os.path.getsize(abspath)
+    except OSError:
+        return
+    if size <= 0:
+        return
+    if size > binmeta.MAX_BINARY_BYTES:
+        inv.errors.append("%s: %d bytes, over the %d byte embedded-build-metadata limit, not read" %
+                          (found_in, size, binmeta.MAX_BINARY_BYTES))
+        return
+    try:
+        with open(abspath, "rb") as fh:
+            data = fh.read(binmeta.MAX_BINARY_BYTES + 1)
+    except OSError as exc:                                            # noqa: BLE001 - name it, do not stop the scan
+        inv.errors.append("%s: %s" % (found_in, type(exc).__name__))
+        return
+    _apply_binmeta(inv, data, found_in)
 
 
 # ------------------------------------------------------------------------------------------------ archives
@@ -391,6 +437,8 @@ def _apk(inv: _Inventory, path: str) -> None:
             data = _member(inv, zf, found[0][1])
             inv.component(lib, "", "generic", found[0][1].filename, "declared", abis=sorted(a for a, _ in found),
                           sha256=hashlib.sha256(data).hexdigest() if data is not None else "")
+            if data is not None:
+                _apply_binmeta(inv, data, found[0][1].filename)
     trackers = []
     for prefix in sorted(sdks):
         name, ecosystem, tracker = _SDKS[prefix]
@@ -631,6 +679,9 @@ def _msix_zip(inv: _Inventory, zf: zipfile.ZipFile, label: str) -> None:
                 inv.errors.append("%s: not JSON" % n)
         elif low.endswith((".dll", ".exe")):
             inv.component(n.rsplit("/", 1)[-1], "", "generic", n, "declared")
+            data = _member(inv, zf, info)
+            if data is not None:
+                _apply_binmeta(inv, data, n)
         elif re.match(r"\d+\.\d+\.\d+\.\d+\.manifest$", n.rsplit("/", 1)[-1]):
             folder = n[:len(n) - len(n.rsplit("/", 1)[-1])]
             if folder + "chrome.dll" in by_name or folder + "chrome_elf.dll" in by_name:     # the Chromium install layout
@@ -660,7 +711,9 @@ def _msix(inv: _Inventory, path: str) -> None:
             inv.signing["bundle_signature_file"] = "AppxSignature.p7x" in names
         else:
             _msix_zip(inv, zf, os.path.basename(path))
-    inv.not_measured += ["서명의 유효성·인증서 신뢰 체인은 검증하지 않았다 (존재만 확인)", "실행 파일(.exe/.dll)의 버전과 내장 라이브러리는 판정하지 않았다"]
+    inv.not_measured += ["서명의 유효성·인증서 신뢰 체인은 검증하지 않았다 (존재만 확인)",
+                         "실행 파일(.exe/.dll) 자체의 제품 버전과, Go/Rust 빌드 메타데이터가 없는 내장 라이브러리는 판정하지 않았다 "
+                         "(Go buildinfo·cargo-auditable이 있는 경우에만 구성요소로 측정된다)"]
 
 
 # ------------------------------------------------------------------------------------------------ macOS .app
@@ -754,6 +807,7 @@ def _macapp(inv: _Inventory, path: str) -> None:
     ents = None
     if info.get("CFBundleExecutable") and os.path.isfile(exe) and _inside(path, exe):
         ents = macho_entitlements(exe)
+        _apply_binmeta_from_path(inv, exe, "Contents/MacOS/" + str(info.get("CFBundleExecutable", "")))
     if ents is None:
         inv.not_measured.append("entitlements를 읽지 못했다 (서명 블록 없음 또는 형식 미지원)")
     else:
@@ -771,7 +825,9 @@ def _macapp(inv: _Inventory, path: str) -> None:
                 _asar(inv, _file_reader(fh), "Contents/Resources/app.asar")
             except Exception as exc:                               # noqa: BLE001
                 inv.errors.append("app.asar: %s" % exc)
-    inv.not_measured += ["서명·공증의 유효성은 검증하지 않았다 (존재만 확인)", "실행 파일에 정적으로 링크된 라이브러리는 판정하지 않았다"]
+    inv.not_measured += ["서명·공증의 유효성은 검증하지 않았다 (존재만 확인)",
+                         "메인 실행 파일의 Go/Rust 빌드 메타데이터만 측정했다: Frameworks 안의 개별 바이너리(.framework/.dylib)와, "
+                         "Go/Rust가 아닌 정적 링크 라이브러리는 판정하지 않았다"]
 
 
 # ------------------------------------------------------------------------------------------------ public
@@ -809,7 +865,8 @@ def engine_sbom(inv: Dict[str, Any]) -> Dict[str, Any]:
 
 def record_component(c: Dict[str, Any]) -> Dict[str, Any]:
     """A component without advisory data, in the shape of the record's components (listed in the SBOM, not looked up)."""
-    return {"name": c["name"], "version": c["version"], "ecosystem": c["ecosystem"], "purl": c["purl"], "relationship": "unknown",
+    return {"name": c["name"], "version": c["version"], "ecosystem": c["ecosystem"], "purl": c["purl"],
+            "relationship": c.get("relationship") or "unknown",
             "depth": 0, "files": [c["found_in"]], "license": "", "license_raw": "", "license_source": "", "license_category": "unknown",
             "query_status": "not_queried", "scope": None, "vulns": 0}
 

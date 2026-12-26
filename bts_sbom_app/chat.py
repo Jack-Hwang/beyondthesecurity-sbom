@@ -246,7 +246,7 @@ def _top_vulns(rec: Dict[str, Any], n: int = 5) -> List[str]:
 
 
 def _vuln_match(v: Dict[str, Any], vid: str) -> bool:
-    return vid.lower() in [v["id"].lower()] + [a.lower() for a in v.get("aliases") or []] + [o.lower() for o in v.get("osv_ids") or []]
+    return vid.lower() in [v["id"].lower()] + [a.lower() for key in ("aliases", "osv_ids", "upstream") for a in v.get(key) or []]
 
 
 def _vuln(rec: Dict[str, Any], vid: str) -> List[str]:
@@ -1427,7 +1427,7 @@ class Chatbot:
         if ind or re.search(r"규제|sector|산업|compliance|준수", low):
             calls.append(("sector", {"industry": ind} if ind else {}))
         if re.search(r"ntia|cisa|tr-03183|\bbsi\b|최소 ?(요소|요건)|minimum elements|sbom.{0,12}(규제|적합|요건|충족|준수|conform|compliance)|(규제|적합|요건|충족|준수).{0,12}sbom", low):
-            reg = next((k for k, ws in (("ntia-2021", ("ntia",)), ("cisa-2025-draft", ("cisa",)), ("bsi-tr-03183-2", ("tr-03183", "bsi"))) if any(w in low for w in ws)), None)
+            reg = next((k for k, ws in (("ntia-2021", ("ntia",)), ("cisa-2026", ("cisa",)), ("bsi-tr-03183-2", ("tr-03183", "bsi"))) if any(w in low for w in ws)), None)
             calls.append(("sbom_conformance", {"regime": reg} if reg else {}))
         if re.search(r"바뀌|바뀐|변경|달라|이전.{0,8}(스캔|분석)|지난.{0,8}(스캔|분석)|what changed|changes since|since the last|since last|diff\b", low):
             calls.append(("what_changed", {}))

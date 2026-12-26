@@ -31,10 +31,11 @@ def _ids(v: Dict[str, Any]) -> Dict[str, Any]:
     """(cve, primary id, aliases) of one finding. The CVE, when there is one, is the label users search for."""
     every = [str(v.get("id") or "")] + [str(x) for x in (v.get("aliases") or [])] + [str(x) for x in (v.get("osv_ids") or [])]
     every = [x for x in dict.fromkeys(every) if x]
-    cve = next((x for x in every if x.upper().startswith("CVE-")), "")
+    upstream = [str(x) for x in (v.get("upstream") or []) if x]        # distro advisories keep their CVEs here
+    cve = next((x for x in every if x.upper().startswith("CVE-")), "") or (upstream[0] if len(upstream) == 1 else "")
     other = next((x for x in every if not x.upper().startswith("CVE-")), "")
     primary = other or cve
-    return {"cve": cve, "id": primary, "aliases": [x for x in every if x not in (cve, primary)]}
+    return {"cve": cve, "id": primary, "aliases": [x for x in dict.fromkeys(every + upstream) if x not in (cve, primary)]}
 
 
 def _advisory_url(v: Dict[str, Any]) -> str:

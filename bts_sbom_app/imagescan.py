@@ -11,8 +11,10 @@ Format, verified by reading the real outputs, not assumed:
   * An overlay filesystem's "whiteout" convention (used by both) is honoured: a layer entry named ``.wh.<name>``
     deletes ``<name>`` as of that layer, ``.wh..wh..opq`` makes a directory opaque (every older entry beneath it is
     hidden). Only a bounded, named set of paths is tracked through this overlay (not a full filesystem): OS release,
-    the three native package databases, and three language-package shapes. Everything else in a layer is skipped
-    without being read.
+    the three native package databases, language-package shapes (dist-info, package.json, jar, .deps.json) and
+    executables. An executable's bytes are read once, one at a time, for the build metadata embedded in it
+    (``binmeta.py``: Go modules and standard library, cargo-auditable) and then dropped; only the result is kept.
+    Everything else in a layer is skipped without being read.
 
 Hostile-input posture (archive is read-only evidence, never trusted): every read is size-bounded BEFORE and DURING
 decompression (lazy ``.read(limit+1)``, which is bomb-safe for both ``zipfile`` and ``tarfile`` regardless of what a
@@ -22,18 +24,18 @@ be read is named in ``errors``; analysis continues with whatever the rest of the
 
 RPM is the two-tier honesty case this file states explicitly: the modern sqlite backend
 (``var/lib/rpm/rpmdb.sqlite`` or ``usr/lib/sysimage/rpm/rpmdb.sqlite``) is parsed, including the binary RPM header
-tag format inside its ``blob`` column (``NAME``/``VERSION``/``RELEASE``/``EPOCH``/``ARCH`` tags only). The legacy
+tag format inside its ``blob`` column (``NAME``/``VERSION``/``RELEASE``/``EPOCH``/``ARCH``/``SOURCERPM``). The legacy
 Berkeley DB (``Packages``) and the NDB (``Packages.db``) backends are detected but NOT decoded: that is reported as
-a named gap, never as "0 rpm packages".
+a named gap, never as "0 rpm packages" - and so is an image that names a distribution but has no package database
+this module reads.
 
-OSV ecosystem names for distro packages are NOT invented here: ``debian``/``ubuntu``/``alpine`` are the exact
-lower-case tags this repository's own OSV clients already canonicalise (see ``bts_sbom/_internal/osv_client.py``
-``map_ecosystem`` and ``bts_sbom/osvscanner.py`` ``_OSV_ECOSYSTEM`` - both map them to the real API names, the
-former with the version-qualified ``Debian:12`` / ``Alpine:v3.20`` form this module also produces). ``rpm`` /
-``rocky linux`` / ``almalinux`` are recorded (one of those two client modules maps them too), but kept OUT of
-``QUERYABLE`` here because the two existing clients disagree on which RPM-family tags they recognise - unverified,
-named as a gap, not asserted.
-AC: BSA-AC-1370, BSA-AC-1371, BSA-AC-1372, BSA-AC-1373, BSA-AC-1374.
+Which OSV ecosystem, name and version answer for a distribution package is decided in one place,
+``bts_sbom/_internal/distro_advisories.py`` (release-qualified; rpm packages asked under source and binary name).
+Every package found is listed in the SBOM (``full_sbom``); the ones no advisory database answers for carry a mark
+and are counted, never read as clean. An operating-system release past the end of its free security support is a
+finding (``os_eol.py``).
+AC: BSA-AC-1370, BSA-AC-1371, BSA-AC-1372, BSA-AC-1373, BSA-AC-1374, BSA-AC-1461, BSA-AC-1462, BSA-AC-1463, BSA-AC-1464,
+BSA-AC-1465.
 """
 from __future__ import annotations
 
@@ -52,6 +54,10 @@ import zlib
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from bts_sbom._internal import distro_advisories
+
+from . import binmeta, os_eol
+
 SCHEMA = "bts-sbom-app-image/1"
 
 MAX_OUTER_FILE = 2 * 1024 * 1024 * 1024        # the container tar/oci-tar itself
@@ -66,13 +72,14 @@ MAX_MEMBER = 16 * 1024 * 1024                  # one watched file (os-release, d
 MAX_RPMDB_BYTES = 64 * 1024 * 1024
 MAX_JAR_BYTES = 64 * 1024 * 1024
 MAX_JARS_SCANNED = 200
+MAX_BINARIES = 5000                             # executables examined per image
+MAX_BINARY_TOTAL = 4 * 1024 * 1024 * 1024       # bytes of executables read per image (none are kept)
 MAX_TOTAL = 1024 * 1024 * 1024                 # cumulative bytes actually read across the whole image
-# QUERYABLE is intentionally conservative: debian/ubuntu/alpine/pypi/npm/maven are the ecosystem tags this
-# repository's OWN osv clients already map to a real OSV API ecosystem (verified by reading osv_client.py and
-# osvscanner.py, not assumed). rpm/rocky linux/almalinux ARE mapped by one of the two clients (osv_client.py) but
-# not the other (osvscanner.py) - which one actually serves a live query was not verified here, so they are listed
-# as components but kept out of QUERYABLE until that is confirmed.
-QUERYABLE = ("debian", "ubuntu", "alpine", "pypi", "npm", "maven")
+# Language ecosystems are queried as they are; a distribution package is queryable when
+# ``distro_advisories`` knows a database for its release (see ``_advisory_info``).
+LANGUAGE_ECOSYSTEMS = ("pypi", "npm", "maven", "golang", "cargo", "nuget")
+QUERYABLE = LANGUAGE_ECOSYSTEMS + ("debian", "ubuntu", "alpine", "wolfi", "chainguard", "rocky linux", "almalinux",
+                                   "red hat", "centos", "opensuse", "azure linux", "mageia")
 _VERSION = re.compile(r"^\d+(\.\d+)*([.\-+:][A-Za-z0-9.\-+:~]*)?$")
 
 
@@ -235,7 +242,13 @@ def _read_json(src: Any, name: str, limit: int = MAX_MANIFEST_BYTES) -> Any:
     data = src.read(name, limit)
     if data is None:
         raise ValueError("%s: missing or over the %d byte limit" % (name, limit))
-    return json.loads(data.decode("utf-8", "replace"))
+    try:
+        return json.loads(data.decode("utf-8", "replace"))
+    except RecursionError:
+        # a byte-size limit does not bound nesting depth: "[[[...]]]" is tiny and still blows the recursion
+        # limit - a hostile manifest must not crash the scan, so this is the same "cannot be read" ValueError
+        # every other unreadable manifest already raises here.
+        raise ValueError("%s: too deeply nested to parse" % name) from None
 
 
 # ------------------------------------------------------------------------------------------------ manifest readers
@@ -308,9 +321,13 @@ _DIST_INFO = re.compile(r"(?:^|.*/)[^/]+\.dist-info/METADATA$")
 _NODE_PKG = re.compile(r"(?:^|.*/)node_modules/(?:@[^/]+/)?[^/@][^/]*/package\.json$")
 _RPM_SQLITE = ("var/lib/rpm/rpmdb.sqlite", "usr/lib/sysimage/rpm/rpmdb.sqlite")
 _RPM_SQLITE_WAL = tuple(p + "-wal" for p in _RPM_SQLITE)   # rows committed but not yet checkpointed live here
-_RPM_LEGACY = ("var/lib/rpm/Packages", "var/lib/rpm/Packages.db", "var/lib/rpm/Packages.db.001", "usr/lib/sysimage/rpm/Packages")
-_WATCH_LIMIT = {"os-release": 65536, "dpkg": 64 * 1024 * 1024, "apk": 32 * 1024 * 1024, "rpm-sqlite": MAX_RPMDB_BYTES, "rpm-wal": MAX_RPMDB_BYTES,
-                "rpm-legacy": 4096, "dist-info": MAX_MEMBER, "node-package": MAX_MEMBER, "jar": MAX_JAR_BYTES}
+_RPM_LEGACY = ("var/lib/rpm/Packages", "var/lib/rpm/Packages.db", "var/lib/rpm/Packages.db.001", "usr/lib/sysimage/rpm/Packages",
+               "usr/lib/sysimage/rpm/Packages.db", "usr/lib/sysimage/rpm/Packages.db.001")
+_DPKG_D = "var/lib/dpkg/status.d/"                        # distroless: one stanza per file, no status database
+_APK_DBS = ("lib/apk/db/installed", "usr/lib/apk/db/installed", "var/lib/apk/db/installed")   # usr-merged Wolfi: usr/lib
+_WATCH_LIMIT = {"os-release": 65536, "dpkg": 64 * 1024 * 1024, "dpkg-d": MAX_MEMBER, "apk": 32 * 1024 * 1024,
+                "rpm-sqlite": MAX_RPMDB_BYTES, "rpm-wal": MAX_RPMDB_BYTES, "rpm-legacy": 4096, "dist-info": MAX_MEMBER,
+                "node-package": MAX_MEMBER, "jar": MAX_JAR_BYTES, "deps-json": MAX_MEMBER}
 
 
 def _watch_kind(path: str) -> str:
@@ -318,7 +335,9 @@ def _watch_kind(path: str) -> str:
         return "os-release"
     if path == "var/lib/dpkg/status":
         return "dpkg"
-    if path in ("lib/apk/db/installed", "var/lib/apk/db/installed"):
+    if path.startswith(_DPKG_D) and not path.endswith(".md5sums"):
+        return "dpkg-d"
+    if path in _APK_DBS:
         return "apk"
     if path in _RPM_SQLITE:
         return "rpm-sqlite"
@@ -332,6 +351,8 @@ def _watch_kind(path: str) -> str:
         return "node-package"
     if path.lower().endswith(".jar"):
         return "jar"
+    if path.endswith(".deps.json"):
+        return "deps-json"
     return ""
 
 
@@ -347,15 +368,19 @@ def _whiteout(name: str) -> Tuple[bool, bool, str]:
     return False, False, ""
 
 
-def _scan_layers(src: Any, layer_names: List[str]) -> Tuple[Dict[str, bytes], Dict[str, int], List[str]]:
+def _scan_layers(src: Any, layer_names: List[str]) -> Tuple[Dict[str, bytes], Dict[str, int], List[str], Dict[str, Any]]:
     """Whiteout-aware overlay of ONLY the watched paths across all layers (bottom to top); returns their final
-    surviving content, which layer index last provided it, and every error met along the way."""
+    surviving content, which layer index last provided it, every error met along the way, and what the surviving
+    executables' embedded build metadata says (``{"found": {path: (layer, metadata)}, "examined": n}``)."""
     contents: Dict[str, bytes] = {}
     provenance: Dict[str, int] = {}
     errors: List[str] = []
     budget = [0]
     inflated = [0]
     jars_seen = [0]
+    binaries: Dict[str, Tuple[int, Dict[str, Any]]] = {}
+    examined, binary_bytes = [0], [0]
+    unexamined: List[str] = []
 
     def spend(n: int) -> None:
         budget[0] += n
@@ -383,6 +408,7 @@ def _scan_layers(src: Any, layer_names: List[str]) -> Tuple[Dict[str, bytes], Di
             continue
         deletions: List[Tuple[bool, str]] = []
         additions: List[Tuple[str, tarfile.TarInfo, str]] = []
+        replaced: List[str] = []
         for m in members:
             nm = _safe_member_name(m.name)
             if nm is None:
@@ -391,9 +417,13 @@ def _scan_layers(src: Any, layer_names: List[str]) -> Tuple[Dict[str, bytes], Di
             if is_wh:
                 deletions.append((opaque, affected))
                 continue
+            if not m.isdir():
+                replaced.append(nm)          # a later file or link at this path replaces what an earlier layer put there
             if not m.isfile() or m.issym() or m.islnk():
                 continue
             kind = _watch_kind(nm)
+            if not kind and m.mode & 0o111 and m.size >= 64:
+                kind = "binary"
             if kind:
                 additions.append((nm, m, kind))
         for _opaque, affected in deletions:
@@ -402,7 +432,31 @@ def _scan_layers(src: Any, layer_names: List[str]) -> Tuple[Dict[str, bytes], Di
             for key in [k for k in contents if k == affected or k.startswith(prefix)]:
                 contents.pop(key, None)
                 provenance.pop(key, None)
+            for key in [k for k in binaries if k == affected or k.startswith(prefix)]:
+                binaries.pop(key, None)
+        for nm in replaced:
+            binaries.pop(nm, None)
         for nm, m, kind in additions:
+            if kind == "binary":
+                try:
+                    fh = tf.extractfile(m)
+                    head = fh.read(64) if fh is not None else b""
+                    if not binmeta.is_candidate(head):
+                        continue                          # a script or other non-executable format
+                    if (m.size > binmeta.MAX_BINARY_BYTES or examined[0] >= MAX_BINARIES
+                            or binary_bytes[0] + m.size > MAX_BINARY_TOTAL):
+                        unexamined.append(nm)
+                        continue
+                    data = head + fh.read(m.size - len(head))
+                except (tarfile.TarError, OSError) as exc:
+                    errors.append("%s: unreadable (%s)" % (nm, type(exc).__name__))
+                    continue
+                examined[0] += 1
+                binary_bytes[0] += len(data)
+                meta = binmeta.packages_from_bytes(data, nm)
+                if meta["packages"] or meta["errors"]:
+                    binaries[nm] = (i, meta)
+                continue
             limit = _WATCH_LIMIT.get(kind, MAX_MEMBER)
             if kind == "jar":
                 if jars_seen[0] >= MAX_JARS_SCANNED:
@@ -424,7 +478,9 @@ def _scan_layers(src: Any, layer_names: List[str]) -> Tuple[Dict[str, bytes], Di
             contents[nm] = data
             provenance[nm] = i
         tf.close()
-    return contents, provenance, errors
+    if unexamined:
+        errors.append("%d executable(s) over the size or count limit were not analysed, e.g. %s" % (len(unexamined), unexamined[0]))
+    return contents, provenance, errors, {"found": binaries, "examined": examined[0]}
 
 
 # ------------------------------------------------------------------------------------------------ OS release
@@ -443,14 +499,29 @@ def _parse_os_release(data: bytes) -> Dict[str, str]:
 
 
 def _alpine_qualifier(version_id: str) -> str:
+    if distro_advisories.is_prerelease(version_id):       # edge: no release line, so no release in the component tag
+        return ""
     m = re.match(r"^(\d+)\.(\d+)", version_id)
     return "v%s.%s" % (m.group(1), m.group(2)) if m else ""
 
 
+# rpm distributions: os-release ID -> (component tag, how many parts of VERSION_ID name the release)
+_RPM_TAGS = {"rocky": ("rocky linux", 1), "almalinux": ("almalinux", 1), "rhel": ("red hat", 1), "centos": ("centos", 1),
+             "centos-stream": ("centos stream", 1), "fedora": ("fedora", 1), "amzn": ("amazon linux", 1),
+             "ol": ("oracle linux", 1), "photon": ("photon os", 2), "opensuse-leap": ("opensuse", 2),
+             "sles": ("sles", 2), "azurelinux": ("azure linux", 1), "mariner": ("azure linux", 1), "mageia": ("mageia", 1)}
+
+
+def _release_part(version_id: str, parts: int) -> str:
+    m = re.match(r"\s*(\d+)(?:\.(\d+))?", version_id or "")
+    if not m:
+        return ""
+    return "%s.%s" % (m.group(1), m.group(2)) if parts > 1 and m.group(2) is not None else m.group(1)
+
+
 def _distro_ecosystem(family: str, os_release: Dict[str, str]) -> Tuple[str, bool]:
-    """-> (ecosystem tag, confident). The tag is the lower-case form this repo's own OSV clients already
-    recognise (osv_client.py / osvscanner.py) - never invented here."""
-    osid = (os_release.get("ID") or "").lower()
+    """-> (component ecosystem tag, confident): the distribution and, when os-release states it, its release."""
+    osid = distro_advisories.normalize_id(os_release.get("ID") or "", os_release.get("NAME") or "")
     if family == "dpkg":
         if osid == "debian":
             major = (os_release.get("VERSION_ID") or "").split(".")[0]
@@ -465,20 +536,46 @@ def _distro_ecosystem(family: str, os_release: Dict[str, str]) -> Tuple[str, boo
         if osid == "alpine":
             q = _alpine_qualifier(os_release.get("VERSION_ID") or "")
             return ("alpine:%s" % q if q else "alpine"), True
+        if osid in ("wolfi", "chainguard"):
+            return osid, True
         return "apk", False
     if family == "rpm":
-        if osid == "rocky":
-            return "rocky linux", False                # mapped by osv_client.py only - see QUERYABLE note
-        if osid == "almalinux":
-            return "almalinux", False
-        if osid in ("rhel", "centos", "fedora", ""):
+        if osid == "opensuse-tumbleweed":
+            return "opensuse:tumbleweed", True
+        if osid not in _RPM_TAGS:
             return "rpm", False
-        return "rpm", False
+        tag, parts = _RPM_TAGS[osid]
+        release = _release_part(os_release.get("VERSION_ID") or "", parts)
+        if osid == "opensuse-leap":
+            release = "leap %s" % release if release else ""
+        return ("%s:%s" % (tag, release) if release else tag), True
     return family, False
 
 
+# component tag base -> distribution id, for a component that carries only its tag (no os-release at hand)
+_TAG_IDS = dict({tag: osid for osid, (tag, _parts) in _RPM_TAGS.items() if osid != "mariner"},
+                debian="debian", ubuntu="ubuntu", alpine="alpine", wolfi="wolfi", chainguard="chainguard")
+
+
+def _advisory_info(c: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """What ``distro_advisories`` says about one distribution component (None: not a distribution package): the
+    info the image reader attached, else derived from its tag (``debian:12``, ``opensuse:leap 15.6``)."""
+    if isinstance(c.get("advisory"), dict):
+        return c["advisory"]
+    base, _, release = str(c.get("ecosystem") or "").partition(":")
+    osid = _TAG_IDS.get(base)
+    if osid is None:
+        return None
+    if base == "opensuse":
+        osid = "opensuse-tumbleweed" if release == "tumbleweed" else "opensuse-leap"
+        release = release.replace("leap", "").strip() if osid == "opensuse-leap" else ""
+    name, version = str(c.get("name") or ""), str(c.get("version") or "")
+    return distro_advisories.advisory_queries(osid, release.lstrip("v"), name, version, source=c.get("source") or "",
+                                              source_version=c.get("source_version") or "")
+
+
 # ------------------------------------------------------------------------------------------------ dpkg / apk
-def _dpkg_packages(data: bytes) -> List[Dict[str, str]]:
+def _dpkg_packages(data: bytes, require_status: bool = True) -> List[Dict[str, str]]:
     out = []
     for stanza in data.decode("utf-8", "replace").split("\n\n"):
         fields: Dict[str, str] = {}
@@ -492,7 +589,11 @@ def _dpkg_packages(data: bytes) -> List[Dict[str, str]]:
                 key = key.strip()
                 fields[key] = value.strip()
                 last = key
-        if fields.get("Package") and "installed" in fields.get("Status", "").lower():
+        # "Status: <want> <flag> <state>": only not-installed and config-files mean no files are on disk. A status.d
+        # stanza (distroless) has no Status line at all - the file existing is what records the installation.
+        status = fields.get("Status", "").lower().split()
+        present = status[-1] not in ("not-installed", "config-files") if status else not require_status
+        if fields.get("Package") and present:
             src = fields.get("Source", "").split()                   # "name" or "name (version)": advisories name the source
             out.append({"name": fields["Package"], "version": fields.get("Version", ""), "arch": fields.get("Architecture", ""),
                         "source": src[0] if src else fields["Package"],
@@ -525,7 +626,7 @@ def _apk_packages(data: bytes) -> List[Dict[str, str]]:
 
 
 # ------------------------------------------------------------------------------------------------ rpm (sqlite backend only)
-_RPM_NAME, _RPM_VERSION, _RPM_RELEASE, _RPM_EPOCH, _RPM_ARCH = 1000, 1001, 1002, 1003, 1022
+_RPM_NAME, _RPM_VERSION, _RPM_RELEASE, _RPM_EPOCH, _RPM_ARCH, _RPM_SOURCERPM = 1000, 1001, 1002, 1003, 1022, 1044
 _RPM_STRING_TYPES = (6, 8, 9)                           # STRING, STRING_ARRAY (first element only), I18NSTRING
 _RPM_INT32_TYPE = 4
 
@@ -533,7 +634,7 @@ _RPM_INT32_TYPE = 4
 def rpm_header(blob: bytes) -> Dict[int, Any]:
     """The RPM header tag format used by every rpmdb backend (bin header region: il, dl, il*16-byte index
     entries, then the data store) - decodes STRING / STRING_ARRAY / I18NSTRING / INT32 tags only, which is
-    everything NAME/VERSION/RELEASE/EPOCH/ARCH need."""
+    everything NAME/VERSION/RELEASE/EPOCH/ARCH/SOURCERPM need."""
     if len(blob) < 8:
         raise ValueError("short rpm header blob")
     il, dl = struct.unpack_from(">II", blob, 0)
@@ -580,15 +681,19 @@ def _rpm_packages_from_sqlite(data: bytes, wal: bytes = b"") -> List[Dict[str, s
                 except (ValueError, struct.error):
                     continue
                 name = h.get(_RPM_NAME, "")
-                if not name:
+                if not name or name == "gpg-pubkey":           # an imported signing key, not software
                     continue
                 version = str(h.get(_RPM_VERSION, ""))
                 release = str(h.get(_RPM_RELEASE, ""))
                 epoch = h.get(_RPM_EPOCH)
                 ver = version + ("-" + release if release else "")
+                source, source_version = distro_advisories.split_sourcerpm(str(h.get(_RPM_SOURCERPM, "")))
                 if isinstance(epoch, int) and epoch:
                     ver = "%d:%s" % (epoch, ver)
-                out.append({"name": name, "version": ver, "arch": str(h.get(_RPM_ARCH, ""))})
+                    if source_version:
+                        source_version = "%d:%s" % (epoch, source_version)
+                out.append({"name": name, "version": ver, "arch": str(h.get(_RPM_ARCH, "")),
+                            "source": source or name, "source_version": source_version or ver})
         finally:
             con.close()
     except sqlite3.Error as exc:
@@ -614,7 +719,7 @@ def _dist_info_package(data: bytes) -> Optional[Tuple[str, str]]:
 def _node_package(data: bytes) -> Optional[Tuple[str, str]]:
     try:
         meta = json.loads(data.decode("utf-8-sig", "replace"))
-    except ValueError:
+    except (ValueError, RecursionError):           # a deeply nested package.json is tiny bytes but blows the recursion limit
         return None
     name, version = meta.get("name"), meta.get("version") if isinstance(meta, dict) else (None, None)
     if isinstance(name, str) and isinstance(version, str) and _VERSION.match(version):
@@ -646,6 +751,12 @@ def _jar_maven_components(data: bytes) -> List[Tuple[str, str]]:
 
 
 # ------------------------------------------------------------------------------------------------ purl + component collection
+# component tag base -> purl namespace of the rpm distributions
+_RPM_NAMESPACE = {"rpm": "", "rocky linux": "rocky", "almalinux": "almalinux", "red hat": "redhat", "centos": "centos",
+                  "centos stream": "centos", "fedora": "fedora", "amazon linux": "amzn", "oracle linux": "oracle",
+                  "photon os": "photon", "opensuse": "opensuse", "sles": "sles", "azure linux": "azurelinux", "mageia": "mageia"}
+
+
 def _purl(ecosystem: str, name: str, version: str) -> str:
     base_eco = ecosystem.split(":", 1)[0]
     if base_eco == "maven" and ":" in name:
@@ -654,31 +765,55 @@ def _purl(ecosystem: str, name: str, version: str) -> str:
         base = "pkg:npm/" + name.replace("@", "%40", 1)
     elif base_eco == "pypi":
         base = "pkg:pypi/" + name.lower()
+    elif base_eco == "golang":
+        base = "pkg:golang/" + urllib.parse.quote(name, safe="/")
+    elif base_eco in ("cargo", "nuget"):
+        base = "pkg:%s/%s" % (base_eco, urllib.parse.quote(name, safe=""))
     elif base_eco in ("debian", "dpkg"):
         base = "pkg:deb/debian/" + name
     elif base_eco == "ubuntu":
         base = "pkg:deb/ubuntu/" + name
     elif base_eco in ("alpine", "apk"):
         base = "pkg:apk/alpine/" + name
-    elif base_eco in ("rpm", "rocky linux", "almalinux"):
-        base = "pkg:rpm/" + name.replace(" ", "%20")
+    elif base_eco in ("wolfi", "chainguard"):
+        base = "pkg:apk/%s/%s" % (base_eco, name)
+    elif base_eco in _RPM_NAMESPACE:
+        namespace = _RPM_NAMESPACE[base_eco]
+        base = "pkg:rpm/%s%s" % (namespace + "/" if namespace else "", name.replace(" ", "%20"))
+        version = version.partition(":")[2] if ":" in version else version     # the epoch is a qualifier in rpm purls
     else:
         base = "pkg:generic/" + name.replace("@", "%40").replace(" ", "%20")
     return base + ("@" + version if version else "")
 
 
-def _distro_qualifiers(ecosystem: str, name: str, version: str, source: str, source_version: str) -> str:
+def _distro_qualifiers(ecosystem: str, name: str, version: str, source: str, source_version: str,
+                       arch: str = "", distro: str = "") -> str:
     """``?distro=debian-12&upstream=openssl`` - what a reader of the SBOM needs to look the package up: the release
-    and, when it differs, the SOURCE package advisories are filed under (the Syft / purl convention)."""
+    and, when it differs, the SOURCE package advisories are filed under (the Syft / purl convention; rpm names the
+    source rpm file and carries arch and epoch)."""
     base, _, release = ecosystem.partition(":")
-    if base not in ("debian", "ubuntu", "alpine"):
-        return ""
-    quals = []
-    if release:
-        quals.append("distro=%s-%s" % (base, release.lstrip("v")))
-    if source and (source != name or (source_version and source_version != version)):
-        upstream = source + ("@" + source_version if source_version and source_version != version else "")
-        quals.append("upstream=" + urllib.parse.quote(upstream, safe=".-_~"))
+    quals: List[str] = []
+    if base in ("debian", "ubuntu", "alpine"):
+        if release:
+            quals.append("distro=%s-%s" % (base, release.lstrip("v")))
+        if source and (source != name or (source_version and source_version != version)):
+            upstream = source + ("@" + source_version if source_version and source_version != version else "")
+            quals.append("upstream=" + urllib.parse.quote(upstream, safe=".-_~"))
+    elif base in ("wolfi", "chainguard"):
+        quals.append("distro=" + urllib.parse.quote(distro or base, safe=".-_~"))
+        if source and source != name:
+            quals.append("upstream=" + urllib.parse.quote(source, safe=".-_~"))
+    elif base in _RPM_NAMESPACE:
+        epoch = version.partition(":")[0] if ":" in version else ""
+        if arch:
+            quals.append("arch=" + urllib.parse.quote(arch, safe=".-_~"))
+        if distro:
+            quals.append("distro=" + urllib.parse.quote(distro, safe=".-_~"))
+        if epoch:
+            quals.append("epoch=" + epoch)
+        if source and (source != name or (source_version and source_version != version)):
+            plain = (source_version or version).rpartition(":")[2]
+            quals.append("upstream=" + urllib.parse.quote("%s-%s.src.rpm" % (source, plain), safe=".-_~"))
     return "?" + "&".join(quals) if quals else ""
 
 
@@ -697,13 +832,32 @@ class _Components:
             else:
                 return
         purl = _purl(ecosystem, name, version) + _distro_qualifiers(ecosystem, name, version, extra.get("source", ""),
-                                                                   extra.get("source_version", ""))
+                                                                   extra.get("source_version", ""), extra.get("arch", ""),
+                                                                   extra.get("distro", ""))
         row = dict({"name": name, "version": version, "ecosystem": ecosystem, "purl": purl,
                     "found_in": found_in, "confidence": confidence, "layer": layer}, **extra)
         self._rows[key] = row
 
     def values(self) -> List[Dict[str, Any]]:
         return sorted(self._rows.values(), key=lambda c: (c["ecosystem"], c["name"], c["version"]))
+
+
+def _deps_json_packages(data: bytes) -> List[Tuple[str, str]]:
+    """NuGet packages a .NET application's *.deps.json records (its own project entries are not packages)."""
+    try:
+        doc = json.loads(data.decode("utf-8-sig"))
+    except (UnicodeDecodeError, ValueError, RecursionError):   # deep nesting is tiny bytes but blows the recursion limit
+        return []
+    libs = doc.get("libraries") if isinstance(doc, dict) else None
+    out: List[Tuple[str, str]] = []
+    for key, meta in (libs.items() if isinstance(libs, dict) else ()):
+        if isinstance(meta, dict) and meta.get("type") in ("package", "runtimepack"):
+            name, _, version = str(key).rpartition("/")
+            if name.startswith("runtimepack."):
+                name = name[len("runtimepack."):]
+            if name and version:
+                out.append((name, version))
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ public
@@ -723,9 +877,9 @@ def inspect(path: str) -> Dict[str, Any]:
             raise ValueError("not a recognised container image layout (need index.json+oci-layout, or manifest.json): %s" % path)
         if not layer_names:        # nothing to read is a failure, never an empty inventory
             raise ValueError("no layers found in the image: %s" % path)
-        contents, provenance, layer_errors = _scan_layers(src, layer_names)
+        contents, provenance, layer_errors, binaries = _scan_layers(src, layer_names)
         errors += layer_errors
-        return _build_result(kind, config, layer_names, contents, provenance, errors)
+        return _build_result(kind, config, layer_names, contents, provenance, errors, binaries)
     except (tarfile.TarError, zipfile.BadZipFile, EOFError, UnicodeDecodeError, OSError, struct.error) as exc:
         raise ValueError("cannot read the image: %s: %s" % (type(exc).__name__, exc)) from exc
     finally:
@@ -741,7 +895,7 @@ def _history_commands(config: Dict[str, Any], n_layers: int) -> List[str]:
 
 
 def _build_result(kind: str, config: Dict[str, Any], layer_names: List[str], contents: Dict[str, bytes],
-                  provenance: Dict[str, int], errors: List[str]) -> Dict[str, Any]:
+                  provenance: Dict[str, int], errors: List[str], binaries: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     comps = _Components()
     findings: List[Dict[str, str]] = []
     os_release: Dict[str, str] = {}
@@ -750,22 +904,32 @@ def _build_result(kind: str, config: Dict[str, Any], layer_names: List[str], con
             os_release = _parse_os_release(contents[key])
             break
 
-    if "var/lib/dpkg/status" in contents:
-        eco, _conf = _distro_ecosystem("dpkg", os_release)
-        for p in _dpkg_packages(contents["var/lib/dpkg/status"]):
-            comps.add(p["name"], p["version"], eco, "var/lib/dpkg/status", "declared",
-                      provenance.get("var/lib/dpkg/status"), arch=p.get("arch", ""), source=p["source"], source_version=p["source_version"])
+    osid = distro_advisories.normalize_id(os_release.get("ID") or "", os_release.get("NAME") or "")
+    version_id = (os_release.get("VERSION_ID") or "").strip()
+    distro = "%s-%s" % (osid, version_id) if version_id else osid
+    os_databases = 0                                          # package databases read (or recognised) in this image
 
-    for apk_path in ("lib/apk/db/installed", "var/lib/apk/db/installed"):
+    dpkg_paths = [p for p in ["var/lib/dpkg/status"] if p in contents] + sorted(p for p in contents if _watch_kind(p) == "dpkg-d")
+    if dpkg_paths:
+        eco, _conf = _distro_ecosystem("dpkg", os_release)
+        os_databases += 1
+        for path in dpkg_paths:
+            for p in _dpkg_packages(contents[path], require_status=not path.startswith(_DPKG_D)):
+                comps.add(p["name"], p["version"], eco, path, "declared", provenance.get(path), arch=p.get("arch", ""),
+                          source=p["source"], source_version=p["source_version"])
+
+    for apk_path in _APK_DBS:
         if apk_path in contents:
             eco, _conf = _distro_ecosystem("apk", os_release)
+            os_databases += 1
             for p in _apk_packages(contents[apk_path]):
                 comps.add(p["name"], p["version"], eco, apk_path, "declared", provenance.get(apk_path), arch=p.get("arch", ""),
-                          source=p.get("source") or p["name"])
+                          source=p.get("source") or p["name"], distro=distro if eco in ("wolfi", "chainguard") else "")
             break
 
     rpm_sqlite_path = next((p for p in _RPM_SQLITE if p in contents), None)
     if rpm_sqlite_path:
+        os_databases += 1
         eco, _conf = _distro_ecosystem("rpm", os_release)
         log_path = rpm_sqlite_path + "-wal"
         log = contents.get(log_path, b"")
@@ -775,11 +939,13 @@ def _build_result(kind: str, config: Dict[str, Any], layer_names: List[str], con
             log = b""
         try:
             for p in _rpm_packages_from_sqlite(contents[rpm_sqlite_path], log):
-                comps.add(p["name"], p["version"], eco, rpm_sqlite_path, "declared", provenance.get(rpm_sqlite_path), arch=p.get("arch", ""))
+                comps.add(p["name"], p["version"], eco, rpm_sqlite_path, "declared", provenance.get(rpm_sqlite_path), arch=p.get("arch", ""),
+                          source=p["source"], source_version=p["source_version"], distro=distro)
         except ValueError as exc:
             errors.append(str(exc))
     elif any(p in contents for p in _RPM_LEGACY):
         legacy = next(p for p in _RPM_LEGACY if p in contents)
+        os_databases += 1
         errors.append("%s: a Berkeley DB/NDB rpm database, its packages were not read" % legacy)
         findings.append({"id": "IMG-RPM-UNSUPPORTED", "severity": "INFO",
                          "title": "rpm 데이터베이스가 있지만 Berkeley DB/NDB 형식은 해석하지 않는다 (sqlite 백엔드만 지원)",
@@ -798,20 +964,77 @@ def _build_result(kind: str, config: Dict[str, Any], layer_names: List[str], con
         elif kind_tag == "jar":
             for pkg_name, version in _jar_maven_components(data):
                 comps.add(pkg_name, version, "maven", name, "declared", provenance.get(name))
+        elif kind_tag == "deps-json":
+            for pkg_name, version in _deps_json_packages(data):
+                comps.add(pkg_name, version, "nuget", name, "declared", provenance.get(name))
+
+    found = (binaries or {}).get("found") or {}
+    binary_notes: List[str] = []
+    for path, (layer, meta) in sorted(found.items()):
+        for p in meta["packages"]:
+            comps.add(p["name"], p["version"], p["ecosystem"], path, "declared", layer)
+        if meta["errors"]:            # an unread module list is a gap; a (devel) main module is only worth a note
+            (binary_notes if meta["packages"] else errors).extend(str(e) for e in meta["errors"])
 
     layers = [{"index": i, "path": p, "command": c}
              for i, (p, c) in enumerate(zip(layer_names, _history_commands(config, len(layer_names))))]
     not_measured = ["레지스트리나 docker 데몬에 연결하지 않았다 (정적 분석 전용)",
                     "레이어 내 서명(코사인 등)의 유효성은 검증하지 않았다",
                     "RPM Berkeley DB/NDB 백엔드는 지원하지 않는다 (감지만 한다)",
-                    "레이어 메타데이터(history)와 실제 레이어의 1:1 대응은 확정이 아니라 최선 추정이다",
-                    "rpm/rocky linux/almalinux 생태계는 이 저장소의 두 OSV 클라이언트 중 1개만 인식해 조회 대상에서 뺐다 (미검증)"]
-    return {"schema": SCHEMA, "kind": kind, "os": os_release, "layers": layers, "components": comps.values(),
+                    "레이어 메타데이터(history)와 실제 레이어의 1:1 대응은 확정이 아니라 최선 추정이다"]
+    examined = (binaries or {}).get("examined") or 0
+    if examined:
+        with_modules = sum(1 for _layer, meta in found.values() if meta["packages"])
+        not_measured.append("실행 파일 %d개를 검사해 %d개에서 빌드 메타데이터(Go·cargo-auditable)를 읽었다; 메타데이터가 없는 "
+                            "바이너리(C/C++ 등)의 구성요소는 식별하지 않았다" % (examined, with_modules))
+        if with_modules:
+            not_measured.append("배포판 패키지가 설치한 바이너리도 모듈 버전으로 대조한다 (배포판의 백포트 패치는 반영되지 않을 수 있다)")
+    not_measured += binary_notes[:5]
+
+    rows = comps.values()
+    derivative = False
+    for c in rows:
+        base = c["ecosystem"].partition(":")[0]
+        if base not in _TAG_IDS and base not in _RPM_NAMESPACE and base not in ("apk", "dpkg"):
+            continue                                                      # a language package
+        if base == "debian" and osid != "debian":
+            derivative = True                                             # matched against Debian as a whole (tag only)
+            continue
+        c["advisory"] = distro_advisories.advisory_queries(osid, version_id, c["name"], c["version"], source=c.get("source", ""),
+                                                           source_version=c.get("source_version", ""),
+                                                           os_name=os_release.get("NAME") or "")
+    if derivative:
+        not_measured.append("파생 배포판(%s)은 Debian 전체 릴리스 권고로 대조했다 (근사값)" % osid)
+    gapped: Dict[str, int] = {}
+    for c in rows:
+        why = (c.get("advisory") or {}).get("gap")
+        if why:
+            gapped[why] = gapped.get(why, 0) + 1
+    not_measured += ["%d개 패키지는 취약점을 대조하지 않았다: %s" % (n, why) for why, n in sorted(gapped.items())]
+
+    if osid and not os_databases:          # a distribution with no package database read is a gap, never "0 packages"
+        errors.append("%s: no package database found, operating-system packages were not inventoried" % (osid + (" " + version_id if version_id else "")))
+    support = os_eol.support_status(osid, version_id, support_end=os_release.get("SUPPORT_END") or "") if osid else None
+    if support and support["state"] == "end_of_life":
+        findings.append({"id": "IMG-OS-EOL", "severity": "HIGH",
+                         "title": "운영체제 %s %s 의 보안 지원이 %s 에 끝났다 - 새 취약점은 권고도 수정도 나오지 않는다"
+                                  % (osid, version_id, support["date"]),
+                         "evidence": "os-release; %s" % support["source"], "cwe": "CWE-1104"})
+    elif support and support["state"] == "unverified":
+        not_measured.append("운영체제 %s %s 의 지원 종료 여부는 확인하지 못했다 (표에 없는 릴리스)" % (osid, version_id or "(버전 없음)"))
+    return {"schema": SCHEMA, "kind": kind, "os": os_release, "os_support": support, "layers": layers, "components": rows,
             "findings": findings, "errors": errors, "not_measured": not_measured}
 
 
 def queryable(component: Dict[str, Any]) -> bool:
-    return component["ecosystem"].split(":", 1)[0] in QUERYABLE and bool(component["version"])
+    """Can an advisory database answer for this component?  A language package with a version can; a distribution
+    package only when ``distro_advisories`` knows a database for its release."""
+    if not component.get("version"):
+        return False
+    if str(component.get("ecosystem") or "").partition(":")[0] in LANGUAGE_ECOSYSTEMS:
+        return True
+    info = _advisory_info(component)
+    return bool(info and info.get("ecosystems"))
 
 
 def engine_sbom(inv: Dict[str, Any]) -> Dict[str, Any]:
@@ -823,14 +1046,41 @@ def engine_sbom(inv: Dict[str, Any]) -> Dict[str, Any]:
 
 def _engine_component(c: Dict[str, Any]) -> Dict[str, Any]:
     out: Dict[str, Any] = {"type": "library", "name": c["name"], "version": c["version"], "purl": c["purl"]}
-    base, _, release = c["ecosystem"].partition(":")
-    if base in ("debian", "ubuntu", "alpine"):
-        out["osv_name"] = c.get("source") or c["name"]
-        osv = {"debian": "Debian", "ubuntu": "Ubuntu", "alpine": "Alpine"}[base]
-        out["osv_ecosystems"] = [osv + ":" + release if release else osv]
-        if c.get("source_version") and c["source_version"] != c["version"]:
-            out["osv_version"] = c["source_version"]        # the listed version stays the installed one
+    info = _advisory_info(c)
+    if info and info.get("queries"):                # every (ecosystem, name, version) to ask; the listed version stays installed
+        out.update(osv_queries=[list(q) for q in info["queries"]], osv_label=info["label"], osv_name=info["queries"][0][1])
+        if info.get("note"):
+            out["osv_note"] = info["note"]
     return out
+
+
+def full_sbom(inv: Dict[str, Any], name: str) -> Dict[str, Any]:
+    """CycloneDX of EVERY package found (AC-1461). Packages no advisory database answers for carry a property that
+    says so, and the document says no advisory lookup was run - it lists, it does not clear."""
+    from . import sbom
+
+    rows = [record_component(c) for c in inv["components"]]
+    doc = sbom.cyclonedx(name, rows, [], lifecycle="post-build")
+    doc.pop("vulnerabilities", None)                # an empty list would read as "checked, none found"
+    unanswerable = {sbom._ref(r): (c.get("advisory") or {}).get("gap") or "no advisory database for this package"
+                    for r, c in zip(rows, inv["components"]) if not queryable(c)}
+    for item in doc["components"]:
+        why = unanswerable.get(item["bom-ref"])
+        if why:
+            item["properties"].append({"name": "bts-sbom:advisory-database", "value": "none"})
+            item["properties"].append({"name": "bts-sbom:advisory-gap", "value": why})
+    props = doc["metadata"].setdefault("properties", [])
+    props.append({"name": "bts-sbom:advisory-lookup", "value": "not-performed"})
+    props.append({"name": "bts-sbom:packages-without-advisory-database", "value": str(len(unanswerable))})
+    os_release = inv.get("os") or {}
+    if os_release.get("ID"):
+        props.append({"name": "bts-sbom:os", "value": " ".join(x for x in (os_release.get("ID"), os_release.get("VERSION_ID")) if x)})
+    support = inv.get("os_support") or {}
+    if support:
+        props.append({"name": "bts-sbom:os-support", "value": " ".join(x for x in (support.get("state"), support.get("date")) if x)})
+    for line in (inv.get("errors") or [])[:20]:
+        props.append({"name": "bts-sbom:not-read", "value": str(line)[:300]})
+    return doc
 
 
 def record_component(c: Dict[str, Any]) -> Dict[str, Any]:
@@ -872,4 +1122,5 @@ def render_md(data: Dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-__all__ = ["kind_of", "inspect", "rpm_header", "queryable", "engine_sbom", "record_component", "summary", "render_md", "SCHEMA", "QUERYABLE"]
+__all__ = ["kind_of", "inspect", "rpm_header", "queryable", "engine_sbom", "full_sbom", "record_component", "summary", "render_md",
+           "SCHEMA", "QUERYABLE"]

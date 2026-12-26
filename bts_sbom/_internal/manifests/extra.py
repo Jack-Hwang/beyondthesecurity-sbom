@@ -275,6 +275,15 @@ def parse_pnpm_lock(text: str, path: str = "") -> List[Any]:
             for e in entries(text, path)]
 
 
+# ── JavaScript: bun.lock (Bun's text lockfile) ────────────────────────────────
+def parse_bun_lock(text: str, path: str = "") -> List[Any]:
+    """Every registry package of the lockfile; a corrupt file raises (the scanner reports a parse failure)."""
+    from bts_sbom._internal.oss_manifests_extra import parse_bun_lock as entries
+    return [_mk(e["name"], e["version"], "npm", "pkg:npm/%s" % e["name"] + ("@" + e["version"] if e["version"] else ""),
+                "direct" if e["direct"] else "transitive")
+            for e in entries(text, path)]
+
+
 # ── .NET: packages.lock.json (NuGet) ──────────────────────────────────────────
 def parse_nuget_lock(text: str, path: str = "") -> List[Any]:
     try:

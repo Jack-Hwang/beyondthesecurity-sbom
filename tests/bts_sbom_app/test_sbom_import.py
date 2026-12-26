@@ -120,3 +120,16 @@ def test_imported_record_is_triaged_and_diffed_like_a_scanned_project():
     later["vulns"] = []     # the vendor shipped a fixed version: the finding is gone from the later import
     d = changes.diff(rec, later)
     assert any(r["id"] == "CVE-2020-1111" for r in d["vulnerabilities"]["resolved"])
+
+
+def test_a_component_of_a_release_no_advisory_database_covers_is_imported_as_a_gap():
+    """AC: BSA-AC-1477 - a supplier's Debian 5 or Alpine 3.1 package was asked and answered with 0, which read as clean."""
+    components = [
+        {"type": "library", "name": "openssl", "version": "0.9.8-4", "purl": "pkg:deb/debian/openssl@0.9.8-4?distro=debian-5"},
+        {"type": "library", "name": "musl", "version": "1.1.5-r0", "purl": "pkg:apk/alpine/musl@1.1.5-r0?distro=3.1.4"},
+        {"type": "library", "name": "zlib1g", "version": "1.2.13", "purl": "pkg:deb/debian/zlib1g@1.2.13?distro=debian-12"},
+    ]
+    rec = sbom_import.import_sbom(json.dumps(cdx_doc(components=components, vulnerabilities=[], dependencies=[])), name="old")
+    by = {c["name"]: c for c in rec["components"]}
+    assert "no data for debian 5" in by["openssl"]["query_gap"] and "no data for alpine 3.1" in by["musl"]["query_gap"]
+    assert not by["zlib1g"].get("query_gap")

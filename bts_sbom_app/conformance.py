@@ -1,7 +1,8 @@
 """SBOM conformance matrix: one SBOM document checked against several regimes at once.
 
 Why (FOSSLight Community Day 2026, "changing SBOM regulations and trends"): the baseline moves faster than a single
-checklist. NTIA 2021 (7 fields) is being extended by CISA's 2025 minimum-elements draft (hash, licence, tool, generation context),
+checklist. NTIA 2021 (7 fields) is being extended by the final CISA 2026 Minimum Elements (17 data fields - the 2025 draft
+this regime id used to check is now superseded and kept only as a same-rules alias, see 'cisa-2025-draft' below),
 the EU CRA asks for a machine-readable SBOM covering at least the top-level dependencies, and BSI TR-03183-2 spells out the
 data fields a CRA-grade SBOM carries. The same missing field (hash, supplier, purl...) usually blocks several regimes at once, so
 the output is a matrix plus a "fix once, satisfy many" ranking instead of one more pass/fail score.
@@ -25,11 +26,24 @@ from .util import read_json
 
 SCHEMA = "bts-sbom.conformance.v1"
 #: when the regime table below was last checked against the official texts as a whole; a table older than STALE_AFTER_MONTHS is flagged
-TABLE_REVIEWED = "2026-11"
+TABLE_REVIEWED = "2026-12"
 STALE_AFTER_MONTHS = 6
 _ABSENT = {"", "noassertion", "none", "unknown", "n/a"}
+#: tokens a document uses to DECLARE a value unknown (as opposed to the key being simply missing) - CISA 2026's
+#: "Explicitly Identifying Unknown Information": these are counted apart from both present and (silently) missing.
+_DECLARED_UNKNOWN_TOKENS = {"noassertion", "unknown", "n/a"}
+#: the CycloneDX property this app's own sbom.cyclonedx() writes for a field it could not fill (bts_sbom_app/sbom.py UNKNOWN_PROPERTY).
+_UNKNOWN_PROPERTY = "bts-sbom:unknown"
+#: CISA 2026 property-marker field token -> this module's element id.
+_UNKNOWN_FIELD_TO_ELEMENT = {"producer": "supplier", "version": "version", "hash": "hash", "license": "license"}
 _LIFECYCLE = re.compile(r"\b(pre-?build|build|post-?build|design|operations|discovery|decommission)\b", re.I)
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+#: SPDX "Tool: name-version" creator convention (e.g. "Tool: gen-1.2.3") - a version suffix after the last hyphen.
+_SPDX_TOOL_VERSION = re.compile(r"-\d[\w.+]*\s*$")
+
+
+def _is_declared_unknown(v: Any) -> bool:
+    return isinstance(v, str) and v.strip().lower() in _DECLARED_UNKNOWN_TOKENS
 
 #: element id -> {title, scope (component|document), hint}
 ELEMENTS: Dict[str, Dict[str, str]] = {
@@ -64,9 +78,37 @@ ELEMENTS: Dict[str, Dict[str, str]] = {
                 "hint": "Record the licence per component as an SPDX id/expression; leave it absent rather than NOASSERTION when unknown."},
     "dependency": {"title": "Dependency relationships", "scope": "component",
                    "hint": "Emit the dependency graph (CycloneDX dependencies[], SPDX relationships) so every component appears in it."},
+    "sbom_author_signature": {"title": "SBOM Author Signature", "scope": "document",
+                              "hint": "A detached signature is never visible inside the document itself - this check cannot see it there. Sign with "
+                                      "`bts_sbom_app attest --key <private-key-file>` (writes a DSSE envelope next to a PEM public key) and verify "
+                                      "independently, e.g. `openssl pkeyutl -verify -pubin -inkey pub.pem -rawin -in pae.bin -sigfile sig.bin`; or embed "
+                                      "a CycloneDX root 'signature' (JSF, CycloneDX 1.2+) when the format supports it."},
+    "format_name": {"title": "SBOM Data Format Name", "scope": "document",
+                   "hint": "Name the SBOM data format (CycloneDX bomFormat, SPDX spdxVersion); a document that parses as either already names it."},
+    "format_version": {"title": "SBOM Data Format Version", "scope": "document",
+                       "hint": "Record the data format's own version (CycloneDX specVersion, e.g. '1.5'; SPDX spdxVersion, e.g. 'SPDX-2.3')."},
+    "tool_version": {"title": "SBOM Tool Version", "scope": "document",
+                     "hint": "Record the generating tool's version next to its name (CycloneDX metadata.tools[].version, SPDX creator 'Tool: name-version')."},
+    "sbom_version": {"title": "SBOM Version", "scope": "document",
+                     "hint": "Record a revision number for this SBOM document (CycloneDX root 'version', starting at 1 and incremented on every edit); "
+                             "SPDX 2.x has no native field for this - track it in creationInfo.comment or a custom annotation until one exists."},
+    "hash_algorithm": {"title": "Component Hash Algorithm", "scope": "component",
+                       "hint": "Name the algorithm that produced each component hash (CycloneDX hashes[].alg, SPDX checksums[].algorithm) alongside "
+                               "the hash value itself - a hash value with no named algorithm cannot be reproduced or checked."},
 }
 
 _REVIEW = "Checked subset of the data fields; confirm against the current official text."
+
+#: the final text's 17 data fields (9 SBOM Metadata + 8 Component Data, 2026 Minimum Elements for an SBOM pp.7-13) -
+#: shared by 'cisa-2026' and its retired-draft-id alias below so the two can never silently drift apart.
+_CISA_2026_ELEMENTS: Tuple[str, ...] = (
+    "sbom_author", "sbom_author_signature", "format_name", "format_version", "generation_context", "timestamp", "tool_name", "tool_version",
+    "sbom_version",                                                                                            # SBOM Metadata (9)
+    "supplier", "dependency", "hash", "hash_algorithm", "unique_id", "license", "component_name", "version",   # Component Data (8)
+)
+#: authority line (document footer, p.7): CISA + 17 co-authoring partners - NSA, FBI and 15 national cyber agencies.
+_CISA_2026_AUTHORITY = ("US CISA, NSA, FBI + 15 other co-authoring agencies (ASD's ACSC, Canadian Cyber Centre, "
+                        "NUKIB, ANSSI, BSI, CERT-In, ACN, METI, NCO, NIS/NCSC, KISA, NCSC-NL, NCSC-NZ, NASK, NBU)")
 
 #: regime id -> metadata + the element ids it names. ``as_of`` = when this table was last reviewed.
 REGIMES: Dict[str, Dict[str, Any]] = {
@@ -74,11 +116,24 @@ REGIMES: Dict[str, Dict[str, Any]] = {
         "title": "NTIA Minimum Elements for an SBOM (2021)", "authority": "US NTIA (EO 14028)", "stage": "published guidance", "as_of": "2021-07",
         "draft": False, "elements": ("supplier", "component_name", "version", "unique_id", "dependency", "sbom_author_or_tool", "timestamp"),
         "notes": "Baseline seven data fields. A document that only names its generating tool is credited for the author field, as in the core NTIA check."},
+    "cisa-2026": {
+        "title": "CISA 2026 Minimum Elements for an SBOM", "authority": _CISA_2026_AUTHORITY,
+        "stage": "published guidance (2026-07-29) - supersedes the 2025 draft", "as_of": "2026-07",
+        "draft": False, "elements": _CISA_2026_ELEMENTS,
+        "tracks_declared_unknown": True,
+        "notes": "Final text (TLP:CLEAR, 2026-07-29; co-signed by 17 international partners - see 'authority'), replacing the 2025 draft this regime id "
+                 "used to check. All 17 data fields of the final text are checked (9 SBOM Metadata + 8 Component Data), not a subset: a document "
+                 "missing SBOM Author Signature, SBOM Data Format Name/Version, SBOM Tool Version, SBOM Version or Component Hash Algorithm no longer "
+                 "reads as conformant merely because those fields went unchecked. A value the document explicitly DECLARES unknown (this app's own "
+                 "CycloneDX 'bts-sbom:unknown' property, or SPDX NOASSERTION) is counted apart from a value simply missing - see this regime's own "
+                 "'declared_unknown' breakdown, not the shared per-element count. " + _REVIEW},
     "cisa-2025-draft": {
-        "title": "CISA Minimum Elements for an SBOM (2025 draft)", "authority": "US CISA", "stage": "draft for public comment (2025-08)", "as_of": "2025-08",
-        "draft": True, "elements": ("sbom_author", "supplier", "component_name", "version", "unique_id", "hash", "license", "dependency", "tool_name",
-                                    "timestamp", "generation_context"),
-        "notes": "Extends the NTIA baseline with component hash, licence, tool name and generation context. DRAFT: the final text may differ. " + _REVIEW},
+        "title": "CISA Minimum Elements for an SBOM (2025 draft) - alias of cisa-2026", "authority": "US CISA",
+        "stage": "superseded 2026-07-29 by the final text; this id now evaluates that final regime (never the retired draft text)", "as_of": "2026-07",
+        "draft": False, "elements": _CISA_2026_ELEMENTS,
+        "tracks_declared_unknown": True,
+        "notes": "Kept only so a caller still naming the old draft id keeps working; it checks exactly the same fields as 'cisa-2026' (never the retired "
+                 "2025 draft text) - ask for 'cisa-2026' directly in new code. " + _REVIEW},
     "eu-cra-annex-i": {
         "title": "EU Cyber Resilience Act, Annex I Part II(1)", "authority": "EU Regulation 2024/2847", "stage": "in force; obligations apply from 2027-12-11",
         "as_of": "2026-11", "draft": False, "elements": ("machine_readable", "top_level_deps", "component_name", "version"),
@@ -94,6 +149,10 @@ REGIMES: Dict[str, Dict[str, Any]] = {
         "notes": "What a vulnerability scan and a VEX statement need to be unambiguous: an exact version and a purl for every component. "
                  "FOSSLight Hub shows no per-version vulnerability list for a component without a version; the same holds here."},
 }
+
+#: the regimes ``evaluate()`` checks when the caller names none - 'cisa-2025-draft' is deliberately excluded (it stays a
+#: valid, explicitly-requestable alias of 'cisa-2026' - see REGIMES - for callers that still name the retired draft id).
+DEFAULT_REGIMES: Tuple[str, ...] = tuple(r for r in REGIMES if r != "cisa-2025-draft")
 
 HONESTY = ("Computed only from the supplied document; absent evidence is a gap, never a pass. The regimes are a checked subset of data fields "
            "with a review date - evidence-gathering support, not a legal conformity assessment.")
@@ -178,11 +237,19 @@ def _cdx_facts(doc: Dict[str, Any]) -> Dict[str, Any]:
         "purl": [_present(c.get("purl")) for c in comps],
         "supplier": [k is not None for k in kinds],
         "hash": [any(isinstance(h, dict) and _present(h.get("content")) for h in c.get("hashes") or []) for c in comps],
+        "hash_algorithm": [any(isinstance(h, dict) and _present(h.get("alg")) and _present(h.get("content")) for h in c.get("hashes") or []) for c in comps],
         "license": [_cdx_license(c) for c in comps],
         "dependency": [(c.get("bom-ref") in in_graph) if _present(c.get("bom-ref")) else False for c in comps],
     }
     named_author = bool(authors) or org_named
     has_tool = _present(tools)
+    tool_versioned = isinstance(tools, list) and any(isinstance(t, dict) and _present(t.get("version")) for t in tools)
+    sig = doc.get("signature") if isinstance(doc.get("signature"), dict) else {}
+    # a CycloneDX root 'signature' follows the JSF schema: a single signature needs 'value' (alongside
+    # 'algorithm'), a multi-signer one wraps an array under 'signers' - either way, some actual cryptographic
+    # material must be there. An unrelated non-empty dict (e.g. {"note": "see our website"}) is NOT a signature
+    # and must not be credited as one - a name with no corresponding value is a gap, never a silent pass.
+    has_sig = _present(sig.get("value")) or bool(sig.get("signers"))
     docf = {
         "machine_readable": (True, "CycloneDX document"),
         "top_level_deps": (top, "dependencies[] from the root lists direct dependencies" if top else "no dependency edge from the root"),
@@ -192,8 +259,22 @@ def _cdx_facts(doc: Dict[str, Any]) -> Dict[str, Any]:
         "tool_name": (has_tool, "metadata.tools" if has_tool else "no metadata.tools"),
         "timestamp": (_present(meta.get("timestamp")), "metadata.timestamp"),
         "generation_context": (bool(phases) or prop_ctx, ("lifecycle phase " + str(phases[0])) if phases else ("generation-context property" if prop_ctx else "no metadata.lifecycles")),
+        "sbom_author_signature": (has_sig, "root 'signature' present" if has_sig
+                                   else "no visible signature in the document (a detached DSSE envelope, e.g. from `attest --key`, is not seen here)"),
+        "format_name": (True, "bomFormat=%s" % doc.get("bomFormat")),
+        "format_version": (_present(doc.get("specVersion")), ("specVersion " + str(doc.get("specVersion"))) if _present(doc.get("specVersion")) else "no specVersion"),
+        "tool_version": (tool_versioned, "metadata.tools[].version" if tool_versioned else "no versioned entry in metadata.tools"),
+        "sbom_version": (_present(doc.get("version")), ("root 'version' " + str(doc.get("version"))) if _present(doc.get("version")) else "no root 'version'"),
     }
-    return {"format": "CycloneDX", "components": len(comps), "per": per, "doc": docf, "supplier_kinds": kinds}
+    # CISA 2026 "Explicitly Identifying Unknown Information": a component carrying this app's own bts-sbom:unknown
+    # property (see bts_sbom_app/sbom.py) DECLARES a field unknown - counted apart from that field simply missing.
+    declared_unknown = {eid: 0 for eid in set(_UNKNOWN_FIELD_TO_ELEMENT.values())}
+    for c in comps:
+        marked = {str(p.get("value")) for p in c.get("properties") or [] if isinstance(p, dict) and p.get("name") == _UNKNOWN_PROPERTY}
+        for token, eid in _UNKNOWN_FIELD_TO_ELEMENT.items():
+            if token in marked:
+                declared_unknown[eid] += 1
+    return {"format": "CycloneDX", "components": len(comps), "per": per, "doc": docf, "supplier_kinds": kinds, "declared_unknown": declared_unknown}
 
 
 # ------------------------------------------------------------------ SPDX 2.x JSON
@@ -233,9 +314,11 @@ def _spdx_facts(doc: Dict[str, Any]) -> Dict[str, Any]:
         "purl": [refs(p, ("purl",)) for p in pkgs],
         "supplier": [_present(p.get("supplier")) or _present(p.get("originator")) for p in pkgs],
         "hash": [any(isinstance(h, dict) and _present(h.get("checksumValue")) for h in p.get("checksums") or []) for p in pkgs],
+        "hash_algorithm": [any(isinstance(h, dict) and _present(h.get("algorithm")) and _present(h.get("checksumValue")) for h in p.get("checksums") or []) for p in pkgs],
         "license": [_present(p.get("licenseConcluded")) or _present(p.get("licenseDeclared")) for p in pkgs],
         "dependency": [p.get("SPDXID") in related for p in pkgs],
     }
+    tool_versioned = any(_SPDX_TOOL_VERSION.search(t) for t in tools)
     docf = {
         "machine_readable": (True, "SPDX document"),
         "top_level_deps": (bool(prim), "relationships from the described package" if prim else "no dependency relationship from the described package"),
@@ -244,9 +327,22 @@ def _spdx_facts(doc: Dict[str, Any]) -> Dict[str, Any]:
         "sbom_contact": (any(_EMAIL.search(c) for c in named), "creator e-mail present" if any(_EMAIL.search(c) for c in named) else "no e-mail in a named creator"),
         "tool_name": (bool(tools), "Tool: creator" if tools else "no Tool: creator"),
         "timestamp": (_present(info.get("created")), "creationInfo.created"),
+        "sbom_author_signature": (False, "SPDX 2.x has no native signature field - a detached DSSE envelope or PGP signature cannot be seen here, verify it separately"),
+        "format_name": (True, "spdxVersion=%s names the format" % doc.get("spdxVersion")),
+        "format_version": (_present(doc.get("spdxVersion")), ("spdxVersion " + str(doc.get("spdxVersion"))) if _present(doc.get("spdxVersion")) else "no spdxVersion"),
+        "tool_version": (tool_versioned, "a Tool: creator carries a version suffix" if tool_versioned else "no Tool: creator carries a version suffix"),
+        "sbom_version": (False, "SPDX 2.x has no native field for a document revision number (consider creationInfo.comment or an annotation)"),
         "generation_context": (bool(_LIFECYCLE.search(str(info.get("comment") or ""))), "stated in creationInfo.comment" if _LIFECYCLE.search(str(info.get("comment") or "")) else "no lifecycle phase in creationInfo.comment"),
     }
-    return {"format": "SPDX", "components": len(pkgs), "per": per, "doc": docf, "supplier_kinds": []}
+    # CISA 2026 declared-unknown count (SPDX NOASSERTION is the document's own way to DECLARE a field unknown,
+    # distinct from the field being simply absent); SPDX has no equivalent token for a hash, so that stays 0 - not measured, never invented.
+    declared_unknown = {
+        "supplier": sum(1 for p in pkgs if _is_declared_unknown(p.get("supplier")) or _is_declared_unknown(p.get("originator"))),
+        "version": sum(1 for p in pkgs if _is_declared_unknown(p.get("versionInfo"))),
+        "hash": 0,
+        "license": sum(1 for p in pkgs if _is_declared_unknown(p.get("licenseConcluded")) or _is_declared_unknown(p.get("licenseDeclared"))),
+    }
+    return {"format": "SPDX", "components": len(pkgs), "per": per, "doc": docf, "supplier_kinds": [], "declared_unknown": declared_unknown}
 
 
 def table_age(today: Optional[datetime.date] = None) -> Dict[str, Any]:
@@ -276,7 +372,7 @@ def evaluate(doc: Any, regimes: Optional[Iterable[str]] = None, today: Optional[
     n = facts["components"]
     if n == 0:
         return no_data("the SBOM lists no components, so no element can be scored")
-    wanted = list(regimes) if regimes is not None else list(REGIMES)
+    wanted = list(regimes) if regimes is not None else list(DEFAULT_REGIMES)
     unknown = [r for r in wanted if r not in REGIMES]
     if unknown:
         raise ValueError("unknown regime %s; known: %s" % (", ".join(unknown), ", ".join(REGIMES)))
@@ -316,6 +412,16 @@ def evaluate(doc: Any, regimes: Optional[Iterable[str]] = None, today: Optional[
         out_regimes[rid] = {"title": r["title"], "authority": r["authority"], "stage": r["stage"], "as_of": r["as_of"], "draft": r["draft"],
                             "verdict": verdict, "elements": st, "pass": n_pass, "partial": len(st) - n_pass - n_gap, "gap": n_gap, "total": len(st),
                             "notes": r["notes"]}
+        if r.get("tracks_declared_unknown"):
+            # apart from the shared per-element "missing" (not satisfied): how many of those are a value this
+            # document DECLARES unknown, vs. how many carry no information about the field at all (AC: BSA-AC-1468).
+            breakdown = {}
+            for eid in _UNKNOWN_FIELD_TO_ELEMENT.values():
+                if eid not in elements:
+                    continue
+                d = min(facts.get("declared_unknown", {}).get(eid, 0), elements[eid]["missing"])
+                breakdown[eid] = {"present": elements[eid]["satisfied"], "declared_unknown": d, "missing": elements[eid]["missing"] - d}
+            out_regimes[rid]["declared_unknown"] = breakdown
     fix: List[Dict[str, Any]] = []
     for eid, e in elements.items():
         if e["status"] == "pass":

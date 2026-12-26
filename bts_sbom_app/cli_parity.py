@@ -30,7 +30,7 @@ def run(a: argparse.Namespace, evidence: str, record: Any, store: Any) -> int:
             print(console_text("ERROR: %s" % exc), file=sys.stderr)
             return 2
         if a.out:
-            write_json(os.path.join(a.out, "bom.cdx.json"), imagescan.engine_sbom(data))
+            write_json(os.path.join(a.out, "bom.cdx.json"), imagescan.full_sbom(data, os.path.basename(a.path.rstrip("/\\")) or "image"))
             write_json(os.path.join(a.out, "image.json"), data)
         print(console_text(imagescan.render_md(data)))
         return 0

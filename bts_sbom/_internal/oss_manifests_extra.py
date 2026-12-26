@@ -37,7 +37,7 @@ import re
 import urllib.parse
 from typing import Any, Dict, List, Optional, Tuple
 
-from bts_sbom._internal import miniyaml
+from bts_sbom._internal import bunlock, miniyaml
 from bts_sbom._internal.npm_names import npm_identity
 
 try:
@@ -65,7 +65,7 @@ def purl_for(manager: str, name: str, version: str = "") -> str:
     pragmatic convention already used elsewhere in this codebase (``pkg:vcpkg/...``, ``pkg:conan/...``)."""
     if not name:
         return ""
-    ptype = {"yarn": "npm", "pnpm": "npm", "gradle": "maven"}.get(manager, manager)
+    ptype = {"yarn": "npm", "pnpm": "npm", "bun": "npm", "gradle": "maven"}.get(manager, manager)
     ns, nm = "", name
     if ptype in ("npm",) and name.startswith("@") and "/" in name:
         ns, nm = name[1:].split("/", 1)
@@ -84,7 +84,7 @@ def derived_links(manager: str, name: str, version: str) -> Tuple[str, str, str]
     if not name:
         return "", "", ""
     note = "derived from %s registry-URL convention (not verified)"
-    if manager in ("npm", "yarn", "pnpm") and version:
+    if manager in ("npm", "yarn", "pnpm", "bun") and version:
         base = name.rsplit("/", 1)[-1]
         return ("https://registry.npmjs.org/%s/-/%s-%s.tgz" % (urllib.parse.quote(name, safe="@/"), base, version),
                 "https://www.npmjs.com/package/%s" % urllib.parse.quote(name, safe="@/"), note % "npm")
@@ -247,6 +247,30 @@ def parse_pnpm_lock(text: str, path: str = "") -> List[Dict[str, Any]]:
                           direct=(name in direct_names), depends_on=depends_on,
                           evidence=["pnpm-lock.yaml packages entry %r" % key]))
     return out
+
+
+# =================================================================================================== bun.lock
+def parse_bun_lock(text: str, path: str = "") -> List[Dict[str, Any]]:
+    """Every registry, git and tarball package of a text bun.lock (folders of the project itself are not packages);
+    direct = declared by the project or a workspace.  Raises ValueError on a file that is not a bun lockfile."""
+    lock = bunlock.read(text)
+    entries, roots = lock["entries"], set(lock["roots"])
+    out: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    for key, e in entries.items():
+        if e["local"]:
+            continue
+        ident = (e["name"], e["version"])
+        depends_on = [purl_for("npm", entries[t]["name"], entries[t]["version"]) for t in e["children"]
+                      if not entries[t]["local"]]
+        row = out.get(ident)
+        if row is None:
+            out[ident] = _entry(e["name"], e["version"], "bun", purl_for("bun", e["name"], e["version"]),
+                                direct=key in roots, depends_on=depends_on,
+                                evidence=["bun.lock packages entry %r" % key])
+        else:                                                   # the same release installed at a second path
+            row["direct"] = row["direct"] or key in roots
+            row["depends_on"] += [d for d in depends_on if d not in row["depends_on"]]
+    return list(out.values())
 
 
 # =================================================================================================== Podfile.lock

@@ -57,7 +57,9 @@ def in_spec(version: str, cons: List[Tuple[str, str]], scheme: str = "") -> bool
 
 
 def _ids(v: Dict[str, Any]) -> set:
-    return {str(x).upper() for x in [v.get("id")] + list(v.get("aliases") or []) + list(v.get("osv_ids") or []) if x}
+    """Every id a search may name the finding by (distro advisories keep their CVEs in ``upstream``)."""
+    return {str(x).upper() for x in [v.get("id")] + list(v.get("aliases") or []) + list(v.get("osv_ids") or []) +
+            list(v.get("upstream") or []) if x}
 
 
 def canon_name(name: str) -> str:

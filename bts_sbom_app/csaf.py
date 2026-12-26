@@ -114,7 +114,7 @@ def build_document(name: str, vulns: Iterable[Dict[str, Any]], *, triage: Option
             continue
         entry: Dict[str, Any] = {"product_status": statuses}
         primary = sorted({str(v["id"]) for v in grp} - {vid})
-        others = sorted({str(x) for v in grp for x in (v.get("aliases") or []) if x} - {vid} - set(primary))
+        others = sorted({str(x) for v in grp for x in (v.get("aliases") or []) + (v.get("upstream") or []) if x} - {vid} - set(primary))
         ids_entries = [{"system_name": "Other", "text": a} for a in primary + others]
         if _CVE_RE.match(vid):
             entry["cve"] = vid

@@ -689,7 +689,10 @@ def _default_fetcher(url: str) -> Optional[str]:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "bts-sbom-oss-precheck"})
         with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310 - fixed https host, opt-in only
-            return resp.read(MAX_LICENSE_TEXT + 1).decode("utf-8", "replace")
+            data = resp.read(MAX_LICENSE_TEXT + 1)
+            if len(data) <= MAX_LICENSE_TEXT and getattr(resp, "length", None):   # cut off: a licence text is whole or absent
+                return None
+            return data.decode("utf-8", "replace")
     except Exception:
         return None
 

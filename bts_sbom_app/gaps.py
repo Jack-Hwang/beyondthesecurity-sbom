@@ -33,6 +33,26 @@ def _gap(code: str, detail: str, source: str) -> Dict[str, str]:
     return {"code": code, "detail": detail, "source": source}
 
 
+def _why_missing(rec: Dict[str, Any]) -> str:
+    """``query_missing`` has causes of its own when an image or a package was read: name the one that applies."""
+    if any(isinstance(c, dict) and c.get("query_status") in ("not_queried", "unqueried", "offline_no_data") for c in rec.get("components") or []):
+        return _DATA_STATUS["query_missing"]
+    part = rec.get("image") if isinstance(rec.get("image"), dict) else rec.get("app_package")
+    if not isinstance(part, dict):
+        return _DATA_STATUS["query_missing"]
+    errors = [str(e) for e in part.get("errors") or [] if "image entries listed" not in str(e)]
+    if any("no package database found" not in e for e in errors):
+        return "parts of the input could not be read, so their packages were not checked"
+    if errors:
+        return "no operating-system package database was found, so operating-system packages were not inventoried"
+    support = part.get("os_support") or {}
+    if support.get("state") == "end_of_life":
+        return "the operating system is out of security support, so an empty advisory answer would prove nothing"
+    if support.get("state") == "unverified" and support.get("listed"):
+        return "the operating-system release is not in the support table, so an empty advisory answer would prove nothing"
+    return _DATA_STATUS["query_missing"]
+
+
 def of(rec: Dict[str, Any]) -> List[Dict[str, str]]:
     """The coverage gaps recorded for one project record, in a fixed order. ``[]`` = nothing recorded as uncovered."""
     eng = rec.get("engine") if isinstance(rec.get("engine"), dict) else {}
@@ -40,7 +60,7 @@ def of(rec: Dict[str, Any]) -> List[Dict[str, str]]:
     out: List[Dict[str, str]] = []
     ds = eng.get("data_status")
     if ds in _DATA_STATUS:
-        out.append(_gap("data_status:" + ds, _DATA_STATUS[ds], "engine.data_status"))
+        out.append(_gap("data_status:" + ds, _why_missing(rec) if ds == "query_missing" else _DATA_STATUS[ds], "engine.data_status"))
     if eng.get("vulnerability_presence") == "unknown":
         out.append(_gap("presence_unknown", "whether the project has vulnerabilities is unknown", "engine.vulnerability_presence"))
     mode = st.get("mode")
@@ -90,6 +110,11 @@ def of(rec: Dict[str, Any]) -> List[Dict[str, str]]:
     if int(img.get("unchecked") or 0) > 0:
         out.append(_gap("image_components_unchecked", "%d component(s) of the container image have no advisory source and were not checked"
                         % int(img["unchecked"]), "image.unchecked"))
+    support = img.get("os_support") if isinstance(img.get("os_support"), dict) else {}
+    if support.get("state") == "end_of_life":
+        out.append(_gap("image_os_end_of_life", "the image's operating system (%s %s) has been out of security support since %s: new "
+                        "vulnerabilities get neither advisories nor fixes" % (support.get("distro"), support.get("cycle"), support.get("date")),
+                        "image.os_support"))
     if rec.get("imported"):
         said = "; ".join(str(x)[:160] for x in list(rec.get("import_gaps") or [])[:3])
         out.append(_gap("imported_sbom", "components and findings are the supplier document's statement, no advisories were matched here%s"

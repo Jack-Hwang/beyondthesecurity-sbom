@@ -12,8 +12,9 @@ UNKNOWN, and empty results are reported as such — never as a verified pass.
 """
 from typing import Dict, Any, List, Optional
 
-from bts_sbom.osvscanner import OsvScanner, _osv_severity, _fixed_version, normalize_ecosystem
+from bts_sbom.osvscanner import OsvScanner, _osv_severity, _fixed_for, normalize_ecosystem
 from bts_sbom._internal import sbom as sbom_mod
+from bts_sbom._internal.distro_advisories import cves_of
 
 
 def _osv_url(vuln: Dict[str, Any]) -> Optional[str]:
@@ -105,13 +106,14 @@ def _findings_from_result(result: Dict[str, Any], ref_index, loc_map=None) -> Li
             for v in pe.get("vulnerabilities", []) or []:
                 score, label, vector = _osv_severity(v)
                 aliases = v.get("aliases", []) or []
-                cve = next((a for a in aliases if a.startswith("CVE-")), v.get("id", ""))
+                cves = cves_of(v)                      # id, aliases and upstream (distro advisories)
+                cve = next((a for a in aliases if a.startswith("CVE-")), None) or (cves[0] if len(cves) == 1 else v.get("id", ""))
                 findings.append({
                     "ref": ref, "name": name, "version": ver,
                     "ecosystem": pk.get("ecosystem", ""),
-                    "id": v.get("id", ""), "cve": cve, "aliases": aliases,
+                    "id": v.get("id", ""), "cve": cve, "cves": cves, "aliases": aliases,
                     "score": score or None, "severity": label, "vector": vector,
-                    "fixed": _fixed_version(v, name, ver),
+                    "fixed": _fixed_for(v, pk, pe.get("advisory_package"), pk.get("ecosystem", "")),
                     "summary": v.get("summary") or v.get("details", "")[:200] or v.get("id", ""),
                     "url": _osv_url(v),
                     "location": location,
@@ -297,11 +299,16 @@ def _enrich_findings_epss_kev(findings: List[Dict[str, Any]], offline: bool,
     log = logging.getLogger("sca_report")
     epss_map: Dict[str, Dict] = {}
 
+    def _named(f: Dict[str, Any]) -> List[str]:
+        """The CVEs a finding stands for: every one a distribution advisory covers, else its one ``cve``."""
+        every = [str(c).upper() for c in (f.get("cves") or [f.get("cve")]) if c]
+        return [c for c in every if c.startswith("CVE-")]
+
     ids: List[str] = []
     for f in findings:
-        cu = (f.get("cve") or "").upper()
-        if cu.startswith("CVE-") and cu not in ids:
-            ids.append(cu)
+        for cu in _named(f):
+            if cu not in ids:
+                ids.append(cu)
 
     live: Dict[str, Dict] = {}
     if ids and not offline:
@@ -338,13 +345,16 @@ def _enrich_findings_epss_kev(findings: List[Dict[str, Any]], offline: bool,
             resolved[cu] = {"epss": 0.0, "percentile": 0.0, "kev": False, "source": "none"}
 
     for f in findings:
-        cu = (f.get("cve") or "").upper()
-        r = resolved.get(cu)
-        if r is None:
+        rows = [resolved[c] for c in _named(f) if c in resolved]
+        if not rows:
             _stamp_epss(f, 0.0, 0.0, False, "none")
             continue
-        _stamp_epss(f, r["epss"], r["percentile"], r["kev"], r["source"])
-        epss_map[cu] = {"epss": r["epss"], "percentile": r["percentile"], "kev": r["kev"]}
+        # an advisory covering several CVEs is as exploited as its worst one: any KEV entry, the highest EPSS
+        r = max(rows, key=lambda x: (x["source"] != "none", x["epss"]))
+        kev = any(x["kev"] for x in rows)
+        _stamp_epss(f, r["epss"], r["percentile"], kev, r["source"])
+        label = (f.get("cve") or "").upper()              # the key the report reads back (a CVE, else the advisory id)
+        epss_map[label] = {"epss": r["epss"], "percentile": r["percentile"], "kev": kev}
     return epss_map
 
 

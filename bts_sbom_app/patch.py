@@ -233,7 +233,8 @@ def edit_gemfile(text: str, name: str, new: str) -> Edit:
 
 # ------------------------------------------------------------------ file routing
 _LOCK_TO_MANIFEST = {"package-lock.json": "package.json", "npm-shrinkwrap.json": "package.json", "yarn.lock": "package.json",
-                     "pnpm-lock.yaml": "package.json", "cargo.lock": "Cargo.toml", "gemfile.lock": "Gemfile",
+                     "pnpm-lock.yaml": "package.json", "bun.lock": "package.json", "cargo.lock": "Cargo.toml",
+                     "gemfile.lock": "Gemfile",
                      "composer.lock": "composer.json", "go.sum": "go.mod"}
 _MANUAL_CMD = {"poetry.lock": "poetry update {name}", "pipfile.lock": "pipenv update {name}",
                "pubspec.lock": "dart pub upgrade {name}", "mix.lock": "mix deps.update {name}",
@@ -241,7 +242,7 @@ _MANUAL_CMD = {"poetry.lock": "poetry update {name}", "pipfile.lock": "pipenv up
                "packages.lock.json": "dotnet add package {name} --version {to}", "conanfile.txt": "edit the requires line",
                "conanfile.py": "edit the requires line", "vcpkg.json": "edit the version>= constraint in vcpkg.json",
                "build.gradle": "edit the dependency version in build.gradle(.kts)", "build.gradle.kts": "edit the dependency version in build.gradle.kts"}
-_REGEN = {"package.json": "npm install --package-lock-only --ignore-scripts  (or yarn/pnpm equivalent)",
+_REGEN = {"package.json": "npm install --package-lock-only --ignore-scripts  (or yarn/pnpm/bun equivalent)",
           "go.mod": "go mod tidy", "Cargo.toml": "cargo update -p {name}", "Gemfile": "bundle update {name}",
           "composer.json": "composer update {name}", "pom.xml": "mvn -q versions:display-dependency-updates"}
 
@@ -278,6 +279,8 @@ def _lock_flavor(root: str, manifest_rel: str) -> str:
         return "yarn"
     if os.path.isfile(os.path.join(d, "pnpm-lock.yaml")):
         return "pnpm"
+    if os.path.isfile(os.path.join(d, "bun.lock")):
+        return "bun"
     return "npm"
 
 

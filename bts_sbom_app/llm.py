@@ -25,11 +25,12 @@ import os
 import re
 import threading
 import time
+import http.client
 import urllib.error
 import urllib.request
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from .net import _retry_after_seconds
+from .net import _retry_after_seconds, open_without_redirects, policy_check
 from .util import read_json, write_json
 
 DEFAULT_BASE = "https://api.exaone.ai/v1"
@@ -399,6 +400,10 @@ class ChatClient:
             url = self.base_url + "/chat/completions"
             headers = {"Authorization": "Bearer " + self.api_key, "Content-Type": "application/json",
                        "User-Agent": "bts-sbom-app/" + __version__}
+        verdict = policy_check(url, "POST")          # the operator's egress policy governs this call like any other
+        if verdict is not None and not verdict["allowed"]:
+            self.errors.append("egress policy: %s" % verdict["reason"])
+            raise LLMUnavailable("request not sent: refused by the egress policy (%s)" % verdict["reason"])
         wait = 3.0
         status, text, resp_headers = 0, "", {}
         for attempt in range(2):
@@ -425,7 +430,7 @@ class ChatClient:
                 SLEEP(wait)
                 continue
             break
-        if status >= 400:
+        if status >= 300:                 # a redirect is never followed (open_without_redirects): it is a failure too
             self._log_attempt(attempt, "failed", status, "http_%d" % status)
             self.errors.append("HTTP %s" % status)
             raise LLMError("HTTP %s: %s" % (status, text[:200].replace(self.api_key, "***")))
@@ -487,15 +492,18 @@ class ChatClient:
             return status, text, {}
         req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            with open_without_redirects(req, timeout=self.timeout) as resp:
                 return resp.status, resp.read().decode("utf-8", errors="replace"), dict(resp.headers.items())
         except urllib.error.HTTPError as exc:
             resp_headers = dict(exc.headers.items()) if exc.headers is not None else {}
             text = exc.read().decode("utf-8", errors="replace") if hasattr(exc, "read") else str(exc)
             return exc.code, text, resp_headers
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as exc:    # a cut-off answer too
             self.errors.append(type(exc).__name__)
             raise LLMUnavailable("network error: %s" % type(exc).__name__)
+        except ValueError as exc:         # http.client quotes a rejected header value, and that value is the API key
+            self.errors.append(type(exc).__name__)
+            raise LLMUnavailable("request not sent: invalid URL or header value") from None
 
     def describe(self) -> Dict[str, Any]:
         tier = self.budget_tier()

@@ -20,7 +20,7 @@ from typing import Any, Dict, List
 from . import __version__
 from .srcscan import MAX_FILE_BYTES, _is_link
 from .contextpack import SKIP_DIRS
-from . import binary_rea
+from . import binary_rea, binmeta
 
 SCHEMA = "bts-sbom.binscan.v1"
 MAX_BINARIES = 200
@@ -52,9 +52,12 @@ def build(root: str, *, max_binaries: int = MAX_BINARIES) -> Dict[str, Any]:
     if not os.path.isdir(root):
         raise ValueError("not a folder: %s" % root)
     excluded: Dict[str, List[str]] = {"skipped_dirs": [], "links": [], "oversized": [], "unreadable": [], "text": []}
-    stats = {"walked": 0, "binaries": 0, "with_license_strings": 0, "with_copyright": 0, "read_truncated": 0}
+    stats = {"walked": 0, "binaries": 0, "with_license_strings": 0, "with_copyright": 0, "read_truncated": 0,
+             "binaries_over_cap": 0, "binaries_full_read": 0, "binaries_with_embedded_metadata": 0}
     bins: List[Dict[str, Any]] = []
     evs: List[Dict[str, Any]] = []
+    binmeta_comps: List[Dict[str, Any]] = []
+    binmeta_seen: set = set()
     for dp, dns, fns in os.walk(root):
         for d in list(dns):
             if d in SKIP_DIRS or d.startswith("."):
@@ -72,16 +75,32 @@ def build(root: str, *, max_binaries: int = MAX_BINARIES) -> Dict[str, Any]:
             except OSError:
                 excluded["unreadable"].append(rel)
                 continue
-            if size > MAX_FILE_BYTES:
+            try:
+                with open(fp, "rb") as fh:
+                    probe = fh.read(64)
+            except OSError:
+                excluded["unreadable"].append(rel)
+                continue
+            is_bin = binmeta.is_candidate(probe)
+            # an actual ELF/PE/Mach-O binary is bounded by binmeta.MAX_BINARY_BYTES (200 MiB), not the small
+            # text-scan cap below - a 41.8 MB Go binary must not read as "0 components, status OK" (AC-1465)
+            if is_bin and size > binmeta.MAX_BINARY_BYTES:
+                excluded["oversized"].append(rel)
+                stats["binaries_over_cap"] += 1
+                continue
+            if not is_bin and size > MAX_FILE_BYTES:
                 excluded["oversized"].append(rel)
                 continue
             try:
                 with open(fp, "rb") as fh:
                     head = fh.read(8_192)
-                    if b"\x00" not in head:
+                    if not is_bin and b"\x00" not in head:
                         excluded["text"].append(rel)
                         continue
                     body = head + fh.read(READ_BYTES - len(head))
+                    full_data = body
+                    if is_bin and size > len(body):
+                        full_data = body + fh.read(binmeta.MAX_BINARY_BYTES - len(body) + 1)
             except OSError:
                 excluded["unreadable"].append(rel)
                 continue
@@ -91,6 +110,20 @@ def build(root: str, *, max_binaries: int = MAX_BINARIES) -> Dict[str, Any]:
                 excluded.setdefault("over_bin_cap", []).append(rel)
                 continue
             stats["binaries"] += 1
+            bmeta: Dict[str, Any] = {}
+            if is_bin:
+                stats["binaries_full_read"] += 1
+                bmeta = binmeta.packages_from_bytes(full_data, path=rel)
+                if bmeta.get("packages"):
+                    stats["binaries_with_embedded_metadata"] += 1
+                    for pkg in bmeta["packages"]:
+                        key = (pkg["ecosystem"], pkg["name"].lower(), pkg["version"])
+                        if key not in binmeta_seen:
+                            binmeta_seen.add(key)
+                            binmeta_comps.append({"name": pkg["name"], "kind": pkg["ecosystem"] + "-package",
+                                                  "via": "embedded %s build metadata" % bmeta["kind"], "from_file": rel,
+                                                  "version": pkg["version"], "purl": pkg["purl"],
+                                                  "ecosystem": pkg["ecosystem"], "relationship": pkg["relationship"]})
             strings = _strings(body)
             found = [s for s in (_LICENSE_STRINGS) if any(s.casefold() in x.casefold() for x in strings)]
             copyrights: List[str] = []
@@ -110,6 +143,9 @@ def build(root: str, *, max_binaries: int = MAX_BINARIES) -> Dict[str, Any]:
             if copyrights:
                 stats["with_copyright"] += 1
             entry = {"file": rel, "bytes": size, "license_strings": found, "copyrights": copyrights}
+            if bmeta.get("kind") or bmeta.get("errors"):
+                entry["binmeta"] = {"kind": bmeta.get("kind", ""), "packages": bmeta.get("packages") or [],
+                                    "errors": bmeta.get("errors") or []}
             if struct_ev["kind"] != "unknown" and struct_ev["evidence"]:
                 entry["structure"] = {k: v for k, v in struct_ev["evidence"].items()
                                       if k in ("format", "machine", "class", "imported_dlls", "imports",
@@ -125,8 +161,17 @@ def build(root: str, *, max_binaries: int = MAX_BINARIES) -> Dict[str, Any]:
             "started": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "path": os.path.abspath(root),
             "excluded": excluded, "stats": stats}
     components = binary_rea.components_from(evs)
+    for comp in components:
+        comp.setdefault("version", "")
+        comp.setdefault("purl", "")
+        comp.setdefault("ecosystem", "")
+        comp.setdefault("relationship", "")
+    components += binmeta_comps                 # Go/Rust packages read straight out of the binary's own bytes, exact versions + purls (AC-1465)
     honesty = HONESTY + [binary_rea.TIER + "-tier structural evidence: import tables / ELF DT_NEEDED / "
-                         "ASAR manifests are dependency evidence with stated limitations, not a decompilation"]
+                         "ASAR manifests are dependency evidence with stated limitations, not a decompilation",
+                         "binaries over %d bytes are read and analysed for embedded build metadata (Go buildinfo, "
+                         "cargo-auditable); only binaries over %d MiB are skipped, and every skip is counted and named"
+                         % (MAX_FILE_BYTES, binmeta.MAX_BINARY_BYTES // (1024 * 1024))]
     return {"schema": SCHEMA, "status": "OK", "root": os.path.abspath(root), "scanner_info": info,
             "binaries": bins, "binaries_truncated": 0, "honesty": honesty,
             "components": components, "component_count": len(components)}
@@ -153,6 +198,8 @@ def to_md(c: Dict[str, Any]) -> str:
            "Scanner: %s %s, started %s." % (i.get("tool"), i.get("version"), i.get("started")),
            "Walked %d file(s): %d binary, %d with license strings, %d with copyright lines; %d read window(s) truncated." % (
                st.get("walked", 0), st.get("binaries", 0), st.get("with_license_strings", 0), st.get("with_copyright", 0), st.get("read_truncated", 0)),
+           "Embedded build metadata: %d binaries read in full (up to 200 MiB), %d with embedded metadata, %d skipped for exceeding the 200 MiB cap." % (
+               st.get("binaries_full_read", 0), st.get("binaries_with_embedded_metadata", 0), st.get("binaries_over_cap", 0)),
            "Excluded: %s." % (", ".join("%s %d" % (k, len(v)) for k, v in ex.items() if v) or "nothing excluded."), ""]
     if not (c.get("binaries") or []):
         out.append("No binary carried license or copyright strings - string evidence only, never an identification.")
@@ -163,9 +210,10 @@ def to_md(c: Dict[str, Any]) -> str:
                                               " | ".join(b.get("copyrights") or [])[:200] or "-"))
     comps = c.get("components") or []
     if comps:
-        out += ["", "## Structural components (%d) - engine-free REA-style tier" % len(comps), "",
-                "| component | kind | via | from |", "|---|---|---|---|"]
+        out += ["", "## Structural components (%d) - engine-free REA-style tier + embedded build metadata" % len(comps), "",
+                "| component | kind | via | from | version | purl |", "|---|---|---|---|---|---|"]
         for cm in comps[:60]:
-            out.append("| %s | %s | %s | %s |" % (cm["name"], cm["kind"], cm["via"], cm["from_file"]))
+            out.append("| %s | %s | %s | %s | %s | %s |" % (cm["name"], cm["kind"], cm["via"], cm["from_file"],
+                                                             cm.get("version", "") or "-", cm.get("purl", "") or "-"))
     out += ["", "> " + "; ".join(HONESTY) + "."]
     return "\n".join(out) + "\n"

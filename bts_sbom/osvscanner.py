@@ -91,6 +91,8 @@ import logging
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional, Tuple
 
+from bts_sbom._internal import distro_advisories, distro_versions
+
 logger = logging.getLogger("OsvScanner")
 
 # ── ecosystem normalization ────────────────────────────────────────────────────
@@ -193,6 +195,7 @@ _MANIFEST_FORMAT = {
     "cargo.lock": "toml", "cargo.toml": "toml",
     "poetry.lock": "toml", "pyproject.toml": "toml",
     "pnpm-lock.yaml": "pnpm",
+    "bun.lock": "bun",
 }
 
 # Directory walks: files whose NAME is a known dependency manifest we have no
@@ -203,7 +206,7 @@ _MANIFEST_FORMAT = {
 _KNOWN_UNSUPPORTED_MANIFESTS = {
     "composer.json", "pipfile", "podfile", "cartfile", "build.sbt",
     "packages.config", "project.json", "shard.yml", "deno.json",
-    "bun.lock", "bun.lockb", "deno.lock",
+    "bun.lockb", "deno.lock",
     # disclosed, never silent: a setup.py holds install_requires but has no lock-grade pins, so it is not
     # parsed - u-boot's tools/ship several and they used to vanish from the scan report entirely
     "setup.py",
@@ -226,6 +229,10 @@ def _probe_manifest_integrity(path: str, stype: str) -> Optional[str]:
             from bts_sbom._internal import oss_manifests_extra
             with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
                 oss_manifests_extra.load_pnpm_documents(fh.read())
+        elif fmt == "bun":
+            from bts_sbom._internal import bunlock
+            with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
+                bunlock.read(fh.read())
         else:
             import tomllib
             with open(path, "rb") as fh:
@@ -624,9 +631,29 @@ def _split_withdrawn(raw: List[dict]) -> Tuple[List[dict], List[dict]]:
     return active, withdrawn
 
 
+def _fixed_for(vuln: Dict[str, Any], pkg: Dict[str, Any], advisory: Optional[Dict[str, Any]] = None,
+               ecosystem: str = "") -> Optional[str]:
+    """The fix for one scanned package, looked up under every name it was asked by (a distro advisory names the
+    source or a sibling binary package, not necessarily the installed one)."""
+    adv = advisory or {}
+    pairs = [(adv.get("name") or pkg.get("query_name"), adv.get("version") or pkg.get("query_version"))]
+    pairs += [(q[1], q[2]) for q in (adv.get("also") or pkg.get("osv_queries") or [])]
+    pairs.append((pkg.get("name"), pkg.get("version")))
+    for name, version in dict.fromkeys(pairs):
+        if name:
+            fixed = _fixed_version(vuln, str(name), version, ecosystem)
+            if fixed:
+                return fixed
+    return None
+
+
 def _fixed_version(vuln: Dict[str, Any], name: str,
-                   version: Optional[str] = None) -> Optional[str]:
+                   version: Optional[str] = None, ecosystem: str = "") -> Optional[str]:
     """First safe upgrade target for `name`.
+
+    With a distro `ecosystem` only that release's entry counts: an advisory
+    lists one fixed version per release, and another release's is not an
+    upgrade target.
 
     When `version` is given, return the `fixed` bound of the RANGE THAT ACTUALLY
     CONTAINS `version` (introduced <= version < fixed) -- not merely the first
@@ -653,6 +680,8 @@ def _fixed_version(vuln: Dict[str, Any], name: str,
         if aff_pkg.get("name", "").lower() != name.lower():
             continue
         aff_eco = str(aff_pkg.get("ecosystem", "") or "")
+        if distro_versions.scheme_of(ecosystem) and not distro_versions.same_release(ecosystem, aff_eco):
+            continue
         for rng in aff.get("ranges", []) or []:
             introduced = "0"
             for ev in rng.get("events", []) or []:
@@ -737,6 +766,29 @@ def _purl_ecosystem(purl: str) -> Optional[str]:
     return normalize_ecosystem(m.group(1))
 
 
+def _distro_fields(purl: Optional[str], component: Dict[str, Any]) -> Dict[str, Any]:
+    """The query fields of an operating-system package: what the SBOM states (``osv_queries``), else what its
+    ``pkg:deb|apk|rpm`` purl qualifiers say.  {} for anything else."""
+    stated = [tuple(str(x) for x in q) for q in component.get("osv_queries") or []
+              if isinstance(q, (list, tuple)) and len(q) == 3]
+    if stated:
+        label, gap, note = str(component.get("osv_label") or stated[0][0]), "", str(component.get("osv_note") or "")
+        queries = stated
+    else:
+        derived = distro_advisories.queries_from_purl(purl or "")
+        if derived is None:
+            return {}
+        label, gap, note, queries = derived["label"], derived["gap"], derived["note"], derived["queries"]
+    out: Dict[str, Any] = {"ecosystem": label or "OSS-Fuzz"}
+    if queries:
+        out.update(osv_queries=queries, query_name=queries[0][1], query_version=queries[0][2])
+    else:
+        out["query_gap"] = gap or "no advisory query can be built for this package"
+    if note:
+        out["advisory_note"] = note
+    return out
+
+
 def _parse_sbom(path: str) -> List[Dict[str, Any]]:
     """Parse an SPDX-JSON or CycloneDX-JSON SBOM into package dicts.
     Returns [] if the file is not a recognizable SBOM."""
@@ -754,6 +806,7 @@ def _parse_sbom(path: str) -> List[Dict[str, Any]]:
                 if ref.get("referenceType") == "purl":
                     purl = ref.get("referenceLocator")
             eco = _purl_ecosystem(purl) if purl else None
+            distro = {} if p.get("osv_ecosystems") else _distro_fields(purl, p)
             pkgs.append({
                 "name": p.get("name", ""),
                 # fw-distro pass-through (2026-11-15): candidates written by
@@ -765,16 +818,16 @@ def _parse_sbom(path: str) -> List[Dict[str, Any]]:
                 "ecosystem": eco or "OSS-Fuzz",
                 "purl": purl,
                 "license": p.get("licenseConcluded") or p.get("licenseDeclared"),
+                **distro,
             })
     # CycloneDX
     elif isinstance(doc, dict) and (doc.get("bomFormat") == "CycloneDX" or "components" in doc):
         for c in doc.get("components", []) or []:
             purl = c.get("purl")
             eco = _purl_ecosystem(purl) if purl else None
-            # a distro package is advised per release and by SOURCE package name: the image reader states both
-            distro = purl and purl.startswith(("pkg:deb/", "pkg:apk/")) and c.get("osv_ecosystems")
-            if distro:
-                eco = str(c["osv_ecosystems"][0])
+            # a distro package is advised per release and by the name its distribution files advisories under: the
+            # image reader states the queries, any other SBOM's purl qualifiers give the same answer
+            distro = {} if c.get("osv_ecosystems") and not c.get("osv_queries") else _distro_fields(purl, c)
             lic = None
             for entry in c.get("licenses", []) or []:
                 lic = (entry.get("license", {}) or {}).get("id") or (entry.get("license", {}) or {}).get("name") or entry.get("expression")
@@ -784,14 +837,13 @@ def _parse_sbom(path: str) -> List[Dict[str, Any]]:
                 "name": c.get("name", ""),
                 # fw-distro pass-through (see SPDX branch above)
                 **({"osv_name": c["osv_name"]} if c.get("osv_name") else {}),
-                **({"query_name": c["osv_name"]} if distro and c.get("osv_name") else {}),
-                **({"query_version": c["osv_version"]} if distro and c.get("osv_version") else {}),
                 **({"osv_ecosystems": c["osv_ecosystems"]}
                    if c.get("osv_ecosystems") else {}),
                 "version": c.get("version", "") or "",
                 "ecosystem": eco or "OSS-Fuzz",
                 "purl": purl,
                 "license": lic,
+                **distro,
             })
     return [p for p in pkgs if p["name"]]
 
@@ -1199,12 +1251,14 @@ class OsvScanner:
         seen = set()
         for src in sources:
             for p in src.packages:
-                if not is_exact_version(p.get("version")):
+                if not is_exact_version(p.get("version")) or p.get("query_gap"):
                     continue
-                key = (normalize_ecosystem(p["ecosystem"]), p.get("query_name") or p["name"], p.get("query_version") or p["version"])
-                if key not in seen:
-                    seen.add(key)
-                    keys.append(key)
+                wanted = p.get("osv_queries") or [(normalize_ecosystem(p["ecosystem"]), p.get("query_name") or p["name"],
+                                                    p.get("query_version") or p["version"])]
+                for key in wanted:
+                    if key not in seen and is_exact_version(key[2]):
+                        seen.add(key)
+                        keys.append(key)
         try:
             workers = int(os.environ.get("BTS_SBOM_SCA_WORKERS",
                                         os.environ.get("ECU_SENTINEL_SCA_WORKERS", "8")))
@@ -1228,6 +1282,19 @@ class OsvScanner:
                     self._prefetched[key] = res
         self.notes.append("OSV lookups ran in parallel (%d workers, %d distinct components)"
                           % (workers, len(keys)))
+
+    def _query_union(self, queries: List[Tuple[str, str, str]]) -> Tuple[List[dict], str]:
+        """One component whose distribution files advisories under more than one repository or package name: every
+        query is asked and the advisories united by id.  Any unanswered query leaves the component unverified."""
+        merged: Dict[str, dict] = {}
+        unanswered, status = "", ""
+        for eco, name, version in queries:
+            raw, status = self._query_package(name, version, eco)
+            if status not in ANSWERED_STATUSES:
+                unanswered = unanswered or status
+            for v in raw:
+                merged.setdefault(str(v.get("id") or id(v)), v)
+        return list(merged.values()), unanswered or status
 
     # -- main scan --------------------------------------------------------------
     def scan(self, targets, dry_run: bool = False, with_licenses: bool = False,
@@ -1297,7 +1364,12 @@ class OsvScanner:
             for p in s.packages:
                 all_pkg_dicts.append(p)
                 osv_eco = normalize_ecosystem(p["ecosystem"])
-                raw, st = self._query_package(p.get("query_name") or p["name"], p.get("query_version") or p["version"], osv_eco)
+                if p.get("query_gap"):                              # no advisory database for it: unknown, never clean
+                    raw, st = [], "unqueried"
+                elif p.get("osv_queries"):
+                    raw, st = self._query_union(p["osv_queries"])
+                else:
+                    raw, st = self._query_package(p.get("query_name") or p["name"], p.get("query_version") or p["version"], osv_eco)
                 # fw-distro fallback (2026-11-15): firmware packages arrive as
                 # generic/OpenWRT purls that OSV answers 0/400 for.  When the
                 # primary eco produced no ANSWERED result AND the package carries
@@ -1310,7 +1382,7 @@ class OsvScanner:
                 # MEANINGLESS, so it also triggers the distro fallback.
                 _primary_meaningful = (st in ANSWERED_STATUSES
                                        and osv_eco != "OSS-Fuzz")
-                if not _primary_meaningful and p.get("osv_ecosystems"):
+                if not _primary_meaningful and p.get("osv_ecosystems") and not p.get("osv_queries") and not p.get("query_gap"):
                     for _cand in (p.get("osv_ecosystems") or [])[:4]:
                         if _cand == osv_eco:
                             continue
@@ -1346,6 +1418,12 @@ class OsvScanner:
                     # what was actually asked (a distro SOURCE package / a fallback name): re-queries must use it too
                     entry["advisory_package"] = {"name": p.get("query_name") or (_fb_eco and p.get("osv_name")) or p["name"],
                                                  "version": p.get("query_version") or p["version"]}
+                    if p.get("osv_queries"):
+                        entry["advisory_package"]["ecosystem"] = p["osv_queries"][0][0]
+                        entry["advisory_package"]["also"] = [list(q) for q in p["osv_queries"][1:]]
+                for note_key in ("query_gap", "advisory_note"):
+                    if p.get(note_key):
+                        entry[note_key] = p[note_key]
                 if withdrawn:
                     entry["withdrawn"] = [{"id": w.get("id", ""),
                                            "withdrawn": w.get("withdrawn", "")} for w in withdrawn]
@@ -1357,9 +1435,9 @@ class OsvScanner:
                 if scope is not None:
                     entry["scope"] = scope
                     entry["scope_basis"] = p.get("scope_basis", "unavailable")
-                for extra_key in ("version_expr", "version_reason", "version_evidence", "maven"):
-                    if p.get(extra_key):                       # Maven: what the pom said, why it is unresolved, how it was resolved
-                        entry[extra_key] = p[extra_key]
+                for extra_key in ("version_expr", "version_reason", "version_evidence", "maven", "hashes"):
+                    if p.get(extra_key):                       # Maven: what the pom said, why it is unresolved, how it was resolved;
+                        entry[extra_key] = p[extra_key]        # hashes: the lockfile's artifact digests (CISA 2026 component hash)
                 pkg_entries.append(entry)
                 for v in raw:
                     cve_objs.append(self._to_cve(v, p, osv_eco))
@@ -1602,7 +1680,7 @@ class OsvScanner:
         vid = vuln.get("id", "")
         aliases = vuln.get("aliases", []) or []
         cve_id = next((a for a in aliases if a.startswith("CVE-")), vid)
-        fixed = _fixed_version(vuln, pkg["name"], pkg.get("version"))
+        fixed = _fixed_for(vuln, pkg, ecosystem=osv_eco)
         refs = [r.get("url", "") for r in vuln.get("references", []) or [] if r.get("url")]
         obj = CveVulnerability(
             package_name=pkg["name"], package_version=pkg["version"],
@@ -1631,7 +1709,7 @@ class OsvScanner:
                            "pkg": pk.get("name", ""), "ver": pk.get("version", ""),
                            "id": v.get("id", ""),
                            "severity": (f"{label} {score:.1f}" if score else label),
-                           "fixed": _fixed_version(v, pk.get("name", ""), pk.get("version")) or "-"}
+                           "fixed": _fixed_for(v, pk, pe.get("advisory_package"), pk.get("ecosystem", "")) or "-"}
 
     def render(self, result: Dict[str, Any], fmt: str = "table") -> str:
         fmt = fmt.lower()

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import bz2
 import gzip
+import http.client
 import ipaddress
 import lzma
 import os
@@ -534,7 +535,10 @@ def _download(url: str, dest_file: str, opener: Optional[Callable[..., Any]] = N
                 if total > MAX_DOWNLOAD:
                     raise TargetError("download larger than %d bytes - refusing" % MAX_DOWNLOAD)
                 out.write(chunk)
-    except (OSError, ValueError) as exc:
+            missing = getattr(resp, "length", None)           # read(n) returns b"" for a dropped connection too
+            if isinstance(missing, int) and missing > 0:
+                raise TargetError("the connection closed %d bytes early" % missing)
+    except (OSError, ValueError, http.client.HTTPException) as exc:
         raise TargetError("download failed: %s" % exc)
 
 

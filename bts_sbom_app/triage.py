@@ -26,6 +26,7 @@ import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from . import audit, engine, pii_guard
+from .exploit import _cve_of
 
 STATUSES = ("open", "accepted", "wontfix", "false-positive", "fixed")
 JUSTIFICATIONS = ("component_not_present", "vulnerable_code_not_present", "vulnerable_code_not_in_execute_path",
@@ -61,7 +62,10 @@ def check_extras(justification: Any = None, expires: Any = None, scope: Any = No
 
 
 def _ids(v: Dict[str, Any]) -> set:
-    return {str(x).upper() for x in [v.get("id")] + list(v.get("aliases") or []) + list(v.get("osv_ids") or []) if x}
+    """The ids a decision may be keyed by: id and aliases, plus the ONE CVE that identifies the record
+    (``exploit._cve_of``: DEBIAN-CVE-..., or an advisory fixing exactly one CVE).  An advisory covering several
+    CVEs is never closed by a decision about one of them."""
+    return {str(x).upper() for x in [v.get("id"), _cve_of(v)] + list(v.get("aliases") or []) + list(v.get("osv_ids") or []) if x}
 
 
 def _scope_ok(scope: str, v: Dict[str, Any]) -> bool:

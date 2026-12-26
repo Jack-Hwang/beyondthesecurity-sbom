@@ -154,7 +154,7 @@ def test_every_pnpm_lockfile_generation_is_listed(tmp_path):
         assert got == want, generation
 
 
-def test_a_pnpm_project_is_scanned_and_unreadable_or_bun_lockfiles_are_reported(tmp_path):
+def test_a_pnpm_project_is_scanned_and_unreadable_or_binary_bun_lockfiles_are_reported(tmp_path):
     """AC: BSA-AC-1432"""
     def run(name, files):
         src = tmp_path / name
@@ -168,5 +168,5 @@ def test_a_pnpm_project_is_scanned_and_unreadable_or_bun_lockfiles_are_reported(
     assert sorted(c["name"] for c in rec["components"]) == ["@algolia/autocomplete-core", "lodash"]
     broken = run("broken", {"pnpm-lock.yaml": "lockfileVersion: '9.0'\npackages:\n\tms@2.1.3: {}\n"})
     assert broken["engine"]["data_status"] == "parse_failed", broken["engine"]
-    bun = run("bun", {"requirements.txt": "flask==0.12\n", "bun.lock": "{}"})
-    assert any(g["code"] == "unsupported_files" and "bun.lock" in g["detail"] for g in gaps.of(bun)), gaps.of(bun)
+    bun = run("bun", {"requirements.txt": "flask==0.12\n", "bun.lockb": "#!/usr/bin/env bun"})
+    assert any(g["code"] == "unsupported_files" and "bun.lockb" in g["detail"] for g in gaps.of(bun)), gaps.of(bun)

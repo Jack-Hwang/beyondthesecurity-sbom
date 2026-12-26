@@ -12,7 +12,7 @@ enumerator ``changes.py``'s ``load_previous`` and the chat/console project list 
     so a freshly queried raw OSV result becomes the EXACT finding shape ``engine.normalize`` builds;
   * ``bts_sbom_app.changes.diff`` for the actual comparison and alert vocabulary (``new_at_or_above_threshold``,
     ``new_malicious_package``, ``threshold_crossed_up``/``down``) - the Changes tab's own alerts, unchanged;
-  * ``bts_sbom_app.net.fetch_json`` for the optional webhook POST, which already enforces this app's SSRF
+  * ``bts_sbom_app.net.post_webhook`` for the optional webhook POST, which already enforces this app's SSRF
     allow-list (``netaddr.py``) before any socket opens.
 
 The webhook is OFF by default in two independent ways: it needs a URL (``webhook_url=`` or
@@ -107,6 +107,28 @@ def _asked_as(rec: Dict[str, Any]) -> Dict[Tuple[str, str, str], Tuple[str, str]
     return out
 
 
+def _queries_as(rec: Dict[str, Any]) -> Dict[Tuple[str, str, str], List[Tuple[str, str, str]]]:
+    """component -> every (ecosystem, name, version) the scan asked for it (rpm distributions are asked under both
+    package names and, for Red Hat, two repositories)."""
+    out: Dict[Tuple[str, str, str], List[Tuple[str, str, str]]] = {}
+    for c in rec.get("components") or []:
+        queries = [tuple(str(x) for x in q) for q in c.get("osv_queries") or [] if len(q) == 3]
+        if queries:
+            out[(str(c.get("ecosystem") or ""), str(c.get("name") or "").strip(), str(c.get("version") or "").strip())] = queries
+    return out
+
+
+def _union(answers: List[Optional[List[Dict[str, Any]]]]) -> Optional[List[Dict[str, Any]]]:
+    """Advisories of several queries united by id; None when any of them is unanswered (never a partial "clean")."""
+    merged: Dict[str, Dict[str, Any]] = {}
+    for raw in answers:
+        if raw is None:
+            return None
+        for v in raw:
+            merged.setdefault(str(v.get("id") or id(v)), v)
+    return list(merged.values())
+
+
 def _why_not_asked(ecosystem: str, has_source_name: bool) -> str:
     """A reason when querying this component would answer nothing and so read as clean; "" when it can be asked."""
     from bts_sbom._internal.osv_client import OsvClient
@@ -143,11 +165,15 @@ def _vulns_from_osv_raw(raw: List[Dict[str, Any]], name: str, version: str, ecos
         fx: List[str] = []
         hits = False
         for v in grp:
-            fv, hit = engine.fixed_versions(v, asked[0] if asked else name, ecosystem, asked[1] if asked else version)
-            fx += fv
-            hits = hits or hit
+            for qn, qv in dict.fromkeys([asked or (name, version), (name, version)]):
+                fv, hit = engine.fixed_versions(v, qn, ecosystem, qv)
+                fx += fv
+                hits = hits or hit
+                if fv or hit:
+                    break
         fx = engine.uniq(fx)
-        out.append({"id": pid, "aliases": [i for i in ids if i != pid], "osv_ids": engine.uniq([v.get("id", "") for v in grp]),
+        out.append({"id": pid, "aliases": [i for i in ids if i != pid], "upstream": engine.upstream_cves(grp, ids),
+                    "osv_ids": engine.uniq([v.get("id", "") for v in grp]),
                     "package": name, "version": version, "ecosystem": ecosystem, "purl": purl, "severity": label,
                     "cvss": score, "score_source": src_kind, "malicious": malicious,
                     "fixed_version": versions.max_version(fx, versions.scheme_of(ecosystem)) or "",
@@ -175,16 +201,29 @@ def rematch_project(name: str, rec: Dict[str, Any], *, offline: bool = False,
     queried = 0
     checked: set = set()
     source_of = _asked_as(rec)
-    skip = {c: why for c in comps if c[2] for why in [_why_not_asked(c[0], c in source_of)] if why}
+    queries_of = _queries_as(rec)
+    gapped = {(str(c.get("ecosystem") or ""), str(c.get("name") or "").strip(), str(c.get("version") or "").strip())
+              for c in rec.get("components") or [] if c.get("query_gap")}
+    skip = {c: why for c in comps if c[2] for why in
+            ["no_advisory_database" if c in gapped else "" if c in queries_of else _why_not_asked(c[0], c in source_of)] if why}
+
+    def queries_for(key: Tuple[str, str, str]) -> List[Tuple[str, str, str]]:
+        return queries_of.get(key) or [(key[0],) + source_of.get(key, (key[1], key[2]))]
+
     answers: Dict[Tuple[str, str, str], Tuple[Optional[List[Dict[str, Any]]], bool]] = {}
     if not offline:                                             # one request per package: thousands in a row take many minutes
         def ask(key: Tuple[str, str, str]) -> Tuple[Optional[List[Dict[str, Any]]], bool]:
-            qname, qver = source_of.get(key, (key[1], key[2]))
-            try:
-                return qf(qname, qver, key[0])
-            except Exception as exc:                            # noqa: BLE001 - a query failure is a gap, not a crash
-                logger.warning("watch: OSV query failed for %s@%s (%s): %s", qname, qver, key[0], exc)
-                return None, False
+            found: List[Optional[List[Dict[str, Any]]]] = []
+            for eco, qname, qver in queries_for(key):
+                try:
+                    raw, ok = qf(qname, qver, eco)
+                except Exception as exc:                        # noqa: BLE001 - a query failure is a gap, not a crash
+                    logger.warning("watch: OSV query failed for %s@%s (%s): %s", qname, qver, eco, exc)
+                    return None, False
+                if not ok:
+                    return None, False
+                found.append(raw)
+            return _union(found), True
 
         todo = [c for c in comps if c[2] and c not in skip]
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
@@ -197,12 +236,12 @@ def rematch_project(name: str, rec: Dict[str, Any], *, offline: bool = False,
         qname, qver = source_of.get(key, (nm, ver))
         raw: Optional[List[Dict[str, Any]]] = None
         if offline:
-            raw = ldb(qname, qver, eco)
+            raw = _union([ldb(n, v, e) for e, n, v in queries_for(key)])
             reason = "offline"
         else:
             raw, ok = answers[key]
             if raw is None and not ok:
-                raw = ldb(qname, qver, eco)
+                raw = _union([ldb(n, v, e) for e, n, v in queries_for(key)])
             reason = "osv_unreachable_no_local_db"
         if raw is None:
             unmeasured.append({"name": nm, "version": ver, "ecosystem": eco, "reason": reason})
@@ -253,7 +292,7 @@ def _webhook_payload(name: str, res: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _default_send(url: str, payload: Dict[str, Any]) -> Any:
-    return net.fetch_json(url, body=payload)
+    return net.post_webhook(url, payload)     # one POST: the next run compares the same record and sends it again if it must
 
 
 def _ok_outcome(outcome: Any) -> bool:
@@ -273,7 +312,7 @@ def _host_only(url: str) -> str:
 def notify(evidence: str, name: str, res: Dict[str, Any], *, url: str, dry_run: bool = True,
           send_fn: Optional[SendFn] = None) -> Dict[str, Any]:
     """Build the webhook payload and, only when ``url`` is non-empty, passes the SSRF check, AND
-    ``dry_run=False``, actually call ``send_fn`` (default: ``net.fetch_json``, itself SSRF-guarded again).
+    ``dry_run=False``, actually call ``send_fn`` (default: ``net.post_webhook``, itself SSRF-guarded again).
     Every outcome (skipped / refused / dry-run / sent / failed) is appended to the watch ledger."""
     payload = _webhook_payload(name, res)
     if not url:
@@ -288,8 +327,8 @@ def notify(evidence: str, name: str, res: Dict[str, Any], *, url: str, dry_run: 
     try:
         outcome = sf(url, payload)
     except Exception as exc:                                     # noqa: BLE001 - a send failure is recorded, never fatal
-        _append_ledger(evidence, {"ts": now_iso(), "event": "webhook_failed", "project": name, "error": str(exc)[:200]})
-        return {"sent": False, "reason": "send_failed: %s" % str(exc)[:160], "payload": payload}
+        _append_ledger(evidence, {"ts": now_iso(), "event": "webhook_failed", "project": name, "error": net.error_name(exc)})
+        return {"sent": False, "reason": "send_failed: %s" % net.error_name(exc), "payload": payload}
     ok = _ok_outcome(outcome)
     _append_ledger(evidence, {"ts": now_iso(), "event": "webhook_sent" if ok else "webhook_refused",
                               "project": name, "url_host": _host_only(url)})

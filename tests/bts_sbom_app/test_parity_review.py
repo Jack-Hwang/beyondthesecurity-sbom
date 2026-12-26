@@ -416,7 +416,7 @@ def test_an_image_with_unread_or_unqueried_parts_is_never_reported_as_having_no_
     con.execute("INSERT INTO Packages (blob) VALUES (?)", (_rpm_row("bash", "5.1.8", "9.el9"),))
     con.commit()
     con.close()
-    os_release = {"etc/os-release": b'ID=rocky\nVERSION_ID="9.3"\n'}
+    os_release = {"etc/os-release": b'ID=fedora\nVERSION_ID="44"\n'}          # no advisory database answers for Fedora
     for name, layer in (("sqlite", {"var/lib/rpm/rpmdb.sqlite": open(db, "rb").read()}), ("legacy", {"var/lib/rpm/Packages": b"\x00" * 64})):
         folder = tmp_path / name
         folder.mkdir()

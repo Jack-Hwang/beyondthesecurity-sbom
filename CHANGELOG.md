@@ -2,6 +2,48 @@
 
 All notable changes to bts-sbom are documented here.
 
+## Unreleased - 2026-12-27: false "safe" answers found on real data
+
+Added: a text `bun.lock` parser (direct/transitive, edges, SHA-512), modules of Go and cargo-auditable binaries,
+`*.deps.json` and `pom.properties` inside images and packages, rpm, distroless and Wolfi inventories, operating
+system end of support, DSSE (Ed25519) attestation signing and verification, and the CISA 2026 Minimum Elements
+(17 fields) (BSA-AC-1460..1485).
+
+Fixed (each one read as safe, or shipped a command that would not work):
+
+- Binaries in an image contributed no components: a cosign image went from 3 to 252 components and 3 to 180 advisories.
+- rpm packages were never looked up, distroless images reported 0 packages, Fedora packages were left out of the SBOM.
+- Reachability said "not imported" for Pillow (PIL) and PyYAML (yaml), and "called" for a package named in a docstring.
+- The install-script check skipped node_modules; the install gate passed packages GHSA classifies as malware (CWE-506).
+- A registry pull asked for layers without its token and called an image whose layers were all skipped a success.
+- An external VEX not_affected was accepted with any justification.
+- The workflow gate missed `curl | sh` split over a folded `run:` block and flagged safe `pull_request_target` jobs.
+- The fix-PR text swapped the target-file and change lines, changed the Maven project version instead of the
+  dependency, omitted Go's `v` prefix and told yarn, pnpm and bun projects to run `npm install`.
+- `registry-scan --token-file` pulled anonymously when the file was missing, and a token file with a line break
+  put the token value into the network error record; both are errors now, and a refused token is never swapped
+  for an anonymous one.
+- Operating-system releases the advisory database holds nothing for (Debian 6, openSUSE 13, Alpine 3.1, interim
+  Ubuntu up to 23.04) answered 0 and read as clean; they are named gaps, and so is a listed distribution's
+  release that the support table does not name, such as Debian sid.
+- `publish-dtrack` and the LLM client followed a redirected POST as a GET, sent the API key to the redirect target
+  and, for the upload, reported "sent" on a 200. A redirect is a failure now, and a key holding a line break is
+  refused instead of being printed in the error.
+- A registry's token endpoint could redirect into the internal network, and the answer was sent back as the token.
+- Ticket filing and webhooks were retried after a 502 or a lost response: one finding could file 3 tickets. A ticket
+  with no confirmation now says it may exist.
+- A webhook answering Slack's `ok`, Discord's 204 or a workflow's empty 202 was reported "not sent" (and had been
+  posted 3 times); one answering 302, 307 or 308 was reported "sent" although nothing arrived.
+- One 404 on a circuit breaker's half-open probe refused that host until the process restarted.
+- A download cut off mid-way was used as if complete.
+- The egress policy did not govern LLM calls or the Dependency-Track upload, and run statistics kept the first 80
+  characters of a failed URL, webhook secrets included.
+- A send that raised put its message, URL and token included, into the result and the watch ledger (ticket filing
+  did not catch it at all).
+- A bun lockfile of an unknown version, or without a `workspaces` table, was read instead of failing.
+- A transitive Composer upgrade was told to edit a `composer.json` entry that did not exist; it is a lock-only
+  `composer update -W` now, with `composer why-not` to find a parent that blocks it.
+
 ## Unreleased - 2026-12-25: commercial-tool parity, checked against real data
 
 Added: exploit data (CISA KEV, EPSS) and a priority order, CRA Article 14 drafts, continuous re-matching,

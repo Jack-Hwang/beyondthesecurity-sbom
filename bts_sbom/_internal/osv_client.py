@@ -174,6 +174,11 @@ class OsvClient:
             "rocky linux": "Rocky Linux",
             "almalinux": "AlmaLinux",
             "wolfi": "Wolfi",
+            "chainguard": "Chainguard",
+            "red hat": "Red Hat",
+            "opensuse": "openSUSE",
+            "azure linux": "Azure Linux",
+            "mageia": "Mageia",
             "rpm": "Red Hat",
             "fedora": "Red Hat",
             "redhat": "Red Hat",
@@ -210,14 +215,16 @@ class OsvClient:
         }
         raw = (source_ecosystem or "generic").strip()
         key = raw.lower()
-        # OSV uses version-qualified distro ecosystems such as Debian:12 and
-        # Alpine:v3.20. Preserve the qualifier while canonicalising the base.
+        # OSV uses version-qualified distro ecosystems such as Debian:12, Alpine:v3.20
+        # and Red Hat:enterprise_linux:9::baseos. Preserve the qualifier while
+        # canonicalising the base - only for the distribution's own name, so that
+        # "Fedora:39" never turns into a Red Hat release.
         if ":" in raw:
             base, qualifier = raw.split(":", 1)
-            canonical = ecosystem_map.get(base.lower().strip())
-            if canonical in {"Debian", "Ubuntu", "Alpine", "Rocky Linux",
-                             "AlmaLinux", "Wolfi"} and qualifier.strip():
-                return f"{canonical}:{qualifier.strip()}"
+            base_key = base.lower().strip()
+            if base_key in {"debian", "ubuntu", "alpine", "rocky linux", "almalinux", "wolfi", "chainguard",
+                            "red hat", "opensuse", "azure linux", "mageia"} and qualifier.strip():
+                return f"{ecosystem_map[base_key]}:{qualifier.strip()}"
         return ecosystem_map.get(key, "OSS-Fuzz")
 
     def post_query(self, url: str, payload: dict) -> Tuple[Optional[dict], bool]:

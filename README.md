@@ -394,7 +394,7 @@ The 0.2 workflow layer (`bts_sbom_app/`, same distribution, standard library onl
 | `workspace.py`, `pipeline.py`, `engine.py` | clone/read a source → one analysis record (SBOM, licenses with provenance, OSV findings, remediation, architecture) | `run_project()`, CLI `scan` / `batch` | app suite |
 | `remediate.py`, `patch.py`, `deliver.py` | OSV-re-verified upgrade plan; **approval-gated** manifest patch with re-scan and revert on a regression; delivery (branch / folder / inplace / GitHub PR) | `patch --approve --token`, `--deliver` | `test_patch_delivery.py` |
 | `licenses.py`, `council.py` | license resolution with recorded provenance; multi-model license **council** with a chairman decision (suggestions only, nothing written) | `council`, `evallicense` | `test_council.py`, `test_engine_licenses.py` |
-| `conformance.py`, `changes.py`, `triage.py`, `fleet.py` | SBOM conformance matrix (NTIA 2021, CISA 2025 draft, EU CRA, BSI TR-03183-2) with a review date; diff alerts; **fail-closed** triage → OpenVEX; portfolio lookup | `conformance`, `diff`, `vex`, `fleet` | `test_sbom_conformance.py`, `test_changes_triage.py`, `test_fleet_chat.py` |
+| `conformance.py`, `changes.py`, `triage.py`, `fleet.py` | SBOM conformance matrix (NTIA 2021, CISA 2026, EU CRA, BSI TR-03183-2) with a review date; diff alerts; **fail-closed** triage → OpenVEX; portfolio lookup | `conformance`, `diff`, `vex`, `fleet` | `test_sbom_conformance.py`, `test_changes_triage.py`, `test_fleet_chat.py` |
 | `coverage.py` | **decision coverage graph**: per advisory, whether a standing decision or a verified plan already handles it (decided / planned / rejected / expired / unhandled), the unhandled worklist, decision lineage and `finding → plan/decision → outcome` chains (concept after ARTEX's dual-graph architecture, reimplemented) | `coverage`, `GET /api/coverage/<project>`, chat `coverage` | `test_coverage.py` |
 | `srcscan.py`, `binscan.py`, `selfcheck.py` | FOSSLight Scanner features rebuilt on this package's rules: per-file source scan (SPDX tags, copyright lines, license files) with the FOSSLight Scanner-Info header, binary list + embedded license/copyright **string evidence** (no binary DB - a lead, not an identification), and the self-check sheet as CSV from the record | `srcscan`, `binscan`, `selfcheck`, `GET /api/selfcheck/<project>` | `test_fosslight_scan.py` |
 | `chat.py`, `rag.py`, `actions.py`, `evals_chat.py` | grounded chatbot (20-tool catalog, the LLM plans the calls, the validator drops forged authority); **chat actions**: analyse / approved patch / VEX decisions, each behind user-typed approvals | `chat [--actions]`, `evalchat` | `test_chat_tools_gate.py`, `test_chat_actions.py` |
@@ -416,7 +416,7 @@ RAG chatbot, and a measured loop-engineering harness.
 
 What 0.2 and the work after it added (every feature spec'd in `specs/bts_sbom_app_features.md` with measured acceptance criteria):
 
-* **Governance** (BSA-AC-150..175, 219..222): SBOM conformance matrix (NTIA 2021, CISA 2025 draft, EU CRA, BSI TR-03183-2) with a "fix once, satisfy many"
+* **Governance** (BSA-AC-150..175, 219..222): SBOM conformance matrix (NTIA 2021, CISA 2026, EU CRA, BSI TR-03183-2) with a "fix once, satisfy many"
   ranking and a regime-table review date; Hub-style diff alerts; triage decisions that reach OpenVEX fail-closed; fleet lookup across all analysed
   projects; and the decision coverage graph — which advisories are handled (decided / planned) vs still open, with the lineage of every recorded
   decision (concept after ARTEX's dual-graph architecture, reimplemented from scratch); FOSSLight Scanner features (source scan, binary string
@@ -449,7 +449,7 @@ Full detail, commands and the honest gap list: [docs/WORKFLOW.md](docs/WORKFLOW.
 
 SBOM governance commands (read-only, from the 6th FOSSLight Community Day analysis in
 [docs/FOSSLIGHT_COMMUNITY_DAY_ANALYSIS.md](docs/FOSSLIGHT_COMMUNITY_DAY_ANALYSIS.md)): `bts-sbom-app conformance <sbom|project>` checks one
-SBOM against NTIA 2021, the CISA 2025 draft, EU CRA, BSI TR-03183-2 and VEX readiness; `diff` compares two analyses with Hub-style threshold
+SBOM against NTIA 2021, CISA 2026, EU CRA, BSI TR-03183-2 and VEX readiness; `diff` compares two analyses with Hub-style threshold
 alerts; `vex` exports OpenVEX with triage decisions applied fail-closed; `fleet` finds the projects hit by an advisory or using a component.
 The web screen shows the same data: **Findings → What changed**, **Compliance → SBOM conformance** and **VEX · Decisions** (with the decision form), **CI/CD · History → Fleet · Affected**.
 

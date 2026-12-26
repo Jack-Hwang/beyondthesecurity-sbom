@@ -244,9 +244,9 @@ def test_rpm_sqlite_backend_parsed(tmp_path):
     p.write_bytes(data)
     inv = imagescan.inspect(str(p))
     by_key = {(c["ecosystem"], c["name"]): c for c in inv["components"]}
-    httpd = by_key[("almalinux", "httpd")]
+    httpd = by_key[("almalinux:9", "httpd")]
     assert httpd["version"] == "2.4.57-1.el9"
-    assert not imagescan.queryable(httpd)                            # rpm family kept out of QUERYABLE (unverified ecosystem)
+    assert imagescan.queryable(httpd)                                # AlmaLinux 9 has its own OSV database (AC-1462)
     assert not inv["findings"]
 
 
@@ -257,7 +257,7 @@ def test_rpm_legacy_backend_is_a_named_gap_not_zero_packages(tmp_path):
     p = tmp_path / "image.tar"
     p.write_bytes(data)
     inv = imagescan.inspect(str(p))
-    assert not any(c["ecosystem"] in ("rpm", "almalinux", "rocky linux") for c in inv["components"])
+    assert not any(c["ecosystem"].split(":")[0] in ("rpm", "almalinux", "rocky linux") for c in inv["components"])
     ids = {f["id"] for f in inv["findings"]}
     assert "IMG-RPM-UNSUPPORTED" in ids
 
@@ -319,6 +319,25 @@ def test_unsupported_layer_compression_is_a_recorded_error(tmp_path):
     p.write_bytes(_tar_bytes(members))
     inv = imagescan.inspect(str(p))
     assert any("unsupported layer compression" in e for e in inv["errors"])
+
+
+def test_a_deeply_nested_manifest_or_config_json_is_refused_not_a_crash(tmp_path):
+    """AC: BSA-AC-1373 - manifest.json/config.json are size-bounded but not depth-bounded: "[[[...]]]" is a few
+    hundred KB and blows the json decoder's recursion limit, which used to crash inspect() outright (every
+    package in the image lost with it) instead of the "cannot be read" ValueError every other bad manifest raises."""
+    evil = b"[" * 200_000 + b"]" * 200_000
+    layer = _tar_bytes({"etc/os-release": OS_RELEASE_DEBIAN})
+    manifest = [{"Config": "cfg.json", "Layers": ["l0/layer.tar"]}]
+    p = tmp_path / "manifest.tar"
+    p.write_bytes(_tar_bytes({"manifest.json": evil, "cfg.json": json.dumps({"history": []}).encode(), "l0/layer.tar": layer}))
+    with pytest.raises(ValueError, match="too deeply nested"):
+        imagescan.inspect(str(p))
+
+    q = tmp_path / "config.tar"
+    q.write_bytes(_tar_bytes({"manifest.json": json.dumps(manifest).encode(), "cfg.json": evil, "l0/layer.tar": layer}))
+    inv = imagescan.inspect(str(q))                     # a bad config degrades to a gap, not a crash (history is best-effort)
+    assert any("too deeply nested" in e for e in inv["errors"])
+    assert inv["os"].get("ID") == "debian"              # the rest of the image is still read
 
 
 def test_multiple_images_in_one_tar_notes_first_only(tmp_path):

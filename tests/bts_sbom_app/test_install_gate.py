@@ -12,15 +12,34 @@ from bts_sbom_app import install_gate as ig
 from bts_sbom_app import net
 
 
-def _osv_transport(mal_names=frozenset(), fail=False):
+def _osv_transport(mal_names=frozenset(), fail=False, cwe_names=frozenset(), unfetchable=frozenset()):
+    """Fakes both OSV endpoints install_gate now uses: POST /v1/querybatch (ids only) and GET /v1/vulns/<id>
+    (the advisory DOCUMENT - aliases and database_specific.cwe_ids live only there, never in the batch
+    answer). ``mal_names`` get an id/alias literally starting with MAL-; ``cwe_names`` get a GHSA id whose
+    document carries a CWE-506 classification and NO MAL- alias at all (the real ua-parser-js/event-stream/
+    node-ipc shape); ``unfetchable`` ids 404 when their document is requested."""
+    def _vid_for(name):
+        if name in mal_names:
+            return "MAL-0001-evil"
+        if name in cwe_names:
+            return "GHSA-cwe5-0600-malw"
+        return None
+
     def _fn(url, headers, body):
         if fail:
             return 500, None
-        results = []
-        for q in body["queries"]:
-            name = q["package"]["name"]
-            results.append({"vulns": [{"id": "MAL-0001-evil"}]} if name in mal_names else {"vulns": []})
-        return 200, {"results": results}
+        if url.endswith("/querybatch"):
+            results = []
+            for q in body["queries"]:
+                vid = _vid_for(q["package"]["name"])
+                results.append({"vulns": [{"id": vid}]} if vid else {"vulns": []})
+            return 200, {"results": results}
+        vid = url.rsplit("/", 1)[-1]                                   # GET /v1/vulns/<id>
+        if vid in unfetchable:
+            return 404, None
+        if vid == "GHSA-cwe5-0600-malw":
+            return 200, {"id": vid, "aliases": [], "database_specific": {"cwe_ids": ["CWE-506"]}}
+        return 200, {"id": vid, "aliases": []}
     return _fn
 
 

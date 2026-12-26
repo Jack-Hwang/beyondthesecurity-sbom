@@ -219,7 +219,7 @@ def add_commands(sub: Any) -> None:
     cf.add_argument("--client", default=None, help="client name (default: the project name)")
     cf.add_argument("--out", required=True, help="folder to write the 5 frame documents into")
     ev(cf)
-    bh = sub.add_parser("behaviors", help="package-behavior audit: every package.json lifecycle script in the tree scored against the offline install-script attack patterns (fetch-pipe-shell, eval, base64, remote npx)")
+    bh = sub.add_parser("behaviors", help="package-behavior audit: lifecycle scripts of the project's own package.json AND of every installed node_modules dependency (labelled project/dependency, nested+scoped included, local node x.js targets followed) plus Python setup.py hooks, scored against the offline install-script attack patterns (fetch-pipe-shell, eval, base64, remote npx) - dependencies declared but not installed are reported as not-measured, never clean")
     bh.add_argument("--root", required=True, help="the source tree to walk")
     bh.add_argument("--out", default=None, help="folder to write behaviors.md/.json into")
     ev(bh)
@@ -229,9 +229,11 @@ def add_commands(sub: Any) -> None:
     rc.add_argument("--eol", default=None, help="an eol_ledger.json from eol-sync - merges its entries into the record's ledger before classifying")
     rc.add_argument("--out", default=None, help="folder to write rewrite_candidates.md/.json into")
     ev(rc)
-    at = sub.add_parser("attest", help="in-toto Statement v1 binding an SBOM document (subject digest = the document's own SHA-256; signing is an explicit external step)")
-    at.add_argument("--source", required=True, help="a record file, a project name in the evidence folder, or a CycloneDX .json document")
-    at.add_argument("--out", default=None, help="folder to write statement.json into (default: print to stdout)")
+    at = sub.add_parser("attest", help="in-toto Statement v1 binding an SBOM document (subject digest = the document's own SHA-256); unsigned by default (signing stays an explicit, opt-in step) - --key signs it into a DSSE envelope (Ed25519 over the PAE, AC: BSA-AC-1473) with a PEM public key written alongside; --verify checks an existing envelope instead of attesting")
+    at.add_argument("--source", default=None, help="a record file, a project name in the evidence folder, or a CycloneDX .json document (not used with --verify, which reads the DSSE envelope from --source instead)")
+    at.add_argument("--out", default=None, help="folder to write statement.json (or, with --key, envelope.json + <key>.pub.pem) into (default: print to stdout)")
+    at.add_argument("--key", default=None, help="sign the statement as a DSSE envelope with this Ed25519 private-key (32-byte seed) file; created together with '<key>.pub.pem' when it does not yet exist, never overwritten when it does")
+    at.add_argument("--verify", default=None, help="verify mode: PEM public-key file to check the DSSE envelope named by --source against, instead of attesting; fails (exit 1) on any tampering")
     ev(at)
     ne = sub.add_parser("notify-event", help="one webhook attempt with the diff / monthly / attack event payload, under the same SSRF guard as watch (OFF without --url, dry-run by default; counts and ids only)")
     ne.add_argument("--event", required=True, choices=("diff", "monthly", "attack"))
@@ -269,14 +271,15 @@ def add_commands(sub: Any) -> None:
     pr.add_argument("--root", default=None, help="the project's source tree (enables the entry-reachable backward walk; without it the entry grade is unmapped)")
     pr.add_argument("--out", default=None, help="folder to write priority.md/.json into")
     ev(pr)
-    rs = sub.add_parser("registry-scan", help="pull one image reference through the OCI v2 API (token for docker.io/ghcr.io, digest-verified blobs) into an OCI layout and analyse it with the SAME image scanner as docker-save - opt-in network, explicit layer caps, oversize layers named as gaps")
-    rs.add_argument("ref", help="the image reference, e.g. ubuntu:24.04 or ghcr.io/owner/img:v1")
+    rs = sub.add_parser("registry-scan", help="pull one image reference through the OCI v2 API (401 Bearer challenge, every manifest and blob digest-verified) into an OCI layout and analyse it with the SAME image scanner as docker-save - opt-in network, explicit layer caps, oversize layers named as gaps")
+    rs.add_argument("ref", help="the image reference, e.g. ubuntu:24.04, ghcr.io/owner/img:v1 or repo@sha256:<digest>")
     rs.add_argument("--out", required=True, help="folder for the OCI layout, app_package.json, app_report.md and sbom.cdx.json")
-    rs.add_argument("--max-layers", type=int, default=20)
+    rs.add_argument("--platform", default="linux/amd64", help="platform to pick from a multi-arch index (os/arch[/variant], default linux/amd64)")
+    rs.add_argument("--max-layers", type=int, default=127)
     rs.add_argument("--max-layer-mb", type=int, default=200)
     rs.add_argument("--token-file", default=None, help="file holding a registry bearer token for PRIVATE registries (never the command line)")
     ev(rs)
-    wg = sub.add_parser("workflow-gate", help="GitHub Actions hardening gate: unpinned actions, pull_request_target+PR-head checkout, secrets in untrusted context, self-hosted on untrusted triggers, fetch-pipe-shell - line-level evidence, no YAML dependency, --fail-on-high for CI")
+    wg = sub.add_parser("workflow-gate", help="GitHub Actions hardening gate: unpinned actions, pull_request_target/workflow_run (any on: form)+PR-head checkout, secrets (HIGH only on checkout or in-shell-under-untrusted-trigger, else MEDIUM), self-hosted on untrusted triggers, fetch-pipe-shell in single-line AND multi-line run blocks, PR/issue-controlled expressions inside run - comment-aware line-level evidence, no YAML dependency, --fail-on-high for CI")
     wg.add_argument("--root", required=True, help="the repository root containing .github/workflows")
     wg.add_argument("--fail-on-high", action="store_true", help="exit 1 when any HIGH finding exists")
     wg.add_argument("--out", default=None, help="folder to write workflow_gate.md/.json into")
@@ -801,6 +804,26 @@ def run(a: argparse.Namespace) -> int:
     if a.cmd == "attest":
         from .sbom import intoto_statement
         from .consulting_pack import record_document
+        from . import sbom_sign
+        if a.verify:
+            if not a.source:
+                print("ERROR: --verify needs --source <envelope.json> (the DSSE envelope to check)", file=sys.stderr)
+                return 2
+            envelope = read_json(a.source, None)
+            if not isinstance(envelope, dict):
+                print("ERROR: cannot read a DSSE envelope from %r" % a.source, file=sys.stderr)
+                return 2
+            try:
+                pub = sbom_sign.read_public_key_pem(a.verify)
+            except (OSError, ValueError) as exc:
+                print("ERROR: cannot read the public key %r: %s" % (a.verify, exc), file=sys.stderr)
+                return 2
+            res = sbom_sign.dsse_verify(envelope, pub)
+            _say(res, a.json, "attest --verify: %s" % ("OK, signature verifies" if res["ok"] else "FAILED - %s" % res["reason"]))
+            return 0 if res["ok"] else 1
+        if not a.source:
+            print("ERROR: attest needs --source (or --verify with its own --source envelope)", file=sys.stderr)
+            return 2
         doc = None
         if os.path.isfile(a.source):
             obj = read_json(a.source, None)
@@ -817,6 +840,32 @@ def run(a: argparse.Namespace) -> int:
             print("ERROR: no SBOM document behind %r (need a CycloneDX .json, a record or a project)" % a.source, file=sys.stderr)
             return 2
         st = intoto_statement(doc)
+        if a.key:
+            try:
+                private = sbom_sign.read_private_key(a.key) if os.path.isfile(a.key) else None
+                if private is None:
+                    private, _pub = sbom_sign.generate_keypair()
+                    sbom_sign.write_private_key(a.key, private)        # never overwrites: this branch only runs when a.key did not exist above
+                public = sbom_sign.public_key_from(private)
+                sbom_sign.write_public_key_pem(a.key + ".pub.pem", public)   # re-derived from the key every run - never secret, safe to refresh
+                envelope = sbom_sign.dsse_sign_statement(st, private)
+            except (OSError, ValueError) as exc:
+                print("ERROR: %s" % exc, file=sys.stderr)
+                return 2
+            if a.out:
+                os.makedirs(a.out, exist_ok=True)
+                p = os.path.join(a.out, "envelope.json")
+                with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(json.dumps(envelope, ensure_ascii=False, indent=1))
+                pub_out = os.path.join(a.out, "pub.pem")
+                with open(pub_out, "w", encoding="ascii", newline="\n") as fh:
+                    fh.write(sbom_sign.public_key_to_pem(public))
+                _say({"out": p, "pubkey": pub_out, "subject": st["subject"]}, a.json,
+                     "attest: subject %s sha256=%s -> %s (DSSE-signed; public key -> %s)" % (
+                         st["subject"][0]["name"], st["subject"][0]["digest"]["sha256"][:16] + "...", p, pub_out))
+            else:
+                _say(envelope, a.json, "attest: subject %s (DSSE-signed; public key PEM at %s)" % (st["subject"][0]["name"], a.key + ".pub.pem"))
+            return 0
         if a.out:
             os.makedirs(a.out, exist_ok=True)
             p = os.path.join(a.out, "statement.json")
@@ -937,7 +986,7 @@ def run(a: argparse.Namespace) -> int:
     if a.cmd == "registry-scan":
         from .registry_scan import read_token_file, run
         try:
-            inv = run(a.ref, a.out, max_layers=a.max_layers, max_layer_mb=a.max_layer_mb,
+            inv = run(a.ref, a.out, max_layers=a.max_layers, max_layer_mb=a.max_layer_mb, platform=a.platform,
                       token=read_token_file(a.token_file) if a.token_file else "")
         except ValueError as exc:
             print("ERROR: %s" % exc, file=sys.stderr)

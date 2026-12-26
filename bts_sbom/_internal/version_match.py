@@ -74,6 +74,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from bts_sbom._internal import distro_versions
 from bts_sbom._internal.version_cmp import compare_versions
 from bts_sbom._internal.version_ranges import (
     _pad_release,
@@ -116,7 +117,13 @@ def eco_compare(a: str, b: str, ecosystem: str = "generic") -> int:
 
     Falls back to the tolerant generic comparator whenever the family
     comparator cannot parse either side (the caller sees this as
-    ``approx`` in explain_match; here it is just an ordering)."""
+    ``approx`` in explain_match; here it is just an ordering).  Operating
+    system packages are ordered by their package manager's own rules."""
+    scheme = distro_versions.scheme_of(ecosystem)
+    if scheme:
+        ordered = distro_versions.compare(a, b, scheme)
+        if ordered is not None:
+            return ordered
     fam = family_for(ecosystem)
     if fam == "pip":
         ka, kb = _pep440_key(a), _pep440_key(b)

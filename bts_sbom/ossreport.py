@@ -165,7 +165,7 @@ def _csv_safe(v: Any) -> str:
 
 # FOSSLight writes a dependency's OSS Name as "<manager>:<name>" (npm:lodash, pypi:requests, ...); Maven/Gradle/Android use
 # "<group>:<artifact>" without a manager prefix.  The model keeps the plain name and the manager in extra["manager"].
-_PREFIXED_MANAGERS = ("npm", "pnpm", "yarn", "pypi", "cocoapods", "swift", "carthage", "go", "nuget", "helm", "cargo",
+_PREFIXED_MANAGERS = ("npm", "pnpm", "yarn", "bun", "pypi", "cocoapods", "swift", "carthage", "go", "nuget", "helm", "cargo",
                       "pub", "unity")
 
 

@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 REVIEWER = "deterministic-v1"
 
-_LOCKFILE_NAMES = {"package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "cargo.lock",
+_LOCKFILE_NAMES = {"package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb", "cargo.lock",
                     "gemfile.lock", "composer.lock", "go.sum", "poetry.lock", "pipfile.lock", "pubspec.lock",
                     "mix.lock", "gradle.lockfile", "packages.lock.json"}
 

@@ -20,8 +20,8 @@ Honesty rules (same discipline as the rest of the engine):
     SPDX/CycloneDX both require hex).  A malformed digest is dropped, not
     "repaired".
 
-Supported: npm package-lock v1/v2/v3 + npm-shrinkwrap, yarn.lock v1, Cargo.lock,
-poetry.lock, composer.lock.  Everything else returns ``None`` (no facts) and the
+Supported: npm package-lock v1/v2/v3 + npm-shrinkwrap, yarn.lock v1, bun.lock,
+Cargo.lock, poetry.lock, composer.lock.  Everything else returns ``None`` (no facts) and the
 limitation is visible downstream as ``graph_known: false``.
 """
 from __future__ import annotations
@@ -508,7 +508,24 @@ def _composer(path: str, text: str) -> Optional[LockFacts]:
     return facts
 
 
+def _bun(path: str, text: str) -> Optional[LockFacts]:
+    from bts_sbom._internal import bunlock
+    lock = bunlock.read(text)
+    facts = LockFacts("npm", "bun.lock `packages` info tables")
+    keys: Dict[str, Key] = {}
+    for key, e in lock["entries"].items():
+        h = sri_to_hash(e["integrity"])
+        keys[key] = facts.add(e["name"], e["version"], download=e["download"], hashes=[h] if h else [],
+                              local=e["local"])
+    for key, e in lock["entries"].items():
+        for child in e["children"]:
+            facts.link(keys[key], keys[child])
+    facts.roots = list(dict.fromkeys(keys[k] for k in lock["roots"]))
+    return facts
+
+
 _DISPATCH = {
+    "bun.lock": _bun,
     "package-lock.json": _npm,
     "npm-shrinkwrap.json": _npm,
     "yarn.lock": _yarn_v1,

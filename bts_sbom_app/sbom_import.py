@@ -39,6 +39,8 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import unquote
 
+from bts_sbom._internal import distro_advisories
+
 from . import conformance, engine
 from .util import clip, now_iso, safe_name
 
@@ -110,6 +112,18 @@ def _identify(rec: Dict[str, Any], source: Tuple[str, str], omits_equal: bool) -
     kind, namespace, name, _version, quals = _purl_parts(rec["purl"])
     if not name:
         return
+    if kind == "rpm":                       # release-qualified, asked under source and binary name (distro_advisories)
+        derived = distro_advisories.queries_from_purl(rec["purl"], source=source[0], source_version=source[1])
+        if derived is None:
+            return
+        rec["ecosystem"] = derived["label"] or "rpm"
+        if derived["queries"]:
+            rec["query_name"] = _clip(derived["queries"][0][1], 400)
+            rec["query_version"] = _clip(derived["queries"][0][2], 200)
+            rec["osv_queries"] = [list(q) for q in derived["queries"]]
+        else:
+            rec["query_gap"] = derived["gap"] or "no advisory database for this package"
+        return
     if kind in ("deb", "apk"):
         eco = _DISTROS.get((kind, namespace.lower()), "")
         if not eco:
@@ -117,6 +131,9 @@ def _identify(rec: Dict[str, Any], source: Tuple[str, str], omits_equal: bool) -
             return
         release = _release_of(eco, quals.get("distro", ""))
         rec["ecosystem"] = eco + ":" + release if release else eco
+        no_data = distro_advisories.no_data_reason(eco.lower(), release.lstrip("v"))
+        if no_data:
+            rec["query_gap"] = no_data
         upstream, _, upstream_version = quals.get("upstream", "").partition("@")
         src_name = upstream or source[0] or (name if omits_equal and release else "")
         if src_name:

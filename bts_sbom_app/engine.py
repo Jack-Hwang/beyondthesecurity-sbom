@@ -111,8 +111,9 @@ def _canon(eco: str, name: str) -> str:
 
 
 def _release(qualifier: str) -> str:
-    """A distro release qualifier without the LTS marker (``22.04:LTS`` is ``22.04``; ``Pro:`` channels stay apart)."""
-    return re.sub(r":LTS$", "", qualifier.strip(), flags=re.I).lower()
+    """A distro release qualifier without the LTS marker or a ``::repository`` suffix (``22.04:LTS`` is ``22.04``,
+    ``enterprise_linux:9::appstream`` is ``enterprise_linux:9``; ``Pro:`` channels stay apart)."""
+    return re.sub(r":LTS$", "", qualifier.strip().split("::", 1)[0], flags=re.I).lower()
 
 
 def _same_pkg(pk: Dict[str, Any], name: str, eco: str) -> bool:
@@ -178,6 +179,13 @@ def fixed_versions(osv: Dict[str, Any], name: str, eco: str, version: str) -> Tu
         if nxt and versions.compare(nxt, version, order) > 0:
             fixes.append(nxt)
     return uniq(fixes), affected
+
+
+def upstream_cves(group: List[Dict[str, Any]], known: List[str]) -> List[str]:
+    """CVE ids an advisory group names only in ``upstream`` (every distribution advisory does). Kept apart from
+    aliases: one notice often covers several CVEs, so a claim about one of them must not reach the others."""
+    have = set(known)
+    return uniq([str(u) for v in group for u in v.get("upstream") or [] if str(u).startswith("CVE-") and u not in have])
 
 
 def _primary_id(ids: List[str]) -> str:
@@ -288,10 +296,17 @@ def normalize(native: Dict[str, Any], root: str, *, dedupe: bool = True, merge_r
                     c["purl"] = re.sub(r"@[^?#]*", "@" + ver, c["purl"]) if c["purl"] else ""
                 if p.get("advisory_package"):
                     # distro packages: advisories name the SOURCE package and version, so every re-query must too
-                    c["query_name"] = str(p["advisory_package"].get("name") or name)
-                    c["query_version"] = str(p["advisory_package"].get("version") or ver)
-                for extra_key in ("version_expr", "version_reason", "version_evidence", "maven"):
-                    if p.get(extra_key):                           # Maven: what the pom said / why it is unresolved / how it was resolved
+                    ap = p["advisory_package"]
+                    c["query_name"] = str(ap.get("name") or name)
+                    c["query_version"] = str(ap.get("version") or ver)
+                    if ap.get("ecosystem"):
+                        c["osv_queries"] = [[str(ap["ecosystem"]), c["query_name"], c["query_version"]]] + \
+                            [list(q) for q in ap.get("also") or []]
+                for note_key in ("query_gap", "advisory_note"):
+                    if p.get(note_key):                            # why no advisory database answered / how close it is
+                        c[note_key] = str(p[note_key])
+                for extra_key in ("version_expr", "version_reason", "version_evidence", "maven", "hashes"):
+                    if p.get(extra_key):                           # Maven: what the pom said / how it was resolved; lockfile artifact digests
                         c[extra_key] = p[extra_key]
                 if ident.get("dependency_path"):
                     c["parents"] = list(ident["dependency_path"])[:5]
@@ -325,12 +340,17 @@ def normalize(native: Dict[str, Any], root: str, *, dedupe: bool = True, merge_r
                     label, src_kind = "CRITICAL", "malware-advisory"
                 fx: List[str] = []
                 hits = False
+                asked = list(dict.fromkeys([(c.get("query_name") or name, c.get("query_version") or ver)] +
+                                           [(q[1], q[2]) for q in c.get("osv_queries") or []] + [(name, ver)]))
                 for v in grp:
-                    fv, hit = fixed_versions(v, c.get("query_name") or name, eco, c.get("query_version") or ver)
-                    fx += fv
-                    hits = hits or hit
+                    for qn, qv in asked:                             # the advisory may name any of the asked packages
+                        fv, hit = fixed_versions(v, qn, eco, qv)
+                        fx += fv
+                        hits = hits or hit
+                        if fv or hit:
+                            break
                 fx = uniq(fx)
-                rec = {"id": pid, "aliases": [i for i in ids if i != pid],
+                rec = {"id": pid, "aliases": [i for i in ids if i != pid], "upstream": upstream_cves(grp, ids),
                        "osv_ids": uniq([v.get("id", "") for v in grp]), "package": name, "version": ver,
                        "ecosystem": eco, "purl": c["purl"], "severity": label, "cvss": score,
                        "score_source": src_kind, "malicious": malicious,

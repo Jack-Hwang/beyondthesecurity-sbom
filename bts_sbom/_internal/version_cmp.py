@@ -21,6 +21,8 @@ Rules:
 import re
 from typing import List, Tuple
 
+from bts_sbom._internal.distro_versions import rpmvercmp
+
 _PRERELEASE = {"rc", "alpha", "beta", "pre", "dev", "snapshot"}
 # INTENTIONALLY excludes the single-letter abbreviations "a", "b", "m":
 # OpenSSL and many firmware components use single-letter suffixes as PATCH releases
@@ -184,7 +186,8 @@ def _compare_calver(a: str, b: str) -> int:
 def _compare_rpm_epoch(a: str, b: str) -> int:
     """Compare RPM Epoch:Version-Release strings.
 
-    Priority: Epoch (integer) > Version (semver compare) > Release (string lex).
+    Priority: Epoch (integer) > Version > Release, both by rpm's own
+    ``rpmvercmp`` (a text comparison puts release 10 before release 9).
     A string without an epoch prefix is treated as epoch 0.
     """
     ea, va, ra = _parse_rpm((a or "").strip())
@@ -192,12 +195,10 @@ def _compare_rpm_epoch(a: str, b: str) -> int:
 
     if ea != eb:
         return -1 if ea < eb else 1
-    vc = compare(va, vb)
+    vc = rpmvercmp(va, vb)
     if vc != 0:
         return vc
-    if ra != rb:
-        return -1 if ra < rb else 1
-    return 0
+    return rpmvercmp(ra, rb) if ra != rb else 0
 
 
 # ─── Dispatcher ───────────────────────────────────────────────────────────────

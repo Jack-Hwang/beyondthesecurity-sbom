@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any, Callable, Dict, Optional, Tuple
@@ -54,26 +55,34 @@ def publish(doc: Dict[str, Any], *, url: str, api_key: str, project_id: str,
     """One upload attempt under the shared guard; the API key and URL never appear in the result."""
     if not url or not api_key:
         return {"sent": False, "reason": "not_configured (url + api-key-file required)", "host": ""}
+    if any(not 33 <= ord(c) <= 126 for c in api_key):    # http.client quotes a header value it rejects in its error
+        return {"sent": False, "reason": "api_key_invalid: the key file must hold 1 key, without spaces or line breaks",
+                "host": _host_only(url)}
     refusal = _refuse_url(url)
     if refusal:
         return {"sent": False, "reason": refusal, "host": _host_only(url)}
     if dry_run:
         return {"sent": False, "reason": "dry_run", "host": _host_only(url)}
     endpoint = url.rstrip("/") + "/api/v1/bom"
+    verdict = net.policy_check(endpoint, "POST")                 # the operator's egress policy, like any other request
+    if verdict is not None and not verdict["allowed"]:
+        return {"sent": False, "reason": "egress_policy: %s" % verdict["reason"], "host": _host_only(url)}
     body, ctype = _multipart(json.dumps(doc, ensure_ascii=False).encode("utf-8"), project_id)
     if send_fn is not None:
         try:
             outcome = send_fn(endpoint, {"body": body, "content_type": ctype})
         except Exception as exc:                                  # noqa: BLE001 - recorded, never fatal
-            return {"sent": False, "reason": "send_failed: %s" % str(exc)[:160], "host": _host_only(url)}
+            return {"sent": False, "reason": "send_failed: %s" % net.error_name(exc), "host": _host_only(url)}
         ok = bool(outcome)
         return {"sent": ok, "reason": "" if ok else "refused_or_failed", "host": _host_only(url)}
     req = urllib.request.Request(endpoint, data=body, method="POST",
                                  headers={"Content-Type": ctype, "X-API-Key": api_key, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with net.open_without_redirects(req, timeout=30) as resp:
             status = int(getattr(resp, "status", 0) or 0)
+    except urllib.error.HTTPError as exc:                        # a 3xx too: a followed redirect drops the upload
+        status = exc.code
     except Exception as exc:                                      # noqa: BLE001 - recorded, never fatal
-        return {"sent": False, "reason": "send_failed: %s" % str(exc)[:160], "host": _host_only(url)}
+        return {"sent": False, "reason": "send_failed: %s" % net.error_name(exc), "host": _host_only(url)}
     ok = status // 100 == 2
     return {"sent": ok, "reason": "" if ok else "http_%d" % status, "host": _host_only(url)}

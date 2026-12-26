@@ -3,6 +3,7 @@ verbatim from https://www.rfc-editor.org/rfc/rfc8032.txt on 2026-12-25; not re-d
 sign/verify API used to protect an SBOM document."""
 from __future__ import annotations
 
+import base64
 import json
 import os
 
@@ -108,3 +109,124 @@ def test_write_private_key_round_trip_and_permission_best_effort(tmp_path):
     assert sbom_sign.read_public_key(str(pub_path)) == pk
     if os.name == "posix":
         assert (os.stat(str(priv_path)).st_mode & 0o777) == 0o600
+
+
+# ------------------------------------------------------------------ DSSE (AC: BSA-AC-1473)
+def test_pae_is_the_exact_dsse_v1_pre_authentication_encoding():
+    """AC: BSA-AC-1473 - ``pae()`` byte-for-byte matches the DSSE v1 spec (secure-systems-lab/dsse):
+    ``"DSSEv1" SP LEN(type) SP type SP LEN(body) SP body``, LEN as ASCII decimal, SP a single space. A space
+    byte embedded inside the payload type or body must not be re-interpreted as a field separator - the
+    length prefixes make the encoding unambiguous regardless of what bytes the fields themselves contain."""
+    msg = sbom_sign.pae("application/vnd.in-toto+json", b'{"foo":"bar"}')
+    assert msg == b"DSSEv1 28 application/vnd.in-toto+json 13 " + b'{"foo":"bar"}'
+    # a payload type carrying an embedded space is still unambiguous: LEN(type) says exactly how far it goes
+    weird = sbom_sign.pae("has space", b"xy")
+    assert weird == b"DSSEv1 9 has space 2 xy"
+
+
+def test_dsse_sign_verify_round_trip_base64_and_keyid():
+    """AC: BSA-AC-1473 - the envelope's ``payload``/``signatures[].sig`` are standard base64, ``keyid`` is
+    carried through when given and omitted (never an empty string) when not."""
+    sk, pk = sbom_sign.generate_keypair(seed=b"\x55" * 32)
+    env = sbom_sign.dsse_sign(b'{"a":1}', sk, keyid="my-key-1")
+    assert env["payloadType"] == sbom_sign.DSSE_INTOTO_PAYLOAD_TYPE
+    assert base64.b64decode(env["payload"]) == b'{"a":1}'
+    assert env["signatures"][0]["keyid"] == "my-key-1"
+    sig_bytes = base64.b64decode(env["signatures"][0]["sig"])
+    assert len(sig_bytes) == 64 and sbom_sign.verify_bytes(pk, sbom_sign.pae(env["payloadType"], b'{"a":1}'), sig_bytes)
+    assert sbom_sign.dsse_verify(env, pk) == {"ok": True, "reason": ""}
+
+    no_keyid = sbom_sign.dsse_sign(b'{"a":1}', sk)
+    assert "keyid" not in no_keyid["signatures"][0]                       # never an empty/placeholder keyid field
+
+
+def test_dsse_sign_statement_round_trips_through_dsse_payload_json():
+    """AC: BSA-AC-1473 - ``dsse_sign_statement`` serialises deterministically and ``dsse_payload_json`` returns
+    the exact same statement after a verified round trip."""
+    sk, pk = sbom_sign.generate_keypair(seed=b"\x56" * 32)
+    statement = {"_type": "https://in-toto.io/Statement/v1", "subject": [{"name": "x", "digest": {"sha256": "a" * 64}}],
+                 "predicate": {"bomFormat": "CycloneDX"}}
+    env = sbom_sign.dsse_sign_statement(statement, sk, keyid="k")
+    assert env["payloadType"] == "application/vnd.in-toto+json"
+    assert sbom_sign.dsse_verify(env, pk)["ok"] is True
+    assert sbom_sign.dsse_payload_json(env) == statement
+
+
+def test_dsse_verify_rejects_tampered_payload_and_tampered_payload_type():
+    """AC: BSA-AC-1473 - changing either the payload bytes or the declared payloadType after signing breaks
+    the PAE the signature covers, so both tamperings are rejected (fail-closed), never silently accepted."""
+    sk, pk = sbom_sign.generate_keypair(seed=b"\x57" * 32)
+    env = sbom_sign.dsse_sign(b'{"a":1}', sk)
+
+    tampered_payload = dict(env, payload=base64.b64encode(b'{"a":2}').decode("ascii"))
+    assert sbom_sign.dsse_verify(tampered_payload, pk)["ok"] is False
+
+    tampered_type = dict(env, payloadType="text/plain")
+    assert sbom_sign.dsse_verify(tampered_type, pk)["ok"] is False
+
+    wrong_key_sk, wrong_pk = sbom_sign.generate_keypair(seed=b"\x58" * 32)
+    assert sbom_sign.dsse_verify(env, wrong_pk)["ok"] is False
+
+
+def test_dsse_verify_accepts_any_one_of_several_signatures():
+    """AC: BSA-AC-1473 - a multi-signer envelope (``signatures`` with more than one entry) verifies as long as
+    AT LEAST ONE signature matches the given public key, regardless of position or of other, unrelated or
+    garbage entries alongside it."""
+    sk1, pk1 = sbom_sign.generate_keypair(seed=b"\x61" * 32)
+    sk2, pk2 = sbom_sign.generate_keypair(seed=b"\x62" * 32)
+    env = sbom_sign.dsse_sign(b'{"a":1}', sk1, keyid="signer-1")
+    second = sbom_sign.dsse_sign(b'{"a":1}', sk2, keyid="signer-2")
+    env["signatures"].append(second["signatures"][0])
+    env["signatures"].append({"sig": base64.b64encode(b"\x00" * 64).decode("ascii"), "keyid": "garbage"})
+
+    assert sbom_sign.dsse_verify(env, pk1)["ok"] is True
+    assert sbom_sign.dsse_verify(env, pk2)["ok"] is True
+    _, unrelated_pk = sbom_sign.generate_keypair(seed=b"\x63" * 32)
+    r = sbom_sign.dsse_verify(env, unrelated_pk)
+    assert r == {"ok": False, "reason": "no DSSE signature verifies against the given public key"}
+
+
+@pytest.mark.parametrize("envelope", [
+    "not a dict",
+    {"payload": "AAAA==", "signatures": [{"sig": "AAAA"}]},                         # missing payloadType
+    {"payloadType": "x", "signatures": [{"sig": "AAAA"}]},                          # missing payload
+    {"payloadType": "x", "payload": "not valid base64 !!", "signatures": [{"sig": "AAAA"}]},
+    {"payloadType": "x", "payload": "AAAA==", "signatures": []},                    # no signatures at all
+    {"payloadType": "x", "payload": "AAAA==", "signatures": [{"sig": "not base64 !!"}]},
+    {"payloadType": "x", "payload": "AAAA==", "signatures": [{"sig": base64.b64encode(b"too-short").decode()}]},
+    {"payloadType": "x", "payload": "AAAA==", "signatures": ["not a dict either"]},
+    {"payloadType": "x", "payload": "AAAA==", "signatures": [{}]},                  # no 'sig' key at all
+])
+def test_dsse_verify_fails_closed_on_malformed_input_without_raising(envelope):
+    """AC: BSA-AC-1473 - every malformed-envelope shape is a named-reason ``False``, never an exception and
+    never a ``True``: a DSSE verifier must fail closed on garbage, not crash or (worse) pass it."""
+    _, pk = sbom_sign.generate_keypair(seed=b"\x64" * 32)
+    res = sbom_sign.dsse_verify(envelope, pk)
+    assert res["ok"] is False and res["reason"]
+
+
+def test_public_key_pem_round_trips_and_rejects_garbage():
+    """AC: BSA-AC-1473 - the RFC 8410 SubjectPublicKeyInfo PEM round-trips the raw 32-byte key exactly, and a
+    corrupted body, a non-Ed25519 OID, or non-base64 text is rejected rather than silently decoded."""
+    _, pk = sbom_sign.generate_keypair(seed=b"\x65" * 32)
+    pem = sbom_sign.public_key_to_pem(pk)
+    assert "BEGIN PUBLIC KEY" in pem and sbom_sign.public_key_from_pem(pem) == pk
+
+    lines = pem.strip().splitlines()
+    truncated = "\n".join([lines[0], lines[1][:-8], lines[-1]])
+    with pytest.raises(ValueError):
+        sbom_sign.public_key_from_pem(truncated)
+
+    with pytest.raises(ValueError):
+        sbom_sign.public_key_from_pem("-----BEGIN PUBLIC KEY-----\nnot base64 at all!!!\n-----END PUBLIC KEY-----\n")
+
+    with pytest.raises(ValueError):
+        sbom_sign.public_key_from_pem("")
+
+
+def test_public_key_pem_file_round_trip(tmp_path):
+    """AC: BSA-AC-1473 - write_public_key_pem()/read_public_key_pem() round-trip through a real file."""
+    _, pk = sbom_sign.generate_keypair(seed=b"\x66" * 32)
+    path = tmp_path / "k.pub.pem"
+    sbom_sign.write_public_key_pem(str(path), pk)
+    assert sbom_sign.read_public_key_pem(str(path)) == pk

@@ -6,17 +6,27 @@ stdlib + this repo's own engine pieces:
 
 * **Inputs**: a lockfile/manifest path (``requirements*.txt``, ``package.json`` pinned deps, ``package-lock.json``
   / ``npm-shrinkwrap.json``) OR one bare coordinate (``pypi:requests@2.19.0`` / ``pkg:npm/lodash@4.17.11``).
-* **Checks**: (1) OSV malicious-package advisories — any advisory id/alias starting with ``MAL-`` (the SAME
-  signal ``engine.py`` already escalates to CRITICAL for a completed scan; this module asks the question
-  BEFORE install, not after); (2) ``bts_sbom.supply_chain``'s offline typosquat/homoglyph/dependency-confusion
-  analyzer, which needs no network at all.
+* **Checks**: (1) OSV malicious-package advisories (AC-1469) — the SAME signal ``engine.py`` already escalates
+  to CRITICAL for a completed scan, asked here BEFORE install instead of after. ``osv.query_batch`` answers
+  with advisory IDS ONLY, so a package is flagged malicious when ANY of its ids has an advisory DOCUMENT
+  (fetched via ``osv.get_vulns``) whose own ``id`` or any ``aliases`` entry starts with ``MAL-``, OR whose
+  ``database_specific.cwe_ids`` names ``CWE-506`` (Embedded Malicious Code) — real GHSA malware advisories
+  (e.g. the ua-parser-js, event-stream, node-ipc incidents) carry the CWE classification with no ``MAL-``
+  alias at all, so checking the id prefix alone misses them. An id that is ITSELF "MAL-" is malicious
+  regardless of whether its document could be fetched (that document fetch is bounded to ``MAX_DOC_FETCHES``
+  ids per call, for a lockfile naming far more distinct advisories than that); a document that IS fetched and
+  says ``withdrawn`` never blocks, MAL-/CWE-506 included — a retracted advisory is not evidence of anything.
+  (2) ``bts_sbom.supply_chain``'s offline typosquat/homoglyph/dependency-confusion analyzer, which needs no
+  network at all.
 * **Exit code**: 0 = clear to install, 1 = blocked, 2 = a target could not be parsed at all. Designed to run
   as a pre-install hook (a thin wrapper script around ``pip install``/``npm install``, a git pre-commit hook,
   or a CI step) via ``python -m bts_sbom_app.install_gate <target> [...]``.
 * **Fail-closed on what could not be checked.** ``osv.query_batch`` reports a per-coordinate query failure as
-  ``None`` (never as "no advisories"), and a dependency that names no exact version has nothing to look up: both
-  are listed and BLOCKING by default — ``--allow-unverified`` (or ``BTS_SBOM_INSTALL_GATE_ALLOW_UNVERIFIED=1``)
-  is the one explicit, loud way to let them through anyway.
+  ``None`` (never as "no advisories"), a dependency that names no exact version has nothing to look up, and an
+  advisory document that ``osv.get_vulns`` could not fetch (so its id/alias/CWE classification can never be
+  read) leaves the coordinate unverified too — ALL THREE are listed and BLOCKING by default —
+  ``--allow-unverified`` (or ``BTS_SBOM_INSTALL_GATE_ALLOW_UNVERIFIED=1``) is the one explicit, loud way to
+  let them through anyway.
 """
 from __future__ import annotations
 
@@ -207,16 +217,48 @@ def load_targets(path: str, skipped: Optional[List[Coordinate]] = None) -> List[
 
 # --------------------------------------------------------------------------------------- the gate
 
+_MALWARE_CWE = "CWE-506"          # Embedded Malicious Code - GHSA malware advisories carry this, often with no MAL- alias
+#: a lockfile with more distinct advisory ids than this would otherwise open this many individual
+#: ``/v1/vulns/<id>`` connections at once (there is no batch document endpoint) - fetch at most this many
+#: (deterministic: the lowest ids, sorted) and treat the rest exactly like any other unfetchable document:
+#: never silently skipped, never read as clean (see the MAL- shortcut below, which needs no fetch at all).
+MAX_DOC_FETCHES = 2000
+
+
+def _doc_malware_ids(doc: Dict[str, Any]) -> List[str]:
+    """``[doc_id]`` when the fetched OSV advisory document ``doc`` is itself (or one of its aliases) a
+    ``MAL-`` id, OR its ``database_specific.cwe_ids`` names CWE-506 - the real shape ua-parser-js
+    (GHSA-pjwm-rvh2-c87w), event-stream (GHSA-mh6f-8j2x-4483) and node-ipc (GHSA-97m3-w2cp-4xx6) take: a
+    CWE-506 classification with no ``MAL-`` alias whatsoever. ``[]`` when neither signal fires, OR when the
+    advisory itself is ``withdrawn`` (a retracted advisory - MAL- id/alias or CWE-506 included - must never
+    block)."""
+    if doc.get("withdrawn"):
+        return []
+    vid = str(doc.get("id") or "")
+    aliases = [str(a) for a in (doc.get("aliases") or [])]
+    is_mal_id = vid.startswith("MAL-") or any(a.startswith("MAL-") for a in aliases)
+    cwes = {str(x).upper() for x in ((doc.get("database_specific") or {}).get("cwe_ids") or [])}
+    is_cwe_506 = _MALWARE_CWE in cwes
+    return [vid] if (is_mal_id or is_cwe_506) else []
+
+
 def check(coords: Sequence[Coordinate], *, allow_on_failure: Optional[bool] = None,
           internal_names: Optional[Sequence[str]] = None, skipped: Sequence[Coordinate] = ()) -> GateResult:
-    """Run both checks over ``coords``: OSV MAL- advisories (fail-closed on a lookup failure) and
-    ``bts_sbom.supply_chain``'s offline typosquat/confusion analyzer (always runs, needs no network)."""
+    """Run both checks over ``coords``: OSV malicious-package advisories - id/alias ``MAL-`` or CWE-506 (AC-1469),
+    fail-closed on a lookup OR document-fetch failure - and ``bts_sbom.supply_chain``'s offline
+    typosquat/confusion analyzer (always runs, needs no network)."""
     allow = (os.environ.get(ENV_ALLOW_ON_FAILURE, "").strip() == "1") if allow_on_failure is None else bool(allow_on_failure)
     findings: List[GateFinding] = []
     unverified: List[Coordinate] = []
 
     query_coords = [(c.ecosystem, c.name, c.version) for c in coords]
     osv_result: Dict[Tuple[str, str, str], Optional[List[str]]] = osv.query_batch(query_coords) if query_coords else {}
+
+    all_ids = sorted({i for ids in osv_result.values() if ids for i in ids})
+    fetch_ids = all_ids[:MAX_DOC_FETCHES]           # bounded regardless of how many distinct ids a huge
+                                                     # lockfile names - see MAX_DOC_FETCHES
+    docs: Dict[str, Optional[Dict[str, Any]]] = osv.get_vulns(fetch_ids) if fetch_ids else {}
+
     for c in coords:
         ids = osv_result.get((c.ecosystem, c.name, c.version))
         if ids is None:
@@ -225,11 +267,34 @@ def check(coords: Sequence[Coordinate], *, allow_on_failure: Optional[bool] = No
                                         "OSV lookup failed for %s %s@%s — treated as blocking, never as clean"
                                         % (c.ecosystem, c.name, c.version)))
             continue
-        mal = [i for i in ids if i.startswith("MAL-")]
+        if not ids:
+            continue
+        mal: List[str] = []
+        unfetchable: List[str] = []
+        for vid in ids:
+            doc = docs.get(vid)
+            if doc is not None:
+                mal.extend(_doc_malware_ids(doc))
+                continue
+            # the document could not be fetched (a real failure, or MAX_DOC_FETCHES was hit): an id that is
+            # ITSELF "MAL-" is malicious by construction (that's what the OSV malicious-packages feed names
+            # it) - a fetch failure must never un-block it (the regression this fixes: --allow-unverified
+            # used to let a known-malicious package through because this case only recorded "unverified").
+            if vid.startswith("MAL-"):
+                mal.append(vid)
+                continue
+            unfetchable.append(vid)
+        if unfetchable:
+            unverified.append(c)
+            findings.append(GateFinding(c, "lookup_failed", "blocked_unverified",
+                                        "OSV advisory document(s) %s for %s %s@%s could not be fetched — "
+                                        "id/alias/CWE classification unknown, treated as blocking, never as clean"
+                                        % (", ".join(unfetchable), c.ecosystem, c.name, c.version)))
         if mal:
             findings.append(GateFinding(c, "malicious_advisory", "CRITICAL",
-                                        "%s %s@%s is flagged by an OSV malicious-package advisory" % (c.ecosystem, c.name, c.version),
-                                        advisory_ids=tuple(mal)))
+                                        "%s %s@%s is flagged by an OSV malicious-package advisory (MAL- id/alias or %s)"
+                                        % (c.ecosystem, c.name, c.version, _MALWARE_CWE),
+                                        advisory_ids=tuple(sorted(set(mal)))))
 
     analyzer = supply_chain.SupplyChainAnalyzer(internal_names=internal_names)
     for c in list(coords) + [s for s in skipped if not s.name.startswith("-")]:     # a typosquat needs no version
