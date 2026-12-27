@@ -1,18 +1,19 @@
 # vendored from common/manifests/npm.py (Apache-2.0 release) -- imports rewritten to bts_sbom._internal.
 """npm package-lock.json parser (lockfileVersion 2/3) — exact versions + tree."""
 import json
+import re
 from typing import List, Any
 
 from bts_sbom._internal.models import DetectedPackage
 from bts_sbom._internal.npm_names import is_project_folder, npm_identity
 
 
-def _mk(name, version, relationship, depth, parents):
+def _mk(name, version, relationship, depth, parents, expr="", reason=""):
     return DetectedPackage(
         name=name, version=version, ecosystem="npm",
-        purl=f"pkg:npm/{name}@{version}", source="manifest:npm",
+        purl=f"pkg:npm/{name}" + (f"@{version}" if version else ""), source="manifest:npm",
         provenance=["manifest:npm"], relationship=relationship, depth=depth,
-        dependency_parents=parents, confidence="high",
+        dependency_parents=parents, confidence="high", version_expr=expr or None, version_reason=reason or None,
     )
 
 
@@ -61,20 +62,43 @@ def parse(text: str, path: str = "") -> List[Any]:
     return out
 
 
-def parse_manifest(text: str, path: str = "") -> List[Any]:
-    """Parse exact direct dependencies from ``package.json``.
+_EXACT_RE = re.compile(r"^=?\s*v?([0-9]+(?:\.[0-9A-Za-z-]+){1,3}(?:\+[0-9A-Za-z.-]+)?)$")
 
-    npm semver ranges cannot identify the installed version, so only literal
-    versions (or an explicit ``=version``) are emitted. Projects with ranges must
-    provide package-lock/yarn/pnpm lock data; returning an invented floor version
-    would create false-negative vulnerability results.
+
+def _declared(name: str, spec: str):
+    """(name installed, version or "", what was written, why no version) for one package.json entry; None: the project's
+    own workspace package."""
+    spec = spec.strip()
+    if spec.startswith("npm:"):                                       # an alias installs another package
+        target = spec[4:]
+        at = target.rfind("@")
+        name, spec = (target[:at], target[at + 1:]) if at > 0 else (target, "")
+    if spec.startswith("workspace:"):
+        return None
+    if spec.startswith(("file:", "link:", "portal:")):
+        return (name, "", "", "installed from a local path: there is no version to look up")
+    if "://" in spec or spec.startswith(("git@", "github:", "gitlab:", "bitbucket:")) or re.match(r"^[\w.-]+/[\w.-]+(#.*)?$", spec):
+        return (name, "", "", "installed from a URL or a repository: there is no version to look up")
+    exact = _EXACT_RE.match(spec)
+    if exact and not any(seg in ("x", "X") for seg in exact.group(1).split(".")):
+        return (name, exact.group(1), spec, "")
+    return (name, "", spec, "no exact version is pinned")
+
+
+def parse_manifest(text: str, path: str = "") -> List[Any]:
+    """Parse the direct dependencies of ``package.json``.
+
+    npm semver ranges cannot identify the installed version, so only a literal
+    version (or an explicit ``=version``) is taken; returning an invented floor version
+    would create false-negative vulnerability results. A range, a URL or a path is a row
+    without a version: the scanner drops it when a lock file names the installed one,
+    and reports it as not checked otherwise.
     """
     try:
         data = json.loads(text)
     except Exception:
         return []
 
-    exact = __import__("re").compile(r"^=?([0-9]+(?:\.[0-9A-Za-z-]+){1,3})$")
     out: List[Any] = []
     seen = set()
     for section in ("dependencies", "devDependencies", "optionalDependencies",
@@ -83,12 +107,12 @@ def parse_manifest(text: str, path: str = "") -> List[Any]:
         if not isinstance(deps, dict):
             continue
         for name, spec in deps.items():
-            match = exact.match(str(spec).strip())
-            if not name or not match:
+            hit = _declared(name, str(spec)) if name else None
+            if not hit:
                 continue
-            version = match.group(1)
-            key = (name, version)
+            installed, version, expr, reason = hit
+            key = (installed, version)
             if key not in seen:
                 seen.add(key)
-                out.append(_mk(name, version, "direct", 0, []))
+                out.append(_mk(installed, version, "direct", 0, [], expr if not version else "", reason))
     return out

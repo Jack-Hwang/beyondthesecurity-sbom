@@ -62,7 +62,6 @@ _REUSED_MANAGER: Dict[str, str] = {
     "packages.lock.json": "nuget",
     "gradle.lockfile": "gradle", "build.gradle": "gradle", "build.gradle.kts": "gradle",
 }
-_REQ_NAME_RE = re.compile(r"^(?:.+[-_.])?requirements(?:[-_.].+)?\.txt$")
 
 # Formats this module parses itself (oss_manifests_extra): basename (lowercase) -> (manager, parse_fn).
 _EXTRA_PARSERS: Dict[str, Tuple[str, Callable[[str, str], List[Dict[str, Any]]]]] = {
@@ -92,7 +91,7 @@ _UNITY_LOCK_SUFFIX = "packages/packages-lock.json"
 # Seeing one is reported, honestly, as "not supported by this scanner" - never silently ignored.
 _OUT_OF_SCOPE_HINT = {
     "gemfile.lock", "composer.lock", "pipfile.lock", "poetry.lock", "mix.lock",
-    "conanfile.txt", "conanfile.py", "vcpkg.json", "go.sum",
+    "conanfile.txt", "conanfile.py", "conan.lock", "pdm.lock", "vcpkg.json", "go.sum",
 }
 
 
@@ -107,10 +106,12 @@ def _classify(rel: str) -> Optional[Tuple[str, str, str]]:
     low = base.lower()
     if low in _REUSED_MANAGER:
         return (_REUSED_MANAGER[low], "reused", low)
-    if _REQ_NAME_RE.match(low):
+    if _manifests.is_requirements(rel):
         return ("pypi", "reused", "requirements.txt")
     if low in _EXTRA_PARSERS:
         return (_EXTRA_PARSERS[low][0], "extra", low)
+    if low.endswith(".versions.toml"):
+        return ("gradle", "reused", low)
     if low.endswith(".csproj"):
         return ("nuget", "extra", "*.csproj")
     norm = _norm(rel).lower()
@@ -233,6 +234,18 @@ def _parse_reused(manager: str, low: str, text: str, rel: str, ap: str,
                 (" ..." if len(unresolved) > 3 else ""), "is" if len(unresolved) == 1 else "are"))
     else:
         detected = fn(text, path=ap) or []
+        if warn is not None and _manifests.is_requirements(rel) and _manifests.pip.words_not_taken(text):
+            warn.append("dependency scan: %s reads like a document: %d one-word line(s) were not taken as package names"
+                        % (rel, _manifests.pip.words_not_taken(text)))
+        unresolved = [dp for dp in detected if getattr(dp, "version_reason", None)]
+        if unresolved:                          # as for a pom: not listed without a version, but never silently
+            detected = [dp for dp in detected if not getattr(dp, "version_reason", None)]
+            if warn is not None:
+                warn.append("dependency scan: %s: %d of %d dependenc%s ha%s no single version (%s) and %s not listed" % (
+                    rel, len(unresolved), len(unresolved) + len(detected), "y" if len(unresolved) == 1 else "ies",
+                    "s" if len(unresolved) == 1 else "ve",
+                    ", ".join(("%s %s" % (dp.name, dp.version_expr or "")).strip() for dp in unresolved[:3]) +
+                    (" ..." if len(unresolved) > 3 else ""), "is" if len(unresolved) == 1 else "are"))
     direct_names = None
     if low == "yarn.lock":
         sibling = sibling_reader("package.json")
@@ -286,7 +299,7 @@ def scan(root: str, *, excludes: Tuple[str, ...] = (), recursive: bool = True, o
         if any(key == "uv.lock" for _, _, _, key in entries):
             by_dir[d] = [e for e in entries if not (e[1] == "pypi" and os.path.basename(e[0]).lower() in
                                                      _PYTHON_MANIFEST_BASENAMES) and
-                                              not (_REQ_NAME_RE.match(os.path.basename(e[0]).lower()))]
+                                              not _manifests.is_requirements(e[0])]
 
     abspath_of = {_norm(rel): ap for ap, rel in all_files}
     items: List[OssItem] = []

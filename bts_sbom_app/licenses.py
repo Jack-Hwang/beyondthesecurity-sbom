@@ -453,6 +453,8 @@ def resolve(components: List[Dict[str, Any]], root: str, *, online: bool = True,
         return "%s:%s@%s" % (c["ecosystem"].lower(), c["name"].lower(), c["version"])
 
     for c in components:
+        if not str(c.get("version") or ""):
+            continue                # a licence belongs to a version: nothing is asked about a declaration without one
         raw = lf.get((c["name"].lower(), c["version"]))
         if raw and apply(c, raw, "lockfile"):
             continue

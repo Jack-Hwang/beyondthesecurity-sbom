@@ -310,8 +310,15 @@ def normalize(native: Dict[str, Any], root: str, *, dedupe: bool = True, merge_r
                         c[extra_key] = p[extra_key]
                 if ident.get("dependency_path"):
                     c["parents"] = list(ident["dependency_path"])[:5]
-            elif platform:
-                adj["ruby_platform_variants_merged"] += 1
+            else:
+                if platform:
+                    adj["ruby_platform_variants_merged"] += 1
+                if not ver:                                # several declarations without a version: each wrote its own
+                    for extra_key in ("version_expr", "version_reason"):
+                        said = [s for s in str(c.get(extra_key) or "").split(" | ") if s]
+                        new = str(p.get(extra_key) or "")
+                        if new and new not in said and "..." not in said:      # four are kept, and a cut list says so
+                            c[extra_key] = " | ".join(said + [new if len(said) < 4 else "..."])
             if platform:
                 c.setdefault("platforms", [])
                 if platform not in c["platforms"]:

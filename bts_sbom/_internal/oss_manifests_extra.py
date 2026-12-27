@@ -619,11 +619,12 @@ def parse_csproj(text: str, path: str = "") -> List[Dict[str, Any]]:
         name = (el.get("Include") or el.get("Update") or "").strip()
         if not name:
             continue
-        version = (el.get("Version") or "").strip()
-        if not version:
-            for child in el:
-                if _local(child.tag) == "Version" and (child.text or "").strip():
-                    version = child.text.strip()
+        version = ""
+        for attr in ("VersionOverride", "Version"):          # central package management: the override is what is installed
+            version = (el.get(attr) or "").strip() or next(
+                ((child.text or "").strip() for child in el if _local(child.tag) == attr and (child.text or "").strip()), "")
+            if version:
+                break
         ev = ["*.csproj <PackageReference Include=%r Version=%r>" % (name, version)]
         if not version:
             ev.append("version omitted - likely resolved via central package management (Directory.Packages.props)")
@@ -636,7 +637,7 @@ def parse_directory_packages_props(text: str, path: str = "") -> List[Dict[str, 
     root = _xml_root(text, path or "Directory.Packages.props")
     out: List[Dict[str, Any]] = []
     for el in root.iter():
-        if _local(el.tag) != "PackageVersion":
+        if _local(el.tag) not in ("PackageVersion", "GlobalPackageReference"):
             continue
         name = (el.get("Include") or "").strip()
         version = (el.get("Version") or "").strip()

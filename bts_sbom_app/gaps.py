@@ -12,6 +12,7 @@ rather than invented ones, and every entry names the recorded fact it comes from
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Optional
 
 from . import handoff
@@ -73,11 +74,13 @@ def of(rec: Dict[str, Any]) -> List[Dict[str, str]]:
         out.append(_gap("network_fallback_offline", "%d package(s) fell back to offline data after a network failure" % n_fb, "engine.status.network_fallback_offline"))
     n_unq = int(st.get("unqueried") or 0)
     if n_unq > 0:
-        out.append(_gap("unqueried", "%d package(s) were never queried" % n_unq, "engine.status.unqueried"))
+        out.append(_gap("unqueried", "%d package(s) were never queried, or no advisory database holds them" % n_unq, "engine.status.unqueried"))
     n_ver = int(st.get("version_unresolved") or 0)
     if n_ver > 0:
         named = [c for c in rec.get("components") or [] if isinstance(c, dict) and c.get("version_expr")][:3]       # Maven: what the pom said
-        eg = (" (e.g. %s)" % ", ".join("%s %s" % (c.get("name"), c.get("version_expr")) for c in named)) if named else ""
+        said = [re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+", " ", "%s %s" % (c.get("name"), c.get("version_expr")))[:120]
+                for c in named]
+        eg = (" (e.g. %s)" % ", ".join(said)) if said else ""
         out.append(_gap("version_unresolved", "%d package(s) have no resolved version, so no version-specific check was possible%s" % (n_ver, eg),
                         "engine.status.version_unresolved"))
     mt = st.get("maven_transitive")

@@ -83,6 +83,7 @@ reachability never becomes exploitable=false.
 import os
 import re
 import json
+import fnmatch
 import threading
 import math
 import hashlib
@@ -108,7 +109,7 @@ _OSV_ECOSYSTEM = {
     "rubygems": "RubyGems", "gem": "RubyGems", "ruby": "RubyGems",
     "nuget": "NuGet", "dotnet": "NuGet",
     "composer": "Packagist", "packagist": "Packagist", "php": "Packagist",
-    "pub": "Pub", "hex": "Hex",
+    "pub": "Pub", "hex": "Hex", "swift": "SwiftURL", "swifturl": "SwiftURL", "conan": "ConanCenter", "conancenter": "ConanCenter",
     "debian": "Debian", "ubuntu": "Ubuntu", "alpine": "Alpine",
 }
 
@@ -120,6 +121,26 @@ def normalize_ecosystem(eco: str) -> str:
     if key in _OSV_ECOSYSTEM.values():
         return key
     return _OSV_ECOSYSTEM.get(key.lower(), eco)
+
+
+# The advisory database accepts the first four names and holds nothing by name and version under them (vcpkg and
+# ConanCenter answer 200 with nothing for openssl 1.1.1k, and so does the OSS-Fuzz catch-all): an empty answer there is
+# not "no vulnerability".  It rejects the last three, so nothing is sent for those.
+_NO_ADVISORY_SOURCE = {
+    "OSS-Fuzz": "no advisory database files this package by name and version",
+    "vcpkg": "the advisory database holds nothing for vcpkg packages",
+    "ConanCenter": "the advisory database holds nothing for Conan packages",
+    "GIT": "advisories there are filed by commit, not by version",
+    "generic": "no advisory database covers a generic component",
+    "cocoapods": "there is no advisory database for CocoaPods",
+    "carthage": "there is no advisory database for Carthage",
+}
+_NEVER_ASKED = ("generic", "cocoapods", "carthage")
+
+
+def no_advisory_source(ecosystem: str) -> str:
+    """Why an empty advisory answer for this ecosystem proves nothing; "" when the database can answer."""
+    return _NO_ADVISORY_SOURCE.get(normalize_ecosystem(ecosystem), "")
 
 
 # ── data completeness contract (Batch C1) ──────────────────────────────────────
@@ -193,7 +214,8 @@ _MANIFEST_FORMAT = {
     "npm-shrinkwrap.json": "json", "composer.lock": "json",
     "pipfile.lock": "json", "packages.lock.json": "json",
     "cargo.lock": "toml", "cargo.toml": "toml",
-    "poetry.lock": "toml", "pyproject.toml": "toml",
+    "poetry.lock": "toml", "pyproject.toml": "toml", "uv.lock": "toml", "pdm.lock": "toml",
+    "conan.lock": "json", "package.resolved": "json",
     "pnpm-lock.yaml": "pnpm",
     "bun.lock": "bun",
 }
@@ -204,13 +226,16 @@ _MANIFEST_FORMAT = {
 # from a genuinely empty project — an empty_project that hid a composer.json
 # would be a no-data-masquerading-as-insight failure of its own.
 _KNOWN_UNSUPPORTED_MANIFESTS = {
-    "composer.json", "pipfile", "podfile", "cartfile", "build.sbt",
-    "packages.config", "project.json", "shard.yml", "deno.json",
-    "bun.lockb", "deno.lock",
+    "composer.json", "pipfile", "podfile", "cartfile", "cartfile.resolved", "build.sbt",
+    "project.json", "shard.yml", "deno.json",
+    "bun.lockb", "deno.lock", "pubspec.yaml", "gemfile", "package.swift", "renv.lock", "environment.yml", "conda-lock.yml",
     # disclosed, never silent: a setup.py holds install_requires but has no lock-grade pins, so it is not
     # parsed - u-boot's tools/ship several and they used to vanish from the scan report entirely
     "setup.py",
 }
+# a declaration file whose lock file beside it was read is covered by it
+_COVERED_BY = {"composer.json": "composer.lock", "pipfile": "pipfile.lock", "podfile": "podfile.lock",
+               "gemfile": "gemfile.lock", "pubspec.yaml": "pubspec.lock", "package.swift": "package.resolved"}
 
 
 def _probe_manifest_integrity(path: str, stype: str) -> Optional[str]:
@@ -218,7 +243,8 @@ def _probe_manifest_integrity(path: str, stype: str) -> Optional[str]:
     error string when the file is corrupt, else None. Detects the class of
     failure where a parser silently returns [] for a truncated file — which
     would otherwise look identical to a legitimately empty manifest."""
-    fmt = "json" if stype == "sbom" else _MANIFEST_FORMAT.get(os.path.basename(path).lower())
+    base = os.path.basename(path).lower()
+    fmt = "json" if stype == "sbom" else "toml" if base.endswith(".versions.toml") else _MANIFEST_FORMAT.get(base)
     if fmt is None:
         return None
     try:
@@ -856,6 +882,166 @@ def _is_sbom(path: str) -> bool:
     return bool(_SBOM_HINT.search(os.path.basename(path)))
 
 
+def _package_row(dp: Any) -> Dict[str, Any]:
+    """One parser row as the scanner works with it."""
+    row = {
+        "name": getattr(dp, "name", ""),
+        "version": getattr(dp, "version", ""),
+        "ecosystem": normalize_ecosystem(getattr(dp, "ecosystem", "")),
+        "purl": getattr(dp, "purl", None),
+        "license": getattr(dp, "license", None),
+        # Dependency-graph evidence from the lockfile parser
+        # (direct/transitive, nesting depth, named parents). The
+        # report's dependency-tree explorer renders these; they
+        # are absent for parsers that cannot see the graph.
+        "relationship": getattr(dp, "relationship", "unknown") or "unknown",
+        "depth": getattr(dp, "depth", 0) or 0,
+        "dependency_parents": list(getattr(dp, "dependency_parents", None) or []),
+    }
+    if getattr(dp, "version_reason", None):             # declared without one version: what was written, and why
+        row["version_expr"], row["version_reason"] = dp.version_expr, dp.version_reason
+    return row
+
+
+def _canonical_name(ecosystem: str, name: str) -> str:
+    low = str(name or "").lower()
+    if ecosystem == "PyPI":                                    # PEP 503
+        return re.sub(r"[-_.]+", "-", low)
+    return low.replace("_", "-") if ecosystem == "crates.io" else low
+
+
+# the files that record what was installed: they speak for their own folder, and for the members of a workspace they lock
+_LOCK_FILES = frozenset((
+    "package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "cargo.lock", "gemfile.lock",
+    "composer.lock", "poetry.lock", "pipfile.lock", "uv.lock", "pdm.lock", "gradle.lockfile", "packages.lock.json",
+    "packages.config", "conan.lock", "podfile.lock", "package.resolved", "pubspec.lock", "mix.lock"))
+
+
+def _project_folder(path: str) -> str:
+    """The folder of the project a declaration belongs to: gradle/libs.versions.toml and requirements/base.txt are its parent's."""
+    from bts_sbom._internal import manifests
+    folder, base = os.path.split(os.path.abspath(path))
+    name = os.path.basename(folder).lower()
+    if (name == "gradle" and base.lower().endswith(".versions.toml")) or (name == "requirements" and manifests.is_requirements(path)):
+        folder = os.path.dirname(folder)
+    return os.path.normcase(os.path.join(folder, ""))
+
+
+def _glob_folder(rel: str, pattern: str) -> bool:
+    """A workspace pattern ("packages/*", "apps/**") against a folder, segment by segment (linear; the file is untrusted)."""
+    parts = rel.split("/")
+    wanted = [w for w in pattern.replace("\\", "/").split("/") if w not in ("", ".")]
+    if len(wanted) > 40:
+        return False
+    at = {0}
+    for want in wanted:
+        if want == "**":
+            at = set(range(min(at), len(parts) + 1)) if at else set()
+        else:
+            at = {i + 1 for i in at if i < len(parts) and fnmatch.fnmatchcase(parts[i], want)}
+    return len(parts) in at
+
+
+def _workspace_of(lock: str):
+    """-> covers(declaration path): is it a member of the workspace this lock file locks?  Members are what the lock
+    itself lists, or the project file beside it declares; a project that merely lies below is not one."""
+    folder, base = os.path.dirname(os.path.abspath(lock)), os.path.basename(lock).lower()
+    listed: set = set()
+    include: List[str] = []
+    exclude: List[str] = []
+    crates: set = set()
+
+    def read(path: str) -> str:
+        with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
+            return fh.read()
+
+    try:
+        if base in ("package-lock.json", "npm-shrinkwrap.json"):
+            listed = {k.strip("/") for k in (json.loads(read(lock)).get("packages") or {}) if k and "node_modules" not in k}
+        elif base in ("yarn.lock", "bun.lock"):
+            spaces = json.loads(read(os.path.join(folder, "package.json"))).get("workspaces")
+            spaces = spaces.get("packages") if isinstance(spaces, dict) else spaces
+            patterns = [p for p in spaces or [] if isinstance(p, str)][:200]
+            include, exclude = [p for p in patterns if not p.startswith("!")], [p[1:] for p in patterns if p.startswith("!")]
+        elif base == "pnpm-lock.yaml":
+            from bts_sbom._internal import oss_manifests_extra
+            for doc in oss_manifests_extra.load_pnpm_documents(read(lock)):
+                listed |= {str(k).strip("/") for k in (doc.get("importers") or doc.get("projects") or {}) if str(k) != "."}
+        elif base == "uv.lock":
+            import tomllib
+            for pkg in tomllib.loads(read(lock)).get("package") or []:
+                source = pkg.get("source") or {}
+                listed |= {str(source[k]).strip("/") for k in ("editable", "virtual") if k in source and source[k] != "."}
+        elif base == "cargo.lock":
+            import tomllib
+            crates = {str(p.get("name")) for p in tomllib.loads(read(lock)).get("package") or [] if not p.get("source")}
+    except Exception:                                      # an unreadable workspace covers nothing: declarations stay
+        pass
+
+    def covers(path: str) -> bool:
+        if base == "cargo.lock":
+            try:
+                import tomllib
+                return os.path.basename(path).lower() == "cargo.toml" and str((tomllib.loads(read(path)).get("package") or {}).get("name")) in crates
+            except Exception:
+                return False
+        rel = os.path.relpath(os.path.dirname(os.path.abspath(path)), folder).replace("\\", "/")
+        return rel in listed or (any(_glob_folder(rel, p) for p in include) and not any(_glob_folder(rel, p) for p in exclude))
+
+    return covers
+
+
+def _props_in_effect(declaration: str, namer: str) -> bool:
+    """MSBuild reads the nearest Directory.Packages.props above a project, and a farther one only when that one imports
+    it: a version pinned farther up settles nothing past a nearer file."""
+    top = os.path.normcase(os.path.dirname(os.path.abspath(namer)))
+    folder = os.path.dirname(os.path.abspath(declaration))
+    while os.path.normcase(folder) != top:                       # never above the pinning file
+        nearer = os.path.join(folder, "Directory.Packages.props")
+        if os.path.isfile(nearer):
+            try:
+                with open(nearer, "r", encoding="utf-8-sig", errors="replace") as fh:
+                    text = fh.read()
+            except OSError:
+                return False
+            if not ("<Import" in text and "Directory.Packages.props" in text):
+                return False
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            return False
+        folder = parent
+    return True
+
+
+def _without_userinfo(spec: str) -> str:
+    """"user:password@" is never repeated in a note, wherever it stands ("//user:password@host/x")."""
+    head, sep, tail = spec.rpartition("@")
+    return "***@" + tail if sep and ":" in re.sub(r"^[A-Za-z]:", "", head) else spec
+
+
+def _names_installed(namer: str, declaration: str, covers: Dict[str, Any]) -> bool:
+    """Does an exact version written in ``namer`` settle a declaration without one in ``declaration``?  Its own file does;
+    a lock file of its project folder, or of the workspace it is a member of, does; Directory.Packages.props does for
+    what it is in effect for; a pinned requirements file does for the pyproject.toml beside it.  Nothing else: another project's
+    pin says nothing about what this one installs."""
+    from bts_sbom._internal import manifests
+    if namer == declaration:
+        return True
+    base, here, there = os.path.basename(namer).lower(), _project_folder(declaration), _project_folder(namer)
+    below = here.startswith(there)
+    if base == "directory.packages.props":
+        return below and _props_in_effect(declaration, namer)
+    if base in _LOCK_FILES:
+        if here == there:
+            return True
+        if not below:
+            return False
+        if namer not in covers:
+            covers[namer] = _workspace_of(namer)
+        return covers[namer](declaration)
+    return manifests.is_requirements(namer) and here == there and os.path.basename(declaration).lower() == "pyproject.toml"
+
+
 class ScanSource:
     __slots__ = ("path", "type", "packages", "parse_ok", "parse_error")
 
@@ -1054,22 +1240,13 @@ class OsvScanner:
             err = _probe_manifest_integrity(path, "lockfile")
             if err:
                 return "lockfile", [], err
-            pkgs = []
-            for dp in manifests.parse_file(path):
-                pkgs.append({
-                    "name": getattr(dp, "name", ""),
-                    "version": getattr(dp, "version", ""),
-                    "ecosystem": normalize_ecosystem(getattr(dp, "ecosystem", "")),
-                    "purl": getattr(dp, "purl", None),
-                    "license": getattr(dp, "license", None),
-                    # Dependency-graph evidence from the lockfile parser
-                    # (direct/transitive, nesting depth, named parents). The
-                    # report's dependency-tree explorer renders these; they
-                    # are absent for parsers that cannot see the graph.
-                    "relationship": getattr(dp, "relationship", "unknown") or "unknown",
-                    "depth": getattr(dp, "depth", 0) or 0,
-                    "dependency_parents": list(getattr(dp, "dependency_parents", None) or []),
-                })
+            try:
+                pkgs = [_package_row(dp) for dp in manifests.parse_file(path)]
+                if manifests.is_requirements(path):
+                    with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
+                        self._note_document(path, fh.read())
+            except Exception as exc:                        # a reader refusing the file is a named failure, not a crash
+                return "lockfile", [], "unreadable manifest: %s" % str(exc)[:200]
             base = os.path.basename(path).lower()
             if base in ("package-lock.json", "npm-shrinkwrap.json"):
                 _npm_lock_scopes(path, pkgs)
@@ -1138,9 +1315,10 @@ class OsvScanner:
             else:
                 sources.append(ScanSource(target, stype, pkgs,
                                           parse_ok=not err, parse_error=err))
-            return sources
+            return self._drop_resolved_elsewhere(self._follow_includes(os.path.dirname(os.path.abspath(target)), [target], sources))
         if os.path.isdir(target):
             supported = manifests.supported_names()
+            requirement_files: List[str] = []
             for root, _dirs, files in os.walk(target):
                 # skip common noise dirs
                 if any(seg in root for seg in (os.sep + "node_modules", os.sep + ".git",
@@ -1150,6 +1328,8 @@ class OsvScanner:
                     fp = os.path.join(root, fn)
                     low = fn.lower()
                     if low in supported or manifests.is_supported_path(fp) or _is_sbom(fp):
+                        if manifests.is_requirements(fp):
+                            requirement_files.append(fp)
                         stype, pkgs, err = self._packages_from(fp)
                         self.parse_report.append({
                             "path": fp, "type": stype, "parse_ok": not err,
@@ -1175,10 +1355,110 @@ class OsvScanner:
                         self.unsupported_files.append(fp)
                         self.notes.append(
                             f"unsupported manifest present (no parser): {fp}")
-            return sources
+            self._drop_covered_disclosures()
+            return self._drop_resolved_elsewhere(self._follow_includes(target, requirement_files, sources))
         self.target_missing.append(target)
         self.notes.append(f"scan target does not exist: {target}")
         return sources
+
+    def _follow_includes(self, root: str, queue: List[str], sources: List[ScanSource]) -> List[ScanSource]:
+        """The files requirements files pull in with -r, whatever they are called, read inside the scanned folder only."""
+        from bts_sbom._internal import manifests
+        from bts_sbom._internal.manifests import pip
+        real_root = os.path.realpath(root)
+        seen = {os.path.realpath(entry["path"]) for entry in self.parse_report}
+        queue = [q for q in queue if manifests.is_requirements(q)]
+        while queue:
+            includer = queue.pop(0)
+            try:
+                with open(includer, "r", encoding="utf-8-sig", errors="replace") as fh:
+                    specs = pip.included_files(fh.read())
+            except OSError:
+                continue
+            for spec in specs:
+                # only a relative path is followed, and it is judged as text first: looking at "\\\\host\\share" contacts the host
+                first = spec.replace("\\", "/").split("/", 1)[0]      # no pattern here: the line is the analysed project's
+                address = "://" in spec or ("@" in first and ":" in first)      # a URL, "user@host:path", "user:password@host"
+                relative = not (address or os.path.isabs(spec) or os.path.splitdrive(spec)[0] or spec.startswith(("/", "\\")))
+                target = os.path.normpath(os.path.join(os.path.dirname(includer), spec if relative else "included-elsewhere"))
+                real = os.path.realpath(target) if relative else ""
+                try:
+                    inside = relative and os.path.commonpath([real, real_root]) == real_root
+                except ValueError:                                              # another drive
+                    inside = False
+                why = "" if inside and os.path.isfile(real) else "it is outside the scanned folder" if not inside else "there is no such file"
+                if why:
+                    err = "included by %s but not read: %s" % (os.path.basename(includer), why)
+                    self.parse_report.append({"path": target, "type": "lockfile", "parse_ok": False, "component_count": 0, "error": err})
+                    self.parse_failures.append(target)
+                    self.notes.append("parse failed: %s: %s" % (err, "a URL" if address else _without_userinfo(spec)))
+                    continue
+                if real in seen:
+                    continue
+                seen.add(real)
+                queue.append(target)
+                try:
+                    with open(real, "r", encoding="utf-8-sig", errors="replace") as fh:
+                        text = fh.read()
+                    pkgs = [_package_row(dp) for dp in pip.parse_requirements(text, target)]
+                    self._note_document(target, text)
+                except OSError as exc:
+                    pkgs, why = [], type(exc).__name__
+                self.parse_report.append({"path": target, "type": "lockfile", "parse_ok": not why, "component_count": len(pkgs), "error": why})
+                if why:
+                    self.parse_failures.append(target)
+                elif pkgs:
+                    sources.append(ScanSource(target, "lockfile", pkgs))
+        return sources
+
+    def _drop_covered_disclosures(self) -> None:
+        """"No parser for this file" is not said of a declaration file whose lock file beside it was read."""
+        read = {os.path.join(os.path.dirname(e["path"]), os.path.basename(e["path"]).lower())
+                for e in self.parse_report if e["parse_ok"]}
+        covered = {e["path"] for e in self.parse_report if e["type"] == "unsupported-manifest" and os.path.join(
+            os.path.dirname(e["path"]), _COVERED_BY.get(os.path.basename(e["path"]).lower(), "-")) in read}
+        if covered:
+            self.parse_report = [e for e in self.parse_report if e["path"] not in covered]
+            self.unsupported_files = [f for f in self.unsupported_files if f not in covered]
+            self.notes = [n for n in self.notes if not any(n.endswith(": " + f) for f in covered)]
+
+    def _note_document(self, path: str, text: str) -> None:
+        from bts_sbom._internal.manifests import pip
+        words = pip.words_not_taken(text)
+        if words:
+            self.notes.append("%s reads like a document: %d one-word line(s) were not taken as package names" % (path, words))
+
+    def _drop_resolved_elsewhere(self, sources: List[ScanSource]) -> List[ScanSource]:
+        """A declaration without one version adds nothing where the installed one is named for it (``_names_installed``):
+        it is left out and counted on its file.  Every other one stays."""
+        named: Dict[Tuple[str, str], List[str]] = {}
+        for s in sources:
+            if s.type != "lockfile":
+                continue
+            for p in s.packages:
+                if is_exact_version(p.get("version")):
+                    eco = normalize_ecosystem(p.get("ecosystem", ""))
+                    named.setdefault((eco, _canonical_name(eco, p.get("name"))), []).append(s.path)
+        covers: Dict[str, Any] = {}
+        kept: List[ScanSource] = []
+        for s in sources:
+            def resolved(p):
+                if p.get("version") or not p.get("version_reason"):
+                    return False
+                eco = normalize_ecosystem(p.get("ecosystem", ""))
+                return any(_names_installed(namer, s.path, covers)
+                           for namer in dict.fromkeys(named.get((eco, _canonical_name(eco, p.get("name"))), ())))
+
+            rows = [p for p in s.packages if not resolved(p)]
+            if len(rows) != len(s.packages):
+                for entry in self.parse_report:
+                    if entry["path"] == s.path:
+                        entry["resolved_elsewhere"] = len(s.packages) - len(rows)
+                        entry["component_count"] = len(rows)
+                s.packages = rows
+            if rows:
+                kept.append(s)
+        return kept
 
     # -- querying ---------------------------------------------------------------
     def _query_online(self, name: str, version: str, osv_eco: str) -> Tuple[Optional[List[dict]], bool]:
@@ -1203,6 +1483,8 @@ class OsvScanner:
         from bts_sbom._internal import osv_local_db
         if not is_exact_version(version):
             return [], "version_unresolved"
+        if osv_eco in _NEVER_ASKED:
+            return [], "unqueried"
         hit = self._prefetched.get((osv_eco, name, version))
         if hit is not None:                       # answered by the parallel prefetch
             return hit
@@ -1381,7 +1663,7 @@ class OsvScanner:
                 # for arbitrary C/C++ names - an "answered" zero there is
                 # MEANINGLESS, so it also triggers the distro fallback.
                 _primary_meaningful = (st in ANSWERED_STATUSES
-                                       and osv_eco != "OSS-Fuzz")
+                                       and osv_eco != "OSS-Fuzz" and (bool(raw) or osv_eco not in _NO_ADVISORY_SOURCE))
                 if not _primary_meaningful and p.get("osv_ecosystems") and not p.get("osv_queries") and not p.get("query_gap"):
                     for _cand in (p.get("osv_ecosystems") or [])[:4]:
                         if _cand == osv_eco:
@@ -1391,6 +1673,9 @@ class OsvScanner:
                         if _cst in ANSWERED_STATUSES:
                             raw, st, osv_eco, _fb_eco = _craw, _cst, _cand, _cand
                             break
+                if not raw and not p.get("osv_queries") and osv_eco in _NO_ADVISORY_SOURCE and st != "version_unresolved":
+                    st = "unqueried"                              # nothing could have answered: unknown, never clean
+                    p["query_gap"] = p.get("query_gap") or _NO_ADVISORY_SOURCE[osv_eco]
                 status[st] = status.get(st, 0) + 1
                 if _fb_eco:
                     status["fw_distro_fallback"] = \
@@ -1500,8 +1785,10 @@ class OsvScanner:
                         "unqueried": "OSV.dev unreachable and no cached answer",
                         "version_unresolved": "version is a range or empty — not queryable",
                     }.get(st, st)
+                    if st == "unqueried" and pe.get("query_gap"):
+                        row["reason"] = pe["query_gap"]
                     if st == "version_unresolved" and pe.get("version_reason"):
-                        row["reason"] = "version %s: %s" % (pe.get("version_expr") or "(inherited)", pe["version_reason"])
+                        row["reason"] = "version %s: %s" % (pe.get("version_expr") or "(none written)", pe["version_reason"])
                 per_component.append(row)
 
         component_count = sum(len(s.packages) for s in sources)

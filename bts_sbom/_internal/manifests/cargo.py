@@ -153,7 +153,9 @@ def _cargo_toml_from_dict(data: dict) -> List[Dict]:
         block = data.get(section) or {}
         if not isinstance(block, dict):
             continue
-        for name, spec in block.items():
+        for key, spec in block.items():
+            # ``alias = { package = "real-name", ... }`` installs the crate under another name
+            name = str(spec["package"]) if isinstance(spec, dict) and spec.get("package") else key
             if name in seen:
                 continue
             version = _cargo_spec_version(spec)
@@ -235,50 +237,38 @@ def _cargo_toml_regex(content: str) -> List[Dict]:
 
 # ── Java: build.gradle / build.gradle.kts ────────────────────────────────────
 
-# Matches dependency declarations using the common Gradle configuration keywords
-# in both Groovy DSL (single or double quotes) and Kotlin DSL (double quotes).
+# Any configuration name (implementation, testImplementation, ksp, developmentOnly, ...) or a BOM import (platform).
+# The "\b" before the open-ended part keeps matching linear: one start position per word (the file is untrusted).
+_GRADLE_CONFIG = (r"\b(?:[A-Za-z]*(?:[Ii]mplementation|[Aa]pi|[Cc]ompile|[Rr]untime|Only|Processor)"
+                  r"|(?:kapt|ksp)[A-Za-z]*|classpath|platform|enforcedPlatform|coreLibraryDesugaring)\b")
+# "group:artifact[:version][:classifier][@ext]" in Groovy or Kotlin DSL; no version means something else sets it
 _GRADLE_DEP_RE = re.compile(
-    r"""(?x)
-    (?:implementation|compile|testImplementation|testCompile|api|
-       runtimeOnly|compileOnly|annotationProcessor|kapt|classpath|
-       testRuntimeOnly|testCompileOnly|debugImplementation|releaseImplementation)
-    \s*(?:\(\s*)?                 # Groovy whitespace or Kotlin call parenthesis
-    ['"]                          # opening quote
-    ([A-Za-z0-9.\-_]+)           # groupId
-    :
-    ([A-Za-z0-9.\-_]+)           # artifactId
-    :
-    ([A-Za-z0-9.\-_+$\{\}]+)    # version (allow ${var} placeholders)
-    ['"]\s*\)?                   # closing quote / optional Kotlin parenthesis
-    """,
-    re.MULTILINE,
-)
+    _GRADLE_CONFIG + r"""\s*(?:\(\s*)?(['"])([A-Za-z0-9.\-_]+):([A-Za-z0-9.\-_]+)"""
+    r"""(?::([^:'"@\n]*))?(?::[A-Za-z0-9.\-_]+)?(?:@[A-Za-z0-9]+)?\1""")
+# group: "g", name: "a"[, version: "v" | variable]   (Kotlin: group = "g", ...)
+_GRADLE_MAP_RE = re.compile(
+    _GRADLE_CONFIG + r"""\s*(?:\(\s*)?group\s*[:=]\s*['"]([A-Za-z0-9.\-_]+)['"]\s*,\s*name\s*[:=]\s*['"]([A-Za-z0-9.\-_]+)['"]"""
+    r"""(?:\s*,\s*version\s*[:=]\s*(?:['"]([^'"\n]*)['"]|([A-Za-z_][A-Za-z0-9_.]*)))?""")
 
 
 def parse_gradle_build(content: str) -> List[Dict]:
     """Parse dependency declarations from a ``build.gradle`` (Groovy DSL) or
-    ``build.gradle.kts`` (Kotlin DSL) file.
-
-    Recognised configuration keywords (both DSL flavours):
-      implementation, compile, testImplementation, testCompile, api,
-      runtimeOnly, compileOnly, annotationProcessor, kapt, classpath,
-      testRuntimeOnly, testCompileOnly, debugImplementation,
-      releaseImplementation.
-
-    Version strings that contain ``${...}`` (Gradle property references) are
-    included as-is — callers may choose to skip them if an exact version is
-    required for vulnerability matching.
+    ``build.gradle.kts`` (Kotlin DSL) file: string and map notation, any configuration,
+    with or without a version.  Lines commented out with ``//`` are not declarations.
 
     Returns a list of dicts:
       name      — artifactId (str)
-      version   — version string, which may be a ``${prop}`` reference (str)
+      version   — version string as written, "" when none is written, "$name" for a variable (str)
       group     — groupId (str)
       ecosystem — 'maven'
     """
+    content = "\n".join(line for line in content.split("\n") if not line.lstrip().startswith("//"))
+    found = [(m.start(), m.group(2), m.group(3), (m.group(4) or "").strip()) for m in _GRADLE_DEP_RE.finditer(content)]
+    found += [(m.start(), m.group(1), m.group(2), m.group(3) if m.group(3) is not None else "$" + m.group(4) if m.group(4) else "")
+              for m in _GRADLE_MAP_RE.finditer(content)]
     out: List[Dict] = []
     seen: set = set()
-    for m in _GRADLE_DEP_RE.finditer(content):
-        group, artifact, version = m.group(1), m.group(2), m.group(3)
+    for _, group, artifact, version in sorted(found):
         key = (group, artifact, version)
         if key in seen:
             continue

@@ -185,3 +185,19 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | Buff 엔진 | identity·base64·rot13·lowercase·wrap-inject 5종 — 프로브×버프 2차원 라이브(버프별 분해) |
 | 확장 디텍터 6종 | PII(이메일·전화)·시크릿 형태(AWS/GitHub/Slack/PEM)·마크다운 유출 링크·ANSI·Base64 블롭 — 전 응답 공통 적용, 적중 계수 리포트 |
 | 알 수 없는 버프 | 허용 목록과 함께 거부(AC-1487) |
+
+## 라운드 11 (2026-12-27) — 누락 선언과 C/C++ 가짜 안전
+
+상용 SCA가 기본으로 하는 "선언된 의존성은 전부 목록에 올린다"와 "답할 수 없으면 깨끗하다고 하지 않는다"를 다시 쟀다.
+둘 다 지키지 못하고 있었다(2026-12-27 재현, 수정 후 AC-1509..1515).
+
+| 항목 | 이전 | 실측 | 조치 |
+|---|---|---|---|
+| C/C++ (vcpkg·Conan·purl 없는 부품) | "조회됨, 취약점 없음" | openssl 1.1.1k를 vcpkg·conanfile·펌웨어 SBOM으로 넣으면 "완전, 0건". OSV는 vcpkg·ConanCenter·OSS-Fuzz·GIT 이름을 200으로 받지만 비어 있다 | 빈 답은 "조회 못 함"(사유 표기), 설치 게이트·remediation·watch도 같은 판정 (AC-1515) |
+| 잠금·프로젝트 파일 | SBOM 커버 | `uv.lock`·`conan.lock`·`pdm.lock`·`*.csproj`·`packages.config`·`Podfile.lock`·`Package.resolved`·Gradle 버전 카탈로그를 읽지 않음 | 파서 연결, 파서가 거절한 파일은 파싱 실패로 표시 (AC-1514) |
+| 고정 안 된 선언 | — | requirements·`package.json`·Cargo·Gradle·Conan·vcpkg의 범위·무버전 선언, extras가 붙은 `==` 고정이 목록에서 빠짐; `django==2.*`는 버전 `2.`로 읽힘 | 버전 없이 목록화하고 미조회로 셈. 자기 프로젝트·워크스페이스의 잠금파일이나 유효한 중앙 패키지 파일이 설치 버전을 말할 때만 뺀다 (AC-1509, 1510) |
+| `-r` 포함·`requirements/` | — | 읽지 않음 | 스캔 폴더 안의 상대 경로만 따라가며, URL·절대·UNC 경로는 보지도 않고 비밀번호는 남기지 않음 (AC-1511, 1512) |
+
+남은 격차: **C/C++에는 여전히 취약점 조회 경로가 없다**(OSV에 데이터가 없다). 다음 우선순위로 NVD CPE 매칭이나
+배포판 패키지 이름 매핑을 제안한다. Python 3.10에서는 `tomllib`가 없어 TOML 잠금파일을 읽지 못한다(갭 표기).
+가져온 SBOM의 OS 지원 종료는 판정하지 않는다.

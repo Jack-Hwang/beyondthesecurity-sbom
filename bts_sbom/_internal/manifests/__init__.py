@@ -57,6 +57,23 @@ _BY_NAME = {
     "conanfile.txt": extra.parse_conanfile_txt,
     "conanfile.py": extra.parse_conanfile_py,
     "vcpkg.json": extra.parse_vcpkg_json,
+    "uv.lock": extra.parse_uv_lock,
+    "pdm.lock": extra.parse_pdm_lock,
+    "conan.lock": extra.parse_conan_lock,
+    "podfile.lock": extra.parse_podfile_lock,
+    "package.resolved": extra.parse_package_resolved,
+    "packages.config": extra.parse_packages_config,
+    "directory.packages.props": extra.parse_directory_packages_props,
+    "directory.build.props": extra.parse_csproj,
+    "directory.build.targets": extra.parse_csproj,
+}
+
+# Parsers keyed by a filename ending: project files are named after the project.
+_BY_EXTENSION = {
+    ".csproj": extra.parse_csproj,
+    ".fsproj": extra.parse_csproj,
+    ".vbproj": extra.parse_csproj,
+    ".versions.toml": extra.parse_version_catalog,       # gradle/libs.versions.toml and other version catalogs
 }
 
 # Parsers keyed by a fixed RELATIVE-PATH SUFFIX rather than a bare basename.
@@ -74,13 +91,34 @@ _BY_RELPATH_SUFFIX = {
 _REQ_NAME = re.compile(r"^(?:.+[-_.])?requirements(?:[-_.].+)?\.txt$")      # dev-requirements.txt, requirements-test.txt, ...
 
 
+# text files in a requirements/ folder that are not pip's: notes and constraints, and other package managers' lists
+_NOT_PIP_PREFIX = ("readme", "license", "constraint")
+_NOT_PIP_NAMES = ("apt", "apk", "brew", "conda", "deb", "dnf", "npm", "rpm", "yum", "system", "apt-packages",
+                  "apt_packages", "system-packages", "system_packages")
+
+
+def _in_requirements_folder(filename: str) -> bool:
+    """requirements/base.txt, requirements/prod.txt: the folder names what the files are."""
+    parent, base = os.path.split(filename.replace("\\", "/").lower())
+    return (parent.rsplit("/", 1)[-1] == "requirements" and base.endswith(".txt") and not base.startswith(_NOT_PIP_PREFIX)
+            and base[:-4] not in _NOT_PIP_NAMES)
+
+
+def is_requirements(filename: str) -> bool:
+    """True when ``filename`` is read as a requirements file."""
+    return parser_for(filename) is pip.parse_requirements
+
+
 def parser_for(filename: str):
     base = os.path.basename(filename).lower()
     fn = _BY_NAME.get(base)
     if fn is not None:
         return fn
-    if _REQ_NAME.match(base) and "requirements.txt" in _BY_NAME:
+    if (_REQ_NAME.match(base) or _in_requirements_folder(filename)) and "requirements.txt" in _BY_NAME:
         return _BY_NAME["requirements.txt"]
+    for ending, extfn in _BY_EXTENSION.items():
+        if base.endswith(ending):
+            return extfn
     for suffix, relfn in _BY_RELPATH_SUFFIX.items():
         if pathutil.rel_suffix_matches(filename, suffix):
             return relfn

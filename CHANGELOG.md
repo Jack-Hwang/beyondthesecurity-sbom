@@ -75,6 +75,23 @@ Security (each one reproduced before it was fixed):
   back into a folder being copied is left out now, and at most 500 are followed; the rest are named as not followed
   (BSA-AC-1501).
 
+Dependency declarations and C/C++ (each one dropped a dependency or read as safe; BSA-AC-1509..1515):
+
+- A vcpkg, Conan or purl-less (OSS-Fuzz) component was "queried, no vulnerability": openssl 1.1.1k from a vcpkg
+  manifest or a firmware SBOM gave a complete scan with no findings. OSV accepts these names and holds nothing under
+  them; an empty answer there is "not checked" now, with the reason. **If you relied on such a result, scan again.**
+- `uv.lock`, `conan.lock`, `pdm.lock`, `*.csproj`/`*.fsproj`/`*.vbproj`, `Directory.Packages.props`/`.Build.props`/
+  `.Build.targets`, `packages.config`, `Podfile.lock`, `Package.resolved` and Gradle version catalogs were not read
+  into the SBOM.
+- `requests[security]==2.20.0` (any extra) was missing from the SBOM, in requirements files and `pyproject.toml`.
+- Declarations without a pinned version were silently absent (requirements, `package.json`, Cargo, Gradle, Conan,
+  vcpkg). They are listed without a version and counted as not checked, unless the lock file of their project or
+  workspace, or the central package file in effect for them, names the installed one.
+- `django==2.*` was read as version `2.`, and Poetry `^2.20.0` as `2.20.0`.
+- `requirements/*.txt` files and `-r` includes were not read; an include is followed inside the scanned folder only.
+- Gradle dependencies with no version (Spring Boot with a BOM), in map notation, with a classifier, or in less common
+  configurations (`ksp`, `developmentOnly`, `platform(...)`) were missing.
+
 **Behaviour changes.** With roles (the single-token and localhost service is unchanged): every POST now needs `act`
 unless its path is one of `/api/chat`, `/api/chat/stream`, `/api/chat/feedback`, `/api/db/query`, `/v1/messages`,
 `/v1/messages/count_tokens` or `/api/oss/notice`, so analysts can no longer scan, triage or manage incidents;
@@ -90,6 +107,11 @@ folder or manifest link leaves the coverage partial. Cloned repositories keep Gi
 push from a source with uncommitted changes sends the fix on the source's own commit, without those changes; it is
 refused when they touch the same lines, or when the source has no git history of its own. The lineage says when only the index differs from the commit (`staged_changes`) and when a submodule could not
 be compared with it (`submodules`).
+
+Version ranges appear as unversioned components, so a scan without a lock file reads as partial, and Poetry ranges
+give no floor version. A sub-project is settled only by its own lock file or by the workspace that lists it, never
+by another project's pin. A vcpkg, Conan or CocoaPods component reads as not checked, in `watch` and the install
+gate too.
 
 ## 0.8.1 - 2026-12-27: the garak lane + the consulting catalog executed + 10 gap-closing rounds
 

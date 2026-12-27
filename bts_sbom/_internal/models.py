@@ -14,10 +14,22 @@ reads or writes:
 
 Honesty note: this is a REPLACEMENT, not a re-implementation of pydantic.
 No validation/coercion happens here (values are used as given); the fields
-below are exactly the attributes the vendored modules access.
+below are exactly the attributes the vendored modules access.  One
+exception: what a manifest writes is the analysed project's text, so control
+characters (they would forge lines in reports) and the credentials of a URL
+are removed.
 """
+import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
+
+
+_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+")
+_USERINFO_RE = re.compile(r"(?<=://)[^/\s@]*@")
+
+
+def _plain(value):
+    return _USERINFO_RE.sub("", _CONTROL_RE.sub(" ", value)) if isinstance(value, str) else value
 
 
 @dataclass
@@ -50,6 +62,17 @@ class DetectedPackage:
     # --- Package Health Score ---
     health_score: float = 0.0
     health_details: Optional[Dict[str, Any]] = None
+
+    # --- A declared dependency whose installed version the file does not say (version == "") ---
+    version_expr: Optional[str] = None      # what was written (">=1.0", "^2.1", ...)
+    version_reason: Optional[str] = None    # why no version was taken from it
+
+    def __post_init__(self):
+        self.name, self.version, self.purl = _plain(self.name), _plain(self.version), _plain(self.purl)
+        self.version_reason = _plain(self.version_reason)
+        if isinstance(self.version_expr, str):        # a URL or an address of a repository is no version constraint
+            expr = _CONTROL_RE.sub(" ", self.version_expr)[:200]
+            self.version_expr = None if "://" in expr or "@" in expr else expr
 
 
 @dataclass

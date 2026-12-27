@@ -211,6 +211,8 @@ class OsvClient:
             "elixir": "Hex",
             "cmake": "OSS-Fuzz",
             "conan": "OSS-Fuzz",
+            "swift": "SwiftURL",
+            "swifturl": "SwiftURL",
             "generic": "OSS-Fuzz"
         }
         raw = (source_ecosystem or "generic").strip()

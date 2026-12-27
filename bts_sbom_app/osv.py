@@ -9,6 +9,8 @@ import concurrent.futures as cf
 import threading
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from bts_sbom.osvscanner import no_advisory_source
+
 from . import net
 
 API = "https://api.osv.dev/v1"
@@ -39,7 +41,8 @@ def _query_ids(coord: Coord) -> Optional[List[str]]:
 
 
 def query_batch(coords: Sequence[Coord], chunk: int = 500) -> Dict[Coord, Optional[List[str]]]:
-    """coord -> list of advisory ids ([] = answered, none known); None = the query FAILED (never read as clean)."""
+    """coord -> list of advisory ids ([] = answered, none known); None = the query FAILED, or no advisory database
+    holds anything for that ecosystem (never read as clean)."""
     out: Dict[Coord, Optional[List[str]]] = {}
     coords = list(dict.fromkeys(coords))
     for i in range(0, len(coords), chunk):
@@ -56,6 +59,9 @@ def query_batch(coords: Sequence[Coord], chunk: int = 500) -> Dict[Coord, Option
                 out[c] = _query_ids(c)
                 continue
             out[c] = [v.get("id") for v in (r or {}).get("vulns") or [] if v.get("id")]
+    for c, ids in out.items():
+        if ids == [] and no_advisory_source(c[0]):       # nothing could have answered
+            out[c] = None
     return out
 
 
