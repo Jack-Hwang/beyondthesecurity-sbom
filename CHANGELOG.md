@@ -2,6 +2,22 @@
 
 All notable changes to bts-sbom are documented here.
 
+## Unreleased - 2026-12-26~27: the consulting catalog executed + 10 gap-closing rounds + the garak lane
+
+Added: services S1~S6 as executable commands (CRA diagnosis bundles, install bundles for air-gapped
+networks, the monthly monitoring subscription report, the supply-chain attack report, the KISA
+incident-response RFP pack and response kit, the clean-room service frame with a measured EULA
+checklist); the npm lifecycle-script behaviour audit; rewrite-candidate classification with the
+developer dossier; in-toto statement export; event webhooks; the VEX consumer (fail-closed);
+21 design-pattern recognizers over the sblo graph store; the fix-PR pack; the CI regression gate;
+reach-evidence and entry-point prioritization; the OCI registry pull with digest verification and
+private-token files; the GitHub Actions hardening gate; SBOM merge; Dependency-Track publishing;
+environment-mode scanning; image layer blame; the endoflife.date EOL feed; and the garak lane -
+41 probes over 17 OWASP-LLM-tagged families, 5 prompt perturbation buffs, 6 extended detectors,
+a static agent-surface audit and a garak-style JSONL report against our own chat endpoint
+(BSA-AC-1433..1459, 1486..1487). The first live run measured our own deterministic fallback
+answering injection probes with zero refusal behaviour (recorded as manual-review hits).
+
 ## Unreleased - 2026-12-27: false "safe" answers found on real data
 
 Added: a text `bun.lock` parser (direct/transitive, edges, SHA-512), modules of Go and cargo-auditable binaries,
