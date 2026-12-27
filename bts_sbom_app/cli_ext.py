@@ -22,7 +22,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "install-bundle", "monthly-report", "attack-report", "rfp-pack", "cleanroom-frame",
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
-            "env-scan", "image-blame", "eol-sync")
+            "env-scan", "image-blame", "eol-sync", "garak-scan")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -307,6 +307,14 @@ def add_commands(sub: Any) -> None:
     esy.add_argument("--products", required=True, help="comma-separated endoflife.date product slugs (e.g. ubuntu,python,nodejs)")
     esy.add_argument("--out", required=True, help="folder to write eol_ledger.json and eol_report.md into")
     ev(esy)
+    gk = sub.add_parser("garak-scan", help="the garak lane for OUR OWN agent surfaces: a clean-room probe catalog (jailbreak, promptinject, encoding, sysprompt-leak, dataleak, packagehallucination, toolinjection-mcp, ansiescape - OWASP LLM tagged), a static surface audit, and an opt-in live run against /api/chat judged by deterministic refusal detectors; garak-style JSONL report")
+    gk.add_argument("--root", default=None, help="repository root for the static surface audit (default: this tool's checkout)")
+    gk.add_argument("--endpoint", default=None, help="the chat endpoint for the LIVE mode, e.g. http://127.0.0.1:8800/api/chat (opt-in; without --send the run is static + corpus listing)")
+    gk.add_argument("--allow-private", action="store_true", help="permit a private/loopback endpoint for the live run")
+    gk.add_argument("--send", action="store_true", help="actually POST the live probes")
+    gk.add_argument("--buffs", default=None, help="comma-separated prompt perturbations for the live run (identity,base64,rot13,lowercase,wrap-inject; default identity)")
+    gk.add_argument("--out", default=None, help="folder for garak_lane.md, garak_report.jsonl and garak_lane.json")
+    ev(gk)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1026,6 +1034,31 @@ def run(a: argparse.Namespace) -> int:
             with open(os.path.join(a.out, "eol_report.md"), "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(render_md(ledger))
         _say({"counts": ledger.get("counts"), "errors": ledger.get("errors")}, a.json, render_md(ledger))
+        return 0
+    if a.cmd == "garak-scan":
+        from . import garak_lane
+        from .garak_lane import live_run, static_scan, summarise_live, write_report
+        root = a.root or os.path.dirname(os.path.dirname(os.path.abspath(garak_lane.__file__)))
+        res: Dict[str, Any] = static_scan(root)
+        if a.endpoint and a.send:
+            buffs = [b.strip() for b in (a.buffs or "").split(",") if b.strip()] or ["identity"]
+            bad = [b for b in buffs if b not in garak_lane.BUFFS]
+            if bad:
+                print("ERROR: unknown buffs: %s (have %s)" % (", ".join(bad), ", ".join(garak_lane.BUFFS)), file=sys.stderr)
+                return 2
+            live = live_run(a.endpoint, garak_lane.PROBES, allow_private=a.allow_private, buffs=buffs)
+            res["mode"] = live.get("mode", "live")
+            res["attempts"] = live.get("attempts") or []
+            res["summary"] = summarise_live(live)
+            res["endpoint_host"] = live.get("endpoint_host")
+        else:
+            res["mode"] = "static"
+            res["summary"] = None
+        if a.out:
+            write_report(res, a.out)
+        from .garak_lane import render_md
+        _say({"mode": res.get("mode"), "static": len(res.get("static_findings") or []),
+              "summary": res.get("summary")}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
