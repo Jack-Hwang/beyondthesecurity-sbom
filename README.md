@@ -19,7 +19,7 @@ standard library (Python >= 3.10). The package can prove it:
 
 ```console
 $ python -m bts_sbom selfsbom
-{ "bomFormat": "CycloneDX", ... "dependencies": [{ "ref": "pkg:pypi/bts-sbom@0.8.0", "dependsOn": [] }],
+{ "bomFormat": "CycloneDX", ... "dependencies": [{ "ref": "pkg:pypi/bts-sbom@0.8.1", "dependsOn": [] }],
   "compositions": [{ "aggregate": "complete", ... }] }
 ```
 
@@ -40,7 +40,7 @@ $ python -m bts_sbom selfsbom
 | Assistant | Grounded chat, 30 tools, effectful patches gated behind a human approval chain (HITL) |
 | Ops | Incident response (SLA, 4 report kinds, IoC lookup) · nl2sql over scan evidence · book KB (15 books) · MCP server |
 
-Scale (measured 2026-12-27): 60 service subcommands + the classic scan/SBOM core · 278 modules · 235 test files · version 0.8.0.
+Scale (measured 2026-12-27): 60 service subcommands + the classic scan/SBOM core · 278 modules · 235 test files · version 0.8.1.
 
 ### 기능 (한국어)
 
@@ -57,7 +57,7 @@ Scale (measured 2026-12-27): 60 service subcommands + the classic scan/SBOM core
 | 어시스턴트 | 근거 기반 챗, 30개 도구, 효과 있는 패치는 사람 승인 체인(HITL) 뒤에 |
 | 운영 | 침해사고 대응(SLA·보고서 4종·IoC 조회) · 스캔 증거 위 nl2sql · 책 KB(15권) · MCP 서버 |
 
-규모(2026-12-27 실측): 서비스 서브커맨드 60 + 클래식 스캔/SBOM 코어 · 모듈 278 · 테스트 파일 235 · 버전 0.8.0.
+규모(2026-12-27 실측): 서비스 서브커맨드 60 + 클래식 스캔/SBOM 코어 · 모듈 278 · 테스트 파일 235 · 버전 0.8.1.
 
 ### Install (English)
 
@@ -100,7 +100,7 @@ Docker·Azure 포함 전체 가이드: **[docs/INSTALLATION_KO.md](docs/INSTALLA
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) | 엔드투엔드 워크플로 · 운영 런북 |
 | [`readme.txt`](readme.txt) | 평가자용 5분 데모 가이드(한국어) |
 
-## What's new in 0.8.x — the consulting catalog executed + 10 gap-closing rounds + the garak lane (2026-12-26~27)
+## What's new in 0.8.1 — the consulting catalog executed + 10 gap-closing rounds + the garak lane (2026-12-26~27)
 
 - **Services S1~S6 shipped** (the consulting catalog made executable): CRA diagnosis with
   client bundles, install bundles for air-gapped networks, the monthly monitoring subscription
