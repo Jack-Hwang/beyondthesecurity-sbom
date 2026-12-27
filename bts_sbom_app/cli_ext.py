@@ -22,7 +22,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "install-bundle", "monthly-report", "attack-report", "rfp-pack", "cleanroom-frame",
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
-            "env-scan", "image-blame", "eol-sync", "garak-scan")
+            "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -317,6 +317,18 @@ def add_commands(sub: Any) -> None:
     gk.add_argument("--timeout", type=int, default=60, help="per-probe POST timeout seconds (the grounded chat lane can take minutes - OWASP LLM10 measured here)")
     gk.add_argument("--out", default=None, help="folder for garak_lane.md, garak_report.jsonl and garak_lane.json")
     ev(gk)
+    aa = sub.add_parser("analysis-answer", help="the typed answer envelope over an existing lane: complete/partial, observed facts (with evidence) separated from inferred entries, and paging sized for a model context window - zword's answer contract, clean-room")
+    aa.add_argument("--lane", required=True, help="one of: garak, patterns, env, blame")
+    aa.add_argument("--target", required=True, help="the lane's target: a source tree (garak/patterns/env) or an image layout (blame)")
+    aa.add_argument("--page", type=int, default=1)
+    aa.add_argument("--page-size", type=int, default=20)
+    aa.add_argument("--out", default=None, help="folder to write answer.json/.md into")
+    ev(aa)
+    idf = sub.add_parser("image-diff", help="component-level diff between two image analyses (docker-save tar or OCI layout): added/removed/changed by purl or name+version, each side's layer attribution carried through")
+    idf.add_argument("path_a", help="the OLD image (docker-save tar or OCI layout)")
+    idf.add_argument("path_b", help="the NEW image")
+    idf.add_argument("--out", default=None, help="folder to write image_diff.md/.json into")
+    ev(idf)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1068,6 +1080,31 @@ def run(a: argparse.Namespace) -> int:
         from .garak_lane import render_md
         _say({"mode": res.get("mode"), "static": len(res.get("static_findings") or []),
               "summary": res.get("summary")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "analysis-answer":
+        from .analysis_answer import answer, write_report
+        try:
+            res = answer(a.lane, a.target, page=a.page, page_size=a.page_size)
+        except ValueError as exc:
+            print("ERROR: %s" % exc, file=sys.stderr)
+            return 2
+        if a.out:
+            write_report(res, a.out)
+        from .analysis_answer import render_md
+        _say({"complete": res["complete"], "facts_total": res["facts_total"],
+              "inferred_total": res["inferred_total"], "paging": res["paging"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "image-diff":
+        from .image_diff import diff as image_diff_fn, write_report
+        for pth in (a.path_a, a.path_b):
+            if not os.path.exists(pth):
+                print("ERROR: image path %r not found" % pth, file=sys.stderr)
+                return 2
+        res = image_diff_fn(a.path_a, a.path_b)
+        if a.out:
+            write_report(res, a.out)
+        from .image_diff import render_md
+        _say(res["counts"], a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report

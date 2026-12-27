@@ -201,3 +201,11 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 남은 격차: **C/C++에는 여전히 취약점 조회 경로가 없다**(OSV에 데이터가 없다). 다음 우선순위로 NVD CPE 매칭이나
 배포판 패키지 이름 매핑을 제안한다. Python 3.10에서는 `tomllib`가 없어 TOML 잠금파일을 읽지 못한다(갭 표기).
 가져온 SBOM의 OS 지원 종료는 판정하지 않는다.
+
+## 라운드 11 (2026-12-27) — zword 통합
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| 타입화 답변 계약 (zword: complete/partial·facts/inferred·evidence·페이징) | **갭(레인 출력이 각자 다른 형식)** | **해소**: analysis-answer — 4개 레인(garak 정적·patterns·env·blame)을 단일 봉투로 통일, 관측/추론 분리·근거 필수·페이징(AC-1488) |
+| diff_binaries (바이너리 비교) | **갭** | **부분 해소(컨테이너 축)**: image-diff — 두 이미지 분석의 구성요소 purl 비교(이름+버전 대체·기준 계수), 양측 레이어 귀속·필드 이동 표기, 동일 이미지 0건 정직 (AC-1489) |
+| 디컴파일 엔진 자체 | zword 고유 영역 | 미통합 — rea/reimpl_c 레인이 담당(중복 통합 안 함) |
