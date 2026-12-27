@@ -2,6 +2,95 @@
 
 All notable changes to bts-sbom are documented here.
 
+## Unreleased - 2026-12-27: access control, the analysis work copy, fix delivery and missing declarations
+
+Security (each one reproduced before it was fixed):
+
+- With roles configured (`BTS_SBOM_ROLES` or SSO), a member without `act` could start scans and patches, record VEX
+  decisions and change the AI settings for everyone, and in a `--chat-actions` service could do the same by asking the
+  chat; a `read` member could list the files of any folder on the server (`/api/oss/precheck`) (BSA-AC-1488..1490).
+- `BTS_SBOM_ALLOWED_ROOTS` did not apply to the OSS scan, the OSS precheck or the book ingest, so a service that
+  declared "git URLs only" still read any server folder for whoever held its token; a link inside a book folder also
+  led out of the roots (BSA-AC-1491).
+- **A local source folder's own git config ran commands** (`core.fsmonitor`, filters, external diff and textconv,
+  and the upload-pack command a partial clone's lazy fetch starts) while it was analysed, patched or diffed, given a
+  fix in place, or read by the SBLO tools: remote code execution for whoever could put a
+  folder in front of the service (BSA-AC-1494, 1495).
+- **Analysing a linked git worktree committed into the developer's real repository**: the work copy's `.git` was the
+  pointer file, so the "baseline snapshot" commit, with the uncommitted files in it, landed on their branch. If you
+  analysed a worktree or a submodule with an earlier version, look for it with
+  `git log --all --grep "bts-sbom: baseline snapshot"`.
+- A link or junction inside a local folder that led outside it was read, and an approved patch wrote through it to
+  files outside the work copy and into the original source (BSA-AC-1493). Where roots are declared, a `file://`
+  source's `.git` pointer or alternates could bring in a repository from outside them (BSA-AC-1494).
+- Cloning a repository that names its own Git LFS server sent requests to that address (seen on a clone with git-lfs
+  installed; the published image has none), and the clone then failed (BSA-AC-1497).
+- A token in a source's `origin` URL was written into the CycloneDX lineage properties (BSA-AC-1496).
+- A fix delivered by push published the analysis snapshot under it: the source's uncommitted files, or, for a folder
+  without git history, the whole folder. The fix is now re-made on the source's own commit before it is pushed, so no
+  uncommitted file is sent (the commit history goes with it, as in any `git push`), or the push is refused
+  (BSA-AC-1498).
+- A fix was reported "applied" although its change was missing from the branch, the patch and the push: a manifest
+  inside a git submodule emptied the whole fix commit, and one that git ignores or is told to overlook was left out.
+  Such a file is reported blocked now, and the other fixes are delivered (BSA-AC-1500).
+- A version pinned in several manifests was fixed in the first one only, and the component was reported "applied".
+  Every file that can be edited is now edited, each of the others has its own blocked or manual row, the patch note
+  names them, and that version is not counted among those estimated fixed. An edited POM is rechecked with the
+  scan's Maven model, so a declaration left without the new version is listed (or, when a parent or BOM that was not
+  read may supply it, reported as not checked), and a module that takes it from an edited parent is not
+  (BSA-AC-1503).
+- The patch record's "estimated fixed" counted findings that were not fixed: every version of a component once any
+  one of them was applied (including one the compatibility gate held), and the findings of a patch that had been
+  reverted for a regression. Now a version counts only if a file was edited for it, nothing of it is left and the
+  patch stands, and a finding the re-scan still reports in an edited file is never counted (BSA-AC-1504).
+- **A patch that ran a second round delivered only that round**: `fix.patch`, the delivered folder and an in-place
+  apply missed the first round's fixes (in place, the patch could fail as if the source had changed), and the report
+  listed only the last round under a digest nobody had approved. A delivery now carries every round, names what was
+  left or held, and shows the approved digest (BSA-AC-1505). If you delivered from a run whose patch had two applied
+  rounds with an earlier version, compare the delivery with the work copy's `bts-sbom/auto-fix` branch.
+- The delivered patch file was cut at 80,000 characters and lost Windows line endings and non-UTF-8 bytes, so a large
+  fix arrived in part and an in-place fix of CRLF files was refused. git writes the file itself now, byte for byte
+  (BSA-AC-1506).
+- **In-place delivery rewrote every line of an LF file as CRLF** where git's `core.autocrlf` is `true` (the Git for
+  Windows default), untouched lines included, and reported success. Files without a CR are applied with line-ending
+  conversion off (BSA-AC-1506). Check the files of earlier in-place deliveries made on Windows.
+- Only the first round's commit of a delivered branch named the approved digest; a later round named a digest nobody
+  had approved (BSA-AC-1505). A commit that failed left the rejected edit staged in the work copy (BSA-AC-1500).
+- A dependency name from the analysed project could add rows to `PATCH_REPORT.md` and the pull-request body, and a
+  scoped npm name (`@scope/name`) in that body mentioned an account (BSA-AC-1507).
+- Delivering into a folder that already held files of an earlier delivery left them beside the new fix without a
+  word; they are named now, and nothing is deleted (BSA-AC-1508).
+- A git submodule's history was refused with a wrong reason when the folder the service was started in held a broken
+  `.git` (BSA-AC-1494).
+- One manifest that was not UTF-8 made the whole patch fail; it is reported manual now and the others are fixed. A
+  byte order mark kept `requirements.txt` from being fixed, made `package.json` "invalid" and a TOML lockfile
+  "corrupt"; all three are read now, and the mark is kept (BSA-AC-1506).
+- A manifest that already declared the safe version was reported "applied"; `package.json`, `composer.json` and a
+  `Gemfile` were also rewritten although nothing changed (the whole file reformatted or requoted). Such a file is
+  left as it is now and the row names the lockfile command to run (BSA-AC-1500).
+- With `status.showUntrackedFiles=no` in the operator's git config, untracked files were analysed while the lineage
+  said there were no uncommitted changes (BSA-AC-1499).
+- Junctions leading back into each other or into a parent folder made preparing a folder fail with an unhandled
+  exception, or copy without end (a folder of one file had 427 written after 45 s and was still copying). A junction
+  back into a folder being copied is left out now, and at most 500 are followed; the rest are named as not followed
+  (BSA-AC-1501).
+
+**Behaviour changes.** With roles (the single-token and localhost service is unchanged): every POST now needs `act`
+unless its path is one of `/api/chat`, `/api/chat/stream`, `/api/chat/feedback`, `/api/db/query`, `/v1/messages`,
+`/v1/messages/count_tokens` or `/api/oss/notice`, so analysts can no longer scan, triage or manage incidents;
+`/api/llm` and `/api/llm/clear` need the `owner` role, operators included; a refused permission no longer counts
+toward the failed-credential lockout. With `BTS_SBOM_ALLOWED_ROOTS` set, the three lanes above refuse a folder outside
+it. A service with SSO and `BTS_SBOM_ACCESS_TOKEN` both set keeps accepting the token with every permission, and now
+says so at startup (BSA-AC-1492).
+
+A local git folder is no longer copied with its `.git`: its history comes from `git clone --no-local`, so staged-only
+content, stashes and the folder's local git settings (other than line endings, symlink and file-mode handling) are not
+in the work copy. Links and junctions that end outside the folder are not read; they are named in the lineage, and a
+folder or manifest link leaves the coverage partial. Cloned repositories keep Git LFS pointer files as they are. A
+push from a source with uncommitted changes sends the fix on the source's own commit, without those changes; it is
+refused when they touch the same lines, or when the source has no git history of its own. The lineage says when only the index differs from the commit (`staged_changes`) and when a submodule could not
+be compared with it (`submodules`).
+
 ## 0.8.1 - 2026-12-27: the garak lane + the consulting catalog executed + 10 gap-closing rounds
 
 Added: services S1~S6 as executable commands (CRA diagnosis bundles, air-gapped install bundles,

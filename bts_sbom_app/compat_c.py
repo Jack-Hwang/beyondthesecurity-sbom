@@ -98,7 +98,8 @@ class GitProvider:
             tmp = tempfile.mkdtemp(prefix="bts-chdr-")
             try:
                 p = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "clone", "-q", "--depth", "1", "--no-recurse-submodules", "--branch", tag, url, tmp],
-                                   capture_output=True, text=True, timeout=self.timeout)
+                                   capture_output=True, text=True, timeout=self.timeout,
+                                   env=dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1"))
                 if p.returncode == 0:
                     out = load_header_tree(tmp)
                     break

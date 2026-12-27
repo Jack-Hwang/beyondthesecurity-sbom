@@ -62,7 +62,7 @@ def _upgraded_rows(plans: Sequence[Dict[str, Any]]) -> List[Tuple[str, str, str]
 
 
 def _blocked_count(plans: Sequence[Dict[str, Any]]) -> int:
-    return sum(1 for p in plans if p.get("status") == "upgrade" and p.get("apply_status") == "blocked")
+    return sum(1 for p in plans if p.get("status") == "upgrade" and p.get("apply_status") in ("blocked", "partly_blocked"))
 
 
 def _ids_for_keys(vulns: Iterable[Dict[str, Any]], keys: set) -> set:
@@ -128,7 +128,8 @@ def _upstream(before_components: List[Dict[str, Any]], before_vulns: List[Dict[s
     if new_ids:
         evidence.append("new finding(s) on untouched component(s) sharing " + ", ".join(sorted(changed)) + ": " + ", ".join(new_ids[:20]))
     if blocked:
-        evidence.append("%d upgrade(s) blocked by a manifest constraint (upper bound)" % blocked)
+        partly = sum(1 for p in plans if p.get("status") == "upgrade" and p.get("apply_status") == "partly_blocked")
+        evidence.append("%d upgrade(s) blocked by a manifest constraint%s" % (blocked, ", %d of them applied in other files" % partly if partly else ""))
     status = STATUS_REGRESSION if new_ids else STATUS_OK
     return _quadrant(status, True, counts, evidence)
 

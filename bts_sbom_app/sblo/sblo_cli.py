@@ -15,6 +15,7 @@ import sys
 import time
 from typing import Any, Dict, List, Optional
 
+from .. import workspace
 from . import provenance
 from . import rules as rules_mod
 from .db import Db, scan
@@ -24,7 +25,11 @@ def _git_changed(root: str) -> List[str]:
     """Uncommitted (modified + untracked) files, relative forward-slash paths - the -gitfiles
     contract. Empty when the root is not a repo (stated by the caller)."""
     try:
-        p = subprocess.run(["git", "status", "--porcelain"], cwd=root, capture_output=True,
+        # the folder is read as it is: its own config must not make git run anything (filters, fsmonitor)
+        safe = workspace.git_as_it_is(root)
+        if safe is None:
+            return []
+        p = subprocess.run(safe[0] + ["status", "--porcelain"], cwd=root, capture_output=True, env=safe[1],
                            text=True, encoding="utf-8", errors="replace", timeout=30)
         if p.returncode != 0:
             return []

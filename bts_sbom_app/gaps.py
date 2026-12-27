@@ -37,6 +37,8 @@ def _why_missing(rec: Dict[str, Any]) -> str:
     """``query_missing`` has causes of its own when an image or a package was read: name the one that applies."""
     if any(isinstance(c, dict) and c.get("query_status") in ("not_queried", "unqueried", "offline_no_data") for c in rec.get("components") or []):
         return _DATA_STATUS["query_missing"]
+    if (rec.get("lineage") or {}).get("links_not_followed"):
+        return "links leading outside the analysed folder, or junctions beyond the limit, were not followed, so what they hold was not checked"
     part = rec.get("image") if isinstance(rec.get("image"), dict) else rec.get("app_package")
     if not isinstance(part, dict):
         return _DATA_STATUS["query_missing"]

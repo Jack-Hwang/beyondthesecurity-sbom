@@ -40,6 +40,8 @@ from bts_sbom import ossreport, ossscan
 from bts_sbom._internal import oss_common
 from bts_sbom.ossreport import OssReport
 
+from . import workspace
+
 MAX_RUNNING = 2
 MAX_JOBS = 200
 MAX_ROWS = 500
@@ -237,6 +239,8 @@ def _start_scan(st: Any, b: Dict[str, Any]) -> Response:
     target = str(b.get("target") or "").strip()
     if not target or len(target) > 2000:
         return _err(400, "target required (a folder, an archive file, a git URL or an archive URL)")
+    if workspace.outside_roots(target):
+        return _err(400, workspace.OUTSIDE_ROOTS)
     modes = [m for m in _clean_list(b.get("modes"), 10, 20) if m in MODES] or list(MODES)
     j = _jobs(st)
     with _lock:
@@ -344,6 +348,8 @@ def _compare(j: _Jobs, q: Dict[str, List[str]]) -> Response:
 
 def _precheck(q: Dict[str, List[str]]) -> Response:
     path = (q.get("path") or [""])[0]
+    if path and workspace.outside_roots(path):
+        return _err(400, workspace.OUTSIDE_ROOTS)
     if not path or not os.path.isdir(path):
         return _err(400, "path must be an existing folder on the machine running this service")
     try:

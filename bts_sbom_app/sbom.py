@@ -142,7 +142,7 @@ def cyclonedx(name: str, components: List[Dict[str, Any]], vulns: List[Dict[str,
     props = []
     for k, val in (lineage or {}).items():
         if val not in ("", None):
-            props.append({"name": "bts-sbom:lineage:" + k, "value": _public_source(str(val)) if k == "source" else str(val)})
+            props.append({"name": "bts-sbom:lineage:" + k, "value": _public_source(str(val)) if k in ("source", "remote") else str(val)})
     doc = {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
            "serialNumber": "urn:uuid:" + _uuid5(name + json.dumps(sorted(used))),
            "metadata": {"timestamp": created or now_iso(),

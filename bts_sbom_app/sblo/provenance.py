@@ -13,10 +13,15 @@ import subprocess
 import time
 from typing import Any, Dict, List, Optional
 
+from .. import workspace
+
 
 def _git(args: List[str], cwd: str, timeout: float = 30.0) -> Optional[str]:
     try:
-        p = subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True,
+        safe = workspace.git_as_it_is(cwd)                             # the folder's own config runs nothing
+        if safe is None:
+            return None
+        p = subprocess.run(safe[0] + args, cwd=cwd, capture_output=True, text=True, env=safe[1],
                            encoding="utf-8", errors="replace", timeout=timeout)
         if p.returncode != 0:
             return None
@@ -68,7 +73,7 @@ def line_age_days(root: str, rel_path: str, max_lines: int = 400) -> Dict[int, f
     line, the days since that line was last touched. ``git blame -p`` headers carry the commit hash
     and epoch seconds; ``\\t``-prefixed body lines follow in line order."""
     out: Dict[int, float] = {}
-    blame = _git(["blame", "-p", "--", rel_path.replace("/", os.sep)], cwd=root, timeout=60.0)
+    blame = _git(["blame", "--no-textconv", "-p", "--", rel_path.replace("/", os.sep)], cwd=root, timeout=60.0)
     if not blame:
         return out
     now = time.time()

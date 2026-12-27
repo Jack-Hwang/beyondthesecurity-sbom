@@ -26,7 +26,10 @@ This module adopts that measured STRUCTURE for OUR service with declared mapping
 The knob is BTS_SBOM_ROLES (a JSON file path). Unset, the service is the single-token localhost contract
 it has always been - byte-for-byte unchanged. With it, every configured user carries their OWN credential
 (the same shared-token discipline: Basic password, Bearer, X-BTS-Token or x-api-key) and the gate asks the
-effective permission for the request path: GETs and probes need read, chat POSTs need chat.
+effective permission for the request path: probes and report GETs need read, chat POSTs need chat, the service-wide
+AI settings need admin, and every other POST - and the one GET that reads a server folder - needs act (deny by
+default). A chat route is not a way around that: the server hands the chat engine its write tools only for a caller
+who also holds act.
 """
 from __future__ import annotations
 
@@ -273,15 +276,25 @@ def effective_permission(ws: Workspace, credential: Optional[str], permission: s
     return Decision(allowed, permission, cause, src, expl, states)
 
 
-#: the path->permission map our gate uses (declared): reads and probes need read, POSTs need chat
-#: write routes that need ``act``, not only ``chat`` (the older POST routes are the tracked gap QA-SEC-04)
-_ACT_PATHS = ("/api/upload", "/api/sbom-import", "/api/watch")
-_ACT_PREFIXES = ("/api/cra14/",)
+#: the path->permission map our gate uses (declared, deny by default): reads and probes need read; every POST needs ``act``
+#: unless its exact path is listed here. ``chat`` = the conversation routes (asking the engine, rating an answer, a
+#: read-only database question) and the one POST that only renders a finished report (the OSS notice); ``admin`` = the
+#: service-wide AI settings, which every member's questions go through. A new POST route - also one below /v1/ or
+#: /api/chat/ - is therefore closed to a chat-only member until its path is added.
+_CHAT_PATHS = ("/api/chat", "/api/chat/stream", "/api/chat/feedback", "/api/db/query", "/v1/messages", "/v1/messages/count_tokens",
+               "/api/oss/notice")
+_ADMIN_PATHS = ("/api/llm", "/api/llm/clear")
+#: the one GET that is not browsing a report: it walks a folder the caller names on the server, as a scan does
+_OSS_PREFIX, _OSS_FOLDER_READ = "/api/oss/", "precheck"
 
 
 def permission_for_path(method: str, path: str) -> str:
-    if method == "GET" or path in ("/healthz", "/readyz"):
+    if path in ("/healthz", "/readyz"):
         return "read"
-    if path in _ACT_PATHS or path.startswith(_ACT_PREFIXES):
-        return "act"
-    return "chat"                                          # POSTs (chat, /v1/messages, api writes)
+    if method == "GET":                                    # the OSS router strips slashes before it picks a handler: compare what it compares
+        return "act" if path.startswith(_OSS_PREFIX) and path[len(_OSS_PREFIX):].strip("/") == _OSS_FOLDER_READ else "read"
+    if path in _ADMIN_PATHS:
+        return "admin"
+    if path in _CHAT_PATHS:
+        return "chat"
+    return "act"

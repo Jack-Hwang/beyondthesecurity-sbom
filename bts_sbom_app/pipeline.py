@@ -88,6 +88,60 @@ def _ids(vulns: List[Dict[str, Any]]) -> set:
     return {(v["id"], v["package"].lower(), v["version"]) for v in vulns}
 
 
+def _may_declare(link: str) -> bool:
+    """A link that was not followed and could have held dependencies: a folder, or a file named like a manifest or an SBOM."""
+    from bts_sbom import osvscanner
+    from bts_sbom._internal import manifests
+    name = link.rstrip("/").rsplit("/", 1)[-1]
+    return (link.endswith("/") or manifests.is_supported_path(link) or osvscanner._is_sbom(name)
+            or name.lower() in osvscanner._KNOWN_UNSUPPORTED_MANIFESTS)
+
+
+def _who(row: Dict[str, Any]) -> tuple:
+    """(ecosystem, component) of a plan or of a patch result row, spelled one way."""
+    eco = str(row.get("ecosystem") or "")
+    return eco.lower(), engine._canon(eco, str(row.get("component") or ""))
+
+
+def _delivered(patch: Dict[str, Any]) -> Dict[str, Any]:
+    """All the rounds as one delivery (AC-1505): the diff from where the first one started, every file any of them changed,
+    the rows of what was applied and of what was left, under the digest that was approved."""
+    return dict(patch["last"], base_commit=patch["base_commit"], changed_files=patch["changed_files"], results=patch["report_rows"],
+                digest=patch["digest"], note=patch.get("note"), regenerate=patch["regenerate"])
+
+
+def _track(rows: List[Dict[str, Any]], first: bool, approved: Dict[tuple, set], names_of: Dict[tuple, list],
+           pending: Dict[tuple, Dict[str, Any]], done: set, unchecked: set) -> None:
+    """Records which approved plans the result rows of one round are about (AC-1503).  ``approved`` maps (ecosystem,
+    component, version) of each approved plan to the names its rows can carry, ``pending`` holds (plan, file) -> the row that
+    says why the file was left, ``done`` the (plan, file) pairs that were edited, ``unchecked`` those of them where the edit
+    could not be checked.  Rows of the first round are those plans.  A
+    later round plans from the re-scan, so its rows are matched by the files they name, not by the version read back: a file
+    left unchanged counts against every approved plan of the component that names it (all of them when none does), while an
+    edit counts only for a plan that was already being worked on there.  A plan's own version read again from a file edited
+    for it earlier (a lockfile not regenerated yet) adds nothing."""
+    before = set(done)
+    for r in sorted(rows, key=lambda r: r.get("status") != "applied"):     # this round's edits first clear what earlier ones left
+        who = _who(r)
+        key = who + (r.get("from"),)
+        names = set(r.get("files") or ([r["file"]] if r.get("file") else names_of.get(key) or [""]))
+        same = [p for p in approved if p[:2] == who]
+        about = [key] if first and key in approved else [p for p in same if approved[p] & names]
+        if r.get("status") == "applied":
+            if not first:
+                about = [p for p in about if p == key or any((p, f) in done or (p, f) in pending for f in names)]
+            done.update((p, f) for p in about for f in names)
+            for pair in ((p, f) for p in about for f in names):
+                (unchecked.add if r.get("unchecked") else unchecked.discard)(pair)
+            for p, f in [e for e in pending if e[0][:2] == who and e[1] in names and (e[0] in about or e[0] not in approved)]:
+                del pending[(p, f)]
+        elif r.get("status") in ("blocked", "manual"):
+            for p in about or same or [key]:                       # a component no plan was approved for is still named
+                for f in names:
+                    if not (p == key and (p, f) in before):
+                        pending[(p, f)] = r
+
+
 def severity_counts(vulns: List[Dict[str, Any]]) -> Dict[str, int]:
     return engine.severity_counts(vulns)
 
@@ -190,6 +244,13 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
             if rec["engine"]["vulnerability_presence"] != "found":
                 rec["engine"]["vulnerability_presence"] = "unknown"
 
+    # likewise a link out of the folder that was not followed: what it holds is unknown, not clean
+    if any(_may_declare(link) for link in ws.get("links_not_followed") or []):
+        if rec["engine"]["data_status"] in ("complete", "empty_project"):
+            rec["engine"]["data_status"] = "query_missing"
+        if rec["engine"]["vulnerability_presence"] != "found":
+            rec["engine"]["vulnerability_presence"] = "unknown"
+
     rec["plans"] = S.run("plan", lambda: remediate.plan(rec["components"], rec["vulns"]), [])
     if rec["plans"] and not offline:
         S.run("verify", lambda: remediate.verify(rec["plans"], max_rounds=verify_rounds))
@@ -229,7 +290,8 @@ def run_project(src: str, *, work_root: str, out_dir: Optional[str] = None, name
             kw = dict(deliver_kw or {})
             if deliver_target == "inplace":
                 kw.setdefault("origin", origin)
-            rec["patch"]["delivery"] = S.run("deliver", lambda: delivermod.deliver(path, rec["patch"]["last"], target=deliver_target, **kw), {})
+            rec["patch"]["delivery"] = S.run("deliver", lambda: delivermod.deliver(path, _delivered(rec["patch"]),
+                                                                                   target=deliver_target, **kw), {})
     else:
         rec["patch"] = {"status": "not_requested", "approved": False}
 
@@ -349,7 +411,16 @@ def _patch_loop_core(rec: Dict[str, Any], path: str, *, approved: bool, token: O
     last: Dict[str, Any] = {}
     last_after: Optional[Dict[str, Any]] = None                    # the last post-patch re-scan (components + vulns), for impact analysis
     all_changed_files: set = set()
-    apply_status_by_key: Dict[tuple, str] = {}                     # (ecosystem, canon(component), from_version) -> patch.apply() result status
+    approved_plans: Dict[tuple, set] = {}                           # (eco, component, version) -> the names its result rows can carry
+    for p in rec["plans"]:
+        if p["status"] == "upgrade" and p.get("safe_version"):
+            approved_plans[_who(p) + (p["current_version"],)] = set(patchmod.files_of(p, path))
+    pending: Dict[tuple, Dict[str, Any]] = {}                       # (approved plan, file) not fixed -> the row saying why
+    done: set = set()                                               # (approved plan, file) edited
+    unchecked: set = set()                                          # ... of which the edit could not be checked
+    applied_rows: List[Dict[str, Any]] = []                         # every round's, for the delivery
+    held_rows: Dict[tuple, Dict[str, Any]] = {}                     # (component, version) the compatibility gate kept back
+    first_status: Dict[tuple, str] = {}                             # approved plan -> its result in round 1
     for rnd in range(1, rounds + 1):
         key = tuple(sorted((p["component"], p["safe_version"]) for p in cur_plans if p["status"] == "upgrade"))
         if key in seen_plan_sets:                                  # spinning guard: identical plan twice = no progress possible
@@ -357,17 +428,25 @@ def _patch_loop_core(rec: Dict[str, Any], path: str, *, approved: bool, token: O
             break
         seen_plan_sets.append(key)
         hold = cs.gate(cur_plans, (last_after or {}).get("components") or rec.get("components") or [])
-        pr = patchmod.apply(path, cur_plans, approved=True, token=token if rnd == 1 else None, hold=hold or None)
+        names_of = {_who(p) + (p["current_version"],): patchmod.files_of(p, path) for p in cur_plans if p["status"] == "upgrade"}
+        pr = patchmod.apply(path, cur_plans, approved=True, token=token if rnd == 1 else None, hold=hold or None,
+                            approved_as=out.get("digest"))
         entry = {"round": rnd, "status": pr["status"], "applied": sum(1 for r in pr["results"] if r["status"] == "applied"),
                  "blocked": sum(1 for r in pr["results"] if r["status"] == "blocked"), "manual": sum(1 for r in pr["results"] if r["status"] == "manual"),
                  "held": sum(1 for r in pr["results"] if r["status"] == "held"),
                  "results": pr["results"][:60], "regenerate": pr.get("regenerate", [])}
         if pr["status"] == "applied" or last.get("status") != "applied":
             last = pr                                              # a later "nothing_applied" round must not erase the round that made the commit
+        _track(pr["results"], rnd == 1, approved_plans, names_of, pending, done, unchecked)
+        if rnd == 1:
+            first_status = {_who(r) + (r.get("from"),): r.get("status") for r in pr["results"]}
+            out["digest"] = pr["digest"]                            # the one the reviewer approved
         for r in pr["results"]:
-            eco = str(r.get("ecosystem") or "")
-            k = (eco.lower(), engine._canon(eco, str(r.get("component") or "")), str(r.get("from") or ""))
-            apply_status_by_key[k] = r.get("status")
+            if r.get("status") == "applied":
+                applied_rows.append(r)
+                held_rows.pop(_who(r) + (r.get("from"),), None)
+            elif r.get("status") == "held":
+                held_rows[_who(r) + (r.get("from"),)] = r
         out["rounds"].append(entry)
         if pr["status"] == "digest_mismatch":
             out["status"] = "digest_mismatch"
@@ -436,11 +515,27 @@ def _patch_loop_core(rec: Dict[str, Any], path: str, *, approved: bool, token: O
         out["compat"] = cs.merged()
     if cs.error:
         out["compat_error"] = cs.error
+    reverted = out["status"] in ("regression_reverted", "compat_runtime_reverted")
+    left_rows = list({id(r): r for r in pending.values()}.values())
+    notes: List[str] = []
+    if applied_total and left_rows and not reverted:                # AC-1503
+        notes.append("%d upgrade(s) or file(s) were left unchanged (%s)" % (
+            len(left_rows), "; ".join(str(r.get("detail") or r.get("component"))[:160] for r in left_rows[:3])))
+    not_checked = [str(r["unchecked"])[:200] for r in applied_rows if r.get("unchecked")]
+    if not_checked and not reverted:
+        notes.append("not checked, so not counted as fixed: " + "; ".join(not_checked[:3]))
+    if notes:
+        out["note"] = "; ".join(notes + ([out["note"]] if out.get("note") else []))
     out.update(applied_components=applied_total, base_commit=base, last=last, branch=last.get("branch"), commit=last.get("commit"),
-               regenerate=sorted({x for r in out["rounds"] for x in r.get("regenerate", [])}))
+               regenerate=sorted({x for r in out["rounds"] for x in r.get("regenerate", [])}),
+               changed_files=sorted(all_changed_files), report_rows=applied_rows + list(held_rows.values()) + left_rows)
+    edited_plans = {p for p, _ in done}
+    fixed_plans = set() if reverted else edited_plans - {p for p, _ in pending} - {p for p, _ in unchecked}
+    measured = {v["id"] for v in cur_vulns if any(f in all_changed_files for f in v["files"])}  # the re-scan still finds these
     est = {v["id"] for p in rec["plans"] if p["status"] == "upgrade" and p["verification"].get("clean") is True
-           and any(r["component"] == p["component"] and r["status"] == "applied" for ro in out["rounds"] for r in ro["results"])
+           and _who(p) + (p["current_version"],) in fixed_plans
            for v in rec["vulns"] if v["package"] == p["component"] and v["version"] == p["current_version"] and v.get("fixed_version")}
+    est -= measured
     out["estimated_fixed_by_plan"] = len(est)
     out["after"] = {"vulns_rescan": len(cur_vulns) if out["status"] not in ("regression_reverted", "compat_runtime_reverted") else len(rec["vulns"]),
                     "vulns_estimated": max(0, len(rec["vulns"]) - len(est))}
@@ -454,10 +549,14 @@ def _patch_loop_core(rec: Dict[str, Any], path: str, *, approved: bool, token: O
     plans_for_impact: List[Dict[str, Any]] = []
     for p in rec.get("plans") or []:
         pc = dict(p)
-        eco = str(p.get("ecosystem") or "")
-        k = (eco.lower(), engine._canon(eco, str(p.get("component") or "")), str(p.get("current_version") or ""))
-        if k in apply_status_by_key:
-            pc["apply_status"] = apply_status_by_key[k]
+        mine = _who(p) + (p.get("current_version"),)
+        worst = sorted((r["status"] for (plan, _), r in pending.items() if plan == mine), key=("blocked", "manual").index)
+        if worst:                                                  # "partly_": edited somewhere, still not fixed elsewhere
+            pc["apply_status"] = ("partly_" + worst[0]) if mine in edited_plans else worst[0]
+        elif mine in edited_plans:
+            pc["apply_status"] = "applied"
+        elif mine in first_status:
+            pc["apply_status"] = first_status[mine]
         plans_for_impact.append(pc)
 
     impact_result: Optional[Dict[str, Any]] = None
@@ -473,11 +572,11 @@ def _patch_loop_core(rec: Dict[str, Any], path: str, *, approved: bool, token: O
         out["impact"] = {"error": "%s: %s" % (type(exc).__name__, str(exc)[:240])}
 
     try:
-        diff_text = (out.get("diff") or {}).get("patch") or ""
+        diff_text = patchmod.diff(path, base, limit=None)["patch"] if out.get("diff") else ""     # every line counts
         lines_changed = sum(1 for ln in diff_text.splitlines()
                             if (ln.startswith("+") or ln.startswith("-")) and not ln.startswith(("+++", "---")))
         out["review"] = reviewmod.review(
-            plan_digest=last.get("digest") or "", changed_files=sorted(all_changed_files),
+            plan_digest=out.get("digest") or "", changed_files=sorted(all_changed_files),
             planned_manifests=sorted({f for p in (rec.get("plans") or []) for f in (p.get("files") or [])}),
             diff_stats={"lines_changed": lines_changed},
             impact=impact_result if impact_result is not None else out.get("impact"),

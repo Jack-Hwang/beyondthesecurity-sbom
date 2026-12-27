@@ -28,7 +28,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from typing import Any, Callable, Dict, List, Optional
 
-from . import rag
+from . import rag, workspace
 from .util import now_iso, read_json, write_json
 
 SCHEMA = "bts-sbom.books.v1"
@@ -218,16 +218,20 @@ def build(src: str, out_dir: str, *, pdftotext: Optional[str] = None,
                 pass
 
     files: List[str] = []
+    escaped: List[str] = []                       # a link inside the folder that leads out of the declared roots (AC-1106)
     for dp, _, fns in os.walk(src):
         for fn in sorted(fns):
             if fn.lower().endswith((".pdf", ".epub")):
-                files.append(os.path.join(dp, fn))
+                full = os.path.join(dp, fn)
+                (escaped if workspace.outside_roots(full) else files).append(full)
     files.sort()
     os.makedirs(out_dir, exist_ok=True)
     tool = pdftotext if pdftotext is not None else find_pdftotext()
     seen: Dict[str, str] = {}
     used_slugs: Dict[str, int] = {}
-    books: List[Dict[str, Any]] = []
+    books: List[Dict[str, Any]] = [{"file": os.path.basename(p), "path": p, "format": "pdf" if p.lower().endswith(".pdf") else "epub", "slug": "",
+                                    "title": _clean_title(os.path.splitext(os.path.basename(p))[0]), "status": "skipped",
+                                    "reason": "resolves outside the declared roots (%s)" % workspace.ROOTS_ENV} for p in sorted(escaped)]
     for path in files:
         emit({"step": "file", "book": os.path.basename(path)})
         base = {"file": os.path.basename(path), "path": path, "format": "pdf" if path.lower().endswith(".pdf") else "epub"}
@@ -285,7 +289,7 @@ def build(src: str, out_dir: str, *, pdftotext: Optional[str] = None,
         books.append({**entry, "slug": slug, "status": status, **stats})
     ok = [b for b in books if b.get("status") == "ok"]
     registry = {"schema": SCHEMA, "built_at": now_iso(), "src": os.path.abspath(src), "pdftotext": tool,
-                "totals": {"files": len(files), "ok": len(ok), "skipped": len(books) - len(ok) - sum(1 for b in books if b.get("status") == "duplicate"),
+                "totals": {"files": len(files) + len(escaped), "ok": len(ok), "skipped": len(books) - len(ok) - sum(1 for b in books if b.get("status") == "duplicate"),
                            "duplicates": sum(1 for b in books if b.get("status") == "duplicate"),
                            "sections": sum(b.get("sections", 0) for b in ok), "chars": sum(b.get("chars", 0) for b in ok)},
                 "books": books}

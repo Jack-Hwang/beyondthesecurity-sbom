@@ -498,7 +498,8 @@ def _git_clone(url: str, dest: str, branch: str, warnings: List[str], runner: Op
         if not allow_private:
             cmd[1:1] = ["-c", "http.followRedirects=false"]         # a redirect could point at an internal address
         cmd += ["--", url, dest]
-        env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS="echo")
+        # the repository names its own LFS server (.lfsconfig): the checkout keeps the pointer files and asks nothing of it
+        env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS="echo", GIT_LFS_SKIP_SMUDGE="1")
         try:
             if runner is not None:
                 proc = runner(cmd, capture_output=True, text=True, timeout=900, env=env)

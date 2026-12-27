@@ -458,6 +458,10 @@ _DIST = ("binary", "saas", "internal")
 _READONLY = ("This chat session is read-only, so %s was not executed. Open it with actions enabled (`bts-sbom-app chat --actions`, "
              "or `bts-sbom-app serve --chat-actions`) to let it analyse, patch and record decisions; each of them still needs the confirmation "
              "its preview shows.")
+#: the refusal for a member whose role lets them ask but not act: the session does hold the write tools, so the advice
+#: above (restart with actions) would be wrong
+ROLE_READONLY = ("Your role does not hold the act permission, so %s was not executed. Someone with the operator or owner "
+                 "role can run it.")
 
 
 def _license_risks(rec: Dict[str, Any], dist: Optional[str]) -> List[str]:
@@ -527,7 +531,7 @@ def _components_arg(args: Dict[str, Any]) -> Optional[List[str]]:
     return [x.strip() for x in v.split(",") if x.strip()] or None
 
 
-def _plan_patch(rec: Dict[str, Any], components: Optional[List[str]], writable: bool) -> List[str]:
+def _plan_patch(rec: Dict[str, Any], components: Optional[List[str]], writable: bool, readonly_note: Optional[str] = None) -> List[str]:
     plans = rec.get("plans") or []
     sel = actionsmod.plan_selection(rec, components)
     nofix = [p for p in plans if p.get("status") != "upgrade" or not p.get("safe_version")]
@@ -544,6 +548,8 @@ def _plan_patch(rec: Dict[str, Any], components: Optional[List[str]], writable: 
     if writable:
         lines.append("Approval token %s covers exactly these %d upgrade(s); nothing has been changed. To apply them in an isolated work copy, reply: apply patch %s" % (
             tok, len(sel), tok) + ((" (name the same components: " + ", ".join(components) + ")") if components else "") + ".")
+    elif readonly_note:
+        lines.append("Approval token %s covers exactly these %d upgrade(s); nothing has been changed. %s" % (tok, len(sel), readonly_note % "the patch"))
     else:
         lines.append("Approval token %s covers exactly these %d upgrade(s); nothing has been changed. This chat is read-only - apply them with: "
                      "bts-sbom-app patch %s --approve --token %s." % (tok, len(sel), rec.get("source"), tok))
@@ -592,7 +598,7 @@ def _patch_result(rec: Dict[str, Any], res: Dict[str, Any]) -> List[str]:
     return ["Patch result: %s%s." % (st, (" - " + res["note"]) if res.get("note") else "")]
 
 
-def _decision_preview(rec: Dict[str, Any], args: Dict[str, Any], actions: Any) -> List[str]:
+def _decision_preview(rec: Dict[str, Any], args: Dict[str, Any], actions: Any, readonly_note: Optional[str] = None) -> List[str]:
     d = {k: str(args.get(k) or "") for k in ("id", "status", "reason", "justification", "scope", "expires", "by")}
     eff = actionsmod.decision_effect(rec, d, getattr(actions, "today", None))
     lines = ["Proposed VEX decision for %s%s: status %s%s%s, reason \"%s\"." % (
@@ -606,7 +612,8 @@ def _decision_preview(rec: Dict[str, Any], args: Dict[str, Any], actions: Any) -
     for issue in eff["issues"]:
         lines.append("It would NOT take effect as asked: %s." % issue)
     if actions is None:
-        lines.append("Nothing was written; this chat is read-only, so record it with the web console or by editing the triage store.")
+        lines.append(("Nothing was written. " + readonly_note % "recording the decision") if readonly_note else
+                     "Nothing was written; this chat is read-only, so record it with the web console or by editing the triage store.")
     else:
         code = actions.stage_decision(rec["name"], d)
         lines.append("Nothing was written yet. To record exactly this decision, reply: confirm %s" % code)
@@ -618,7 +625,7 @@ def _decision_preview(rec: Dict[str, Any], args: Dict[str, Any], actions: Any) -
     return lines
 
 
-def _vex_lines(rec: Dict[str, Any], actions: Any, store: Optional[Dict[str, Any]]) -> List[str]:
+def _vex_lines(rec: Dict[str, Any], actions: Any, store: Optional[Dict[str, Any]], readonly_note: Optional[str] = None) -> List[str]:
     if actions is not None:
         r = actions.export_vex(rec)
     else:                                                               # read-only: computed, never written
@@ -631,7 +638,10 @@ def _vex_lines(rec: Dict[str, Any], actions: Any, store: Optional[Dict[str, Any]
                                                                       ", ".join("%s %d" % kv for kv in r["counts"].items() if kv[1] and kv[0] != "undecided") or "none recorded")]
     for x in (r["rejected"] + r["expired"])[:4]:
         lines.append("Decision not applied for %s %s: %s." % (x["id"], x["package"], x.get("issue") or "expired " + str(x.get("expires"))))
-    lines.append("Written to %s." % r["path"] if r["path"] else "Not written (read-only chat): `bts-sbom-app vex %s` writes it." % rec["name"])
+    if r["path"]:
+        lines.append("Written to %s." % r["path"])
+    else:
+        lines.append("Not written. " + readonly_note % "the export" if readonly_note else "Not written (read-only chat): `bts-sbom-app vex %s` writes it." % rec["name"])
     return lines
 
 
@@ -981,8 +991,9 @@ def _as_of_line(as_of: Dict[str, Any]) -> str:
 def run_tool(rec: Optional[Dict[str, Any]], tool: str, args: Dict[str, Any], projects: Optional[Dict[str, Dict[str, Any]]] = None,
              actions: Any = None, triage_store: Optional[Dict[str, Any]] = None,
              arch_dir: Optional[str] = None, books: Any = None, client: Any = None, db_path: Optional[str] = None,
-             index: Any = None) -> List[Dict[str, Any]]:
-    """Execute one validated tool call -> result passages ({tool, source, lines, trust}). ``actions`` None = a read-only session."""
+             index: Any = None, readonly_note: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Execute one validated tool call -> result passages ({tool, source, lines, trust}). ``actions`` None = a read-only session;
+    ``readonly_note`` replaces the refusal text when the reason is something else than how the session was opened."""
     pol = policy_engine_mod.configured()
     if pol is not None:                                        # the configured tool policy gates EVERY tool (RCL03);
         behavior, reason, _d = policy_engine_mod.judge(tool, args, pol)   # a deny anywhere wins, hooks run first
@@ -1000,7 +1011,7 @@ def run_tool(rec: Optional[Dict[str, Any]], tool: str, args: Dict[str, Any], pro
     if tool == "analyze_project":
         src = str(args["source"])
         if actions is None:
-            return [_plain(tool, "action:analyze:refused", [_READONLY % "the analysis"])]
+            return [_plain(tool, "action:analyze:refused", [(readonly_note or _READONLY) % "the analysis"])]
         try:
             workspace.normalize_source(src)
         except ValueError as exc:
@@ -1015,7 +1026,7 @@ def run_tool(rec: Optional[Dict[str, Any]], tool: str, args: Dict[str, Any], pro
     if tool == "confirm_decision":
         code = str(args["code"])
         if actions is None:
-            return [_plain(tool, "action:decision:refused", [_READONLY % "recording the decision"])]
+            return [_plain(tool, "action:decision:refused", [(readonly_note or _READONLY) % "recording the decision"])]
         pend = actions.pending_decision(code)
         if pend is None:
             return [_plain(tool, "action:decision:" + code, ["Not recorded: no previewed decision has the confirm code %s (a preview expires after 24 hours; ask for it again)." % code])]
@@ -1131,14 +1142,14 @@ def run_tool(rec: Optional[Dict[str, Any]], tool: str, args: Dict[str, Any], pro
         return [_result(rec, tool, lines, trust=trust)]
     if tool == "plan_patch":
         comps = _components_arg(args)
-        return [_result(rec, tool, _plan_patch(rec, comps, actions is not None), suffix=(":" + ",".join(comps).lower()) if comps else "")]
+        return [_result(rec, tool, _plan_patch(rec, comps, actions is not None, readonly_note), suffix=(":" + ",".join(comps).lower()) if comps else "")]
     if tool == "export_vex":
-        return [_result(rec, tool, _vex_lines(rec, actions, triage_store))]
+        return [_result(rec, tool, _vex_lines(rec, actions, triage_store, readonly_note))]
     if tool == "record_decision":
-        return [_result(rec, tool, _decision_preview(rec, args, actions), suffix=":" + str(args["id"]).upper())]
+        return [_result(rec, tool, _decision_preview(rec, args, actions, readonly_note), suffix=":" + str(args["id"]).upper())]
     if tool == "apply_patch":
         if actions is None:
-            return [_plain(tool, "action:patch:refused", [_READONLY % "the patch"])]
+            return [_plain(tool, "action:patch:refused", [(readonly_note or _READONLY) % "the patch"])]
         comps = _components_arg(args)
         res = actions.patch_apply(rec, str(args["token"]), comps)
         if "rounds" in res:
@@ -1338,12 +1349,14 @@ class Chatbot:
     def __init__(self, index: rag.Index, projects: Optional[Dict[str, Dict[str, Any]]] = None, client: Optional[ChatClient] = None,
                  actions: Any = None, triage_store: Optional[Dict[str, Any]] = None, arch_dir: Optional[str] = None,
                  books: Any = None, memory: Optional[Any] = None, db_path: Optional[str] = None, escalations: Optional[str] = None,
-                 cancelled: Optional[Callable[[], bool]] = None, trace_id: Optional[str] = None):
+                 cancelled: Optional[Callable[[], bool]] = None, trace_id: Optional[str] = None,
+                 readonly_note: Optional[str] = None):
         self.index = index
         self.projects = projects or {}
         self.client = client
         self.db_path = db_path                        # the local OSV database path, for the nl2sql tool
         self.actions = actions                        # None = read-only session (nothing is analysed, patched or recorded)
+        self.readonly_note = readonly_note            # why it is read-only, when not "the session was opened so"
         self.triage_store = triage_store              # the recorded VEX decisions, for the read-only OpenVEX view
         self.arch_dir = arch_dir                      # the archintel evidence folder, for the latest_arch tool
         self.books = books
@@ -1523,7 +1536,8 @@ class Chatbot:
                             "trust": "untrusted-quote", "cancelled": True})
                 break
             try:
-                produced = run_tool(rec, c["tool"], c["args"], self.projects, self.actions, self.triage_store, self.arch_dir, self.books, self.client, self.db_path, self.index)
+                produced = run_tool(rec, c["tool"], c["args"], self.projects, self.actions, self.triage_store, self.arch_dir, self.books, self.client, self.db_path, self.index,
+                                    self.readonly_note)
             except Exception as exc:
                 out.append(_tool_error_result(c["tool"], exc))
                 continue

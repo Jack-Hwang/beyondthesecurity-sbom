@@ -426,27 +426,36 @@ class State:
         d["saved"] = os.path.exists(self._llm_config_path())
         return d
 
-    def bot(self, trace_id: Optional[str] = None, actor: Optional[str] = None) -> chatmod.Chatbot:
+    def _chat_actions_for(self, client: Any, actor: Optional[str], can_act: bool) -> Tuple[Any, Optional[str]]:
+        """(write tools, refusal text): the tools exist only in an actions session AND for a caller who holds ``act`` -
+        a chat route is not a way around the permission the write routes ask for."""
+        if not self.chat_actions:
+            return None, None
+        if not can_act:
+            return None, chatmod.ROLE_READONLY
+        return actionsmod.ChatActions(self.root, self.evidence, client=client, actor=actor or "unattributed"), None
+
+    def bot(self, trace_id: Optional[str] = None, actor: Optional[str] = None, can_act: bool = False) -> chatmod.Chatbot:
         projs = load_projects(self.evidence)
         client = self.client if self.client.available else None
-        acts = actionsmod.ChatActions(self.root, self.evidence, client=client, actor=actor or "unattributed") if self.chat_actions else None
+        acts, readonly_note = self._chat_actions_for(client, actor, can_act)
         return chatmod.Chatbot(evals.build_index(self.root, evidence_chunks(projs) + books.load_notes(self.root)),
                                projs, client, acts, self.triage(),
                                arch_dir=os.path.join(self.evidence, "archintel"), books=self.books_index(),
                                memory=self.chat_memory, db_path=self.db_path(), escalations=self.evidence,
-                               trace_id=trace_id)
+                               trace_id=trace_id, readonly_note=readonly_note)
 
     def stream_bot(self, sink: Any, cancelled: Optional[Any] = None, trace_id: Optional[str] = None,
-                   actor: Optional[str] = None) -> chat_stream.StreamingChatbot:
+                   actor: Optional[str] = None, can_act: bool = False) -> chat_stream.StreamingChatbot:
         """The same wiring as :meth:`bot`, as the observing subclass: the 7 chat-level events go to ``sink``.
         ``cancelled`` (C32) is the reader-gone predicate; ``trace_id`` (C25) rides into escalations and the final event."""
         projs = load_projects(self.evidence)
         client = self.client if self.client.available else None
-        acts = actionsmod.ChatActions(self.root, self.evidence, client=client, actor=actor or "unattributed") if self.chat_actions else None
+        acts, readonly_note = self._chat_actions_for(client, actor, can_act)
         return chat_stream.StreamingChatbot(evals.build_index(self.root, evidence_chunks(projs) + books.load_notes(self.root)),
                                             projs, client, acts, self.triage(), arch_dir=os.path.join(self.evidence, "archintel"), db_path=self.db_path(),
                                             books=self.books_index(), memory=self.chat_memory, sink=sink, escalations=self.evidence,
-                                            cancelled=cancelled, trace_id=trace_id)
+                                            cancelled=cancelled, trace_id=trace_id, readonly_note=readonly_note)
 
     def triage(self) -> Dict[str, Any]:
         with self.lock:
@@ -669,20 +678,26 @@ def make_handler(st: State):
             """Access-token gate (access.py): True when the request may proceed; otherwise a 401 with the Basic challenge has been sent.
             When BTS_SBOM_ROLES names a workspace the gate becomes per-user RBAC (rbac.py, ROA02): the
             credential must belong to a configured member and the request path needs its effective
-            permission (GETs/probes read, POSTs chat) - a denial is a 403 carrying the machine cause."""
+            permission (rbac.permission_for_path: deny by default) - a denial is a 403 carrying the machine cause.
+            ``self._can_act`` records whether this caller holds ``act``, which decides whether a chat turn gets write tools."""
+            self._can_act = False
             sso_cfg = None if access.exempt(path) else sso.configured()
             if sso_cfg is not None:
                 header = self.headers.get("Authorization") or ""
                 if header.startswith("Bearer ") and header.count(".") == 2:
                     res = sso.verify_bearer(header[7:].strip(), config=sso_cfg)
                     if res.ok and sso.permission_ok(res.claims, rbac_mod.permission_for_path(self.command, path)):
+                        self._can_act = sso.permission_ok(res.claims, "act")
                         return True
                     self._send(403 if res.ok else 401, {"error": "not permitted" if res.ok else "authentication required"}, headers=access.challenge())
                     return False
                 if not st.access_token and rbac_mod.configured() is None:   # SSO alone: no token means no entry
                     self._send(401, {"error": "authentication required"}, headers=access.challenge())
                     return False
-            if access.exempt(path) or (not st.access_token and rbac_mod.configured() is None):
+            if access.exempt(path):
+                return True
+            if not st.access_token and rbac_mod.configured() is None:       # no roles, no token: the single-user localhost service
+                self._can_act = True
                 return True
             caller = _caller_id(self)
             blocked, retry = st.auth_blocked(caller)
@@ -696,14 +711,17 @@ def make_handler(st: State):
                 d = rbac_mod.effective_permission(ws, cred, perm)
                 if d.allowed:
                     self._authed = True
+                    self._can_act = rbac_mod.effective_permission(ws, cred, "act").allowed
                     return True
-                st.auth_failed(caller)
+                if d.cause == "unknown_member":      # the lockout is for guessing credentials: a member refused a permission presented a
+                    st.auth_failed(caller)           # right one, and counting it would lock out everyone behind the same address
                 self._send(403, {"error": "rbac denied", "cause": d.cause, "permission": d.permission,
                                  "explanation": d.explanation, "correlation_id": getattr(self, "_cid", "")},
                            headers=access.challenge())
                 return False
             if access.authorized(self.headers, st.access_token):
                 self._authed = True
+                self._can_act = True
                 return True
             st.auth_failed(caller)
             self._send(401, {"error": "authentication required", "correlation_id": getattr(self, "_cid", "")}, headers=access.challenge())
@@ -880,7 +898,7 @@ def make_handler(st: State):
                                   headers={"request-id": rid, "Retry-After": "5"})
             try:
                 project = (b.get("metadata") or {}).get("bts_project") or b.get("project")
-                res = st.bot(trace_id=self._cid, actor=_caller_id(self)) \
+                res = st.bot(trace_id=self._cid, actor=_caller_id(self), can_act=self._can_act) \
                     .ask(req["question"], project=project, use_llm=True)
             finally:
                 release()
@@ -1357,7 +1375,7 @@ def make_handler(st: State):
                     return
                 t0 = time.monotonic()
                 try:
-                    res = st.bot(trace_id=self._cid, actor=_caller_id(self)) \
+                    res = st.bot(trace_id=self._cid, actor=_caller_id(self), can_act=self._can_act) \
                         .ask(q, project=b.get("project"), use_llm=bool(b.get("use_llm")))
                 finally:
                     release()
@@ -1429,7 +1447,7 @@ def make_handler(st: State):
                         _w(chat_stream.format_stream_sse(ev).encode("utf-8"))
 
                     try:
-                        st.stream_bot(sink, cancelled=gone.is_set, trace_id=self._cid, actor=_caller_id(self)) \
+                        st.stream_bot(sink, cancelled=gone.is_set, trace_id=self._cid, actor=_caller_id(self), can_act=self._can_act) \
                           .ask(q, project=b.get("project"), use_llm=bool(b.get("use_llm")))
                     except Exception:                          # noqa: BLE001 - the bot already emitted its fatal error envelope
                         pass
@@ -1616,6 +1634,9 @@ def serve(root: str, host: str, port: int, evidence: str, cfg: Optional[str] = N
     threading.Thread(target=_warm_prompt_digest, daemon=True).start()
     httpd = CappedServer((host, port), make_handler(st))
     print("BTS-SBOM serving on http://%s:%d (evidence: %s; access-token gate %s)" % (host, port, evidence, "ON" if st.access_token else "off"), flush=True)
+    if st.access_token and sso.configured() is not None and not os.environ.get(rbac_mod.ENV_ROLES, "").strip():
+        print("warning: SSO is configured and %s is also set: whoever holds that token has every permission, whatever their SSO "
+              "role. Unset it if SSO is meant to be the only way in." % access.ENV, flush=True)
 
     def _sigterm(signum: int, frame: Any) -> None:
         # background-jobs best practice (AC-618): stop accepting NEW jobs, let the running one finish inside the

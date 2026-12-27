@@ -27,7 +27,7 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
-from . import books, events
+from . import books, events, workspace
 from .oss_api import _host_allowed, _same_origin
 from .util import clip
 
@@ -151,6 +151,8 @@ def _ingest(st: Any, b: Dict[str, Any]) -> Response:
     src = str(b.get("src") or "").strip()
     if not src or len(src) > 1000:
         return _err(400, "src required (a local folder that exists on this machine)")
+    if workspace.outside_roots(src):
+        return _err(400, workspace.OUTSIDE_ROOTS)
     if not os.path.isdir(src):
         return _err(400, "src must be an existing local folder (books are read, never fetched over the network)")
     if _running_ingests(st) >= MAX_RUNNING_INGEST:

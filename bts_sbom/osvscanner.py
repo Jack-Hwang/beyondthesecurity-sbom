@@ -235,8 +235,8 @@ def _probe_manifest_integrity(path: str, stype: str) -> Optional[str]:
                 bunlock.read(fh.read())
         else:
             import tomllib
-            with open(path, "rb") as fh:
-                tomllib.load(fh)
+            with open(path, "r", encoding="utf-8-sig") as fh:          # a byte order mark is not corruption
+                tomllib.loads(fh.read())
     except Exception as e:
         return "corrupt %s manifest: %s" % (fmt, e)
     return None
