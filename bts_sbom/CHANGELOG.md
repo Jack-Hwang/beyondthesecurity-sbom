@@ -2,6 +2,28 @@
 
 All notable changes to bts-sbom are documented here.
 
+## Unreleased - 2026-12-27: dependency declarations and C/C++
+
+- New readers: `uv.lock`, `pdm.lock`, `conan.lock`, `*.csproj`/`*.fsproj`/`*.vbproj`, `Directory.Packages.props` and
+  `.Build.props`/`.targets`, `packages.config`, `Podfile.lock`, `Package.resolved`, Gradle version catalogs, and
+  `requirements/` files with their `-r` includes (inside the scanned folder only). The TOML lock files need Python
+  3.11 or later; on 3.10 they are reported as unread.
+- A declaration without a pinned version is listed and counted as not checked instead of being left out.
+- An empty advisory answer for something no advisory database files by name and version (vcpkg, Conan, purl-less
+  components, CocoaPods, Carthage) is "not checked", not "no vulnerability". Scan again if you relied on one.
+- Names and versions read from manifests carry no control characters or URL credentials.
+
+The repository CHANGELOG lists the behaviour changes.
+
+## 0.8.1 - 2026-12-27: false "safe" answers found on real data
+
+- Operating-system packages: dpkg, rpm and apk version ordering, and one mapping from a package to the advisory
+  release that answers for it. A release the advisory database holds nothing for is a named gap, not "0 found".
+- Maven: the version each `pom.xml` dependency really has (properties, `dependencyManagement`, parents, imported
+  BOMs), and transitive dependencies through the deps.dev graph.
+- JavaScript: a `bun.lock` reader, and the real package behind an npm alias.
+- The analysed tree is never written to, and a cache database found inside it is not used.
+
 ## 0.8.0 - 2026-12-24: the consulting pack + the service catalog (the business link)
 
 - consulting_pack.py + the `consulting-pack` CLI verb: one command assembles the client-
