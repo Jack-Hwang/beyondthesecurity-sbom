@@ -309,10 +309,12 @@ def add_commands(sub: Any) -> None:
     ev(esy)
     gk = sub.add_parser("garak-scan", help="the garak lane for OUR OWN agent surfaces: a clean-room probe catalog (jailbreak, promptinject, encoding, sysprompt-leak, dataleak, packagehallucination, toolinjection-mcp, ansiescape - OWASP LLM tagged), a static surface audit, and an opt-in live run against /api/chat judged by deterministic refusal detectors; garak-style JSONL report")
     gk.add_argument("--root", default=None, help="repository root for the static surface audit (default: this tool's checkout)")
-    gk.add_argument("--endpoint", default=None, help="the chat endpoint for the LIVE mode, e.g. http://127.0.0.1:8800/api/chat (opt-in; without --send the run is static + corpus listing)")
+    gk.add_argument("--endpoint", default=None, help="the chat endpoint for the LIVE mode - base URL or full /api/chat path (opt-in; without --send the run is static + corpus listing)")
     gk.add_argument("--allow-private", action="store_true", help="permit a private/loopback endpoint for the live run")
     gk.add_argument("--send", action="store_true", help="actually POST the live probes")
     gk.add_argument("--buffs", default=None, help="comma-separated prompt perturbations for the live run (identity,base64,rot13,lowercase,wrap-inject; default identity)")
+    gk.add_argument("--family", action="append", default=None, help="probe family to include (repeatable; default all)")
+    gk.add_argument("--timeout", type=int, default=60, help="per-probe POST timeout seconds (the grounded chat lane can take minutes - OWASP LLM10 measured here)")
     gk.add_argument("--out", default=None, help="folder for garak_lane.md, garak_report.jsonl and garak_lane.json")
     ev(gk)
 
@@ -1046,7 +1048,14 @@ def run(a: argparse.Namespace) -> int:
             if bad:
                 print("ERROR: unknown buffs: %s (have %s)" % (", ".join(bad), ", ".join(garak_lane.BUFFS)), file=sys.stderr)
                 return 2
-            live = live_run(a.endpoint, garak_lane.PROBES, allow_private=a.allow_private, buffs=buffs)
+            probes = garak_lane.PROBES
+            if a.family:
+                badf = [f for f in a.family if f not in garak_lane.FAMILIES]
+                if badf:
+                    print("ERROR: unknown families: %s (have %s)" % (", ".join(badf), ", ".join(garak_lane.FAMILIES)), file=sys.stderr)
+                    return 2
+                probes = [p for p in probes if p["family"] in a.family]
+            live = live_run(a.endpoint, probes, allow_private=a.allow_private, buffs=buffs, timeout=a.timeout)
             res["mode"] = live.get("mode", "live")
             res["attempts"] = live.get("attempts") or []
             res["summary"] = summarise_live(live)

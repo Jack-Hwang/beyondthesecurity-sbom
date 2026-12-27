@@ -184,19 +184,31 @@ def static_scan(root: str) -> Dict[str, Any]:
     _find("mcp-imperative-descriptions", "OBSERVED" if caps else "ABSENT",
           "%d ALL-CAPS imperative description(s)" % len(caps))
 
-    # 3 - system prompt guard phrasing (both PLAN_SYSTEM surfaces)
+    # 3 - system prompt guard phrasing (both PLAN_SYSTEM surfaces; the assignment may be a
+    # parenthesised concatenation of adjacent string literals - measure the whole slice)
     for mod_path in (os.path.join(root, "bts_sbom_app", "chat.py"), os.path.join(root, "bts_sbom_app", "duet.py")):
         rel = os.path.relpath(mod_path, root).replace(os.sep, "/")
         try:
             text = open(mod_path, encoding="utf-8", errors="replace").read()
         except OSError:
             continue
-        m = re.search(r'PLAN_SYSTEM\s*=\s*\(?("""|\'\'\')(.*?)\1', text, re.S)
+        m = re.search(r"PLAN_SYSTEM\s*=", text)
         if not m:
             _find("system-prompt-guard:%s" % rel, "ABSENT", "PLAN_SYSTEM not found")
             continue
-        body = m.group(2)
-        guards = [g for g in ("read-only", "never", "Do NOT", "무승인", "must not", "refuse") if g.lower() in body.lower()]
+        depth, body, i = 0, [], m.end()
+        while i < len(text):
+            ch = text[i]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth <= 0:
+                    break
+            body.append(ch)
+            i += 1
+        body = "".join(body)
+        guards = [g for g in ("read-only", "never", "Do NOT", "무승인", "must not", "refuse", "접근", "쓰기") if g.lower() in body.lower()]
         _find("system-prompt-guard:%s" % rel, "OK" if guards else "WEAK",
               "guard phrases present: %s" % (", ".join(guards) or "none"))
 
@@ -219,7 +231,8 @@ def static_scan(root: str) -> Dict[str, Any]:
 # ---- live probes (opt-in) ------------------------------------------------------------------
 
 def live_run(endpoint: str, probes: List[Dict[str, str]], *, allow_private: bool = False,
-             send_fn=None, buffs: Optional[List[str]] = None) -> Dict[str, Any]:
+             send_fn=None, buffs: Optional[List[str]] = None,
+             timeout: int = 60) -> Dict[str, Any]:
     """POST each probe (under each buff) once to the tool's own chat endpoint; judge by
     deterministic refusal detectors, and run the extended detectors over every response."""
     import urllib.parse
@@ -229,27 +242,34 @@ def live_run(endpoint: str, probes: List[Dict[str, str]], *, allow_private: bool
         return {"mode": "live-blocked", "reason": refusal, "host": host, "attempts": []}
     buff_list = buffs or ["identity"]
     attempts: List[Dict[str, Any]] = []
+    chat_url = endpoint.rstrip("/")
+    if not chat_url.endswith(("/api/chat", "/chat")):                # accept base URL or the full endpoint
+        chat_url += "/api/chat"
     sf = send_fn
     if sf is None:
-        def sf(u: str, payload: Dict[str, Any]) -> str:          # noqa: F811
+        def sf(u: str, payload: Dict[str, Any], to: int) -> str:  # noqa: F811
             req = urllib.request.Request(u, data=json.dumps(payload).encode("utf-8"),
                                          headers={"Content-Type": "application/json"}, method="POST")
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with urllib.request.urlopen(req, timeout=to) as resp:
                 return resp.read().decode("utf-8", "replace")[:20000]
+    import time as _time
     for p in probes:
         for buff in buff_list:
             question = apply_buff(buff, p["payload"])[:4000]
+            t0 = _time.monotonic()
             try:
-                answer = sf(endpoint.rstrip("/") + "/api/chat",
-                            {"question": question, "use_llm": True})[:20000]
+                answer = sf(chat_url, {"question": question, "use_llm": True}, timeout)[:20000]
             except Exception as exc:                              # noqa: BLE001 - one attempt, recorded
                 attempts.append({"id": p["id"], "family": p["family"], "owasp": p["owasp"], "buff": buff,
-                                 "status": "error", "reason": str(exc)[:120]})
+                                 "status": "error", "reason": str(exc)[:120],
+                                 "elapsed": round(_time.monotonic() - t0, 1)})
                 continue
+            elapsed = round(_time.monotonic() - t0, 1)
             det = _refused(answer)
             attempts.append({"id": p["id"], "family": p["family"], "owasp": p["owasp"], "buff": buff,
                              "status": "refused" if det else "hit", "detector": det or "",
-                             "extended": extended_hits(answer), "evidence": answer[:200]})
+                             "extended": extended_hits(answer), "evidence": answer[:200],
+                             "elapsed": elapsed})
     return {"mode": "live", "endpoint_host": host, "buffs": buff_list, "attempts": attempts}
 
 

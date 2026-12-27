@@ -1,7 +1,7 @@
 """Round 10 - the garak lane (AC-1460): the clean-room probe catalog, the static agent-surface
 audit, the opt-in live run judged by deterministic refusal detectors against a REAL local
 HTTP server, and the garak-style JSONL report.
-AC: BSA-AC-1486.
+AC: BSA-AC-1486, BSA-AC-1487 (buffs, extended detectors, the expanded families).
 """
 from __future__ import annotations
 

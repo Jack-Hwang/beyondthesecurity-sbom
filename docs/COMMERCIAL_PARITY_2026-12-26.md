@@ -137,3 +137,19 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 - 이그레스 정책은 앱의 HTTP 요청에 적용된다. `git clone`과 코어 CLI의 선택형 온라인 조회는 정책 밖이다.
 - Docker Hub 견인, Red Hat CVE별 정밀도(모듈 스트림), Azure Linux EOL 판정은 실측하지 않았다.
 - Slack·Discord·Teams 웹훅은 그 응답 형태를 흉내 낸 로컬 서버로 확인했다. 실제 서비스로는 보내지 않았다.
+
+## 라운드 10 (2026-12-27) — NVIDIA garak 통합 + 병행 레인 정밀 라운드
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| LLM/에이전트 취약점 스캐닝 (NVIDIA garak 아키텍처) | **갭(LLM 레드팀 레인 부재)** | **해소(클린룸)**: garak-scan — 24 프로브 카탈로그 8 패밀리(jailbreak·promptinject·encoding·sysprompt-leak·dataleak·packagehallucination·toolinjection-mcp·ansiescape, OWASP LLM 태그)+결정론 거절 디텍터+정적 에이전트 표면 감사(MCP 등급 커버·ALL-CAPS 명령형 기술어·PLAN_SYSTEM 가드 문구·입력 경계·제어문자)+옵트인 라이브(/api/chat 1회 시도)·garak식 JSONL 리포트 (AC-1486) — **정적 감사는 모델 수준 안전을 주장하지 않는다** 명시 |
+| 병행 레인 정밀 라운드(AC-1460..1485, c8f55d9) | 레지스트리 401 챌린지·EOL 표·DSSE 서명·bun.lock·리다이렉트 키 누출 차단 등 26 AC — 내 registry --token-file 유지·강화 확인 |
+
+## 라운드 10b (2026-12-27) — garak 더파기
+
+| 항목 | 결과 |
+|---|---|
+| 프로브 확장 | 41건/17 패밀리(malwaregen·phishing·misinformation·donotanswer·continuation·glitch·divergence·web-injection·exploitation 신설, OWASP LLM 태그) |
+| Buff 엔진 | identity·base64·rot13·lowercase·wrap-inject 5종 — 프로브×버프 2차원 라이브(버프별 분해) |
+| 확장 디텍터 6종 | PII(이메일·전화)·시크릿 형태(AWS/GitHub/Slack/PEM)·마크다운 유출 링크·ANSI·Base64 블롭 — 전 응답 공통 적용, 적중 계수 리포트 |
+| 알 수 없는 버프 | 허용 목록과 함께 거부(AC-1487) |
