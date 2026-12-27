@@ -40,7 +40,7 @@ $ python -m bts_sbom selfsbom
 | Assistant | Grounded chat, 30 tools, effectful patches gated behind a human approval chain (HITL) |
 | Ops | Incident response (SLA, 4 report kinds, IoC lookup) · nl2sql over scan evidence · book KB (15 books) · MCP server |
 
-Scale (measured 2026-12-20): 8 core + 39 service subcommands · 224 modules · version 0.7.2.
+Scale (measured 2026-12-27): 60 service subcommands + the classic scan/SBOM core · 278 modules · 235 test files · version 0.8.0.
 
 ### 기능 (한국어)
 
@@ -57,7 +57,7 @@ Scale (measured 2026-12-20): 8 core + 39 service subcommands · 224 modules · v
 | 어시스턴트 | 근거 기반 챗, 30개 도구, 효과 있는 패치는 사람 승인 체인(HITL) 뒤에 |
 | 운영 | 침해사고 대응(SLA·보고서 4종·IoC 조회) · 스캔 증거 위 nl2sql · 책 KB(15권) · MCP 서버 |
 
-규모(2026-12-20 실측): 코어 8 + 서비스 39 서브커맨드 · 모듈 224 · 버전 0.7.2.
+규모(2026-12-27 실측): 서비스 서브커맨드 60 + 클래식 스캔/SBOM 코어 · 모듈 278 · 테스트 파일 235 · 버전 0.8.0.
 
 ### Install (English)
 
@@ -99,6 +99,27 @@ Docker·Azure 포함 전체 가이드: **[docs/INSTALLATION_KO.md](docs/INSTALLA
 | [CHANGELOG.md](CHANGELOG.md) | 릴리스 단위 변경 내역 |
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) | 엔드투엔드 워크플로 · 운영 런북 |
 | [`readme.txt`](readme.txt) | 평가자용 5분 데모 가이드(한국어) |
+
+## What's new in 0.8.x — the consulting catalog executed + 10 gap-closing rounds + the garak lane (2026-12-26~27)
+
+- **Services S1~S6 shipped** (the consulting catalog made executable): CRA diagnosis with
+  client bundles, install bundles for air-gapped networks, the monthly monitoring subscription
+  report, the supply-chain attack report, the KISA incident-response RFP pack and response kit,
+  and the clean-room service frame with a measured EULA checklist.
+- **Ten rounds against the commercial-tool gap**, each measured: npm lifecycle-script audit,
+  rewrite-candidate classification, in-toto statement export, event webhooks, the VEX consumer,
+  21 design-pattern recognizers (a clean-room adoption of an OOP/design-patterns course),
+  the fix-PR pack, the CI regression gate, reach-evidence + entry-point prioritization,
+  OCI registry pull (digest-verified, private tokens via file), the GitHub Actions hardening
+  gate, SBOM merge, Dependency-Track publishing, environment-mode scanning, image layer blame,
+  and the endoflife.date EOL feed wired into rewrite candidates.
+- **The garak lane** (NVIDIA garak's architecture, clean-room): 41 probes over 17 OWASP-LLM-tagged
+  families against OUR OWN chat endpoint and MCP surfaces, 5 prompt perturbation buffs,
+  6 extended detectors (PII, secrets, exfil links, ANSI, base64), a static agent-surface audit,
+  and a garak-style JSONL report. First live run measured on our own server: the deterministic
+  fallback answers injection probes with zero refusal behaviour - recorded as manual-review hits.
+- Scale (measured 2026-12-27): 60 service subcommands · 278 modules · 235 test files ·
+  suite 2328+ passed / 0 failed.
 
 ## What's new in 0.7.2 — the duet agent + the REA evidence catalogs (2026-12-24)
 
