@@ -1,6 +1,6 @@
 """Round 14 (AC-1526): the SBOM component quality score - 6-field completeness measured
 per component and per field, reported as a percentage with the missing fields named.
-AC: BSA-AC-1525.
+AC: BSA-AC-1526.
 """
 from __future__ import annotations
 

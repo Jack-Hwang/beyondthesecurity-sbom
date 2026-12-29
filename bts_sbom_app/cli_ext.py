@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -352,6 +352,10 @@ def add_commands(sub: Any) -> None:
     qs.add_argument("--project", required=True, help="analysed project name in the evidence folder")
     qs.add_argument("--out", default=None, help="folder to write quality_score.md/.json into")
     ev(qs)
+    ro = sub.add_parser("remediation-order", help="remediation order optimiser: upgrade plans sorted by risk-reduction-per-change with cumulative totals and version groups - the tool does not apply any changes")
+    ro.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    ro.add_argument("--out", default=None, help="folder to write remediation_order.md/.json into")
+    ev(ro)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1195,6 +1199,19 @@ def run(a: argparse.Namespace) -> int:
         from .quality_score import render_md
         _say({"avg_score_pct": res["avg_score_pct"], "components": res["components"]},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "remediation-order":
+        from .remediation_order import order, write_report
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        res = order(rec)
+        if a.out:
+            write_report(res, a.out)
+        from .remediation_order import render_md
+        _say({"plan_count": res["plan_count"], "total_risk_reduction": res["total_risk_reduction"],
+              "no_fix_count": res["no_fix_count"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report

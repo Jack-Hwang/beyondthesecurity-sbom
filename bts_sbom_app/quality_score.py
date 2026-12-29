@@ -5,7 +5,7 @@ tool already reports. A component with no purl loses those points but is never g
 fabricated identifier. The score is a measured average across components, stated as a
 percentage with the field-level breakdown, and a record with 0 components reports 0
 components rather than a fabricated 100% score.
-AC: BSA-AC-1525.
+AC: BSA-AC-1526.
 """
 from __future__ import annotations
 
