@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -364,6 +364,11 @@ def add_commands(sub: Any) -> None:
     ad.add_argument("new_root", help="the NEW source tree")
     ad.add_argument("--out", default=None, help="folder to write api_diff.md/.json into")
     ev(ad)
+    pe = sub.add_parser("policy-eval", help="supply-chain policy profile evaluation: a user-defined JSON policy file evaluated against a record - unknown rule names refused fail-closed, the exit code is what CI consumes")
+    pe.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    pe.add_argument("--profile", required=True, help="the policy profile JSON file")
+    pe.add_argument("--out", default=None, help="folder to write policy_eval.md/.json into")
+    ev(pe)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1248,6 +1253,32 @@ def run(a: argparse.Namespace) -> int:
         _say({"verdict": res["verdict"], "breaking": res["breaking_count"],
               "additive": res["additive_count"]}, a.json, render_md(res))
         return 0
+    if a.cmd == "policy-eval":
+        from .policy_profile import evaluate, render_md, write_report
+        from .util import read_json as _rj
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        prof_path = a.profile
+        if not os.path.isfile(prof_path):
+            print("ERROR: policy profile %r not found" % prof_path, file=sys.stderr)
+            return 2
+        try:
+            prof = _rj(prof_path, None)
+            if not isinstance(prof, dict):
+                raise ValueError("not a JSON object")
+            from .policy_profile import load_profile as _lp
+            prof = _lp(prof_path)
+        except ValueError as exc:
+            print("ERROR: %s" % exc, file=sys.stderr)
+            return 2
+        res = evaluate(rec, prof)
+        if a.out:
+            write_report(res, a.out)
+        from .policy_profile import render_md
+        _say(res, a.json, render_md(res))
+        return res["exit_code"]
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
         if not os.path.isdir(a.root):

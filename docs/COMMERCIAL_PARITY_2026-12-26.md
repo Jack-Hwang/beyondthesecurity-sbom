@@ -246,3 +246,9 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | 항목 | 이전 판정 | 결과 |
 |---|---|---|
 | API breaking change detection | **갭** | **해소**: api-diff — 두 소스 트리를 stdlib ast로 파싱, 공개 함수·클래스 시그니처 비교, 제거/시그니처 변경 = major, 신규 추가 = minor, 변경 없음 = patch, private(_prefix) 제외 (AC-1529) |
+
+## 라운드 13b (2026-12-28) — 정책 프로파일 평가
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| 정책 프로파일 평가 (Snyk policies / DT project policies) | **갭(CI 게이트는 내장 정책만)** | **해소**: policy-eval — 사용자 JSON 정책(severity 임계·라이선스 deny·컴포넌트 deny·데이터 완결성 요구)을 레코드에 평가, exit 0/1 CI 게이트, 알 수 없는 규칙명 fail-closed 거부 (AC-1530) |
