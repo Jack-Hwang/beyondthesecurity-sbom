@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -417,6 +417,9 @@ def add_commands(sub: Any) -> None:
     os_.add_argument("--db", default=None, help="database path (default: BTS_SBOM_OSV_DB_PATH or <root>/bts_sbom_osv_local.db)")
     os_.add_argument("--out", default=None, help="folder to write osv_db_status.md/.json into")
     ev(os_)
+    vt = sub.add_parser("vuln-trend", help="vulnerability trend series (Dependency-Track's portfolio trend convergence, clean-room): every analysed record under an evidence tree contributes one point - project, the record file's modification time as the scan timestamp, the scanned commit from the lineage, vulnerability counts by severity - points grouped per project and the direction of the total measured across consecutive points, while a series with fewer than 2 points is reported as data and not a trend with no direction claimed, never extrapolated; machine-readable CSV accompanies the markdown report")
+    vt.add_argument("--out", default=None, help="folder to write vuln_trend.md/.json/.csv into")
+    ev(vt)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1448,6 +1451,14 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "total_rows": res.get("total_rows"),
               "date_range": res.get("date_range")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "vuln-trend":
+        from .vuln_trend import render_md, series, write_report
+        res = series(_evidence(a))
+        if a.out:
+            write_report(res, a.out)
+        _say({"records": res["records_scanned"], "projects": res["project_count"],
+              "trend_projects": res["trend_projects"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
