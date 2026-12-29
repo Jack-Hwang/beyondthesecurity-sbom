@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -434,6 +434,11 @@ def add_commands(sub: Any) -> None:
     em.add_argument("--baseline", default=None, help="previous evidence_manifest.json to compare against")
     em.add_argument("--out", default=None, help="folder to write evidence_manifest.md/.json into")
     ev(em)
+    kc = sub.add_parser("kev-check", help="CISA KEV feed check (the known-exploited-vulnerabilities act-now list that Grype/Snyk flag and CISA BOD 22-01 mandates, clean-room, report-only): the operator supplies their offline copy of the KEV catalog JSON - downloading it is a human step, nothing is fetched - the record's findings are matched against the catalog's cveID list and listed findings reported with the feed's own dateAdded, dueDate with days-overdue measured against today and ransomware-use flag; findings without a CVE id are counted unmatchable and never guessed, the check writes nothing back - stamping stays the scan-time enrichment's job and this is the complementary reporting surface - and a missing or unreadable feed is unmeasured")
+    kc.add_argument("--file", required=True, help="analysed project record (JSON) to check")
+    kc.add_argument("--feed", required=True, help="operator-supplied CISA KEV catalog JSON (offline copy); missing or unreadable feed reports unmeasured")
+    kc.add_argument("--out", default=None, help="folder to write kev_check.md/.json into")
+    ev(kc)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1511,6 +1516,22 @@ def run(a: argparse.Namespace) -> int:
         _say({"artifacts": res.get("artifact_count"), "drift": (
             drift["changed_count"] if isinstance(drift, dict) and "changed_count" in drift else None)},
             a.json, render_md(res))
+        return 0
+    if a.cmd == "kev-check":
+        from .kev_check import check_record, load_feed, render_md, write_report
+        feed = load_feed(a.feed)
+        if feed is None:
+            print("ERROR: KEV feed %r missing, unreadable or not a CISA catalog" % a.feed,
+                  file=sys.stderr)
+            return 2
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = check_record(read_json(a.file, {}) or {}, feed)
+        if a.out:
+            write_report(res, a.out)
+        _say({"listed": res["counts"]["listed"], "overdue": res["counts"]["overdue"]},
+             a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
