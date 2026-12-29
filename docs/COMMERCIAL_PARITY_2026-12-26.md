@@ -240,3 +240,9 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | 항목 | 이전 판정 | 결과 |
 |---|---|---|
 | SBOM 품질 점수 (구성요소별 필드 커버리지) | **갭(NTIA 레벨만 존재, 필드 단위 점수 부재)** | **해소**: quality-score — 6필드(이름·버전·purl·라이선스·공급자·해시) 관측 커버리지를 구성요소별·필드별로 측정, 최악 구성요소 나열, 0건=0% 정직 (AC-1526) |
+
+## 라운드 16b (2026-12-28) — API Breaking Change 탐지 (cargo-semver-checks 클린룸)
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| API breaking change detection | **갭** | **해소**: api-diff — 두 소스 트리를 stdlib ast로 파싱, 공개 함수·클래스 시그니처 비교, 제거/시그니처 변경 = major, 신규 추가 = minor, 변경 없음 = patch, private(_prefix) 제외 (AC-1529) |

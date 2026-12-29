@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -359,6 +359,11 @@ def add_commands(sub: Any) -> None:
     co = sub.add_parser("component-overlap", help="cross-project component version-spread analysis: packages appearing in multiple projects at different versions, with unified-upgrade recommendations - reads existing records only")
     co.add_argument("--out", default=None, help="folder to write component_overlap.md/.json into")
     ev(co)
+    ad = sub.add_parser("api-diff", help="API breaking change detection between two source trees: public functions and classes compared via stdlib ast - removed/changed = breaking (major), additions = minor, no change = patch")
+    ad.add_argument("old_root", help="the OLD source tree")
+    ad.add_argument("new_root", help="the NEW source tree")
+    ad.add_argument("--out", default=None, help="folder to write api_diff.md/.json into")
+    ev(ad)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1227,6 +1232,21 @@ def run(a: argparse.Namespace) -> int:
         from .component_overlap import render_md
         _say({"spread_count": res.get("spread_count", 0), "projects": res.get("projects", 0)},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "api-diff":
+        from .api_diff import diff, write_report
+        if not os.path.isdir(a.old_root):
+            print("ERROR: old tree %r not found" % a.old_root, file=sys.stderr)
+            return 2
+        if not os.path.isdir(a.new_root):
+            print("ERROR: new tree %r not found" % a.new_root, file=sys.stderr)
+            return 2
+        res = diff(a.old_root, a.new_root)
+        if a.out:
+            write_report(res, a.out)
+        from .api_diff import render_md
+        _say({"verdict": res["verdict"], "breaking": res["breaking_count"],
+              "additive": res["additive_count"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
