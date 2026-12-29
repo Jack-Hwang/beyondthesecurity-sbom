@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -408,6 +408,11 @@ def add_commands(sub: Any) -> None:
     fc.add_argument("--dir", required=True, help="project evidence folder holding <name>.json, <name>.cdx.json and <name>.spdx.json")
     fc.add_argument("--out", default=None, help="folder to write format_consistency.md/.json into")
     ev(fc)
+    le = sub.add_parser("licence-expr", help="SPDX licence expression evaluation (FOSSA/Mend's branch-wise handling, layered on the existing licence matrix rule table): compound expressions parsed with a clean-room recursive-descent grammar (atoms with optional WITH exceptions, AND, OR, parentheses - precedence respected) and every atom judged through the existing rule table - OR picks the best branch verdict since the operator may choose a compatible alternative, AND takes the worst branch verdict with one UNKNOWN atom making the whole expression UNKNOWN, WITH attaches the exception id, and an unparsable expression reports UNKNOWN rather than a guessed verdict - not legal advice")
+    le.add_argument("--file", required=True, help="analysed project record (JSON) to evaluate")
+    le.add_argument("--distribution", default="binary", choices=["binary", "saas"], help="distribution shape for the rule table (default binary)")
+    le.add_argument("--out", default=None, help="folder to write licence_expr.md/.json into")
+    ev(le)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1420,6 +1425,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"measured_pairs": res["measured_pairs"],
               "consistent_pairs": res["consistent_pairs"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "licence-expr":
+        from .licence_expr import analyse_record, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = analyse_record(read_json(a.file, {}) or {}, distribution=a.distribution)
+        if a.out:
+            write_report(res, a.out)
+        _say({"components": res["component_count"], "verdicts": res["counts"]},
+             a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
