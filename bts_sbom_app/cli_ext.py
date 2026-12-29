@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -439,6 +439,12 @@ def add_commands(sub: Any) -> None:
     kc.add_argument("--feed", required=True, help="operator-supplied CISA KEV catalog JSON (offline copy); missing or unreadable feed reports unmeasured")
     kc.add_argument("--out", default=None, help="folder to write kev_check.md/.json into")
     ev(kc)
+    ec = sub.add_parser("epss-check", help="FIRST.org EPSS feed check (the exploitation-probability complement to the KEV confirmed-exploitation check, clean-room, report-only): the operator supplies their offline copy of the daily EPSS CSV (cve,epss,percentile with optional date column, nothing is fetched), findings are matched and ranked by exploitation probability with the count at or above the 0.5 high-exposure heuristic named and the maximum measured; EPSS is a 30-day probability estimate not confirmed exploitation - KEV confirms and EPSS ranks - findings without a CVE id are unmatchable and never guessed, the check writes nothing back with stamping staying the scan-time enrichment's job, and a missing unreadable or non-CSV feed is an error exit")
+    ec.add_argument("--file", required=True, help="analysed project record (JSON) to check")
+    ec.add_argument("--feed", required=True, help="operator-supplied EPSS daily CSV (offline copy); missing unreadable or wrong-header feed is refused")
+    ec.add_argument("--threshold", type=float, default=0.5, help="high-exposure heuristic threshold (default 0.5)")
+    ec.add_argument("--out", default=None, help="folder to write epss_check.md/.json into")
+    ev(ec)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1532,6 +1538,22 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"listed": res["counts"]["listed"], "overdue": res["counts"]["overdue"]},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "epss-check":
+        from .epss_check import check_record, load_feed, render_md, write_report
+        feed = load_feed(a.feed)
+        if feed is None:
+            print("ERROR: EPSS feed %r missing, unreadable or not an EPSS CSV" % a.feed,
+                  file=sys.stderr)
+            return 2
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = check_record(read_json(a.file, {}) or {}, feed, threshold=a.threshold)
+        if a.out:
+            write_report(res, a.out)
+        _say({"matched": res["counts"]["matched"], "above_threshold": res["counts"]["above_threshold"],
+              "max_epss": res["max_epss"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
