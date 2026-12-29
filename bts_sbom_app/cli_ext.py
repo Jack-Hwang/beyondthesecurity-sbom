@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -453,6 +453,10 @@ def add_commands(sub: Any) -> None:
     cl.add_argument("--root-dir", required=True, help="project folder holding Cargo.toml and/or Cargo.lock")
     cl.add_argument("--out", default=None, help="folder to write cargo_lock_drift.md/.json into")
     ev(cl)
+    pl = sub.add_parser("provenance-lint", help="SLSA provenance structural lint (the structure check between attest's creation and verify-sign's signature verification, clean-room; first SLSA coverage): an in-toto Statement checked for SLSA v1.0 provenance structural completeness - statement level _type and subject digests, predicate level buildDefinition.buildType, externalParameters, resolvedDependencies, runDetails.builder.id and runDetails.metadata with each required field reported present or missing by key existence (an empty array is present data) and coverage as present over required; a non-in-toto document is refused which is distinct from failed, a non-SLSA predicateType is reported not_provenance, and the legacy v0.2 shape (top-level builder/invocation/materials) is detected and reported legacy rather than judged against v1 - structure only, no signature verification and no claim the build happened")
+    pl.add_argument("--file", required=True, help="in-toto statement JSON to lint")
+    pl.add_argument("--out", default=None, help="folder to write provenance_lint.md/.json into")
+    ev(pl)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1583,6 +1587,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "counts": res.get("counts", {})},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "provenance-lint":
+        from .provenance_lint import lint, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = lint(read_json(a.file, {}) or {})
+        if a.out:
+            write_report(res, a.out)
+        _say({"verdict": res["verdict"], "coverage": res.get("coverage"),
+              "missing": len(res.get("missing") or [])}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
