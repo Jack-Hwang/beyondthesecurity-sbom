@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -445,6 +445,10 @@ def add_commands(sub: Any) -> None:
     ec.add_argument("--threshold", type=float, default=0.5, help="high-exposure heuristic threshold (default 0.5)")
     ec.add_argument("--out", default=None, help="folder to write epss_check.md/.json into")
     ev(ec)
+    jd = sub.add_parser("jvm-lock-drift", help="JVM manifest vs lockfile drift (the Maven and Gradle extension of the lock-drift axis, clean-room): a pom.xml's declared dependencies compared with a chains-project maven-lockfile.json resolution and build.gradle declarations compared with a gradle.lockfile, into the measured classes matched drifted manifest_only lock_only plus version_absent for pom dependencies declaring no version (parent-BOM managed) which are never guessed matched or drifted, a missing or unparseable side reported unmeasured per ecosystem with one clean error, measurement only with regeneration left as the operator's manual command")
+    jd.add_argument("--root-dir", required=True, help="project folder holding pom.xml/maven-lockfile.json and/or build.gradle/gradle.lockfile")
+    jd.add_argument("--out", default=None, help="folder to write jvm_lock_drift.md/.json into")
+    ev(jd)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1554,6 +1558,16 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"matched": res["counts"]["matched"], "above_threshold": res["counts"]["above_threshold"],
               "max_epss": res["max_epss"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "jvm-lock-drift":
+        from .jvm_lock_drift import analyse_project, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse_project(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"drift_total": res["drift_total"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
