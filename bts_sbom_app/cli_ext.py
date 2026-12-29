@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -449,6 +449,10 @@ def add_commands(sub: Any) -> None:
     jd.add_argument("--root-dir", required=True, help="project folder holding pom.xml/maven-lockfile.json and/or build.gradle/gradle.lockfile")
     jd.add_argument("--out", default=None, help="folder to write jvm_lock_drift.md/.json into")
     ev(jd)
+    cl = sub.add_parser("cargo-lock-drift", help="Cargo manifest vs lockfile drift (the Rust extension of the lock-drift axis, clean-room; the spec held no Cargo.lock coverage before this): Cargo.toml [dependencies] and [dev-dependencies] (string, {version=} and workspace=true shapes via stdlib tomllib) compared with Cargo.lock [[package]] entries into matched drifted manifest_only lock_only plus unknown_req for path git and workspace requirements that carry no comparable version - never guessed; a bare version means the implicit caret and ^0.x bumps the MINOR (rust's 0.8 means <0.9, not <1.0); a missing or unparseable side is unmeasured with one clean error and a tree with neither file is absent - measurement only, cargo update stays the operator's command")
+    cl.add_argument("--root-dir", required=True, help="project folder holding Cargo.toml and/or Cargo.lock")
+    cl.add_argument("--out", default=None, help="folder to write cargo_lock_drift.md/.json into")
+    ev(cl)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1568,6 +1572,17 @@ def run(a: argparse.Namespace) -> int:
         if a.out:
             write_report(res, a.out)
         _say({"drift_total": res["drift_total"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "cargo-lock-drift":
+        from .cargo_lock_drift import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "counts": res.get("counts", {})},
+             a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
