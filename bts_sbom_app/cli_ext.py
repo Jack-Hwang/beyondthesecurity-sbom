@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -457,6 +457,10 @@ def add_commands(sub: Any) -> None:
     pl.add_argument("--file", required=True, help="in-toto statement JSON to lint")
     pl.add_argument("--out", default=None, help="folder to write provenance_lint.md/.json into")
     ev(pl)
+    ss = sub.add_parser("sbom-substance", help="SBOM document substance check (the hollow-SBOM detection Socket and Dependency-Track's empty-project warnings express, clean-room, a DOCUMENT-level lens the per-component quality score does not provide): any CycloneDX or SPDX document measured for substance - component count, coverage shares of version purl licence and hash fields across both vocabularies (SPDX externalRefs purls and licenseConcluded included), and the single-component flag for a document whose only content is its own metadata root; verdicts substantial partial hollow are stated heuristics with named thresholds and data not a gate, an unreadable document is one clean error and an empty components list is hollow with 0 counts - data, never padded, and the check does not judge the supplier")
+    ss.add_argument("--file", required=True, help="SBOM document (CycloneDX or SPDX JSON) to measure")
+    ss.add_argument("--out", default=None, help="folder to write sbom_substance.md/.json into")
+    ev(ss)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1598,6 +1602,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"verdict": res["verdict"], "coverage": res.get("coverage"),
               "missing": len(res.get("missing") or [])}, a.json, render_md(res))
+        return 0
+    if a.cmd == "sbom-substance":
+        from .sbom_substance import measure_file, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = measure_file(a.file)
+        if a.out:
+            write_report(res, a.out)
+        _say({"components": res.get("component_count"), "verdict": res.get("verdict"),
+              "coverage": res.get("coverage")}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
