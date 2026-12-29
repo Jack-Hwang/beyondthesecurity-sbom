@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -356,6 +356,9 @@ def add_commands(sub: Any) -> None:
     ro.add_argument("--project", required=True, help="analysed project name in the evidence folder")
     ro.add_argument("--out", default=None, help="folder to write remediation_order.md/.json into")
     ev(ro)
+    co = sub.add_parser("component-overlap", help="cross-project component version-spread analysis: packages appearing in multiple projects at different versions, with unified-upgrade recommendations - reads existing records only")
+    co.add_argument("--out", default=None, help="folder to write component_overlap.md/.json into")
+    ev(co)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1212,6 +1215,18 @@ def run(a: argparse.Namespace) -> int:
         from .remediation_order import render_md
         _say({"plan_count": res["plan_count"], "total_risk_reduction": res["total_risk_reduction"],
               "no_fix_count": res["no_fix_count"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "component-overlap":
+        from .component_overlap import analyse, write_report
+        evidence = getattr(a, "evidence", None) or os.path.join(a.root, "evidence", "runs")
+        if not os.path.isdir(evidence):
+            evidence = os.path.join(a.root, "evidence", "runs")
+        res = analyse(evidence)
+        if getattr(a, "out", None):
+            write_report(res, a.out)
+        from .component_overlap import render_md
+        _say({"spread_count": res.get("spread_count", 0), "projects": res.get("projects", 0)},
+             a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
