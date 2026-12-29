@@ -252,3 +252,9 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | 항목 | 이전 판정 | 결과 |
 |---|---|---|
 | 정책 프로파일 평가 (Snyk policies / DT project policies) | **갭(CI 게이트는 내장 정책만)** | **해소**: policy-eval — 사용자 JSON 정책(severity 임계·라이선스 deny·컴포넌트 deny·데이터 완결성 요구)을 레코드에 평가, exit 0/1 CI 게이트, 알 수 없는 규칙명 fail-closed 거부 (AC-1530) |
+
+## 라운드 14b (2026-12-28) — 의존성 깊이 분석
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| 의존성 트리 깊이 분석 (Snyk dependency tree / Endor Labs) | **갭(직접/전이 구분 미측정)** | **해소**: dep-depth — 직접/전이/미확인 계수, 최대 깊이, 생태계별 분해, 깊은 곳의 취약점 나열, depth 메타데이터 부재 시 미측정 정직 보고 (AC-1531) |

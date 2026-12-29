@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -369,6 +369,10 @@ def add_commands(sub: Any) -> None:
     pe.add_argument("--profile", required=True, help="the policy profile JSON file")
     pe.add_argument("--out", default=None, help="folder to write policy_eval.md/.json into")
     ev(pe)
+    dd = sub.add_parser("dep-depth", help="dependency depth analysis: direct vs transitive counts, max depth, per-ecosystem breakdown, and the deepest vulnerable components named - a record without depth metadata reports unmeasured rather than fabricating a number")
+    dd.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    dd.add_argument("--out", default=None, help="folder to write dep_depth.md/.json into")
+    ev(dd)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1279,6 +1283,19 @@ def run(a: argparse.Namespace) -> int:
         from .policy_profile import render_md
         _say(res, a.json, render_md(res))
         return res["exit_code"]
+    if a.cmd == "dep-depth":
+        from .dep_depth import analyse, write_report
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        res = analyse(rec)
+        if a.out:
+            write_report(res, a.out)
+        from .dep_depth import render_md
+        _say({"direct": res["direct_count"], "transitive": res["transitive_count"],
+              "max_depth": res["max_depth"]}, a.json, render_md(res))
+        return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
         if not os.path.isdir(a.root):
