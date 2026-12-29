@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -461,6 +461,10 @@ def add_commands(sub: Any) -> None:
     ss.add_argument("--file", required=True, help="SBOM document (CycloneDX or SPDX JSON) to measure")
     ss.add_argument("--out", default=None, help="folder to write sbom_substance.md/.json into")
     ev(ss)
+    cd = sub.add_parser("composer-lock-drift", help="Composer manifest vs lockfile drift (the PHP extension completing the lock-drift family across npm pip Maven Gradle Cargo and Composer, clean-room): composer.json require and require-dev constraints compared with composer.lock packages and packages-dev pins whose leading v prefix is stripped as measured data; composer tilde semantics honoured where ~1.2 means below 2.0 (like caret) and only a 3-component tilde means npm's below-1.3; non-vendor requirements (php, ext-*, lib-*) counted as platform_req and never guessed matched or drifted because they are environment requirements; a missing or unparseable side unmeasured with one clean error and measurement only with composer update as the operator's command")
+    cd.add_argument("--root-dir", required=True, help="project folder holding composer.json and/or composer.lock")
+    cd.add_argument("--out", default=None, help="folder to write composer_lock_drift.md/.json into")
+    ev(cd)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1613,6 +1617,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"components": res.get("component_count"), "verdict": res.get("verdict"),
               "coverage": res.get("coverage")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "composer-lock-drift":
+        from .composer_lock_drift import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "drift_total": res.get("drift_total"),
+              "counts": res.get("counts", {})}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
