@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -404,6 +404,10 @@ def add_commands(sub: Any) -> None:
     ld.add_argument("--root-dir", required=True, help="project folder holding package.json/package-lock.json and/or requirements.txt")
     ld.add_argument("--out", default=None, help="folder to write lock_drift.md/.json into")
     ev(ld)
+    fc = sub.add_parser("format-consistency", help="cross-format SBOM consistency (the multi-format drift Syft/Trivy emitters expose, clean-room): one project's analysis record, CycloneDX and SPDX documents compared pairwise on the same claims - the component set as name and version pairs and the vulnerability id set, with one-sided differences named and counted, differences treated as expected data from different serialisers that is named and never silently normalised, this report is not a gate, and a missing or unparseable artifact reports that pair unmeasured with no clean bill from partial evidence")
+    fc.add_argument("--dir", required=True, help="project evidence folder holding <name>.json, <name>.cdx.json and <name>.spdx.json")
+    fc.add_argument("--out", default=None, help="folder to write format_consistency.md/.json into")
+    ev(fc)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1403,6 +1407,19 @@ def run(a: argparse.Namespace) -> int:
         if a.out:
             write_report(res, a.out)
         _say({"drift_total": res["drift_total"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "format-consistency":
+        from .format_consistency import compare_artifacts, find_artifacts, render_md, write_report
+        found = find_artifacts(a.dir)
+        if found is None:
+            print("ERROR: no <name>.json/<name>.cdx.json/<name>.spdx.json triple in %r" % a.dir,
+                  file=sys.stderr)
+            return 2
+        res = compare_artifacts(*found)
+        if a.out:
+            write_report(res, a.out)
+        _say({"measured_pairs": res["measured_pairs"],
+              "consistent_pairs": res["consistent_pairs"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
