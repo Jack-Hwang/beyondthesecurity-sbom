@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -387,6 +387,10 @@ def add_commands(sub: Any) -> None:
     rs.add_argument("--root-dir", required=True, help="the repository checkout to assess")
     rs.add_argument("--out", default=None, help="folder to write repo_scorecard.md/.json into")
     ev(rs)
+    pl = sub.add_parser("purl-lint", help="Package URL lint (Dependency-Track's purl validation convergence, clean-room): purls parsed against the purl-spec grammar plus declared per-type rules for npm pypi golang maven rpm, exactly 1 named reason per malformed purl, components whose purl is absent counted as missing and never as valid - the linter reads documents it is given and does not fetch or resolve packages")
+    pl.add_argument("--file", required=True, help="SBOM document (CycloneDX/SPDX JSON) or project record to lint")
+    pl.add_argument("--out", default=None, help="folder to write purl_lint.md/.json into")
+    ev(pl)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1343,6 +1347,17 @@ def run(a: argparse.Namespace) -> int:
         _say({"measured": res["measured_count"], "passed": res["passed_count"],
               "failed": res["failed_count"], "score_renormalised": res["score_renormalised"],
               "score_strict": res["score_strict"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "purl-lint":
+        from .purl_lint import lint_file, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = lint_file(a.file)
+        if a.out:
+            write_report(res, a.out)
+        _say({"components": res["component_count"], "valid": res["valid"],
+              "malformed": res["malformed"], "missing": res["missing"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
