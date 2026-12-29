@@ -258,3 +258,21 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | 항목 | 이전 판정 | 결과 |
 |---|---|---|
 | 의존성 트리 깊이 분석 (Snyk dependency tree / Endor Labs) | **갭(직접/전이 구분 미측정)** | **해소**: dep-depth — 직접/전이/미확인 계수, 최대 깊이, 생태계별 분해, 깊은 곳의 취약점 나열, depth 메타데이터 부재 시 미측정 정직 보고 (AC-1531) |
+
+## 라운드 17 (2026-12-28) — Shannon 엔트로피 시크릿 스캐너 (Gitleaks/TruffleHog 클린룸)
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| Shannon 엔트로피 시크릿 탐지 (Gitleaks/TruffleHog) | **갭(패턴 매칭만 존재)** | **해소**: entropy-scan — 소스 파일의 문자열 리터럴 중 Shannon 엔트로피 ≥4.5 bits/char·길이 ≥20인 문자열을 시크릿 후보로 탐지, URL/import/주석 제외, 전체 값 미노출(절단 미리보기만), 통계적 휴리스틱임 명시 (AC-1532) |
+
+## 라운드 17 (2026-12-28) — Shannon 엔트로피 시크릿 스캐너 (Gitleaks/TruffleHog 클린룸)
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| Shannon 엔트로피 시크릿 탐지 (Gitleaks/TruffleHog) | **갭(패턴 매칭만 존재)** | **해소**: entropy-scan — 소스 파일의 문자열 리터럴 중 Shannon 엔트로피 ≥4.5 bits/char·길이 ≥20인 문자열을 시크릿 후보로 탐지, URL/import/주석 제외, 전체 값 미노출(절단 미리보기만), 통계적 휴리스틱임 명시 (AC-1532) |
+
+## 라운드 17 (2026-12-28) — Shannon 엔트로피 시크릿 스캐너 (Gitleaks/TruffleHog 클린룸)
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| Shannon 엔트로피 시크릿 탐지 (Gitleaks/TruffleHog) | **갭(패턴 매칭만 존재)** | **해소**: entropy-scan — 소스 파일의 문자열 리터럴 중 Shannon 엔트로피 ≥4.5 bits/char·길이 ≥20인 문자열을 시크릿 후보로 탐지, URL/import/주석 제외, 전체 값 미노출(절단 미리보기만), 통계적 휴리스틱임 명시 (AC-1532) |

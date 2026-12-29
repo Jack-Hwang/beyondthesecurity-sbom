@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -373,6 +373,12 @@ def add_commands(sub: Any) -> None:
     dd.add_argument("--project", required=True, help="analysed project name in the evidence folder")
     dd.add_argument("--out", default=None, help="folder to write dep_depth.md/.json into")
     ev(dd)
+    en = sub.add_parser("entropy-scan", help="Shannon entropy secret scanner: high-entropy strings in source files flagged as potential hardcoded secrets that pattern matching would miss - statistical heuristic, findings are potential not confirmed, full values never included in reports")
+    en.add_argument("--root", required=True, help="the source tree to walk")
+    en.add_argument("--min-entropy", type=float, default=4.5)
+    en.add_argument("--min-length", type=int, default=20)
+    en.add_argument("--out", default=None, help="folder to write entropy_scan.md/.json into")
+    ev(en)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1295,6 +1301,17 @@ def run(a: argparse.Namespace) -> int:
         from .dep_depth import render_md
         _say({"direct": res["direct_count"], "transitive": res["transitive_count"],
               "max_depth": res["max_depth"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "entropy-scan":
+        from .entropy_scan import render_md, scan, write_report
+        if not os.path.isdir(a.root):
+            print("ERROR: --root %r is not a directory" % a.root, file=sys.stderr)
+            return 2
+        data = scan(a.root, min_entropy=a.min_entropy, min_len=a.min_length)
+        if a.out:
+            write_report(data, a.out)
+        _say({"files": data["files_scanned"], "findings": data["finding_count"]},
+             a.json, render_md(data))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
