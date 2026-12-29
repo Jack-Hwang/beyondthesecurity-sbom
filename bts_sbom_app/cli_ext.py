@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -348,6 +348,10 @@ def add_commands(sub: Any) -> None:
     va.add_argument("--project", required=True, help="analysed project name in the evidence folder")
     va.add_argument("--out", default=None, help="folder to write vuln_age.md/.json into")
     ev(va)
+    qs = sub.add_parser("quality-score", help="SBOM component quality score: 6-field completeness (name, version, purl, licence, supplier, hash) measured per component and per field, reported as a percentage with missing fields named - a measured average, not an NTIA conformance verdict")
+    qs.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    qs.add_argument("--out", default=None, help="folder to write quality_score.md/.json into")
+    ev(qs)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1178,6 +1182,19 @@ def run(a: argparse.Namespace) -> int:
         from .vuln_age import render_md
         _say({"total_open": res["total_open"], "debt_score": res["debt_score"],
               "buckets": res["buckets"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "quality-score":
+        from .quality_score import score, write_report
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        res = score(rec)
+        if a.out:
+            write_report(res, a.out)
+        from .quality_score import render_md
+        _say({"avg_score_pct": res["avg_score_pct"], "components": res["components"]},
+             a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report

@@ -234,3 +234,9 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | 항목 | 이전 판정 | 결과 |
 |---|---|---|
 | 취약점 경과 추적 + MTTR 컨텍스트 (Endor Labs) | **갭(공개일 경과 미측정)** | **해소**: vuln-age — OSV published 날짜를 로컬 시계와 대조해 fresh(<90d)/aging(90-365)/stale(1-3y)/ancient(>3y) 5버킷, KEV +500 가산·severity 가중 정비 부채 점수, 미해소 CRITICAL/HIGH 계수, **published는 최초 공개일이지 탐지일이 아님** 명시 (AC-1524) |
+
+## 라운드 14 (2026-12-27) — SBOM 구성요소 품질 점수
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| SBOM 품질 점수 (구성요소별 필드 커버리지) | **갭(NTIA 레벨만 존재, 필드 단위 점수 부재)** | **해소**: quality-score — 6필드(이름·버전·purl·라이선스·공급자·해시) 관측 커버리지를 구성요소별·필드별로 측정, 최악 구성요소 나열, 0건=0% 정직 (AC-1526) |
