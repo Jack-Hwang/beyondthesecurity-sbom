@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export")
+            "sarif-export", "license-matrix", "cert-expiry")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -334,6 +334,16 @@ def add_commands(sub: Any) -> None:
     se.add_argument("--project", required=True, help="analysed project name in the evidence folder")
     se.add_argument("--out", required=True, help="the SARIF file to write (e.g. scan.sarif)")
     ev(se)
+    lm = sub.add_parser("license-matrix", help="FOSSA-style pairwise licence compatibility: every component licence judged against the PROJECT licence for the distribution (binary/internal/saas) with a rule table carrying its sources - verdicts OK/REVIEW/CONFLICT/UNKNOWN, unknown licences never guessed, not legal advice")
+    lm.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    lm.add_argument("--distribution", default="binary", choices=("binary", "internal", "saas"))
+    lm.add_argument("--out", default=None, help="folder to write license_matrix.md/.json into")
+    ev(lm)
+    ce = sub.add_parser("cert-expiry", help="certificate expiry scanner: every PEM certificate in the tree decoded with the stdlib SSL stack, graded expired/expiring/valid/undecodable on the local clock with notAfter and subject evidence - live endpoints are out of scope, only certificates on disk")
+    ce.add_argument("--root", required=True, help="the tree to walk")
+    ce.add_argument("--expiring-days", type=int, default=30)
+    ce.add_argument("--out", default=None, help="folder to write cert_expiry.md/.json into")
+    ev(ce)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1129,6 +1139,28 @@ def run(a: argparse.Namespace) -> int:
                          for lv in ("error", "warning", "note")}},
              a.json, "sarif-export: %d results written to %s — 업로드는 사람 몫(GitHub code scanning)" % (
                  len(results), a.out))
+        return 0
+    if a.cmd == "license-matrix":
+        from .license_matrix import matrix, write_report
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        res = matrix(rec, a.distribution)
+        if a.out:
+            write_report(res, a.out)
+        from .license_matrix import render_md
+        _say(res["counts"], a.json, render_md(res))
+        return 0
+    if a.cmd == "cert-expiry":
+        from .cert_expiry import render_md, scan, write_report
+        if not os.path.isdir(a.root):
+            print("ERROR: --root %r is not a directory" % a.root, file=sys.stderr)
+            return 2
+        data = scan(a.root, expiring_days=a.expiring_days)
+        if a.out:
+            write_report(data, a.out)
+        _say(data["counts"], a.json, render_md(data))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report

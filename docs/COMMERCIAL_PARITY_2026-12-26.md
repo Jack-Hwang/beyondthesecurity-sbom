@@ -216,3 +216,15 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 |---|---|---|
 | SARIF 2.1.0 출력 (GitHub Code Scanning 표준) | **갭(출력 형식)** | **해소**: sarif-export — 어드바이저리+공급망 후보를 rules/results로, CRITICAL/HIGH→error·MEDIUM→warning·나머지 note, 매니페스트 위치(절대경로·머신정보 미노출), 어드바이저리 데이터 상태를 run properties로 전달, 셀프 검증(validate) 내장. 워크플로 발견도 path:line region으로 SARIF 변환 (AC-1520) |
 | GoF 카탈로그 | 21종(잔여 2종) | **완주**: visitor(accept→visit_* 이중 디스패치 양측 측정)·interpreter(interpret 재정의 ≥2+구문 트리 조립 ≥2) (AC-1521) — **23/23** |
+
+## 라운드 13 (2026-12-27) — FOSSA 라이선스 호환성 행렬
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| 라이선스 쌍별 호환성 (FOSSA checker) | **갭(deny 목록만 존재)** | **해소**: license-matrix — 구성요소 라이선스×프로젝트 라이선스를 규칙 테이블로 판정(OK/REVIEW/CONFLICT/UNKNOWN), 배포 시나리오 3종(binary/internal/saas — saas는 AGPL 의무를 운영자에게 이전), 표 밖 라이선스는 UNKNOWN 미추정, 규칙 출처 동봉, 쌍별 행렬 병기, 법적 조언 아님 명시 (AC-1522) |
+
+## 라운드 12b (2026-12-27) — 인증서 만료 스캐너 (Trivy crypto-asset 뷰, Snyk에 없는 축)
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| 인증서 만료 스캔 (Trivy crypto-asset) | **갭(Snyk·우리 모두 부재)** | **해소**: cert-expiry — 트리의 모든 PEM 인증서를 stdlib SSL 스택으로 디코드, 로컬 시계 기준 expired/expiring(≤N일)/valid 등급, notAfter+subject 근거, 디코딩 불가 파일은 카운트(무시 아님), 인증서 없는 트리는 표면 부재 보고, **라이브 엔드포인트는 대상 아님** 명시 (AC-1523) |
