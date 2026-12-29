@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -413,6 +413,10 @@ def add_commands(sub: Any) -> None:
     le.add_argument("--distribution", default="binary", choices=["binary", "saas"], help="distribution shape for the rule table (default binary)")
     le.add_argument("--out", default=None, help="folder to write licence_expr.md/.json into")
     ev(le)
+    os_ = sub.add_parser("osv-db-status", help="local OSV database status report (Grype's `db status` convergence, clean-room): the local OSV SQLite mirror opened READ-ONLY and measured - table inventory, per-table row counts, advisory date range, file size and age - freshness reported as measured data and never as a gate; a missing, zero-byte, non-SQLite or schema-less database is an honest failure naming BTS_SBOM_OSV_DB_PATH and the scanner build path, and 0 advisories in an openable database is data not an error")
+    os_.add_argument("--db", default=None, help="database path (default: BTS_SBOM_OSV_DB_PATH or <root>/bts_sbom_osv_local.db)")
+    os_.add_argument("--out", default=None, help="folder to write osv_db_status.md/.json into")
+    ev(os_)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1436,6 +1440,14 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"components": res["component_count"], "verdicts": res["counts"]},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "osv-db-status":
+        from .osv_db_status import default_db_path, render_md, status, write_report
+        res = status(a.db or default_db_path(a.root))
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "total_rows": res.get("total_rows"),
+              "date_range": res.get("date_range")}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
