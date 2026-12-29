@@ -209,3 +209,10 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | 타입화 답변 계약 (zword: complete/partial·facts/inferred·evidence·페이징) | **갭(레인 출력이 각자 다른 형식)** | **해소**: analysis-answer — 4개 레인(garak 정적·patterns·env·blame)을 단일 봉투로 통일, 관측/추론 분리·근거 필수·페이징(AC-1488) |
 | diff_binaries (바이너리 비교) | **갭** | **부분 해소(컨테이너 축)**: image-diff — 두 이미지 분석의 구성요소 purl 비교(이름+버전 대체·기준 계수), 양측 레이어 귀속·필드 이동 표기, 동일 이미지 0건 정직 (AC-1489) |
 | 디컴파일 엔진 자체 | zword 고유 영역 | 미통합 — rea/reimpl_c 레인이 담당(중복 통합 안 함) |
+
+## 라운드 12 (2026-12-27) — SARIF 표준 출력 + GoF 23/23 완주
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| SARIF 2.1.0 출력 (GitHub Code Scanning 표준) | **갭(출력 형식)** | **해소**: sarif-export — 어드바이저리+공급망 후보를 rules/results로, CRITICAL/HIGH→error·MEDIUM→warning·나머지 note, 매니페스트 위치(절대경로·머신정보 미노출), 어드바이저리 데이터 상태를 run properties로 전달, 셀프 검증(validate) 내장. 워크플로 발견도 path:line region으로 SARIF 변환 (AC-1520) |
+| GoF 카탈로그 | 21종(잔여 2종) | **완주**: visitor(accept→visit_* 이중 디스패치 양측 측정)·interpreter(interpret 재정의 ≥2+구문 트리 조립 ≥2) (AC-1521) — **23/23** |

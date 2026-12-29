@@ -110,9 +110,9 @@ def test_plain_yields_no_round9_claim(tmp_path):
         assert not any(c["class"].endswith("Utils") for c in cands)
 
 
-def test_recognizer_total_reaches_21():
+def test_recognizer_total_reaches_23():
     from bts_sbom_app.sblo.patterns import _COURSE
-    assert len(_COURSE) == 21
+    assert len(_COURSE) == 23                                          # the GoF catalog, complete
 
 
 # ---- private-registry token file ---------------------------------------------------

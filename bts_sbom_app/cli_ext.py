@@ -22,7 +22,8 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "install-bundle", "monthly-report", "attack-report", "rfp-pack", "cleanroom-frame",
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
-            "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff")
+            "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
+            "sarif-export")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -329,6 +330,10 @@ def add_commands(sub: Any) -> None:
     idf.add_argument("path_b", help="the NEW image")
     idf.add_argument("--out", default=None, help="folder to write image_diff.md/.json into")
     ev(idf)
+    se = sub.add_parser("sarif-export", help="SARIF 2.1.0 for GitHub Code Scanning: the record's advisories and supply-chain candidates as results with severity levels, manifest locations and the advisory-data status carried in run properties - writing the file is all the tool does, uploading stays with the operator")
+    se.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    se.add_argument("--out", required=True, help="the SARIF file to write (e.g. scan.sarif)")
+    ev(se)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1105,6 +1110,25 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         from .image_diff import render_md
         _say(res["counts"], a.json, render_md(res))
+        return 0
+    if a.cmd == "sarif-export":
+        from .sarif_export import export_record, validate, write_log
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        doc = export_record(rec)
+        problems = validate(doc)
+        if problems:
+            print("ERROR: SARIF self-check failed: %s" % "; ".join(problems), file=sys.stderr)
+            return 2
+        write_log(doc, a.out)
+        results = doc["runs"][0]["results"]
+        _say({"results": len(results),
+              "levels": {lv: sum(1 for r in results if r["level"] == lv)
+                         for lv in ("error", "warning", "note")}},
+             a.json, "sarif-export: %d results written to %s — 업로드는 사람 몫(GitHub code scanning)" % (
+                 len(results), a.out))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report

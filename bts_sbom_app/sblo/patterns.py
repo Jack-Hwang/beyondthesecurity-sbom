@@ -36,6 +36,8 @@ _COURSE = {
     "memento": "L11-1 생성패턴(2)",
     "mediator": "L8-1 책임패턴(1)",
     "bridge": "L7 컴포지트·브리지",
+    "visitor": "GoF 23/23 완주(강의 외 보강)",
+    "interpreter": "GoF 23/23 완주(강의 외 보강)",
 }
 
 
@@ -393,6 +395,46 @@ def detect(db: Db) -> Dict[str, Any]:
                     "course": _COURSE["facade"]})
                 break
 
+    # visitor (GoF 23/23): an accept() dispatching to a visit_-prefixed callback that a
+    # separate visitor class actually defines - double dispatch measured on both sides
+    for cid, c in g.classes.items():
+        accept = c["methods"].get("accept")
+        if not accept:
+            continue
+        dispatched = {x for x in accept.get("calls", set()) if x.startswith("visit_")}
+        if not dispatched:
+            continue
+        visitors = [cl for cl, cv in g.classes.items()
+                    if cl != cid and any(mname.startswith("visit_") for mname in cv["methods"])]
+        if visitors:
+            out["visitor"].append({"class": cid, "signals": [
+                "accept()가 visit_*로 이중 디스패치: %s" % ", ".join(sorted(dispatched)[:3]),
+                "%d개 visitor 클래스가 visit_* 구현: %s" % (len(visitors), ", ".join(sorted(visitors)[:3]))],
+                "course": _COURSE["visitor"]})
+
+    # interpreter (GoF 23/23): an expression base whose interpret() is overridden by >=2
+    # subclasses, plus a combiner class that CONSTRUCTS >=2 of those expression subclasses
+    for base_a in list(g.classes.keys()):
+        c = g.classes[base_a]
+        if "interpret" not in c["methods"]:
+            continue
+        subs = [s for s in g.subclasses_of(c["name"])
+                if "interpret" in g.classes[s]["methods"]]
+        if len(subs) < 2:
+            continue
+        combiners = []
+        for cid, cc in g.classes.items():
+            if cid in subs or cid == base_a:
+                continue
+            built = {x for m in cc["methods"].values() for x in m.get("calls", set()) if x in subs}
+            if len(built) >= 2:
+                combiners.append(cid)
+        if combiners:
+            out["interpreter"].append({"class": base_a, "signals": [
+                "interpret() 추상 + %d개 하위가 재정의: %s" % (len(subs), ", ".join(sorted(subs)[:3])),
+                "구문 트리 조립: %s" % ", ".join(sorted(combiners)[:2])],
+                "course": _COURSE["interpreter"]})
+
     total = sum(len(v) for v in out.values())
     return {"patterns": out, "counts": {k: len(v) for k, v in out.items()}, "candidates": total,
             "notes": notes[:20], "course_basis": "객체지향설계와 패턴 (13 lectures) — 개념 클린룸, 신호는 측정값"}
@@ -446,3 +488,4 @@ def write_report(res: Dict[str, Any], out_dir: str) -> List[str]:
     with open(p2, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(res, ensure_ascii=False, indent=1))
     return [p1, p2]
+
