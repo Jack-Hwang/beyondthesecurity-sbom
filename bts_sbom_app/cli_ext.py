@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -420,6 +420,11 @@ def add_commands(sub: Any) -> None:
     vt = sub.add_parser("vuln-trend", help="vulnerability trend series (Dependency-Track's portfolio trend convergence, clean-room): every analysed record under an evidence tree contributes one point - project, the record file's modification time as the scan timestamp, the scanned commit from the lineage, vulnerability counts by severity - points grouped per project and the direction of the total measured across consecutive points, while a series with fewer than 2 points is reported as data and not a trend with no direction claimed, never extrapolated; machine-readable CSV accompanies the markdown report")
     vt.add_argument("--out", default=None, help="folder to write vuln_trend.md/.json/.csv into")
     ev(vt)
+    sf = sub.add_parser("sbom-freshness", help="SBOM freshness (the is-this-SBOM-still-about-this-source check, clean-room): a record's lineage commit compared with a checkout's HEAD through git alone - exact match, an ancestor N commits behind by rev-list count, a commit present but not an ancestor reported diverged, a commit unknown to the checkout reported as unmeasurable - with the record's file age measured alongside as data and nothing gating, the operator decides whether the distance matters")
+    sf.add_argument("--file", required=True, help="analysed project record (JSON) carrying a lineage commit")
+    sf.add_argument("--checkout", required=True, help="git checkout to compare against")
+    sf.add_argument("--out", default=None, help="folder to write sbom_freshness.md/.json into")
+    ev(sf)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1459,6 +1464,20 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"records": res["records_scanned"], "projects": res["project_count"],
               "trend_projects": res["trend_projects"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "sbom-freshness":
+        from .sbom_freshness import report, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        if not os.path.isdir(a.checkout):
+            print("ERROR: --checkout %r is not a directory" % a.checkout, file=sys.stderr)
+            return 2
+        res = report(a.file, a.checkout)
+        if a.out:
+            write_report(res, a.out)
+        _say({"verdict": res.get("verdict", res.get("status")),
+              "commits_behind": res.get("commits_behind")}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
