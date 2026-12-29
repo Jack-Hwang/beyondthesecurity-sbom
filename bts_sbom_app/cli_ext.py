@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -429,6 +429,11 @@ def add_commands(sub: Any) -> None:
     sc.add_argument("--file", required=True, help="analysed project record (JSON) to check")
     sc.add_argument("--out", default=None, help="folder to write severity_consistency.md/.json into")
     ev(sc)
+    em = sub.add_parser("evidence-manifest", help="evidence folder integrity manifest (in-toto-style evidence manifests and the drift-gate pattern, clean-room): every JSON artifact of a project's evidence folder inventoried with its role (record, cdx, spdx, vex, prev), SHA-256 digest, size and mtime with required roles named when absent, and run against a previous manifest the new one is compared into exactly 3 drift classes - changed artifacts with both digests shown, new, and missing since baseline - so evidence tampering or refresh is observed and not hidden; the manifest is an observation and not a signature, signing an artifact stays the attest verb's operator-launched job")
+    em.add_argument("--dir", required=True, help="project evidence folder to inventory")
+    em.add_argument("--baseline", default=None, help="previous evidence_manifest.json to compare against")
+    em.add_argument("--out", default=None, help="folder to write evidence_manifest.md/.json into")
+    ev(em)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1493,6 +1498,19 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"checked": res["checked"], "mismatches": res["counts"]["mismatch"]},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "evidence-manifest":
+        from .evidence_manifest import manifest, render_md, write_report
+        if not os.path.isdir(a.dir):
+            print("ERROR: --dir %r is not a directory" % a.dir, file=sys.stderr)
+            return 2
+        res = manifest(a.dir, baseline_path=a.baseline)
+        if a.out:
+            write_report(res, a.out)
+        drift = res.get("drift")
+        _say({"artifacts": res.get("artifact_count"), "drift": (
+            drift["changed_count"] if isinstance(drift, dict) and "changed_count" in drift else None)},
+            a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
