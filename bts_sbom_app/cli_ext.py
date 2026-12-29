@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -379,6 +379,10 @@ def add_commands(sub: Any) -> None:
     en.add_argument("--min-length", type=int, default=20)
     en.add_argument("--out", default=None, help="folder to write entropy_scan.md/.json into")
     ev(en)
+    dge = sub.add_parser("dep-graph-export", help="dependency graph export: the sblo graph store exported as GraphML and DOT importable into Gephi, Graphviz and yEd - reads the existing store only, no new analysis, no network; a store with no dependency edges produces an empty graph rather than a fabricated one")
+    dge.add_argument("--db", required=True, help="path to the sblo graph store (.db) to export")
+    dge.add_argument("--out", default=None, help="folder to write graph.graphml/graph.dot/graph_stats.json into")
+    ev(dge)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1312,6 +1316,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(data, a.out)
         _say({"files": data["files_scanned"], "findings": data["finding_count"]},
              a.json, render_md(data))
+        return 0
+    if a.cmd == "dep-graph-export":
+        from .dep_graph_export import export_all
+        if not os.path.isfile(a.db):
+            print("ERROR: graph store %r not found" % a.db, file=sys.stderr)
+            return 2
+        out_dir = a.out or os.path.join(a.root, "rel_out_dir", "graph_export")
+        os.makedirs(out_dir, exist_ok=True)
+        stats = export_all(a.db, out_dir)
+        _say(stats, a.json, "dep-graph-export: %d nodes, %d edges -> %s" % (
+            stats["dot"]["nodes"], stats["dot"]["edges"], out_dir))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
