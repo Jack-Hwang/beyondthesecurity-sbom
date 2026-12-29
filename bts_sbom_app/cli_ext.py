@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -344,6 +344,10 @@ def add_commands(sub: Any) -> None:
     ce.add_argument("--expiring-days", type=int, default=30)
     ce.add_argument("--out", default=None, help="folder to write cert_expiry.md/.json into")
     ev(ce)
+    va = sub.add_parser("vuln-age", help="vulnerability age and remediation-debt report: OSV published dates bucketed fresh/aging/stale/ancient, crossed with KEV and fix availability, severity-weighted debt score - published is the advisory's first publication date, not the detection date")
+    va.add_argument("--project", required=True, help="analysed project name in the evidence folder")
+    va.add_argument("--out", default=None, help="folder to write vuln_age.md/.json into")
+    ev(va)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1161,6 +1165,19 @@ def run(a: argparse.Namespace) -> int:
         if a.out:
             write_report(data, a.out)
         _say(data["counts"], a.json, render_md(data))
+        return 0
+    if a.cmd == "vuln-age":
+        from .vuln_age import report as va_report, write_report
+        folder, rec = _record(a.project, _evidence(a))
+        if rec is None:
+            print("ERROR: %r is neither a record file nor a project in %s" % (a.project, _evidence(a)), file=sys.stderr)
+            return 2
+        res = va_report(rec)
+        if a.out:
+            write_report(res, a.out)
+        from .vuln_age import render_md
+        _say({"total_open": res["total_open"], "debt_score": res["debt_score"],
+              "buckets": res["buckets"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report

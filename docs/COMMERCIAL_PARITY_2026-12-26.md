@@ -228,3 +228,9 @@ Sonatype Nexus IQ · JFrog Xray · OWASP Dependency-Track · Trivy/Syft(오픈) 
 | 항목 | 이전 판정 | 결과 |
 |---|---|---|
 | 인증서 만료 스캔 (Trivy crypto-asset) | **갭(Snyk·우리 모두 부재)** | **해소**: cert-expiry — 트리의 모든 PEM 인증서를 stdlib SSL 스택으로 디코드, 로컬 시계 기준 expired/expiring(≤N일)/valid 등급, notAfter+subject 근거, 디코딩 불가 파일은 카운트(무시 아님), 인증서 없는 트리는 표면 부재 보고, **라이브 엔드포인트는 대상 아님** 명시 (AC-1523) |
+
+## 라운드 13 (2026-12-27) — 취약점 경과·정비 부채 리포트 (Endor Labs MTTR 뷰)
+
+| 항목 | 이전 판정 | 결과 |
+|---|---|---|
+| 취약점 경과 추적 + MTTR 컨텍스트 (Endor Labs) | **갭(공개일 경과 미측정)** | **해소**: vuln-age — OSV published 날짜를 로컬 시계와 대조해 fresh(<90d)/aging(90-365)/stale(1-3y)/ancient(>3y) 5버킷, KEV +500 가산·severity 가중 정비 부채 점수, 미해소 CRITICAL/HIGH 계수, **published는 최초 공개일이지 탐지일이 아님** 명시 (AC-1524) |
