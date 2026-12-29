@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -400,6 +400,10 @@ def add_commands(sub: Any) -> None:
     tc.add_argument("--file", required=True, help="analysed project record (JSON) to report on")
     tc.add_argument("--out", default=None, help="folder to write triage_coverage.md/.json into")
     ev(tc)
+    ld = sub.add_parser("lock-drift", help="manifest vs lockfile drift analysis (Snyk's out-of-sync detection, clean-room): npm package.json declared ranges measured against package-lock.json top-level pins into 5 classes (matched, drifted, manifest_only, lock_only, unknown_range which is counted separately rather than guessed), requirements.txt == pins counted, a missing or unparseable side reports unmeasured per ecosystem - measurement only, regeneration stays a manual command for the operator")
+    ld.add_argument("--root-dir", required=True, help="project folder holding package.json/package-lock.json and/or requirements.txt")
+    ld.add_argument("--out", default=None, help="folder to write lock_drift.md/.json into")
+    ev(ld)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1389,6 +1393,16 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "total": res.get("total"),
               "coverage_pct": res.get("coverage_pct")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "lock-drift":
+        from .lock_drift import analyse_project, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse_project(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"drift_total": res["drift_total"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
