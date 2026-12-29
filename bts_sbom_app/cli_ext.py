@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -425,6 +425,10 @@ def add_commands(sub: Any) -> None:
     sf.add_argument("--checkout", required=True, help="git checkout to compare against")
     sf.add_argument("--out", default=None, help="folder to write sbom_freshness.md/.json into")
     ev(sf)
+    sc = sub.add_parser("severity-consistency", help="severity consistency check (advisory data-quality, clean-room on the existing cvss bands): every finding carrying a numeric CVSS score has its severity label recomputed from the score through the existing label bands after common commercial spellings are absorbed (MODERATE to MEDIUM), mismatches named with both the label the advisory claims and the band the score computes, findings without a numeric score counted unscored and never judged, and the check flags data quality only - it never edits findings, the upstream advisory belongs to whoever published it")
+    sc.add_argument("--file", required=True, help="analysed project record (JSON) to check")
+    sc.add_argument("--out", default=None, help="folder to write severity_consistency.md/.json into")
+    ev(sc)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1478,6 +1482,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"verdict": res.get("verdict", res.get("status")),
               "commits_behind": res.get("commits_behind")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "severity-consistency":
+        from .severity_consistency import check_record, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = check_record(read_json(a.file, {}) or {})
+        if a.out:
+            write_report(res, a.out)
+        _say({"checked": res["checked"], "mismatches": res["counts"]["mismatch"]},
+             a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
