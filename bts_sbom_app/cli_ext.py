@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -396,6 +396,10 @@ def add_commands(sub: Any) -> None:
     nr.add_argument("--corpus", required=True, help="operator-supplied corpus JSON: {\"npm\": [\"lodash\", ...], \"pypi\": [...]}; missing or unreadable corpus reports unmeasured")
     nr.add_argument("--out", default=None, help="folder to write name_risk.md/.json into")
     ev(nr)
+    tc = sub.add_parser("triage-coverage", help="triage coverage report (Dependency-Track's analysis-state convergence, clean-room): a record's findings classified into 4 measured classes by triage state - closed (not_affected, false_positive, resolved, resolved_with_pedigree, fixed), in_triage (in_triage, under_investigation), open (exploitable, affected, expired which reopens per the VEX semantics) and untriaged (no state) - coverage is closed over total findings with the unresolved high and critical findings named first; a record without a findings list reports unmeasured and an empty list a genuine 0, stated distinctly")
+    tc.add_argument("--file", required=True, help="analysed project record (JSON) to report on")
+    tc.add_argument("--out", default=None, help="folder to write triage_coverage.md/.json into")
+    ev(tc)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1374,6 +1378,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "findings": res.get("finding_count", 0)},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "triage-coverage":
+        from .triage_coverage import report, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = report(read_json(a.file, {}) or {})
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "total": res.get("total"),
+              "coverage_pct": res.get("coverage_pct")}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
