@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -483,6 +483,13 @@ def add_commands(sub: Any) -> None:
     pp.add_argument("--root-dir", required=True, help="project folder holding pnpm-lock.yaml")
     pp.add_argument("--out", default=None, help="folder to write pnpm_lock_drift.md/.json into")
     ev(pp)
+    di = sub.add_parser("dep-introduced", help="dependency introduction commit tracking (the introduced-in-commit question Snyk answers for a vulnerable dependency, clean-room): the lockfile's git history walked through git log -p with added lines containing both the package name and the version string collected as introduction candidates and the oldest reported with hash, ISO date, author and age in days; the match is a stated heuristic - lockfile families differ in whether name and version share a line - so a version currently in the file whose introduction no diff line matches reports not_found_history (it predates the tracked history or its format is not line-matched, unmeasured for that pair and never guessed); only added lines count and the tool mutates nothing and runs no network")
+    di.add_argument("--root-dir", required=True, help="git checkout holding the lockfile's history")
+    di.add_argument("--lockfile", required=True, help="lockfile path (absolute, or relative to the caller's CWD or to the checkout)")
+    di.add_argument("--package", required=True, help="package name to look for in added lines")
+    di.add_argument("--version", required=True, help="version string to look for in added lines")
+    di.add_argument("--out", default=None, help="folder to write dep_introduced.md/.json into")
+    ev(di)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1695,6 +1702,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "counts": res.get("counts", {})},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "dep-introduced":
+        from .dep_introduced import report, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = report(a.root_dir, a.lockfile, a.package, a.version)
+        if a.out:
+            write_report(res, a.out)
+        _say({"verdict": res["verdict"], "commit": res.get("commit"),
+              "age_days": res.get("age_days")}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
