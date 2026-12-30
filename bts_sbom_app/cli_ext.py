@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -534,6 +534,10 @@ def add_commands(sub: Any) -> None:
     hl.add_argument("--root-dir", required=True, help="chart folder holding Chart.yaml and/or Chart.lock")
     hl.add_argument("--out", default=None, help="folder to write helm_lock_drift.md/.json into")
     ev(hl)
+    ca = sub.add_parser("compose-audit", help="Docker Compose image pinning audit (the deployment-artifact side of the Dockerfile checks the AC-352/353 surface covers, a different artifact, clean-room): a compose.yaml/compose.yml services section (a small YAML subset parsed by indentation - services at column 0, service names at 2, image/build keys at 4) audited per service into digest_pinned (image ending in @sha256), tag_pinned (explicit non-latest tag), latest_tag (the literal :latest), unversioned (no tag at all - implicitly latest upstream) and build_only (a build context without an image, nothing registry-pinned to judge); unparsed lines counted as data rather than guessed; the audit observes pinning posture only - deployment and redeployment are the operator's actions")
+    ca.add_argument("--root-dir", required=True, help="project folder holding a compose file")
+    ca.add_argument("--out", default=None, help="folder to write compose_audit.md/.json into")
+    ev(ca)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1724,6 +1728,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"malicious_total": res["malicious_total"], "fixable_total": res["fixable_total"],
               "projects": res["project_count"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "compose-audit":
+        from .compose_audit import audit, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = audit(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "counts": res.get("counts", {})},
+             a.json, render_md(res))
         return 0
     if a.cmd == "version-hygiene":
         from .version_hygiene import measure_file, render_md, write_report
