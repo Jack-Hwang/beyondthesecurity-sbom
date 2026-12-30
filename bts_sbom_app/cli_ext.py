@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -542,6 +542,10 @@ def add_commands(sub: Any) -> None:
     sw.add_argument("--root-dir", required=True, help="project folder holding Package.swift and/or Package.resolved")
     sw.add_argument("--out", default=None, help="folder to write swift_lock_drift.md/.json into")
     ev(sw)
+    lt = sub.add_parser("lock-tree", help="lockfile resolved tree (the npm ls / cargo tree / pnpm why surface, clean-room): package-lock.json's packages map carries every resolved node with its dependencies map, from which a name-level graph is built and printed as a depth-first tree from the direct dependencies - a node already printed higher in the tree prints once more marked (dup) with its subtree not re-expanded, a node whose recursion re-enters itself marks [cycle] and stops descending because the cycle is real data not an error, and nodes named in the graph but absent from the packages map are marked (missing) because the lockfile references a package it never resolved - data a human needs never silently dropped; the printer reads the lockfile only and reinstall stays the operator's command")
+    lt.add_argument("--root-dir", required=True, help="project folder holding package-lock.json")
+    lt.add_argument("--out", default=None, help="folder to write lock_tree.md/.json into")
+    ev(lt)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1743,6 +1747,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "counts": res.get("counts", {})},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "lock-tree":
+        from .lock_tree import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "nodes": res.get("nodes"),
+              "cycles": res.get("cycles")}, a.json, render_md(res))
         return 0
     if a.cmd == "compose-audit":
         from .compose_audit import audit, render_md, write_report
