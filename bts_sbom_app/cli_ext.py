@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -522,6 +522,10 @@ def add_commands(sub: Any) -> None:
     st.add_argument("--file", required=True, help="security.txt file to lint")
     st.add_argument("--out", default=None, help="folder to write security_txt_lint.md/.json into")
     ev(st)
+    pl = sub.add_parser("pipfile-lock-drift", help="Pipfile manifest vs lockfile drift (the Python-family extension completing requirements.txt plus Pipfile coverage, clean-room): Pipfile's [packages] and [dev-packages] tables (string specifiers, {version=} shapes and bare true via the stdlib tomllib) compared with Pipfile.lock's default and develop pins whose version values carry a == prefix stripped as measured data on BOTH sides; classes matched drifted manifest_only lock_only plus unknown_req for file path and git requirements; a missing or unparseable side unmeasured with one clean error and measurement only with pipenv install as the operator's command")
+    pl.add_argument("--root-dir", required=True, help="project folder holding Pipfile and/or Pipfile.lock")
+    pl.add_argument("--out", default=None, help="folder to write pipfile_lock_drift.md/.json into")
+    ev(pl)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1832,6 +1836,17 @@ def run(a: argparse.Namespace) -> int:
         if a.out:
             write_report(res, a.out)
         _say({"ok": res.get("ok"), "problems": len(res.get("problems", []))},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "pipfile-lock-drift":
+        from .pipfile_lock_drift import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "counts": res.get("counts", {})},
              a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
