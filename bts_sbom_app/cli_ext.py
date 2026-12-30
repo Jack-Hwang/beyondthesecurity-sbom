@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -546,6 +546,12 @@ def add_commands(sub: Any) -> None:
     lt.add_argument("--root-dir", required=True, help="project folder holding package-lock.json")
     lt.add_argument("--out", default=None, help="folder to write lock_tree.md/.json into")
     ev(lt)
+    cc = sub.add_parser("cra-classify", help="CRA product classification (the classification finder the CRA portals offer, clean-room over Regulation (EU) 2024/2847's Annex III Class I/II and Annex IV catalogue, stated as an informational heuristic and not legal advice): a product profile (name, keywords, description) matched case-insensitively against the catalogue's keyword patterns - critical for firewalls IDS/IPS hypervisors container runtimes tamper-resistant chips and Annex IV products (hardware security boxes, smart meter gateways, smartcards, secure elements), important for identity/PAM browsers password managers anti-malware VPN network management SIEM boot managers PKI network interfaces operating systems routers switches security chips and smart-home/connected-toy/wearable products, basic by default when nothing matches; critical wins over important, every verdict cites the matched catalogue entries and the conformity path (basic internal control Module A, important harmonised standards or notified body, critical mandatory European cybersecurity certification); the catalogue follows the fetched portal's grouping which places routers operating systems and security microprocessors under Class I while the regulation text lists them under Class II and the manufacturer's declaration decides between the two readings - this tool proposes, the operator decides")
+    cc.add_argument("--name", required=True, help="product name")
+    cc.add_argument("--keywords", default="", help="comma or space separated product keywords")
+    cc.add_argument("--description", default="", help="product description text")
+    cc.add_argument("--out", default=None, help="folder to write cra_classification.md/.json into")
+    ev(cc)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1758,6 +1764,14 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "nodes": res.get("nodes"),
               "cycles": res.get("cycles")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "cra-classify":
+        from .cra_classify import classify, render_md, write_report
+        res = classify({"name": a.name, "keywords": a.keywords, "description": a.description})
+        if a.out:
+            write_report(res, a.out)
+        _say({"verdict": res["verdict"], "matched": len(res["matched"]),
+              "path": res["conformity_path"]}, a.json, render_md(res))
         return 0
     if a.cmd == "compose-audit":
         from .compose_audit import audit, render_md, write_report
