@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -505,6 +505,11 @@ def add_commands(sub: Any) -> None:
     si.add_argument("--record", default=None, help="analysed project record (JSON) to match against")
     si.add_argument("--out", default=None, help="folder to write sarif_import.md/.json into")
     ev(si)
+    pr = sub.add_parser("provenance-rollup", help="finding provenance rollup (windshock's oh-my-secuaudit provenance grading, clean-room, completing the integration series): a record's findings graded into 3 measured classes from the record's own stamps - confirmed (affects_confirmed true, the scanner's advisory-to-product match confirmation), source_evidence (files recorded without the confirmation), neither - distributed portfolio-wide with confirmation-axis transitions against a previous record measured by advisory id (lost, gained, stable); the semantics stated plainly: affects_confirmed confirms the ADVISORY-TO-PRODUCT MATCH not that the vulnerability was exploited - exploitation confirmation is the KEV feed's job (cross-reference kev-check), a portfolio where every finding reads confirmed is a property of this scanner's matching not a badge, and absence of the affects_confirmed key is ungraded absence of measurement never a clean bill")
+    pr.add_argument("--file", required=True, help="analysed project record (JSON) to grade")
+    pr.add_argument("--prev", default=None, help="previous record (JSON) for confirmation transitions")
+    pr.add_argument("--out", default=None, help="folder to write provenance_rollup.md/.json into")
+    ev(pr)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1765,6 +1770,23 @@ def run(a: argparse.Namespace) -> int:
         if a.out:
             write_report(res, a.out)
         _say({"results": res.get("result_count"), "counts": res.get("counts")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "provenance-rollup":
+        from .provenance_rollup import analyse, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        prev = read_json(a.prev, None) if a.prev else None
+        if a.prev and prev is None:
+            print("ERROR: --prev %r unreadable" % a.prev, file=sys.stderr)
+            return 2
+        res = analyse(read_json(a.file, {}) or {}, prev_rec=prev)
+        if a.out:
+            write_report(res, a.out)
+        _say({"counts": res["counts"],
+              "transitions": {k: len(v) if isinstance(v, list) else v
+                              for k, v in (res.get("transitions") or {}).items()}},
              a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
