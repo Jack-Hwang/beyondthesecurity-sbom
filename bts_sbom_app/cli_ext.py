@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -494,6 +494,12 @@ def add_commands(sub: Any) -> None:
     ds.add_argument("--root-dir", required=True, help="project tree that may hold several ecosystems' manifests and lockfiles")
     ds.add_argument("--out", default=None, help="folder to write drift_summary.md/.json into")
     ev(ds)
+    sr = sub.add_parser("spr-register", help="security problem report register (the SPR bridge from windshock's oh-my-secuaudit methodology, clean-room): a record's HIGH and CRITICAL findings become SPR-* security problem reports with ids derived from the advisory id so the same advisory keeps its number across runs even when the finding set shifts, a requirement statement (upgrade to the known fix, or investigate when none exists), acceptance criteria and an owner field left unassigned because the register derives proposals and assigning an owner is a human decision; with a previous register the lifecycle delta is measured into added closed unchanged and updated classes by id while deferred and accepted-risk are explicit statuses an operator may record that this tool never invents, and an empty register is data")
+    sr.add_argument("--file", required=True, help="analysed project record (JSON) to derive the register from")
+    sr.add_argument("--prev", default=None, help="previous record (JSON) for the lifecycle delta")
+    sr.add_argument("--prefix", default="SPR", help="report id prefix (default SPR)")
+    sr.add_argument("--out", default=None, help="folder to write spr_register.md/.json into")
+    ev(sr)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1728,6 +1734,22 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"measured": res["measured_count"], "absent": res["absent_count"],
               "drift_total": res["drift_total"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "spr-register":
+        from .spr_register import analyse, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        prev = read_json(a.prev, None) if a.prev else None
+        if a.prev and prev is None:
+            print("ERROR: --prev %r unreadable" % a.prev, file=sys.stderr)
+            return 2
+        res = analyse(read_json(a.file, {}) or {}, prev_rec=prev, prefix=a.prefix)
+        if a.out:
+            write_report(res, a.out)
+        _say({"total": res["counts"]["total"],
+              "delta": {k: len(v) for k, v in (res.get("delta") or {}).items()}},
+             a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
