@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -500,6 +500,11 @@ def add_commands(sub: Any) -> None:
     sr.add_argument("--prefix", default="SPR", help="report id prefix (default SPR)")
     sr.add_argument("--out", default=None, help="folder to write spr_register.md/.json into")
     ev(sr)
+    si = sub.add_parser("sarif-import", help="SARIF ingestion (the external-producer widening windshock's oh-my-secuaudit methodology calls for; the existing lane only exports SARIF, this consumes it, clean-room): a foreign SARIF 2.1.0 log's results normalised into finding-shaped rows (ruleId, tool, level, message, file, line) and matched against a record's own data by FILE PATH - a result whose file appears in a finding's files list is own_match, one whose file belongs to a component attributes the signal to that component, and the rest are unmatched new signals; the external level is kept as-is beside our own vocabulary rather than mapped because translating another tool's levels into our bands would be guessing; ingestion is report-only and never mutates the record - it widens the producer pool for human review; a log whose version is not 2.1.0 is refused with the version named and an empty run is zero results stated as data")
+    si.add_argument("--file", required=True, help="foreign SARIF 2.1.0 log to ingest")
+    si.add_argument("--record", default=None, help="analysed project record (JSON) to match against")
+    si.add_argument("--out", default=None, help="folder to write sarif_import.md/.json into")
+    ev(si)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1749,6 +1754,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"total": res["counts"]["total"],
               "delta": {k: len(v) for k, v in (res.get("delta") or {}).items()}},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "sarif-import":
+        from .sarif_import import ingest, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = ingest(a.file, record_path=a.record)
+        if a.out:
+            write_report(res, a.out)
+        _say({"results": res.get("result_count"), "counts": res.get("counts")},
              a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
