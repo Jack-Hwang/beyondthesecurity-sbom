@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -472,6 +472,9 @@ def add_commands(sub: Any) -> None:
     ls = sub.add_parser("licence-spread", help="licence spread across records (the multi-project consistency audit Black Duck and Mend run over portfolios, clean-room): components sharing the same name and version across an evidence tree's records grouped and their licence values compared - consistent when the records agree, drifted with every value and its projects named when 2 or more distinct values appear (either the scanner resolved differently or a supplier document diverged, and the report names the split without deciding which side is right); UNKNOWN NOASSERTION and absent licences counted unknown and excluded from the comparison as missing data never a licence value, and the most-split component named - a metadata-quality lens that does not judge which licence legally applies")
     ls.add_argument("--out", default=None, help="folder to write licence_spread.md/.json into")
     ev(ls)
+    mr = sub.add_parser("malware-rollup", help="portfolio malware posture rollup (Socket's core malware-advisory surface, clean-room): every record under an evidence tree contributes its findings flagged malicious with id aliases package ecosystem and whether the record knows a fixed version, grouped per project and totaled portfolio-wide; a malicious advisory means the package itself is malware so the framing is removal not upgrade and the report says so; a zero count is a genuine zero stated as data, and the rollup is observation not removal execution - the operator decides")
+    mr.add_argument("--out", default=None, help="folder to write malware_rollup.md/.json into")
+    ev(mr)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1654,6 +1657,14 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"groups": res["component_groups"], "drifted": res["drifted_count"],
               "unknown": res["unknown_licence"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "malware-rollup":
+        from .malware_rollup import analyse, render_md, write_report
+        res = analyse(_evidence(a))
+        if a.out:
+            write_report(res, a.out)
+        _say({"malicious_total": res["malicious_total"], "fixable_total": res["fixable_total"],
+              "projects": res["project_count"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
