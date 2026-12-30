@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -514,6 +514,10 @@ def add_commands(sub: Any) -> None:
     cr.add_argument("--db", required=True, help="sblo graph store (.db) to cluster")
     cr.add_argument("--out", default=None, help="folder to write cluster_report.md/.json into")
     ev(cr)
+    rc2 = sub.add_parser("review-checklist", help="review checklist from measured facts (windshock's REVIEW_CHECKLIST.md equivalent, clean-room, the checklist lane over the cluster lane): every checklist item is a question backed by a measured fact from the sblo graph store, never a verdict - four item kinds from the store's own stamps: cycle (a module the scan marked in_cycle), entry (a cluster module that nothing inside the cluster imports, start the review there), fanout (a module importing 4 or more modules, a hub whose coupling deserves a look), and singleton (an isolated module, confirm it is genuinely standalone) - each carrying its cluster size, the modules concerned and the field or count that triggered it; the graph store is read only and the reviewer ticks the items, the tool only asks them")
+    rc2.add_argument("--db", required=True, help="sblo graph store (.db) to derive the checklist from")
+    rc2.add_argument("--out", default=None, help="folder to write review_checklist.md/.json into")
+    ev(rc2)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1803,6 +1807,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"clusters": res.get("cluster_count"), "modules": res.get("module_count"),
               "multi": res.get("multi_module_clusters")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "review-checklist":
+        from .review_checklist import checklist, render_md, write_report
+        if not os.path.isfile(a.db):
+            print("ERROR: graph store %r not found" % a.db, file=sys.stderr)
+            return 2
+        res = checklist(a.db)
+        if a.out:
+            write_report(res, a.out)
+        _say({"items": res.get("item_count"), "counts": res.get("counts")},
+             a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
