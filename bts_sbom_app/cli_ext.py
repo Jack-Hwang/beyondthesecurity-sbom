@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -518,6 +518,10 @@ def add_commands(sub: Any) -> None:
     rc2.add_argument("--db", required=True, help="sblo graph store (.db) to derive the checklist from")
     rc2.add_argument("--out", default=None, help="folder to write review_checklist.md/.json into")
     ev(rc2)
+    st = sub.add_parser("security-txt-lint", help="security.txt lint (RFC 9116 validation of a FOREIGN file, clean-room: the existing lanes GENERATE and SERVE the file per the AC-1242/1246 surface and this direction VALIDATES one): the file parsed field by field (Field: value lines, # comments, case-insensitive names) and linted - Contact present at least once, Expires present exactly once with an ISO date whose expiry is measured against today with the days past shown, duplicates of single-instance fields named, malformed lines named, unknown extension fields reported as data because the RFC permits them, and a Signature field noted with signature verification stated out of scope; the lint validates only - deploying a compliant security.txt stays the operator's job and the report states it does not check reachability at the well-known URL; a missing file is not_present and an unreadable file one clean error")
+    st.add_argument("--file", required=True, help="security.txt file to lint")
+    st.add_argument("--out", default=None, help="folder to write security_txt_lint.md/.json into")
+    ev(st)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1817,6 +1821,17 @@ def run(a: argparse.Namespace) -> int:
         if a.out:
             write_report(res, a.out)
         _say({"items": res.get("item_count"), "counts": res.get("counts")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "security-txt-lint":
+        from .security_txt_lint import lint_file, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = lint_file(a.file)
+        if a.out:
+            write_report(res, a.out)
+        _say({"ok": res.get("ok"), "problems": len(res.get("problems", []))},
              a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
