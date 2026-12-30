@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -538,6 +538,10 @@ def add_commands(sub: Any) -> None:
     ca.add_argument("--root-dir", required=True, help="project folder holding a compose file")
     ca.add_argument("--out", default=None, help="folder to write compose_audit.md/.json into")
     ev(ca)
+    sw = sub.add_parser("swift-lock-drift", help="Swift Package Manager manifest vs lockfile drift (the SPM extension, clean-room): Package.swift's .package(url:...) declarations parsed with a declaration regex and compared with Package.resolved pins whose identity is derived from the URL (lower-cased path per the SPM rule); SPM requirement semantics honoured where from: means the implicit up-to-next-major caret (like Cargo's bare version), a range lower..<upper judged directly on both bounds, exact judged exactly, and branch or revision pins counted unknown_req since they have no comparable version; classes matched drifted manifest_only lock_only unknown_req; a missing or unparseable side unmeasured with one clean error and measurement only with swift package resolve as the operator's command")
+    sw.add_argument("--root-dir", required=True, help="project folder holding Package.swift and/or Package.resolved")
+    sw.add_argument("--out", default=None, help="folder to write swift_lock_drift.md/.json into")
+    ev(sw)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1728,6 +1732,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"malicious_total": res["malicious_total"], "fixable_total": res["fixable_total"],
               "projects": res["project_count"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "swift-lock-drift":
+        from .swift_lock_drift import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "counts": res.get("counts", {})},
+             a.json, render_md(res))
         return 0
     if a.cmd == "compose-audit":
         from .compose_audit import audit, render_md, write_report
