@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -530,6 +530,10 @@ def add_commands(sub: Any) -> None:
     ng.add_argument("--root-dir", required=True, help="project folder holding a .csproj and/or packages.lock.json")
     ng.add_argument("--out", default=None, help="folder to write nuget_lock_drift.md/.json into")
     ev(ng)
+    hl = sub.add_parser("helm-lock-drift", help="Helm chart manifest vs lockfile drift (the Kubernetes supply-chain extension, clean-room): Chart.yaml's dependencies section (a small YAML subset parsed by indentation with dash-line names extracted) compared with Chart.lock's dependencies pins which carry the resolved version AND the repository sha256 digest, classes matched drifted manifest_only lock_only plus digest_absent for lock entries without a digest counted separately because a pin without a digest cannot support integrity verification and is never guessed into matched or drifted; digest PRESENCE is measured while digest VERIFICATION (recomputing the hash) is out of scope and stated so; a missing or unparseable side unmeasured with one clean error and measurement only with helm dependency update as the operator's command")
+    hl.add_argument("--root-dir", required=True, help="chart folder holding Chart.yaml and/or Chart.lock")
+    hl.add_argument("--out", default=None, help="folder to write helm_lock_drift.md/.json into")
+    ev(hl)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1863,6 +1867,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "counts": res.get("counts", {}),
               "frameworks": res.get("frameworks")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "helm-lock-drift":
+        from .helm_lock_drift import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "counts": res.get("counts", {})},
+             a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
