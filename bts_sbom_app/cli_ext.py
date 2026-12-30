@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -465,6 +465,10 @@ def add_commands(sub: Any) -> None:
     cd.add_argument("--root-dir", required=True, help="project folder holding composer.json and/or composer.lock")
     cd.add_argument("--out", default=None, help="folder to write composer_lock_drift.md/.json into")
     ev(cd)
+    yl = sub.add_parser("yarn-lock-drift", help="yarn manifest vs lockfile drift (the yarn extension of the npm-family drift, clean-room): package.json declared dependencies compared with yarn.lock resolved versions, the text format parsed line by line - quoted entry headers possibly comma-joined over several historical specifiers each followed by an indented version line which is the resolved pin, headers being history and the comparison running by package name against the manifest constraint through the shared clean-room semver subset; classes matched drifted manifest_only lock_only plus unknown_req for workspace: file: and link: requirements; a missing or unparseable side unmeasured with one clean error and measurement only with yarn install as the operator's command")
+    yl.add_argument("--root-dir", required=True, help="project folder holding package.json and/or yarn.lock")
+    yl.add_argument("--out", default=None, help="folder to write yarn_lock_drift.md/.json into")
+    ev(yl)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1628,6 +1632,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "drift_total": res.get("drift_total"),
               "counts": res.get("counts", {})}, a.json, render_md(res))
+        return 0
+    if a.cmd == "yarn-lock-drift":
+        from .yarn_lock_drift import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "counts": res.get("counts", {})},
+             a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
