@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -490,6 +490,10 @@ def add_commands(sub: Any) -> None:
     di.add_argument("--version", required=True, help="version string to look for in added lines")
     di.add_argument("--out", default=None, help="folder to write dep_introduced.md/.json into")
     ev(di)
+    ds = sub.add_parser("drift-summary", help="polyglot drift summary (real repositories are polyglot - one tree may hold a package.json AND a Cargo.toml AND a requirements.txt at once - so the six lock-drift lanes are run together and tabulated into one measured table): each lane's own analyse function consumed unchanged (npm and pip via lock-drift, Maven and Gradle via jvm-lock-drift, Cargo, Composer, yarn and pnpm via their modules), per ecosystem the lane status with absent ecosystems named rather than skipped silently and unmeasured reasons shown, matched drifted and other measured classes plus a portfolio drift total; the summary adds no new verdicts and guesses nothing and each lane's regeneration stays the operator's command")
+    ds.add_argument("--root-dir", required=True, help="project tree that may hold several ecosystems' manifests and lockfiles")
+    ds.add_argument("--out", default=None, help="folder to write drift_summary.md/.json into")
+    ev(ds)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1713,6 +1717,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"verdict": res["verdict"], "commit": res.get("commit"),
               "age_days": res.get("age_days")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "drift-summary":
+        from .drift_summary import render_md, summarise, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = summarise(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"measured": res["measured_count"], "absent": res["absent_count"],
+              "drift_total": res["drift_total"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
