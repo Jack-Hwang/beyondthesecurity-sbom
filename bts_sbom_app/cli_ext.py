@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene")
+            "sarif-export", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -479,6 +479,10 @@ def add_commands(sub: Any) -> None:
     vh.add_argument("--file", required=True, help="SBOM document or project record (JSON) to measure")
     vh.add_argument("--out", default=None, help="folder to write version_hygiene.md/.json into")
     ev(vh)
+    pp = sub.add_parser("pnpm-lock-drift", help="pnpm lockfile self-consistency drift (completing the npm lock family across package-lock yarn and pnpm, clean-room): pnpm-lock.yaml v6+ records each direct dependency's specifier AND resolved version in the same file so drift is measured within the lock itself - a specifier whose resolved version no longer satisfies it means the manifest was edited without a re-install; the lock's small YAML subset parsed by indentation rules (sections at column 0, names at 2, specifier/version keys at 4) covering the common layout without a YAML library, keys the rules cannot read counted unparsed and never guessed; classes matched drifted unknown_req (workspace:/link:) unparsed; measurement only with pnpm install as the operator's command")
+    pp.add_argument("--root-dir", required=True, help="project folder holding pnpm-lock.yaml")
+    pp.add_argument("--out", default=None, help="folder to write pnpm_lock_drift.md/.json into")
+    ev(pp)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1679,6 +1683,17 @@ def run(a: argparse.Namespace) -> int:
         if a.out:
             write_report(res, a.out)
         _say({"components": res.get("component_count"), "counts": res.get("counts")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "pnpm-lock-drift":
+        from .pnpm_lock_drift import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "counts": res.get("counts", {})},
              a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
