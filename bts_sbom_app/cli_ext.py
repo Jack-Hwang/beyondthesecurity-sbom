@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -556,6 +556,9 @@ def add_commands(sub: Any) -> None:
     gc.add_argument("--root-dir", required=True, help="project tree holding gradle/libs.versions.toml")
     gc.add_argument("--out", default=None, help="folder to write gradle_catalog.md/.json into")
     ev(gc)
+    oc = sub.add_parser("openchain-readiness", help="OpenChain 2.1 readiness matrix (ISO/IEC 5230's 22 verification materials, clean-room, the presence direction over the licence-judgment lanes): the operator supplies an evidence folder and all 22 verification materials of OpenChain License-Compliance-Specification 2.1 (3.1.1.1 through 3.6.2.1) are checked for PRESENCE - a non-empty file matching the material's evidence pattern; an affirmation document dated within the past 18 months satisfies 3.6.2.1 and an older date is named expired with the days past; the 3.3.2 use-case checklist (binary/source distribution, modified open source, incompatible interactions, attribution) is emitted as review questions; PRESENCE IS NOT CONFORMANCE - a policy file existing does not prove the policy is followed and a human audits substance, and missing materials are named with their clause numbers as a gap list a human can fill, never a conformance claim")
+    oc.add_argument("--out", default=None, help="folder to write openchain_readiness.md/.json into")
+    ev(oc)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1787,6 +1790,16 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "verdict": res.get("verdict"),
               "broken": res.get("broken")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "openchain-readiness":
+        from .openchain_readiness import check, render_md, write_report
+        ev_dir = a.evidence or _evidence(a)
+        res = check(ev_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"present": res.get("present_count"), "total": res.get("total"),
+              "affirmation_expired": res.get("affirmation_expired_days")},
+             a.json, render_md(res))
         return 0
     if a.cmd == "compose-audit":
         from .compose_audit import audit, render_md, write_report
