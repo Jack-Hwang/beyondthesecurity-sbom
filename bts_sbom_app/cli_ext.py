@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -556,6 +556,20 @@ def add_commands(sub: Any) -> None:
     gc.add_argument("--root-dir", required=True, help="project tree holding gradle/libs.versions.toml")
     gc.add_argument("--out", default=None, help="folder to write gradle_catalog.md/.json into")
     ev(gc)
+    uc = sub.add_parser("understand-catalog", help="Understand REA measured surfaces (clean-room report direction): the CodeCheck check-id catalog count with the method-accuracy ladder (regex/ast/strict measure the same 1269 tree differently), the upython reflection API class list, and the EA language hit catalog - each reported only when the REA carve data exists on this machine, with unavailable honesty otherwise (the catalog reads evidence, mutates nothing)")
+    uc.add_argument("--out", default=None, help="folder to write understand_catalog.md/.json into")
+    ev(uc)
+    ec = sub.add_parser("ea-contracts", help="EA REA measured surfaces (clean-room report direction): the external verification contract (the 6 Validate* methods the R6-4 principle ships as outboard-callable), the Java surface class list, and the carved UMLProfile catalog count from the EA 17.2 install carve (reads r6 evidence, mutates nothing)")
+    ec.add_argument("--out", default=None, help="folder to write ea_contracts.md/.json into")
+    ev(ec)
+    mv = sub.add_parser("ea-model-verify", help="the 94-table ground-truth gate over a BUILT sblo model DB (the R7 stage-A check): our schema's table count is measured against the EA formalization's 94 base tables with the 10-table core required complete, coverage stated as the honest partial it is, missing tables named and our sec_*/replication extras attributed as ours (verify only - building the store stays the sblo scan's job)")
+    mv.add_argument("--db", required=True, help="path to the built sblo model DB (.sqlite)")
+    mv.add_argument("--out", default=None, help="folder to write ea_model_verify.md/.json into")
+    ev(mv)
+    uv = sub.add_parser("umlprofile-validate", help="the EA UMLProfile grammar validator over a carved profile XML (the R6 gate): root umlprofile, documentation header, content block, stereotypes, applies-to and well-formed close are checked with the failing checks named - the validator reads the file only")
+    uv.add_argument("--file", required=True, help="path to a carved UMLProfile .xml")
+    uv.add_argument("--out", default=None, help="folder to write umlprofile_validate.md/.json into")
+    ev(uv)
     oc = sub.add_parser("openchain-readiness", help="OpenChain 2.1 readiness matrix (ISO/IEC 5230's 22 verification materials, clean-room, the presence direction over the licence-judgment lanes): the operator supplies an evidence folder and all 22 verification materials of OpenChain License-Compliance-Specification 2.1 (3.1.1.1 through 3.6.2.1) are checked for PRESENCE - a non-empty file matching the material's evidence pattern; an affirmation document dated within the past 18 months satisfies 3.6.2.1 and an older date is named expired with the days past; the 3.3.2 use-case checklist (binary/source distribution, modified open source, incompatible interactions, attribution) is emitted as review questions; PRESENCE IS NOT CONFORMANCE - a policy file existing does not prove the policy is followed and a human audits substance, and missing materials are named with their clause numbers as a gap list a human can fill, never a conformance claim")
     oc.add_argument("--out", default=None, help="folder to write openchain_readiness.md/.json into")
     ev(oc)
@@ -1790,6 +1804,45 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "verdict": res.get("verdict"),
               "broken": res.get("broken")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "understand-catalog":
+        from .understand_ea_surface import check_understand, render_md, write_report
+        res = check_understand()
+        res["kind"] = "understand-catalog"
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "codecheck": res["codecheck"]["count"],
+              "upython_classes": res["upython"]["class_count"],
+              "languages": res["languages"]["count"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "ea-contracts":
+        from .understand_ea_surface import check_ea, render_md, write_report
+        res = check_ea()
+        res["kind"] = "ea-contracts"
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "contract_methods": res["verification_contract"]["count"],
+              "java_classes": res["java_surface"]["count"],
+              "profiles": res["profiles"]["count"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "ea-model-verify":
+        from .understand_ea_surface import check_model_verify, render_md, write_report
+        res = check_model_verify(a.db)
+        res["kind"] = "ea-model-verify"
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "measured_total": res.get("measured_total"),
+              "base_total": res.get("base_total"), "core_complete": res.get("core_complete"),
+              "covered_pct": res.get("covered_pct")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "umlprofile-validate":
+        from .understand_ea_surface import check_umlprofile, render_md, write_report
+        res = check_umlprofile(a.file)
+        res["kind"] = "umlprofile-validate"
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "ok": res.get("ok"),
+              "failed": res.get("failed")}, a.json, render_md(res))
         return 0
     if a.cmd == "openchain-readiness":
         from .openchain_readiness import check, render_md, write_report
