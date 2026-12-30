@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -552,6 +552,10 @@ def add_commands(sub: Any) -> None:
     cc.add_argument("--description", default="", help="product description text")
     cc.add_argument("--out", default=None, help="folder to write cra_classification.md/.json into")
     ev(cc)
+    gc = sub.add_parser("gradle-catalog", help="Gradle version catalog consistency check (the validation direction over the inventory direction AC-1514 covers, clean-room): gradle/libs.versions.toml parsed with the stdlib tomllib and checked for internal consistency - a library or plugin whose version is a version.ref pointing at a key that does not exist in [versions] is a broken reference (Gradle would fail the build), a bundle listing a library name absent from [libraries] is a broken bundle, declared versions never referenced are counted unused as data and libraries with an inline version instead of a version.ref are counted inline_version as data (Gradle allows both); TOML dotted keys arrive nested as {version: {ref}}, handled; the check reads the catalog only and mutates nothing - fixing a broken reference stays the operator's edit")
+    gc.add_argument("--root-dir", required=True, help="project tree holding gradle/libs.versions.toml")
+    gc.add_argument("--out", default=None, help="folder to write gradle_catalog.md/.json into")
+    ev(gc)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1772,6 +1776,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"verdict": res["verdict"], "matched": len(res["matched"]),
               "path": res["conformity_path"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "gradle-catalog":
+        from .gradle_catalog import check, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = check(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "verdict": res.get("verdict"),
+              "broken": res.get("broken")}, a.json, render_md(res))
         return 0
     if a.cmd == "compose-audit":
         from .compose_audit import audit, render_md, write_report
