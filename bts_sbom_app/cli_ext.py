@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -582,6 +582,10 @@ def add_commands(sub: Any) -> None:
     cd.add_argument("--context", required=True, help="operator context JSON: product_name, product_type, product_identifier, manufacturer_name, manufacturer_address, standards[], class, notified_body{name,number}, place, date, signer")
     cd.add_argument("--out", default=None, help="folder to write cra_doc.md/.json into")
     ev(cd)
+    sv = sub.add_parser("spdx-verifycode", help="SPDX verification code validation (the SPDX 2.x algorithm, clean-room): every package's declared packageVerificationCode recomputed from the document's own file entries per the SPDX recipe - take the SPDXRef identifiers the packageVerificationCodeOutputFiles name (or all sha1-bearing file entries when the list is absent), strip the SPDXRef- prefix, sort lexicographically, concatenate and SHA-1 - and compared with the declared value; match proves the file listing is self-consistent as declared, mismatch names both codes, a package declaring no code is no_code data and one whose file list yields nothing computable is uncomputable, an empty document is stated as data; the validation checks INTERNAL self-consistency only - it says nothing about whether the file entries describe the real software, and it is read-only")
+    sv.add_argument("--file", required=True, help="SPDX JSON document to validate")
+    sv.add_argument("--out", default=None, help="folder to write spdx_verifycode.md/.json into")
+    ev(sv)
     oa = sub.add_parser("openchain-attribution", help="OpenChain attribution report (the artifact set 3.4.1 requires the program to create and deliver, clean-room, generated from this tool's own analysed records): a record's components grouped by licence family via the existing licence-family table, an attribution NOTICE document rendered per family with every component's name version and licence, copyleft-family components naming the source and written-offer obligations their family carries, copyright and homepage lines shown ONLY when the record actually carries them and omitted with a counted absence when not because fabricating an attribution line whose copyright the record does not know would be exactly the fabrication this tool refuses; the report states it is generated from record metadata - it does not verify licences against the actual source trees and legal review stays with the operator; unknown and absent licences counted as data never filled with a guess")
     oa.add_argument("--file", required=True, help="analysed project record (JSON) to generate the attribution from")
     oa.add_argument("--out", default=None, help="folder to write attribution_NOTICE.txt/attribution.md/attribution.json into")
@@ -1865,6 +1869,21 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"present": res.get("present_count"), "total": res.get("total"),
               "affirmation_expired": res.get("affirmation_expired_days")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "spdx-verifycode":
+        from .spdx_verifycode import analyse, load_spdx, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        doc = load_spdx(a.file)
+        if doc is None:
+            print("ERROR: --file %r unreadable" % a.file, file=sys.stderr)
+            return 2
+        res = analyse(doc)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "counts": res.get("counts", {})},
              a.json, render_md(res))
         return 0
     if a.cmd == "cra-report-pack":
