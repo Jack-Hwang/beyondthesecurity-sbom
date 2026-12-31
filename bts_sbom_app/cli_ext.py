@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -594,6 +594,11 @@ def add_commands(sub: Any) -> None:
     cl.add_argument("--root-dir", required=True, help="project folder holding a conanfile and/or conan.lock")
     cl.add_argument("--out", default=None, help="folder to write conan_lock_drift.md/.json into")
     ev(cl)
+    ec = sub.add_parser("euvd-check", help="ENISA EUVD feed check (the third feed consumer closing the gap AC-1245 names explicitly - KEV and EUVD are not wired, clean-room, report-only): the operator supplies their offline copy of the ENISA EU Vulnerability Database export (a JSON array of entries with ENISA ID, CVE ID, base score, description - downloading it is a human step, nothing is fetched), and the record's findings are matched against it by CVE ID and by alias; matches carry the ENISA ID, base score and description preview; findings with no advisory id are counted unmatchable; findings matching neither feed are not_in_feed data; the check is report-only - it mutates nothing and the exploitation column of the ledger stays the operator's call; a missing, unreadable or non-feed file is an error exit rather than a clean bill")
+    ec.add_argument("--file", required=True, help="analysed project record (JSON) whose findings are checked")
+    ec.add_argument("--feed", required=True, help="operator-supplied ENISA EUVD export JSON (offline copy)")
+    ec.add_argument("--out", default=None, help="folder to write euvd_check.md/.json into")
+    ev(ec)
     sv = sub.add_parser("spdx-verifycode", help="SPDX verification code validation (the SPDX 2.x algorithm, clean-room): every package's declared packageVerificationCode recomputed from the document's own file entries per the SPDX recipe - take the SPDXRef identifiers the packageVerificationCodeOutputFiles name (or all sha1-bearing file entries when the list is absent), strip the SPDXRef- prefix, sort lexicographically, concatenate and SHA-1 - and compared with the declared value; match proves the file listing is self-consistent as declared, mismatch names both codes, a package declaring no code is no_code data and one whose file list yields nothing computable is uncomputable, an empty document is stated as data; the validation checks INTERNAL self-consistency only - it says nothing about whether the file entries describe the real software, and it is read-only")
     sv.add_argument("--file", required=True, help="SPDX JSON document to validate")
     sv.add_argument("--out", default=None, help="folder to write spdx_verifycode.md/.json into")
@@ -2135,6 +2140,22 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "counts": res.get("counts", {})},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "euvd-check":
+        from .euvd_check import check_record, load_euvd, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        feed = load_euvd(a.feed)
+        if feed is None:
+            print("ERROR: --feed %r missing, unreadable or not a EUVD export" % a.feed,
+                  file=sys.stderr)
+            return 2
+        res = check_record(read_json(a.file, {}) or {}, feed)
+        if a.out:
+            write_report(res, a.out)
+        _say({"matched": res["counts"]["matched"], "feed_size": res["feed_size"],
+              "not_in_feed": res["counts"]["not_in_feed"]}, a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
         from .workflow_gate import high_count, scan, write_report
