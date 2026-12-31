@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -578,6 +578,10 @@ def add_commands(sub: Any) -> None:
     rp.add_argument("--context", required=True, help="operator context JSON: manufacturer, product, awareness (ISO time), malicious_suspected, pec_requested")
     rp.add_argument("--out", default=None, help="folder to write cra_report_pack.md/.json into")
     ev(rp)
+    cd = sub.add_parser("cra-doc", help="EU Declaration of Conformity draft (Annex V of Regulation (EU) 2024/2847, completing the CRA series: classify, report pack, and now the DoC, clean-room): the operator supplies a context JSON (product name/type/identifier, manufacturer name/address, applied harmonised standards, optional notified body, place, date, signer) and the tool validates every required Annex V field and renders the declaration draft - the sole responsibility statement and the declaration statement are FIXED template text always emitted, a notified body is optional per class but its number is required when the class path for critical is selected, and any missing required field leaves the draft incomplete with the missing fields named rather than padded; the document is a DRAFT for the operator to sign - the tool writes the file, the signature is a human act, and the render states it is not legal advice")
+    cd.add_argument("--context", required=True, help="operator context JSON: product_name, product_type, product_identifier, manufacturer_name, manufacturer_address, standards[], class, notified_body{name,number}, place, date, signer")
+    cd.add_argument("--out", default=None, help="folder to write cra_doc.md/.json into")
+    ev(cd)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1874,6 +1878,18 @@ def run(a: argparse.Namespace) -> int:
         _say({"flagged": res["flagged_findings"],
               "over_limit": len(res["over_limit"]),
               "awareness_t0": res.get("awareness_t0")}, a.json, render_md(res))
+        return 0
+    if a.cmd == "cra-doc":
+        from .cra_doc import draft, render_md, write_report
+        ctx = read_json(a.context, None)
+        if ctx is None:
+            print("ERROR: --context %r unreadable" % a.context, file=sys.stderr)
+            return 2
+        res = draft(ctx)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "missing": len(res["missing_fields"]),
+              "class": res["class"]}, a.json, render_md(res))
         return 0
     if a.cmd == "compose-audit":
         from .compose_audit import audit, render_md, write_report
