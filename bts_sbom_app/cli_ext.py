@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -573,6 +573,11 @@ def add_commands(sub: Any) -> None:
     oc = sub.add_parser("openchain-readiness", help="OpenChain 2.1 readiness matrix (ISO/IEC 5230's 22 verification materials, clean-room, the presence direction over the licence-judgment lanes): the operator supplies an evidence folder and all 22 verification materials of OpenChain License-Compliance-Specification 2.1 (3.1.1.1 through 3.6.2.1) are checked for PRESENCE - a non-empty file matching the material's evidence pattern; an affirmation document dated within the past 18 months satisfies 3.6.2.1 and an older date is named expired with the days past; the 3.3.2 use-case checklist (binary/source distribution, modified open source, incompatible interactions, attribution) is emitted as review questions; PRESENCE IS NOT CONFORMANCE - a policy file existing does not prove the policy is followed and a human audits substance, and missing materials are named with their clause numbers as a gap list a human can fill, never a conformance claim")
     oc.add_argument("--out", default=None, help="folder to write openchain_readiness.md/.json into")
     ev(oc)
+    rp = sub.add_parser("cra-report-pack", help="CRA Article 14 report pack (the SRP filing-pack gaps the real reporting portal leaves open, clean-room): from a record's findings and the operator's context the pack drafts the three Article 14 stage notifications - 24-hour early warning, 72-hour notification and final report - pre-filled from the HIGH/CRITICAL actively exploited findings, with EVERY field validated against the SRP character limits (narrative 4000, mitigations 2000, PEC justification 800, titles/products 255, malicious actor 100) and over-limit fields named with their over-by counts; the awareness time is recorded in the pack BECAUSE the platform does not record it, deadlines are recomputed with the existing Article 14 clock, the PEC toggle is annotated as a REQUEST the coordinating CSIRT decides (72h exploited-vulnerability stage only), and the CSIRT determination checklist is emitted as questions; drafts are drafts - the SRP has no API and filing is the operator's manual submission, the pack never submits anything")
+    rp.add_argument("--file", required=True, help="analysed project record (JSON) whose findings feed the drafts")
+    rp.add_argument("--context", required=True, help="operator context JSON: manufacturer, product, awareness (ISO time), malicious_suspected, pec_requested")
+    rp.add_argument("--out", default=None, help="folder to write cra_report_pack.md/.json into")
+    ev(rp)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1853,6 +1858,22 @@ def run(a: argparse.Namespace) -> int:
         _say({"present": res.get("present_count"), "total": res.get("total"),
               "affirmation_expired": res.get("affirmation_expired_days")},
              a.json, render_md(res))
+        return 0
+    if a.cmd == "cra-report-pack":
+        from .cra_report_pack import build, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        ctx = read_json(a.context, None)
+        if ctx is None:
+            print("ERROR: --context %r unreadable" % a.context, file=sys.stderr)
+            return 2
+        res = build(read_json(a.file, {}) or {}, ctx)
+        if a.out:
+            write_report(res, a.out)
+        _say({"flagged": res["flagged_findings"],
+              "over_limit": len(res["over_limit"]),
+              "awareness_t0": res.get("awareness_t0")}, a.json, render_md(res))
         return 0
     if a.cmd == "compose-audit":
         from .compose_audit import audit, render_md, write_report
