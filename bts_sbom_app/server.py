@@ -1127,6 +1127,12 @@ def make_handler(st: State):
             if path == "/api/diagrams":                              # the EA-17.2 catalog (ADR-0024): no project needed
                 from . import diagrams as _dg
                 return self._send(200, {"catalog": _dg.catalog_doc()})
+            if path == "/api/understand/catalog":                    # the Understand REA measured surfaces (AC-1575): read-only
+                from .understand_ea_surface import check_understand as _cu
+                return self._send(200, _cu())
+            if path == "/api/ea/contracts":                          # the EA measured surfaces (AC-1576): read-only
+                from .understand_ea_surface import check_ea as _ce
+                return self._send(200, _ce())
             if path.startswith("/api/diagrams/"):
                 from . import diagrams as _dg
                 kind = urllib.parse.unquote(path[len("/api/diagrams/"):]).strip().lower()
