@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -582,6 +582,10 @@ def add_commands(sub: Any) -> None:
     cd.add_argument("--context", required=True, help="operator context JSON: product_name, product_type, product_identifier, manufacturer_name, manufacturer_address, standards[], class, notified_body{name,number}, place, date, signer")
     cd.add_argument("--out", default=None, help="folder to write cra_doc.md/.json into")
     ev(cd)
+    psl = sub.add_parser("pubspec-lock-drift", help="Pubspec manifest vs lockfile drift (the Dart/Flutter extension, clean-room): pubspec.yaml dependencies and dev_dependencies tables (a small YAML subset parsed by indentation - package names at 2 with constraint keys at 4, string specifiers inline, sdk/path/map shapes unknown_req) compared with pubspec.lock packages entries (names at 2, quoted version at 4), into matched drifted manifest_only lock_only unknown_req; a missing or unparseable side unmeasured with one clean error and measurement only with pub get as the operator's command")
+    psl.add_argument("--root-dir", required=True, help="project folder holding pubspec.yaml and/or pubspec.lock")
+    psl.add_argument("--out", default=None, help="folder to write pubspec_lock_drift.md/.json into")
+    ev(psl)
     sv = sub.add_parser("spdx-verifycode", help="SPDX verification code validation (the SPDX 2.x algorithm, clean-room): every package's declared packageVerificationCode recomputed from the document's own file entries per the SPDX recipe - take the SPDXRef identifiers the packageVerificationCodeOutputFiles name (or all sha1-bearing file entries when the list is absent), strip the SPDXRef- prefix, sort lexicographically, concatenate and SHA-1 - and compared with the declared value; match proves the file listing is self-consistent as declared, mismatch names both codes, a package declaring no code is no_code data and one whose file list yields nothing computable is uncomputable, an empty document is stated as data; the validation checks INTERNAL self-consistency only - it says nothing about whether the file entries describe the real software, and it is read-only")
     sv.add_argument("--file", required=True, help="SPDX JSON document to validate")
     sv.add_argument("--out", default=None, help="folder to write spdx_verifycode.md/.json into")
@@ -1869,6 +1873,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"present": res.get("present_count"), "total": res.get("total"),
               "affirmation_expired": res.get("affirmation_expired_days")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "pubspec-lock-drift":
+        from .pubspec_lock_drift import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "counts": res.get("counts", {})},
              a.json, render_md(res))
         return 0
     if a.cmd == "spdx-verifycode":
