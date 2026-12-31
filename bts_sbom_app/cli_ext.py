@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "conan-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -586,6 +586,10 @@ def add_commands(sub: Any) -> None:
     psl.add_argument("--root-dir", required=True, help="project folder holding pubspec.yaml and/or pubspec.lock")
     psl.add_argument("--out", default=None, help="folder to write pubspec_lock_drift.md/.json into")
     ev(psl)
+    cl = sub.add_parser("conan-lock-drift", help="Conan manifest vs lockfile drift (the C/C++ package manager extension matching this tool's embedded targets, clean-room): a conanfile's [requires] section (conanfile.txt lines) or conanfile.py requires attribute (regex over the declaration lines) compared with conan.lock's requires list; conan refs are name/version[@user/channel] and lock entries may carry a #revision suffix - both sides normalise to name/version before comparison, the user/channel and revision being measured data that is stripped not ignored; classes matched (exact normalised ref) drifted (same name different version) manifest_only lock_only, a ref with no version segment counted unparsed as data; a missing or unparseable side unmeasured with one clean error and measurement only with conan install as the operator's command")
+    cl.add_argument("--root-dir", required=True, help="project folder holding a conanfile and/or conan.lock")
+    cl.add_argument("--out", default=None, help="folder to write conan_lock_drift.md/.json into")
+    ev(cl)
     sv = sub.add_parser("spdx-verifycode", help="SPDX verification code validation (the SPDX 2.x algorithm, clean-room): every package's declared packageVerificationCode recomputed from the document's own file entries per the SPDX recipe - take the SPDXRef identifiers the packageVerificationCodeOutputFiles name (or all sha1-bearing file entries when the list is absent), strip the SPDXRef- prefix, sort lexicographically, concatenate and SHA-1 - and compared with the declared value; match proves the file listing is self-consistent as declared, mismatch names both codes, a package declaring no code is no_code data and one whose file list yields nothing computable is uncomputable, an empty document is stated as data; the validation checks INTERNAL self-consistency only - it says nothing about whether the file entries describe the real software, and it is read-only")
     sv.add_argument("--file", required=True, help="SPDX JSON document to validate")
     sv.add_argument("--out", default=None, help="folder to write spdx_verifycode.md/.json into")
@@ -1873,6 +1877,17 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"present": res.get("present_count"), "total": res.get("total"),
               "affirmation_expired": res.get("affirmation_expired_days")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "conan-lock-drift":
+        from .conan_lock_drift import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "counts": res.get("counts", {})},
              a.json, render_md(res))
         return 0
     if a.cmd == "pubspec-lock-drift":
