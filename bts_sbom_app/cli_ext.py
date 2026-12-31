@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -582,6 +582,10 @@ def add_commands(sub: Any) -> None:
     cd.add_argument("--context", required=True, help="operator context JSON: product_name, product_type, product_identifier, manufacturer_name, manufacturer_address, standards[], class, notified_body{name,number}, place, date, signer")
     cd.add_argument("--out", default=None, help="folder to write cra_doc.md/.json into")
     ev(cd)
+    oa = sub.add_parser("openchain-attribution", help="OpenChain attribution report (the artifact set 3.4.1 requires the program to create and deliver, clean-room, generated from this tool's own analysed records): a record's components grouped by licence family via the existing licence-family table, an attribution NOTICE document rendered per family with every component's name version and licence, copyleft-family components naming the source and written-offer obligations their family carries, copyright and homepage lines shown ONLY when the record actually carries them and omitted with a counted absence when not because fabricating an attribution line whose copyright the record does not know would be exactly the fabrication this tool refuses; the report states it is generated from record metadata - it does not verify licences against the actual source trees and legal review stays with the operator; unknown and absent licences counted as data never filled with a guess")
+    oa.add_argument("--file", required=True, help="analysed project record (JSON) to generate the attribution from")
+    oa.add_argument("--out", default=None, help="folder to write attribution_NOTICE.txt/attribution.md/attribution.json into")
+    ev(oa)
 
 
 def _evidence(a: argparse.Namespace) -> str:
@@ -1890,6 +1894,18 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res["status"], "missing": len(res["missing_fields"]),
               "class": res["class"]}, a.json, render_md(res))
+        return 0
+    if a.cmd == "openchain-attribution":
+        from .openchain_attribution import build, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = build(read_json(a.file, {}) or {})
+        if a.out:
+            write_report(res, a.out)
+        _say({"components": res["component_count"], "families": res["family_count"],
+              "copyleft": res["copyleft_count"], "unlicensed": res["unlicensed"]},
+             a.json, render_md(res))
         return 0
     if a.cmd == "compose-audit":
         from .compose_audit import audit, render_md, write_report
