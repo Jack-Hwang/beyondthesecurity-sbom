@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit", "actions-audit", "license-policy", "sbom-submission-check", "fix-verify")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit", "actions-audit", "license-policy", "sbom-submission-check", "fix-verify", "fix-mttr")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -642,6 +642,11 @@ def add_commands(sub: Any) -> None:
     fv.add_argument("--claims", required=True, help="fix claims JSON: a list of {id,...} or {fixes:[ids]}")
     fv.add_argument("--out", default=None, help="folder to write fix_verify.md/.json into")
     ev(fv)
+    fm = sub.add_parser("fix-mttr", help="fix-MTTR (the Snyk remediation-report convergence - mean time to remediate and SLA compliance, clean-room, the metrics axis of the owner's fix loop after fix-verify audited individual claims): a tree of analysed records walked and grouped by project name, each record's FILE MTIME serving as the scan-time proxy (records carry no internal scan timestamp - the same honest convention sbom-freshness uses, and a copied tree can lie about mtimes which the report states), each advisory's first appearance and first later disappearance located across the project's ordered records with the time between them its time-to-fix in days, an advisory still present in the latest record OPEN with its age measured to that record's mtime (never the wall clock), per-vuln id lists that share ANY id across records merged into one advisory group so a GHSA id and its CVE alias are the same advisory, per-project fixed count open count mean and median days-to-fix and the SLA ratio (the share of fixed advisories resolved within --sla-days, the operator's policy, default 30), records unreadable or without a vulns list counted unmeasured as data, a single-record project honestly no_interval, and the portfolio rolling the per-project numbers up; the metric observes history only - SLA setting and remediation decisions stay the operator's")
+    fm.add_argument("--root-dir", required=True, help="tree of analysed record JSONs")
+    fm.add_argument("--sla-days", type=int, default=30, help="SLA window in days for the compliance ratio (default 30)")
+    fm.add_argument("--out", default=None, help="folder to write fix_mttr.md/.json into")
+    ev(fm)
     ec = sub.add_parser("euvd-check", help="ENISA EUVD feed check (the third feed consumer closing the gap AC-1245 names explicitly - KEV and EUVD are not wired, clean-room, report-only): the operator supplies their offline copy of the ENISA EU Vulnerability Database export (a JSON array of entries with ENISA ID, CVE ID, base score, description - downloading it is a human step, nothing is fetched), and the record's findings are matched against it by CVE ID and by alias; matches carry the ENISA ID, base score and description preview; findings with no advisory id are counted unmatchable; findings matching neither feed are not_in_feed data; the check is report-only - it mutates nothing and the exploitation column of the ledger stays the operator's call; a missing, unreadable or non-feed file is an error exit rather than a clean bill")
     ec.add_argument("--file", required=True, help="analysed project record (JSON) whose findings are checked")
     ec.add_argument("--feed", required=True, help="operator-supplied ENISA EUVD export JSON (offline copy)")
@@ -1967,6 +1972,20 @@ def run(a: argparse.Namespace) -> int:
         _say({"verdict": res.get("verdict"), "claims": res.get("claims_total"),
               "fixed": (res.get("counts") or {}).get("fixed"),
               "regressions": res.get("regression_count")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "fix-mttr":
+        from .fix_mttr import analyse, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = analyse(a.root_dir, sla_days=a.sla_days)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res.get("status"),
+              "fixed": (res.get("portfolio") or {}).get("fixed_total"),
+              "mttr_mean_days": (res.get("portfolio") or {}).get("mttr_mean_days"),
+              "sla_ratio": (res.get("portfolio") or {}).get("sla_ratio")},
              a.json, render_md(res))
         return 0
     if a.cmd == "openchain-readiness":
