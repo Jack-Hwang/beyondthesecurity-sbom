@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -570,6 +570,11 @@ def add_commands(sub: Any) -> None:
     uv.add_argument("--file", required=True, help="path to a carved UMLProfile .xml")
     uv.add_argument("--out", default=None, help="folder to write umlprofile_validate.md/.json into")
     ev(uv)
+    mc = sub.add_parser("moss-classify", help="modified-OSS reuse classification ([5-4] 오픈소스 점검 lecture, CENTRIS 4-class taxonomy, clean-room): a VENDORED source tree is compared against the UPSTREAM source tree of the same origin and each paired file is classified identical_copy (byte-equal), partial_modified (similarity >= 0.85 - copied then edited), partial_reuse (0.5..0.85 - part of the original copied) or restructured (< 0.5 with distinctive shared lines - renamed/split/merged), the tree verdict being the line-weighted majority; files with no counterpart are counted as data; the classification measures the STRUCTURE of reuse - whether a modification triggers a licence obligation stays the compliance reviewer's judgement")
+    mc.add_argument("--vendored", required=True, help="the in-tree (possibly modified) OSS copy")
+    mc.add_argument("--upstream", required=True, help="the upstream release tree of the same origin")
+    mc.add_argument("--out", default=None, help="folder to write moss_classify.md/.json into")
+    ev(mc)
     oc = sub.add_parser("openchain-readiness", help="OpenChain 2.1 readiness matrix (ISO/IEC 5230's 22 verification materials, clean-room, the presence direction over the licence-judgment lanes): the operator supplies an evidence folder and all 22 verification materials of OpenChain License-Compliance-Specification 2.1 (3.1.1.1 through 3.6.2.1) are checked for PRESENCE - a non-empty file matching the material's evidence pattern; an affirmation document dated within the past 18 months satisfies 3.6.2.1 and an older date is named expired with the days past; the 3.3.2 use-case checklist (binary/source distribution, modified open source, incompatible interactions, attribution) is emitted as review questions; PRESENCE IS NOT CONFORMANCE - a policy file existing does not prove the policy is followed and a human audits substance, and missing materials are named with their clause numbers as a gap list a human can fill, never a conformance claim")
     oc.add_argument("--out", default=None, help="folder to write openchain_readiness.md/.json into")
     ev(oc)
@@ -610,6 +615,10 @@ def add_commands(sub: Any) -> None:
     ce.add_argument("--root-dir", required=True, help="project tree to inventory for cryptographic assets")
     ce.add_argument("--out", default=None, help="folder to write cbom.md/.json (+ cbom_scan.json) into")
     ev(ce)
+    sl = sub.add_parser("sarif-lint", help="SARIF structural lint (GitHub Code Scanning's ingest pre-validation convergence, clean-room, REPORT-ONLY and distinct from AC-1561's sarif-import which ingests and classifies): a SARIF log checked for the structural hygiene GitHub's ingestion rejects - the most common real rejection is a result's ruleId naming a rule not defined in tool.driver.rules (an empty or absent rules array is the classic missing-definitions case where every ruleId is then undefined), followed by a level outside note/warning/error/none - plus a version other than 2.1.0 (reported as a finding here where AC-1561 refuses with an error exit), a log with no runs, a run whose tool.driver.name is missing, duplicate rule ids inside driver.rules, a result without ruleId, a result without a physicalLocation artifactLocation uri (GitHub needs one to display the alert), and duplicate partialFingerprints values inside a run (a dedup-key collision); every finding carries its rule id, the run index and trimmed detail; a missing unreadable or non-object file is one clean unmeasured error, not a clean bill; the lint validates STRUCTURE only - it says nothing about the correctness of the findings themselves and uploads stay the operator's action")
+    sl.add_argument("--file", required=True, help="SARIF log to lint")
+    sl.add_argument("--out", default=None, help="folder to write sarif_lint.md/.json into")
+    ev(sl)
     ec = sub.add_parser("euvd-check", help="ENISA EUVD feed check (the third feed consumer closing the gap AC-1245 names explicitly - KEV and EUVD are not wired, clean-room, report-only): the operator supplies their offline copy of the ENISA EU Vulnerability Database export (a JSON array of entries with ENISA ID, CVE ID, base score, description - downloading it is a human step, nothing is fetched), and the record's findings are matched against it by CVE ID and by alias; matches carry the ENISA ID, base score and description preview; findings with no advisory id are counted unmatchable; findings matching neither feed are not_in_feed data; the check is report-only - it mutates nothing and the exploitation column of the ledger stays the operator's call; a missing, unreadable or non-feed file is an error exit rather than a clean bill")
     ec.add_argument("--file", required=True, help="analysed project record (JSON) whose findings are checked")
     ec.add_argument("--feed", required=True, help="operator-supplied ENISA EUVD export JSON (offline copy)")
@@ -1894,6 +1903,16 @@ def run(a: argparse.Namespace) -> int:
         _say({"status": res["status"], "ok": res.get("ok"),
               "failed": res.get("failed")}, a.json, render_md(res))
         return 0
+    if a.cmd == "moss-classify":
+        from .moss_classify import classify, render_md, write_report
+        res = classify(a.vendored, a.upstream)
+        res["kind"] = "moss-classify"
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res["status"], "verdict": res.get("verdict_ko"),
+              "paired_files": res.get("files", {}).get("paired"),
+              "total_paired_lines": res.get("total_paired_lines")}, a.json, render_md(res))
+        return 0
     if a.cmd == "openchain-readiness":
         from .openchain_readiness import check, render_md, write_report
         ev_dir = a.evidence or _evidence(a)
@@ -2219,6 +2238,18 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res.get("status"), "assets": res.get("asset_count"),
               "weak": res.get("weak_count"), "private_key_blocks": res.get("private_key_blocks")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "sarif-lint":
+        from .sarif_lint import lint, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = lint(a.file)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res.get("status"), "runs": res.get("runs"),
+              "findings": res.get("finding_count")},
              a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
