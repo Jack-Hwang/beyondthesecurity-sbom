@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit", "actions-audit", "license-policy", "sbom-submission-check")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -623,6 +623,19 @@ def add_commands(sub: Any) -> None:
     ta.add_argument("--root-dir", required=True, help="project tree whose .tf files are audited")
     ta.add_argument("--out", default=None, help="folder to write terraform_audit.md/.json into")
     ev(ta)
+    aa = sub.add_parser("actions-audit", help="GitHub Actions supply-chain pinning and token posture audit (the axis GitHub's own Well-Architected Actions security guidance and the Aug 2025 Actions policy changelog name, clean-room, REPORT-ONLY and distinct from AC-1471's workflow-gate which owns the untrusted-context lens - pull_request_target/workflow_run triggers, PR-controlled expressions, curl-to-shell - while this audit owns the PINNING and TOKEN POSTURE axes): a tree's .github/workflows/*.yml/.yaml parsed with the shared indentation subset parser and every uses: reference classified - a full 40-hex SHA honoured, a 7..39 hex short SHA pinned-but-weak (its own rule), any tag or branch reference a finding, docker:// images with a mutable tag findings, local ./ actions counted as data (not auditable); a workflow without a top-level permissions block and one granting broad scopes (write-all read-all contents write) are findings; a checkout step whose persist-credentials is not explicitly false is a finding because the default is true and the token survives in the runner filesystem for later steps (the shared parser yields booleans as strings so the comparison is by text); every finding carries its workflow file, job and step index, rule id and trimmed detail; changing workflows is the operator's action")
+    aa.add_argument("--root-dir", required=True, help="project tree whose .github/workflows are audited")
+    aa.add_argument("--out", default=None, help="folder to write actions_audit.md/.json into")
+    ev(aa)
+    lp = sub.add_parser("license-policy", help="SKT 오픈소스 정책 매트릭스 ([5-4] 오픈소스 점검 deck, clean-room): a record's components classified into the 3-tier SKT licence policy (자유 사용 / 조건부 사용 / 금지·검토 필수) using the existing category system, with special-case flags for AGPL+SaaS, Source Available (SSPL/BSL/Elastic), CC-BY-NC and AI model licences - the classification is delegated to the existing category system and is not a legal verdict")
+    lp.add_argument("--project", default=None, help="analysed project name (default: the first project)")
+    lp.add_argument("--distribution", default="binary", choices=["binary", "saas", "internal"], help="deployment model (saas triggers the copyleft network warning)")
+    lp.add_argument("--out", default=None, help="folder to write license_policy.md/.json into")
+    ev(lp)
+    sc = sub.add_parser("sbom-submission-check", help="SBOM submission checklist ([5-4] 오픈소스 점검 deck, clean-room): 5 checks over a record - PURL completeness, component count sanity (< 10 for a web app is suspicious), transitive dependency presence, SBOM format existence (SPDX/CycloneDX), and licence completeness (unknown categories flagged) - writing a PASS/FAIL per check with the gap list a human can fill")
+    sc.add_argument("--project", default=None, help="analysed project name (default: the first project)")
+    sc.add_argument("--out", default=None, help="folder to write sbom_submission_check.md/.json into")
+    ev(sc)
     ec = sub.add_parser("euvd-check", help="ENISA EUVD feed check (the third feed consumer closing the gap AC-1245 names explicitly - KEV and EUVD are not wired, clean-room, report-only): the operator supplies their offline copy of the ENISA EU Vulnerability Database export (a JSON array of entries with ENISA ID, CVE ID, base score, description - downloading it is a human step, nothing is fetched), and the record's findings are matched against it by CVE ID and by alias; matches carry the ENISA ID, base score and description preview; findings with no advisory id are counted unmatchable; findings matching neither feed are not_in_feed data; the check is report-only - it mutates nothing and the exploitation column of the ledger stays the operator's call; a missing, unreadable or non-feed file is an error exit rather than a clean bill")
     ec.add_argument("--file", required=True, help="analysed project record (JSON) whose findings are checked")
     ec.add_argument("--feed", required=True, help="operator-supplied ENISA EUVD export JSON (offline copy)")
@@ -1917,6 +1930,26 @@ def run(a: argparse.Namespace) -> int:
               "paired_files": res.get("files", {}).get("paired"),
               "total_paired_lines": res.get("total_paired_lines")}, a.json, render_md(res))
         return 0
+    if a.cmd == "license-policy":
+        from .skt_policy import license_policy as _lp_fn, render_md as _lp_md, write_report as _lp_wr
+        _folder, rec = _record(a.project, _evidence(a))
+        res = _lp_fn(rec or {}, distribution=a.distribution)
+        res["kind"] = "license-policy"
+        if a.out:
+            _lp_wr(res, a.out)
+        _say({"status": res["status"], "verdict": res["verdict"], "total": res["total"],
+              "special_flags": len(res["special_flags"])}, a.json, _lp_md(res))
+        return 0
+    if a.cmd == "sbom-submission-check":
+        from .skt_policy import submission_check as _sc_fn, render_md as _sc_md, write_report as _sc_wr
+        _folder, rec = _record(a.project, _evidence(a))
+        res = _sc_fn(rec or {})
+        res["kind"] = "sbom-submission-check"
+        if a.out:
+            _sc_wr(res, a.out)
+        _say({"status": res["status"], "pass": res["pass"], "passed": res["passed"],
+              "total": res["total"]}, a.json, _sc_md(res))
+        return 0
     if a.cmd == "openchain-readiness":
         from .openchain_readiness import check, render_md, write_report
         ev_dir = a.evidence or _evidence(a)
@@ -2266,6 +2299,18 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res.get("status"), "files": res.get("files"),
               "resources": res.get("resources"), "findings": res.get("finding_count")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "actions-audit":
+        from .actions_audit import audit, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = audit(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res.get("status"), "workflows": res.get("workflows"),
+              "findings": res.get("finding_count")},
              a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
