@@ -26,7 +26,7 @@ import re
 import time
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from . import a2ui_surface, __version__, agent_guard, escalation as escmod, gaps as gapsmod, actions as actionsmod, ai, conformance, conversation, coverage as coverage_mod, fleet, licenses, pii_guard, policy_engine as policy_engine_mod, promptreg as promptregmod, rag, sbom, triage, workspace
+from . import a2ui_surface, turn_receipt as turn_receipt_mod, __version__, agent_guard, escalation as escmod, gaps as gapsmod, actions as actionsmod, ai, conformance, conversation, coverage as coverage_mod, fleet, licenses, pii_guard, policy_engine as policy_engine_mod, promptreg as promptregmod, rag, sbom, triage, workspace
 from .llm import ChatClient, LLMError, LLMUnavailable
 
 _ID = re.compile(r"\b(CVE-\d{4}-\d{4,}|GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}|PYSEC-\d{4}-\d+|RUSTSEC-\d{4}-\d+|GO-\d{4}-\d+)(?![A-Za-z0-9])", re.I)
@@ -1829,6 +1829,16 @@ class Chatbot:
         meta["pii_redacted"] = secret_kinds
         stage_ms = {"route": int((_t_route - _t0) * 1000), "retrieval": int((_t_retr - _t_route) * 1000),
                     "verify": int((_t_ver - _t_retr) * 1000), "generate": int((time.monotonic() - _t_ver) * 1000)}
+        try:                                                      # r60: the turn receipt (YouTube agent-UX adoption)
+            receipt_cards = turn_receipt_mod.build(tools_used, stage_ms, rec, surfaces)
+            if receipt_cards and receipt_cards.get("cards"):
+                from . import ui_cards as _uc, a2ui_surface as _as
+                clean, _ = _uc.validate_cards(receipt_cards["cards"])
+                if clean:
+                    wire = _as.surface_wire("receipt", "turn-receipt", clean, {})
+                    surfaces.append(wire)                         # the receipt is the LAST surface - it closes the turn
+        except Exception:                                         # a receipt must never break a turn
+            pass
         return dict({"found": True, "answer": answer, "claims": ver["kept"], "answer_source": src, "tools": tools_used,
                      "tool_args": tool_args,
                      "retrieval": retrieval, "citation_accuracy": ver["accuracy"], "llm_note": llm_note,

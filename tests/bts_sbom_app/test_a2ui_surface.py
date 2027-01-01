@@ -136,7 +136,7 @@ def test_ask_collects_the_composed_surface_for_a_card_tool():
     from tests.bts_sbom_app.test_route_rag import _hit
     bot = RoutedBot([[_hit("rel-1"), _hit("rel-2")]])
     res = bot.ask("이 반품이 어느 배송 지연과 연결돼?")
-    surf = res.get("surfaces") or []
+    surf = [s for s in (res.get("surfaces") or []) if s["createSurface"]["surfaceId"] != "receipt"]
     assert surf and len(surf) == 1                          # 카드가 붙은 도구 하나 = 서페이스 하나
     comps = surf[0]["updateComponents"]["components"]
     assert surf[0]["createSurface"]["surfaceId"] == "s1"    # 턴별 결정론 id
@@ -165,7 +165,8 @@ def test_stream_emits_surface_update_and_final_carries_the_same_tree(tmp_path, m
     assert any(any(c["kind"] == "approval_request" for c in e["surface"]["updateComponents"]["components"][1]["children"])
                for e in sus)                                # plan_patch의 승인 카드가 트리 안에 산다
     fin = next(e for e in bot.stream if e["kind"] == "final")
-    assert fin["surfaces"] == [e["surface"] for e in sus]   # final = 스트림과 같은 와이어 (결정론)
+    tool_sus = [e["surface"] for e in sus if e["surface"]["createSurface"]["surfaceId"] != "receipt"]
+    assert [s for s in fin["surfaces"] if s["createSurface"]["surfaceId"] != "receipt"] == tool_sus  # final = 스트림과 같은 와이어
     assert fin["surfaces"][0]["createSurface"]["surfaceId"] == "s1"
     assert (res.get("surfaces") or [])[0]["updateComponents"]["components"] == \
         fin["surfaces"][0]["updateComponents"]["components"]   # ask() 결과도 같은 트리
