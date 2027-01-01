@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -602,6 +602,10 @@ def add_commands(sub: Any) -> None:
     db.add_argument("--root-dir", required=True, help="project tree whose package-lock.json is analysed")
     db.add_argument("--out", default=None, help="folder to write dep_bloat.md/.json into")
     ev(db)
+    ka = sub.add_parser("k8s-audit", help="Kubernetes manifest security audit (Trivy/Checkov KSV misconfiguration convergence, clean-room, the axes compose-audit AC-1569 and dockerfile-audit AC-1586 do not cover): a manifest parsed by a stdlib indentation subset parser (maps, dash lists including dash-at-key-indent style, inline map list items, quoted scalars, flow lists, documents split on ---) and the workload pod specs (Pod spec, controller spec.template.spec, CronJob spec.jobTemplate.spec.template.spec) audited for privileged containers, hostNetwork/hostPID/hostIPC, hostPath volumes, runAsNonRoot not true, allowPrivilegeEscalation not false, added capabilities with SYS_ADMIN named, readOnlyRootFilesystem not true, unpinned or :latest images (a registry port is not a tag), missing resource limits, missing liveness AND readiness probes, and automountServiceAccountToken left at its default-true; per the pod-level securityContext inheritance false positive Trivy itself shipped (#9329) the posture checks accept the setting at POD level OR container level - neither present is the finding; every finding carries the document index, workload kind/name and container; lines the parser cannot read are counted unparsed as data and documents without any container are counted non-workload; the audit observes manifest posture only - applying manifests to a cluster is the operator's action")
+    ka.add_argument("--file", required=True, help="Kubernetes manifest YAML to audit")
+    ka.add_argument("--out", default=None, help="folder to write k8s_audit.md/.json into")
+    ev(ka)
     ec = sub.add_parser("euvd-check", help="ENISA EUVD feed check (the third feed consumer closing the gap AC-1245 names explicitly - KEV and EUVD are not wired, clean-room, report-only): the operator supplies their offline copy of the ENISA EU Vulnerability Database export (a JSON array of entries with ENISA ID, CVE ID, base score, description - downloading it is a human step, nothing is fetched), and the record's findings are matched against it by CVE ID and by alias; matches carry the ENISA ID, base score and description preview; findings with no advisory id are counted unmatchable; findings matching neither feed are not_in_feed data; the check is report-only - it mutates nothing and the exploitation column of the ledger stays the operator's call; a missing, unreadable or non-feed file is an error exit rather than a clean bill")
     ec.add_argument("--file", required=True, help="analysed project record (JSON) whose findings are checked")
     ec.add_argument("--feed", required=True, help="operator-supplied ENISA EUVD export JSON (offline copy)")
@@ -2187,6 +2191,18 @@ def run(a: argparse.Namespace) -> int:
         _say({"status": res.get("status"), "total_packages": res.get("total_packages"),
               "direct_count": res.get("direct_count"),
               "unique_only": res.get("unique_only_count")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "k8s-audit":
+        from .k8s_audit import audit, render_md, write_report
+        if not os.path.isfile(a.file):
+            print("ERROR: --file %r not found" % a.file, file=sys.stderr)
+            return 2
+        res = audit(a.file)
+        if a.out:
+            write_report(res, a.out)
+        _say({"findings": res.get("finding_count"), "documents": res.get("documents"),
+              "workloads": res.get("workloads")},
              a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
