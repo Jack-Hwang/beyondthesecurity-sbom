@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit", "actions-audit", "license-policy", "sbom-submission-check")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit", "actions-audit", "license-policy", "sbom-submission-check", "fix-verify")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -636,6 +636,12 @@ def add_commands(sub: Any) -> None:
     sc.add_argument("--project", default=None, help="analysed project name (default: the first project)")
     sc.add_argument("--out", default=None, help="folder to write sbom_submission_check.md/.json into")
     ev(sc)
+    fv = sub.add_parser("fix-verify", help="the claim-driven remediation retest (the Snyk Remediation Agent verification stage and PR-Test convergence, clean-room, per the fix-loop directive): AFTER a fix has been applied locally and the tree re-scanned the operator hands this check three artifacts - the BEFORE record, the AFTER record, and the fix CLAIMS (the advisory ids the patch claimed to fix, a list of {id,...} objects or a {fixes:[...]} shorthand) - and every claim is classified against EVIDENCE rather than trusted: fixed when the advisory was present in BEFORE and absent from AFTER, still_vulnerable when still present in AFTER (naming the package and version), no_evidence when the BEFORE record never carried the id so the claim cannot be verified (counted honestly, never silently dropped and never counted toward all_fixed); advisories present in AFTER but absent from BEFORE are regressions - new exposure the upgrade itself introduced, one row per vulnerability not per alias; the verdict is all_fixed only when every claim is fixed AND no regression exists, failed when any claim is still vulnerable or any regression exists, partial otherwise, no_claims for an empty claims list (a valid input, not an error - the empty-list-is-falsy collapse broke exactly this case, the fixture caught it); distinct from diff (generic threshold-scored change alerts) and fixpr (AC-1444, the PR manuscript) - this is the claim-by-claim audit of whether a fix did what it said; applying the fix and re-scanning stay the operator's commands, the check reads two records and a claims file and mutates nothing")
+    fv.add_argument("--before", required=True, help="the pre-fix analysed record (JSON)")
+    fv.add_argument("--after", required=True, help="the post-fix re-scan record (JSON)")
+    fv.add_argument("--claims", required=True, help="fix claims JSON: a list of {id,...} or {fixes:[ids]}")
+    fv.add_argument("--out", default=None, help="folder to write fix_verify.md/.json into")
+    ev(fv)
     ec = sub.add_parser("euvd-check", help="ENISA EUVD feed check (the third feed consumer closing the gap AC-1245 names explicitly - KEV and EUVD are not wired, clean-room, report-only): the operator supplies their offline copy of the ENISA EU Vulnerability Database export (a JSON array of entries with ENISA ID, CVE ID, base score, description - downloading it is a human step, nothing is fetched), and the record's findings are matched against it by CVE ID and by alias; matches carry the ENISA ID, base score and description preview; findings with no advisory id are counted unmatchable; findings matching neither feed are not_in_feed data; the check is report-only - it mutates nothing and the exploitation column of the ledger stays the operator's call; a missing, unreadable or non-feed file is an error exit rather than a clean bill")
     ec.add_argument("--file", required=True, help="analysed project record (JSON) whose findings are checked")
     ec.add_argument("--feed", required=True, help="operator-supplied ENISA EUVD export JSON (offline copy)")
@@ -1949,6 +1955,19 @@ def run(a: argparse.Namespace) -> int:
             _sc_wr(res, a.out)
         _say({"status": res["status"], "pass": res["pass"], "passed": res["passed"],
               "total": res["total"]}, a.json, _sc_md(res))
+        return 0
+    if a.cmd == "fix-verify":
+        from .fix_verify import render_md, run, write_report
+        res = run(a.before, a.after, a.claims)
+        if res.get("status") == "unmeasured":
+            print("ERROR: %s" % res.get("reason"), file=sys.stderr)
+            return 2
+        if a.out:
+            write_report(res, a.out)
+        _say({"verdict": res.get("verdict"), "claims": res.get("claims_total"),
+              "fixed": (res.get("counts") or {}).get("fixed"),
+              "regressions": res.get("regression_count")},
+             a.json, render_md(res))
         return 0
     if a.cmd == "openchain-readiness":
         from .openchain_readiness import check, render_md, write_report
