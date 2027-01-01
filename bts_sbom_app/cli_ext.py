@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -619,6 +619,10 @@ def add_commands(sub: Any) -> None:
     sl.add_argument("--file", required=True, help="SARIF log to lint")
     sl.add_argument("--out", default=None, help="folder to write sarif_lint.md/.json into")
     ev(sl)
+    ta = sub.add_parser("terraform-audit", help="Terraform configuration audit (Trivy/Checkov's Terraform misconfiguration convergence, clean-room, the fourth axis of the IaC posture family after compose-audit AC-1569, dockerfile-audit AC-1586 and k8s-audit AC-1588): a tree's .tf files parsed by a stdlib HCL subset parser (block headers with labels, bare terraform/locals headers, nested blocks, key = { map blocks, key = value attributes with quoted strings booleans numbers and flow lists; unparseable lines counted as data, commented assignments never parsed) and the resource blocks audited for S3 buckets without server-side encryption, S3 public access blocks with any false flag, security group rules with 0.0.0.0/0 CIDRs or an all-ports range, hardcoded credentials (the AKIA value lens plus a secret-named key lens that searches anywhere in the key name because db_password does not START with password - the match-anchored lens missed it, the fixture caught it), RDS instances publicly accessible, EC2 instances without IMDSv2 (metadata_options http_tokens required), unencrypted EBS volumes/root devices, and trees whose required_providers pins are absent (the version-pinning axis; provider entries count as attributes OR as map blocks); every finding carries its file, the block type and labels, the rule id and trimmed detail; the audit observes configuration posture only - plan, apply and policy enforcement stay the operator's actions")
+    ta.add_argument("--root-dir", required=True, help="project tree whose .tf files are audited")
+    ta.add_argument("--out", default=None, help="folder to write terraform_audit.md/.json into")
+    ev(ta)
     ec = sub.add_parser("euvd-check", help="ENISA EUVD feed check (the third feed consumer closing the gap AC-1245 names explicitly - KEV and EUVD are not wired, clean-room, report-only): the operator supplies their offline copy of the ENISA EU Vulnerability Database export (a JSON array of entries with ENISA ID, CVE ID, base score, description - downloading it is a human step, nothing is fetched), and the record's findings are matched against it by CVE ID and by alias; matches carry the ENISA ID, base score and description preview; findings with no advisory id are counted unmatchable; findings matching neither feed are not_in_feed data; the check is report-only - it mutates nothing and the exploitation column of the ledger stays the operator's call; a missing, unreadable or non-feed file is an error exit rather than a clean bill")
     ec.add_argument("--file", required=True, help="analysed project record (JSON) whose findings are checked")
     ec.add_argument("--feed", required=True, help="operator-supplied ENISA EUVD export JSON (offline copy)")
@@ -2250,6 +2254,18 @@ def run(a: argparse.Namespace) -> int:
             write_report(res, a.out)
         _say({"status": res.get("status"), "runs": res.get("runs"),
               "findings": res.get("finding_count")},
+             a.json, render_md(res))
+        return 0
+    if a.cmd == "terraform-audit":
+        from .terraform_audit import audit, render_md, write_report
+        if not os.path.isdir(a.root_dir):
+            print("ERROR: --root-dir %r is not a directory" % a.root_dir, file=sys.stderr)
+            return 2
+        res = audit(a.root_dir)
+        if a.out:
+            write_report(res, a.out)
+        _say({"status": res.get("status"), "files": res.get("files"),
+              "resources": res.get("resources"), "findings": res.get("finding_count")},
              a.json, render_md(res))
         return 0
     if a.cmd == "workflow-gate":
