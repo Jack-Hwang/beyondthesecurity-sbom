@@ -13,6 +13,7 @@ AC: BSA-AC-1600 (dep-age).
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
@@ -21,6 +22,31 @@ from typing import Any, Dict, List, Optional
 import urllib.parse
 import urllib.request
 
+from . import versions as _ver
+
+_PRE_RE = __import__("re").compile(
+    r"(?i)(?:\d+(?:a|b|rc)\d+|(?:^|[.\-_+])(?:alpha|beta|rc\d*|dev\d*|snapshot|m\d+|preview|nightly|pre\d*)(?:$|[.\-_+0-9]))"
+)
+
+
+def _is_prerelease(ver: str) -> bool:
+    return bool(_PRE_RE.search(str(ver or "")))
+
+
+def _pick_latest(entries: List[Dict[str, Any]], eco: str = "") -> str:
+    """Pick the true latest stable version from deps.dev version entries (deps.dev does not return semver-desc order)."""
+    scheme = _ver.scheme_of(eco) if eco else ""
+    cands = [str((e.get("versionKey") or {}).get("version", "")).strip() for e in entries if isinstance(e, dict)]
+    cands = [v for v in cands if _ver.is_version(v)]
+    if not cands:
+        return ""
+    stable = [v for v in cands if not _is_prerelease(v)]
+    pool = stable or cands
+    best = pool[0]
+    for v in pool[1:]:
+        if _ver.compare(v, best, scheme) > 0:
+            best = v
+    return best
 
 
 def _latest_version(eco: str, name: str) -> Optional[Dict[str, Any]]:
@@ -56,20 +82,20 @@ def _all_versions(eco: str, name: str) -> List[Dict[str, Any]]:
 
 
 def _grade(current: str, latest: str) -> str:
-    """Freshness grade from the semver distance: current / minor_behind / major_behind / EOL."""
+    """Freshness grade from the semver distance: current / patch_behind / minor_behind / major_behind / unknown."""
     c_parts = _parse_semver(current)
     l_parts = _parse_semver(latest)
     if not c_parts or not l_parts:
         return "unknown"
-    c_major, c_minor, c_patch = c_parts[0], c_parts[1] if len(c_parts) > 1 else 0, c_parts[2] if len(c_parts) > 2 else 0
-    l_major, l_minor, l_patch = l_parts[0], l_parts[1] if len(l_parts) > 1 else 0, l_parts[2] if len(l_parts) > 2 else 0
-    if c_major < l_major:
+    c_tup = (c_parts[0], c_parts[1] if len(c_parts) > 1 else 0, c_parts[2] if len(c_parts) > 2 else 0)
+    l_tup = (l_parts[0], l_parts[1] if len(l_parts) > 1 else 0, l_parts[2] if len(l_parts) > 2 else 0)
+    if c_tup >= l_tup:
+        return "current"
+    if c_tup[0] < l_tup[0]:
         return "major_behind"
-    if c_minor < l_minor:
+    if c_tup[1] < l_tup[1]:
         return "minor_behind"
-    if c_patch < l_patch:
-        return "patch_behind"
-    return "current"
+    return "patch_behind"
 
 
 def _parse_semver(ver: str) -> Optional[List[int]]:
@@ -80,34 +106,49 @@ def _parse_semver(ver: str) -> Optional[List[int]]:
     return [int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)]
 
 
-def check(rec: Dict[str, Any], *, max_components: int = 50) -> Dict[str, Any]:
-    """Report the dependency freshness for each component in the record."""
+def check(rec: Dict[str, Any], *, max_components: int = 50, include_transitive: bool = False,
+          query_fn: Any = None, workers: int = 6) -> Dict[str, Any]:
+    """Report the dependency freshness for each DIRECT dependency (or all when include_transitive=True)."""
     comps = rec.get("components") or []
+    lookup = query_fn or _all_versions
     rows: List[Dict[str, Any]] = []
     grades: Dict[str, int] = {"current": 0, "patch_behind": 0, "minor_behind": 0, "major_behind": 0, "unknown": 0}
-    for c in comps[:max_components]:
+    skipped_transitive = 0
+    selected: List[Dict[str, Any]] = []
+    for c in comps:
+        if len(selected) >= max_components:
+            break
+        rel = str(c.get("relationship") or "").strip().lower()
+        if not include_transitive and rel == "transitive":
+            skipped_transitive += 1
+            continue
+        selected.append(c)
+
+    def _one(c: Dict[str, Any]) -> Dict[str, Any]:
         name = str(c.get("name") or "")
         ver = str(c.get("version") or "")
         eco = str(c.get("ecosystem") or "PyPI")
-        all_versions = _all_versions(eco, name)
-        if not all_versions:
-            grades["unknown"] += 1
-            rows.append({"name": name, "version": ver, "latest": "?", "grade": "unknown",
-                         "ecosystem": eco})
-            continue
-        latest_entry = all_versions[0]
-        latest_ver = str(latest_entry.get("versionKey", {}).get("version", ""))
-        grade = _grade(ver, latest_ver)
-        grades[grade] = grades.get(grade, 0) + 1
-        rows.append({"name": name, "version": ver, "latest": latest_ver, "grade": grade,
-                     "ecosystem": eco})
+        all_versions = lookup(eco, name)
+        latest_ver = _pick_latest(all_versions, eco) if all_versions else ""
+        if not latest_ver:
+            return {"name": name, "version": ver, "latest": "?", "grade": "unknown", "ecosystem": eco}
+        return {"name": name, "version": ver, "latest": latest_ver, "grade": _grade(ver, latest_ver), "ecosystem": eco}
+
+    if len(selected) > 1 and workers > 1 and query_fn is None:
+        with ThreadPoolExecutor(max_workers=min(workers, len(selected))) as pool:
+            rows = list(pool.map(_one, selected))
+    else:
+        rows = [_one(c) for c in selected]
+
+    for r in rows:
+        grades[r["grade"]] = grades.get(r["grade"], 0) + 1
     total = len(rows)
     fresh = grades.get("current", 0)
     return {"status": "measured", "kind": "dep-age",
-            "total": total, "grades": grades,
+            "total": total, "skipped_transitive": skipped_transitive, "grades": grades,
             "fresh_ratio": round(fresh / total * 100, 1) if total else 0.0,
             "rows": rows,
-            "note": ("노후도는 deps.dev 최신 버전 기준 — CVE 유무와 무관한 선제적 지표이다. "
+            "note": ("노후도는 deps.dev 최신 안정 버전 기준 — CVE 유무와 무관한 선제적 지표이다. "
                      "current가 아니어도 CVE가 없으면 즉시 위험은 아니다. 업그레이드 결정은 운영자의 몫.")}
 
 

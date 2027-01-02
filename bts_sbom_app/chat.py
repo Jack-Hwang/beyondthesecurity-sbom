@@ -664,6 +664,11 @@ TOOL_CATALOG: Dict[str, Dict[str, Any]] = {
                                "EXAMPLE: '플레이북 상태 보여줘' -> the A/B scenario iteration table + the prescription catalog. "
                                "BOUNDARY: read-only over the evidence playbook file - it never RUNS the loop, never patches anything, "
                                "and says the file is missing when it is (it does not synthesise state)."},
+    "supply_readiness": {"args": {"aspect": "optional: all|pqc|fixability|skt (default all)"},
+                         "doc": "commercial supply-chain readiness summary over the selected project: vulnerability fixability (auto_fixable/manual_pin/transitive/no_fix), "
+                                "NIST IR 8547 PQC quantum readiness & HNDL exposure, SKT 3-tier licence policy & 5-check SBOM submission gate. "
+                                "EXAMPLE: '이 프로젝트 PQC 양자내성 준비도 알려줘' or '취약점 수정 가능성 분류해줘' or 'SKT 제출 체크 결과 보여줘'. "
+                                "BOUNDARY: read-only measured evidence; never mutates code or fabricates scores when crypto assets are absent."},
     "route_search": {"args": {"q": "the question, copied verbatim from the user's text",
                               "scope": "optional: knowledge scope to keep (e.g. public)"},
                      "doc": "route a question to one of three retrieval paths (identifier/hybrid/relational/composite) "
@@ -739,6 +744,7 @@ TOOL_EXAMPLES: Dict[str, Tuple[str, str]] = {
     "confirm_decision": ("확인 코드 <코드>", "미리보기(record_decision)가 준 코드를 사용자가 타이핑했을 때만 기록한다"),
     "route_search": ("이 반품이 어느 배송 지연과 연결돼?", "단순 키워드 검색은 book_search — route_search는 질문을 분류해 세 경로로 보내고 근거가 부족하면 '모른다'로 기권한다"),
     "playbook_status": ("플레이북 상태 보여줘", "읽기 전용 — 루프를 돌리거나 패치하지 않는다. 파일이 없으면 없다고 말한다"),
+    "supply_readiness": ("이 프로젝트 PQC 양자내성 준비도와 취약점 수정 가능성 알려줘", "읽기 전용 — 수정 가능성·PQC·SKT 제출 체크 실측 보고만 수행한다"),
 }
 for _t, (_ex, _bd) in TOOL_EXAMPLES.items():
     if _t in TOOL_CATALOG:
@@ -816,6 +822,76 @@ def _playbook_status() -> Dict[str, Any]:
     out = _plain("playbook_status", "playbook:state", lines)
     if cards:
         out["cards"] = cards
+    return out
+
+
+def _supply_readiness(rec: Dict[str, Any], args: Dict[str, Any]) -> Dict[str, Any]:
+    """Unified read-only supply-chain readiness report: fixability, PQC/HNDL, SKT 3-tier policy & 5-check submission."""
+    aspect = str(args.get("aspect") or "all").strip().lower()
+    if aspect not in ("all", "pqc", "fixability", "skt"):
+        aspect = "all"
+    from . import pqc_readiness as _pqc
+    from . import skt_policy as _skt
+    from . import ui_cards as _uic
+    from . import vex_auto as _va
+
+    lines: List[str] = []
+    cards: List[Dict[str, Any]] = []
+    sources: List[str] = []
+
+    if aspect in ("all", "fixability"):
+        fx = _va.classify(rec)
+        s = fx["summary"]
+        lines.append("취약점 수정 가능성(%s): 전체 %d건 — auto_fixable %d, manual_pin %d, transitive %d, no_fix %d (판정: %s)." % (
+            rec["name"], s["total"], s["auto_fixable"], s["manual_pin"], s["transitive"], s["no_fix"], fx["verdict"]))
+        rows = [[f["id"], "%s %s" % (f["package"], f["version"]), f["severity"], f["fixability"], f["safe_version"] or "-"]
+                for f in fx["findings"][:8]]
+        cards.append({"kind": "stat_row", "title": "수정 가능성", "items": [
+            {"label": "auto_fixable", "value": str(s["auto_fixable"])},
+            {"label": "manual_pin", "value": str(s["manual_pin"])},
+            {"label": "no_fix", "value": str(s["no_fix"]), "sev": "HIGH" if s["no_fix"] else ""},
+        ]})
+        if rows:
+            cards.append({"kind": "table", "title": "취약점별 수정 가능성 (상위 8건)",
+                          "head": ["Advisory", "Package", "Severity", "Fixability", "Safe"],
+                          "rows": rows})
+        sources.append("fixability")
+
+    if aspect in ("all", "pqc"):
+        pq = _pqc.assess_record(rec)
+        c = pq["counts"]
+        score_s = ("%.1f%%" % pq["readiness_score"]) if pq["readiness_score"] is not None else "미측정(암호 자산 없음)"
+        lines.append("PQC 양자내성 준비도(%s, 상태=%s): 점수 %s, HNDL 위험도 %s, 암호 민첩성 %s — 고전취약 %d · Shor %d · Grover %d · PQC준비 %d." % (
+            rec["name"], pq["status"], score_s, pq["hndl_risk"], (pq.get("agility") or {}).get("agility_level", "unmeasured"),
+            c["classically_broken"], c["shor_broken"], c["grover_weakened"], c["pqc_ready"]))
+        for r in pq.get("recommendations") or []:
+            lines.append("[%s] %s: %s" % (r["priority"], r["title"], r["action"]))
+        cards.append({"kind": "kv", "title": "PQC 양자내성 (NIST IR 8547)", "items": [
+            {"k": "준비도 점수", "v": score_s},
+            {"k": "HNDL 위험도", "v": str(pq["hndl_risk"])},
+            {"k": "암호 민첩성", "v": str((pq.get("agility") or {}).get("agility_level", "unmeasured"))},
+            {"k": "암호 자산", "v": "총 %d건 (Shor %d · 고전취약 %d)" % (c["total"], c["shor_broken"], c["classically_broken"])},
+        ]})
+        sources.append("pqc")
+
+    if aspect in ("all", "skt"):
+        sk = _skt.license_policy(rec)
+        sc = _skt.submission_check(rec)
+        tr = sk["tiers"]
+        lines.append("SKT 3계층 라이선스 정책(%s): 자유 사용 %d, 조건부 사용 %d, 금지·검토 필수 %d (특수 플래그 %d건, 판정: %s)." % (
+            rec["name"], tr["free"]["count"], tr["conditional"]["count"], tr["review_required"]["count"],
+            len(sk["special_flags"]), sk["verdict"]))
+        lines.append("SKT SBOM 제출 전 5체크: %d / %d PASS." % (sc["passed"], sc["total"]))
+        for ch in sc["checks"]:
+            lines.append("  - [%s] %s: %s" % ("PASS" if ch["pass"] else "FAIL", ch["check"], ch["detail"]))
+        cards.append({"kind": "table", "title": "SKT 제출 전 5체크", "head": ["체크", "판정", "상세"],
+                      "rows": [[ch["check"], "PASS" if ch["pass"] else "FAIL", ch["detail"]] for ch in sc["checks"]]})
+        sources.append("skt")
+
+    valid_cards = _uic.validate_cards(cards)[0]
+    out = _plain("supply_readiness", "readiness:%s:%s" % ("+".join(sources), rec["name"]), lines)
+    if valid_cards:
+        out["cards"] = valid_cards
     return out
 
 
@@ -1045,6 +1121,8 @@ def run_tool(rec: Optional[Dict[str, Any]], tool: str, args: Dict[str, Any], pro
         return [_plain(tool, "archintel:latest", _latest_arch_lines(arch_dir))]
     if tool == "playbook_status":                                    # the lifecycle playbook loop state; evidence folder only, no project
         return [_playbook_status()]
+    if tool == "supply_readiness":                                   # PQC readiness + fixability + SKT policy/submission check
+        return [_supply_readiness(rec, args)]
     if tool == "route_search":                                       # MIG-LAB 07/08: routed retrieval with caps + abstain
         from . import route_rag as rrmod
         if index is None:
@@ -1516,6 +1594,14 @@ class Chatbot:
             calls.append(("proposals", {}))
         if re.search(r"\bvex\b|openvex|내보내|export", low):
             calls.append(("export_vex", {}))
+        if re.search(r"\bpqc\b|\bcbom\b|양자\s*내성|양자\s*암호|post[- ]?quantum|hndl|암호\s*민첩", low):
+            calls.append(("supply_readiness", {"aspect": "pqc"}))
+        elif re.search(r"수정\s*가능성|fixability|vex\s*자동|auto[- ]?fixable", low):
+            calls.append(("supply_readiness", {"aspect": "fixability"}))
+        elif re.search(r"skt\s*정책|제출\s*체크|제출\s*검사|3계층|submission[- ]?check", low):
+            calls.append(("supply_readiness", {"aspect": "skt"}))
+        elif re.search(r"공급망\s*준비도|supply[- ]?readiness", low):
+            calls.append(("supply_readiness", {"aspect": "all"}))
         return calls
 
     def _run(self, rec: Optional[Dict[str, Any]], calls: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:

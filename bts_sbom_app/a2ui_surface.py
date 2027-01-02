@@ -63,6 +63,7 @@ TOOL_LABELS = {
     "scan": "스캔", "report": "리포트", "book_search": "도서 검색",
     "turn-receipt": "턴 영수증",
     "playbook_status": "플레이북 루프",
+    "supply_readiness": "공급망·PQC 준비도",
 }
 
 # composition rule (AC-1318): COMPACT cards carry numbers, not prose - they group SIDE-BY-SIDE into a

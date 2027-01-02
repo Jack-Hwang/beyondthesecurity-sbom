@@ -9,7 +9,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .util import safe_name
 
-PREFIXES = ("/api/exploit/", "/api/csaf/", "/api/spdx3/", "/api/cra14/")
+PREFIXES = (
+    "/api/exploit/", "/api/csaf/", "/api/spdx3/", "/api/cra14/",
+    "/api/skt/license-policy/", "/api/skt/submission-check/",
+    "/api/fixability/", "/api/vex-auto/", "/api/pqc-readiness/", "/api/dep-age/",
+)
 
 
 def _write_refusal(headers: Any, bind: Optional[Tuple[Any, ...]], st: Any) -> Optional[Tuple[int, Any]]:
@@ -67,6 +71,54 @@ def route(method: str, path: str, query: Dict[str, List[str]], body: Dict[str, A
         measured = [v for v in rec["vulns"] if v.get("exploit")]
         return 200, {"project": rec["name"], "summary": rec.get("exploit") or {"note": "not measured by this analysis - run it again"},
                      "top": exploit.top_priority(measured, 20)}
+    if prefix == "/api/skt/license-policy/":
+        from . import skt_policy
+        if method != "GET":
+            return 405, {"error": "GET only"}
+        dist = (query.get("distribution") or ["binary"])[0]
+        if dist not in ("binary", "saas", "internal"):
+            return 400, {"error": "distribution must be binary|saas|internal"}
+        res = skt_policy.license_policy(rec, distribution=dist)
+        res["project"] = rec["name"]
+        return 200, res
+    if prefix == "/api/skt/submission-check/":
+        from . import skt_policy
+        if method != "GET":
+            return 405, {"error": "GET only"}
+        res = skt_policy.submission_check(rec)
+        res["project"] = rec["name"]
+        return 200, res
+    if prefix == "/api/fixability/":
+        from . import vex_auto
+        if method != "GET":
+            return 405, {"error": "GET only"}
+        res = vex_auto.classify(rec)
+        res["kind"] = "fixability"
+        res["project"] = rec["name"]
+        return 200, res
+    if prefix == "/api/vex-auto/":
+        from . import vex_auto
+        if method != "GET":
+            return 405, {"error": "GET only"}
+        res = vex_auto.vex_auto(rec)
+        return 200, res["vex"]
+    if prefix == "/api/pqc-readiness/":
+        from . import pqc_readiness
+        if method != "GET":
+            return 405, {"error": "GET only"}
+        return 200, pqc_readiness.assess_record(rec, max_files=400, use_cache=True)
+    if prefix == "/api/dep-age/":
+        from . import dep_age
+        if method != "GET":
+            return 405, {"error": "GET only"}
+        try:
+            max_c = max(1, min(50, int((query.get("max_components") or ["25"])[0])))
+        except ValueError:
+            max_c = 25
+        inc_t = ((query.get("include_transitive") or ["0"])[0]).lower() in ("1", "true", "yes")
+        res = dep_age.check(rec, max_components=max_c, include_transitive=inc_t)
+        res["project"] = rec["name"]
+        return 200, res
     from . import cra14
     if method == "GET":
         vid = (query.get("id") or [""])[0]

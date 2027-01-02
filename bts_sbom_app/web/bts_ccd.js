@@ -53,6 +53,16 @@
   bar.appendChild(title); bar.appendChild(spacer); bar.appendChild(toggle);
   drawer.insertBefore(bar, drawer.firstElementChild);
 
+  function openDrawer(label) {
+    if (!body.classList.contains('ccd')) { return; }
+    body.classList.remove('nodrawer');
+    center.classList.remove('wide');
+    toggle.textContent = '⇄ 판 숨기기';
+    title.textContent = label ? ('🗂 ' + label) : '🗂 기능 판';
+    try { localStorage.setItem('bts-ccd-drawer', 'show'); } catch (e) { /* storage unavailable */ }
+  }
+  window.BtsCcd = { open: openDrawer };
+
   // 7. center header: CCD conversation header with the project name and a NEW button (fresh conversation)
   var chead = document.createElement('div');
   chead.className = 'cc-center-bar';

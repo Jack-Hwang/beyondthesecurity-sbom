@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 
-from bts_sbom_app.cbom_extract import render_md, scan, to_cbom, write_report
+from bts_sbom_app.cbom_extract import scan, to_cbom, write_report
 
 SRC = {
     "app/crypto.py": (
@@ -113,3 +113,17 @@ def test_cli_cbom_extract(tmp_path):
     root = _tree(tmp_path)
     rc = main(["cbom-extract", "--root-dir", root, "--out", str(tmp_path / "out"), "--json"])
     assert rc == 0 and os.path.isfile(tmp_path / "out" / "cbom.json")
+
+
+def test_spaced_tls_versions_and_protocol_properties(tmp_path):
+    """회귀: 공백 포함 'TLS 1.2'/'TLS 1.3'이 SSLv3로 오분류되지 않고 CycloneDX protocolProperties를 싣는다."""
+    (tmp_path / "client.py").write_text("ctx.minimum_version = 'TLS 1.2'\nctx.maximum_version = 'TLS 1.3'\n", encoding="utf-8")
+    res = scan(str(tmp_path))
+    by_name = {a["name"]: a for a in res["assets"]}
+    assert "crypto-protocol:TLS 1.2" in by_name
+    assert "crypto-protocol:TLS 1.3" in by_name
+    assert "crypto-protocol:SSLv3" not in by_name
+    assert not by_name["crypto-protocol:TLS 1.2"].get("weak")
+    cbom = to_cbom(res)
+    tls12 = [c for c in cbom["components"] if c["name"] == "crypto-protocol:TLS 1.2"][0]
+    assert tls12["cryptoProperties"]["protocolProperties"] == {"type": "tls", "version": "1.2"}

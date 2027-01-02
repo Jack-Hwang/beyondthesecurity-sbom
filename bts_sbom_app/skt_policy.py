@@ -112,9 +112,13 @@ def submission_check(rec: Dict[str, Any]) -> Dict[str, Any]:
     checks.append({"check": "전이적 의존성", "pass": not direct_only,
                    "detail": "모든 컴포넌트가 직접 선언 — 빌드 후 스캔이면 전이적 포함" if not direct_only
                              else "직접 선언만 존재 — 빌드(패키지 설치) 후 스캔해야 전이적 의존성 포함"})
-    # 4) SBOM 형식 존재
-    has_spdx = bool(rec.get("artifacts") and any("spdx" in str(a) for a in rec.get("artifacts") or []))
-    has_cdx = bool(rec.get("artifacts") and any("cdx" in str(a) or "cyclonedx" in str(a) for a in rec.get("artifacts") or []))
+    # 4) SBOM 형식 존재 (artifacts dict/list 또는 sbom_check 플래그 모두 인식)
+    arts = rec.get("artifacts") or {}
+    art_tokens = ([str(k) + " " + str(v) for k, v in arts.items()] if isinstance(arts, dict)
+                  else [str(a) for a in arts])
+    sbc = rec.get("sbom_check") or {}
+    has_spdx = any("spdx" in t.lower() for t in art_tokens) or bool(sbc.get("spdx_valid"))
+    has_cdx = any(("cdx" in t.lower() or "cyclonedx" in t.lower()) for t in art_tokens) or bool(sbc.get("cyclonedx_valid"))
     checks.append({"check": "SBOM 형식", "pass": has_spdx or has_cdx,
                    "detail": "SPDX=%s CycloneDX=%s" % (has_spdx, has_cdx)})
     # 5) 라이선스 완전성

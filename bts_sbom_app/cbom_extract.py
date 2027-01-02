@@ -22,7 +22,8 @@ import os
 import re
 from typing import Any, Dict, List
 
-_SKIP_DIRS = {"node_modules", ".git", "venv", ".venv", "__pycache__", "dist", "build"}
+_SKIP_DIRS = {"node_modules", ".git", "venv", ".venv", "__pycache__", "dist", "build",
+              ".claude", ".pytest_cache", ".mypy_cache", ".ruff_cache", "rel_out_dir", "target", ".gradle", "vendor", "_attic"}
 _TEXT_SUFFIXES = {".py", ".js", ".ts", ".java", ".go", ".rs", ".c", ".h", ".cpp", ".hpp",
                   ".cs", ".rb", ".php", ".yaml", ".yml", ".json", ".toml", ".ini", ".cfg",
                   ".conf", ".properties", ".xml", ".md", ".txt", ".sh", ".ps1", ".env"}
@@ -54,13 +55,13 @@ _WEAK_NOTE = ("NIST IR 8547 전환 프레임: 약한/폐기 예정 선택 - 마�
 
 def _norm_tls(token: str) -> str:
     token = token.strip()
-    m = re.match(r"(?i)TLSv?1\.(\d)", token)
+    m = re.match(r"(?i)(?:TLSv?|TLS\s+)1\.(\d)", token)
     if m:
         return "TLS 1." + m.group(1)
     return "SSLv3"
 
 
-def scan(root: str) -> Dict[str, Any]:
+def scan(root: str, *, max_files: int = 5000) -> Dict[str, Any]:
     """Scan a tree for cryptographic assets (report-only inventory)."""
     if not os.path.isdir(root):
         return {"status": "not_present", "reason": "tree %r does not exist" % root}
@@ -70,9 +71,15 @@ def scan(root: str) -> Dict[str, Any]:
     private_key_hits = 0
     unreadable = 0
     files_seen = 0
+    truncated = False
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS]
-        for fn in filenames:
+        dirnames[:] = sorted(d for d in dirnames if d not in _SKIP_DIRS)
+        for fn in sorted(filenames):
+            if fn.endswith((".min.js", ".min.css", ".map")):
+                continue
+            if max_files and files_seen >= max_files:
+                truncated = True
+                break
             path = os.path.join(dirpath, fn)
             suffix = os.path.splitext(fn)[1].lower()
             is_keyfile = suffix in _KEY_SUFFIXES
@@ -127,6 +134,8 @@ def scan(root: str) -> Dict[str, Any]:
                     private_key_hits += 1
                     entry_kf["private_key_block"] = True
                 keyfiles.append(entry_kf)
+        if truncated:
+            break
     # PEM blocks inside plain text files also carry certificates/keys
     assets: List[Dict[str, Any]] = []
     for aid, e in sorted(algos.items()):
@@ -156,7 +165,7 @@ def scan(root: str) -> Dict[str, Any]:
                        **({"private_key_block": True, "note": "민감 키 블록 - 보관 상태 확인은 운영자의 몫."}
                           if kf.get("private_key_block") else {})})
     return {"status": "measured", "tree": os.path.basename(os.path.abspath(root)),
-            "files_seen": files_seen, "unreadable": unreadable,
+            "files_seen": files_seen, "unreadable": unreadable, "truncated": truncated,
             "private_key_blocks": private_key_hits,
             "asset_count": len(assets), "assets": assets,
             "weak_count": sum(1 for a in assets if a.get("weak")),
@@ -179,6 +188,12 @@ def to_cbom(res: Dict[str, Any], tool_version: str = "1.0.0") -> Dict[str, Any]:
             cp["algorithmProperties"] = {"family": a.get("family", ""),
                                          **({"parameterSizeIdentifier": a["parameter_sizes"][0]}
                                             if a.get("parameter_sizes") else {})}
+        elif a["assetType"] == "protocol":
+            pname = a["name"].split(":", 1)[-1]
+            if pname.upper().startswith("TLS "):
+                cp["protocolProperties"] = {"type": "tls", "version": pname.split(None, 1)[1]}
+            elif pname.upper().startswith("SSL"):
+                cp["protocolProperties"] = {"type": "ssl", "version": pname[3:].lstrip("vV") or "3"}
         if a.get("weak"):
             cp.setdefault("context", "weak-choice")
         comp["cryptoProperties"] = cp

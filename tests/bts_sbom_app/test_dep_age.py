@@ -39,12 +39,50 @@ def test_parse_semver_variants():
     assert _parse_semver("abc") is None
 
 
-def test_check_reports_grades(tmp_path):
-    """deps.dev 조회 없이 _grade 함수를 직접 테스트 (네트워크 독립)."""
-    # 실제 check()는 deps.dev 조회가 필요하므로 여기서는 등급 함수만 검증
-    assert _grade("1.0.0", "2.0.0") == "major_behind"
-    assert _grade("3.5.12", "3.5.12") == "current"
-    assert _grade("2.9.0", "2.9.9") == "patch_behind"
+def test_grade_ahead_is_current():
+    """회귀: 현재 버전이 최신보다 높을 때 minor_behind/patch_behind로 떨어지지 않는다."""
+    assert _grade("2.0.0", "1.5.0") == "current"
+    assert _grade("2.2.0", "2.1.5") == "current"
+    assert _grade("3.3.1", "3.1.7") == "current"
+
+
+def test_check_picks_true_highest_stable_and_filters_direct():
+    """회귀: deps.dev 배열이 정렬되지 않아도 semver 최고 안정 버전을 고르고 transitive를 건너뛴다."""
+    from bts_sbom_app.dep_age import check
+
+    fake_db = {
+        ("MAVEN", "cn.hutool:hutool-all"): [
+            {"versionKey": {"version": "4.0.0"}},
+            {"versionKey": {"version": "5.8.12"}},
+            {"versionKey": {"version": "6.0.0-alpha1"}},
+        ],
+        ("MAVEN", "com.alibaba:fastjson"): [
+            {"versionKey": {"version": "1.1.15"}},
+            {"versionKey": {"version": "1.2.83"}},
+            {"versionKey": {"version": "2.0.53"}},
+        ],
+        ("MAVEN", "com.alibaba:QLExpress"): [
+            {"versionKey": {"version": "3.1.7"}},
+            {"versionKey": {"version": "3.3.2"}},
+        ],
+    }
+    rec = {
+        "components": [
+            {"name": "cn.hutool:hutool-all", "version": "5.8.10", "ecosystem": "Maven", "relationship": "direct"},
+            {"name": "com.alibaba:fastjson", "version": "1.2.24", "ecosystem": "Maven", "relationship": "direct"},
+            {"name": "com.alibaba:QLExpress", "version": "3.3.1", "ecosystem": "Maven", "relationship": "direct"},
+            {"name": "org.transitive:lib", "version": "1.0.0", "ecosystem": "Maven", "relationship": "transitive"},
+        ]
+    }
+    res = check(rec, query_fn=lambda eco, name: fake_db.get((eco.upper(), name), []))
+    by_name = {r["name"]: r for r in res["rows"]}
+    assert res["total"] == 3 and res["skipped_transitive"] == 1
+    assert by_name["cn.hutool:hutool-all"]["latest"] == "5.8.12"
+    assert by_name["cn.hutool:hutool-all"]["grade"] == "patch_behind"
+    assert by_name["com.alibaba:fastjson"]["latest"] == "2.0.53"
+    assert by_name["com.alibaba:fastjson"]["grade"] == "major_behind"
+    assert by_name["com.alibaba:QLExpress"]["latest"] == "3.3.2"
+    assert by_name["com.alibaba:QLExpress"]["grade"] == "patch_behind"
 
 
 def test_render_and_report(tmp_path):
@@ -59,3 +97,24 @@ def test_render_and_report(tmp_path):
     assert os.path.exists(p1) and os.path.exists(p2)
     md = render_md(res)
     assert "노후도" in md and "신선도" in md
+
+
+def test_http_dep_age_route_offline(tmp_path, monkeypatch):
+    """AC: BSA-AC-1600 — GET /api/dep-age/<project> 라우트 통합 검증 (네트워크 모킹)."""
+    from bts_sbom_app import dep_age, parity_api, pipeline, server
+    ev = str(tmp_path / "ev")
+    rec = {"schema": pipeline.PROJECT_SCHEMAS_ACCEPTED[0], "name": "ageproj", "components": [
+        {"name": "requests", "version": "2.28.0", "ecosystem": "PyPI", "relationship": "direct"},
+        {"name": "urllib3", "version": "1.26.0", "ecosystem": "PyPI", "relationship": "transitive"},
+    ]}
+    pipeline.persist(rec, ev)
+    monkeypatch.setattr(dep_age, "_all_versions", lambda eco, name: [
+        {"versionKey": {"version": "2.27.0"}},
+        {"versionKey": {"version": "2.32.3"}},
+        {"versionKey": {"version": "3.0.0a1"}},
+    ])
+    st = server.State(".", ev, None)
+    r = parity_api.route("GET", "/api/dep-age/ageproj", {"max_components": ["10"]}, {}, st)
+    assert r and r[0] == 200
+    assert r[1]["total"] == 1 and r[1]["skipped_transitive"] == 1
+    assert r[1]["rows"][0]["latest"] == "2.32.3" and r[1]["rows"][0]["grade"] == "minor_behind"

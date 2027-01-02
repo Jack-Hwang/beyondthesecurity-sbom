@@ -16,7 +16,7 @@
 
   var GROUPS = {
     'git': ['git', 'oss', 'lock', 'container'], 'risk': ['risk', 'changes'], 'prioritize': ['ssvc', 'epss', 'exploit-mat'],
-    'graph-health': ['dep-graph', 'arch', 'code', 'db', 'supply-chain'], 'compliance': ['ntia', 'conformance', 'cra', 'vex', 'license-risk', 'sectors'],
+    'graph-health': ['dep-graph', 'arch', 'code', 'db', 'supply-chain'], 'compliance': ['ntia', 'conformance', 'cra', 'vex', 'license-risk', 'readiness', 'sectors'],
     'fix': ['fix-plan', 'fix-pr', 'reimpl'], 'report': ['report'], 'archintel': ['archintel'], 'diagrams': ['diagrams'],
     'books': ['books'], 'more': ['more', 'fleet'], 'ir': ['ir']
   };
@@ -36,7 +36,7 @@
     'prioritize': '🎯 Prioritize', 'graph-health': '🕸 Graph & Health', 'compliance': '✅ Compliance', 'fix': '🔧 Fix',
     'ssvc': '🎯 SSVC', 'epss': '📡 EPSS', 'exploit-mat': '🔥 Exploit Mat.', 'dep-graph': '🕸 Dep Graph',
     'arch': '🏛 Architecture', 'code': '🔎 Code Intel', 'db': '🗄 DB 질의', 'supply-chain': '⛓ Supply Chain', 'ntia': '✅ SBOM checks', 'conformance': '📐 SBOM conformance',
-    'vex': '📋 VEX · Decisions', 'license-risk': '⚖ License Risk', 'sectors': '🏭 Industry reports', 'fix-plan': '🔧 Fix Plan',
+    'vex': '📋 VEX · Decisions', 'license-risk': '⚖ License Risk', 'readiness': '🛡 PQC · 수정가능성 · SKT', 'sectors': '🏭 Industry reports', 'fix-plan': '🔧 Fix Plan',
     'cra': '🇪🇺 CRA',
     'fix-pr': '🔧 Patch', 'reimpl': '🧬 Clean-Room', 'oss': '📜 OSS 결과', 'report': '📊 Report', 'archintel': '🏛 Arch Intel', 'diagrams': '🖼 Diagrams',
     'books': '📚 Book KB', 'more': '⚙️ CI/CD · History', 'fleet': '🗂 Fleet · Affected', 'ir': '🚨 사고 대응'
@@ -47,13 +47,15 @@
   // gov: the per-project API results of the selected project (null = still loading); seq drops answers for a project that is no longer selected.
   // fleet / affected: the portfolio roll-up and the last "who is affected" search (null = not asked yet).
   var S = { project: '', view: null, triage: {}, history: [], members: {}, lastJob: null, busy: false,
-            gov: { seq: 0, conformance: null, changes: null, vex: null }, fleet: null, affected: null };
+            gov: { seq: 0, conformance: null, changes: null, vex: null, cra: null,
+                   fixability: null, pqc: null, skt: null, subcheck: null, depage: null, sktDist: 'binary' },
+            fleet: null, affected: null };
 
   /* ---------- helpers (markup helpers: bts_ui.js) ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   var esc = U.esc, H = U.H, table = U.table, sevBadge = U.sevBadge, pill = U.pill, note = U.note, heading = U.heading, kv = U.kv,
-      unavailable = U.unavailable, when = U.when;
+      unavailable = U.unavailable, when = U.when, val = U.val;
   function api(url, body) {
     var opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
     return fetch(url, opt).then(function (r) {
@@ -134,8 +136,31 @@
     S.members[group] = member;
     $$(tabs).forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-sv') === group); });
     $$(panes).forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-sv') === member); });
+    $$('#sideNav .bts-rail-chip').forEach(function (x) {
+      var match = x.getAttribute('data-sv') === member;
+      x.classList.toggle('on', match);
+      if (match) {
+        var det = x.closest ? x.closest('details.bts-rail-grp') : null;
+        if (det) { det.open = true; }
+      }
+    });
+    var appBody = $('.body');
+    if (appBody && appBody.classList.contains('ccd')) {
+      if (window.BtsCcd && typeof window.BtsCcd.open === 'function') {
+        window.BtsCcd.open(LABELS[member] || member);
+      } else {
+        appBody.classList.remove('nodrawer');
+        var ctr = document.getElementById('ccCenter');
+        if (ctr) { ctr.classList.remove('wide'); }
+        var tg = document.getElementById('ccDrawerToggle');
+        if (tg) { tg.textContent = '⇄ 판 숨기기'; }
+        var dt = $('.cc-drawer-title');
+        if (dt) { dt.textContent = LABELS[member] ? ('🗂 ' + LABELS[member]) : '🗂 기능 판'; }
+      }
+    }
     subnav(group, member);
     if (member === 'report') { renderConsole(); }     // the report tab owns the only ScaApp mount: re-render on entry
+    if (member === 'readiness') { loadReadiness(false); }
   }
 
   /* ---------- 1-4 step bar (same markup as the platform) ---------- */
@@ -321,8 +346,11 @@
   }
 
   /* ---------- SBOM governance data: conformance, what changed, OpenVEX with decisions, fleet ---------- */
+  var rdyLoadedKey = '';
   function resetGovernance() {
-    S.gov = { seq: S.gov.seq + 1, conformance: null, changes: null, vex: null, cra: null };
+    rdyLoadedKey = '';
+    S.gov = { seq: S.gov.seq + 1, conformance: null, changes: null, vex: null, cra: null,
+              fixability: null, pqc: null, skt: null, subcheck: null, depage: null, sktDist: S.gov.sktDist || 'binary' };
   }
   function loadGovernance(name) {
     resetGovernance();
@@ -331,6 +359,26 @@
     [['conformance', '/api/conformance/'], ['changes', '/api/changes/'], ['vex', '/api/vex/'], ['cra', '/api/cra/']].forEach(function (p) {
       api(p[1] + n).then(function (r) {
         if (S.gov.seq !== seq || S.project !== name) { return; }      // another project was selected meanwhile
+        S.gov[p[0]] = r;
+        renderGovernance();
+      });
+    });
+    var activePane = $('#ccDrawer .rpane.on');
+    if (activePane && activePane.getAttribute('data-sv') === 'readiness') { loadReadiness(true); }
+  }
+  function loadReadiness(force) {
+    if (!S.project || !S.view) { rdyLoadedKey = ''; return; }
+    var key = S.project + '|' + (S.gov.sktDist || 'binary');
+    if (!force && rdyLoadedKey === key && S.gov.fixability && S.gov.pqc && S.gov.skt && S.gov.subcheck) { return; }
+    rdyLoadedKey = key;
+    var seq = S.gov.seq, name = S.project, n = encodeURIComponent(name);
+    var dist = S.gov.sktDist || 'binary';
+    [['fixability', '/api/fixability/' + n],
+     ['pqc', '/api/pqc-readiness/' + n],
+     ['subcheck', '/api/skt/submission-check/' + n],
+     ['skt', '/api/skt/license-policy/' + n + '?distribution=' + encodeURIComponent(dist)]].forEach(function (p) {
+      api(p[1]).then(function (r) {
+        if (S.gov.seq !== seq || S.project !== name) { return; }
         S.gov[p[0]] = r;
         renderGovernance();
       });
@@ -347,15 +395,20 @@
     return '<b>' + esc(e.id) + '</b> (' + esc(e.kind) + ') T0 ' + esc(e.aware_at) +
       '<br>24h 조기 경보: ' + f(c.early_warning) + ' · 72h 통보: ' + f(c.notification) + ' · 최종 보고: ' + f(c.final_report);
   }
-  function craPane(p) {
-    if (!p) { return heading('EU CRA') + note('readiness 데이터를 불러오는 중…'); }
-    var r = p.readiness || {}, sc = r.score || {}, n = encodeURIComponent(p.project);
+  function craPane(res) {
+    if (!res) { return heading('EU CRA') + note('readiness 데이터를 불러오는 중…'); }
+    if (typeof res === 'object' && 'ok' in res && !res.ok) {
+      var err = (res.data && res.data.error) || ('HTTP ' + res.status);
+      return heading('EU CRA') + note('<b>CRA readiness 데이터를 불러오지 못했다.</b> ' + esc(err), 'bad');
+    }
+    var p = (typeof res === 'object' && res && 'data' in res && res.data && typeof res.data === 'object') ? res.data : (res || {});
+    var r = p.readiness || {}, sc = r.score || {}, n = encodeURIComponent(p.project || S.project || '');
     var out = heading('EU CRA compliance', 'Regulation (EU) 2024/2847 · K-OSSC 실무 가이드 v1.0');
     out += kv([['Readiness', (sc.pass || 0) + ' pass · ' + (sc.partial || 0) + ' partial · ' + (sc.gap || 0) + ' gap → ' + (sc.pct || 0) + '%'],
                ['security.txt', p.security_txt && p.security_txt.deployed ? pill('deployed', 'ok') : pill('not deployed', 'bad')],
                ['지원 기간', p.support && p.support.declared ? esc(p.support.declared_end || p.support.declared) + ' · ' + esc(p.support.status) : '미선언']]);
     (r.checks || []).forEach(function (c) {
-      out += note('<b>' + esc(c.title) + '</b> ' + pill(c.status, CRA_ST[c.status] || 'muted') + ' <span class="sub">' + esc(c.ref) + '</span><br>' +
+      out += note('<b>' + esc(c.title) + '</b> ' + pill(c.status, CRA_ST[c.status] || 'muted').html + ' <span class="sub">' + esc(c.ref) + '</span><br>' +
         esc(c.basis) + (c.fix ? '<br><span class="sub">→ ' + esc(c.fix) + '</span>' : ''), c.status === 'gap' ? 'bad' : '');
     });
     out += heading('security.txt', 'RFC 9116 · CRA Annex I Part II (5)/(6)');
@@ -378,7 +431,8 @@
   }
   function craReload() {
     return api('/api/cra/' + encodeURIComponent(S.project)).then(function (r) {
-      if (r.ok) { S.gov.cra = r.data; renderGovernance(); }
+      S.gov.cra = r;
+      renderGovernance();
     });
   }
   function bindCraPane() {
@@ -396,7 +450,8 @@
           return craReload();
         });
       } else if (act === 'cra-eol') {
-        api('/api/cra/' + n + '/eol-maintained', { maintained: !((S.gov.cra || {}).eol_maintained) }).then(function (r) {
+        var curCra = (S.gov.cra && S.gov.cra.data) ? S.gov.cra.data : (S.gov.cra || {});
+        api('/api/cra/' + n + '/eol-maintained', { maintained: !curCra.eol_maintained }).then(function (r) {
           toolNote(r.ok ? 'EOL 대장 유지 플래그 갱신됨' : ('실패: ' + esc((r.data || {}).error || r.status)));
           return craReload();
         });
@@ -1166,6 +1221,7 @@
     loadIrPane();
     bindDbPane();
     bindCraPane();
+    bindReadinessPane();
     bindReimplPane();
     bindLicPane();
   }
@@ -1183,10 +1239,146 @@
     $('#paneConformance').innerHTML = v ? G.renderConformance(g.conformance)
       : heading('SBOM conformance') + note(G.LEGAL_NOTE, 'warn') + needProject();
     $('#paneCra').innerHTML = v ? craPane(g.cra) : needProject();
+    $('#paneReadiness').innerHTML = v ? readinessPane() : needProject();
     $('#paneChanges').innerHTML = v ? G.renderChanges(g.changes) : needProject();
     renderVexPane();
     $('#paneFleet').innerHTML = G.renderFleet(S.fleet, ages);
     $('#paneAffected').innerHTML = G.renderAffected(S.affected, ages);
+  }
+  function readinessPane() {
+    var g = S.gov, n = encodeURIComponent(S.project || '');
+    var dist = g.sktDist || 'binary';
+    var out = heading('🛡 공급망 인텔리전스 · PQC · 수정가능성 · SKT 제출',
+      'Snyk Computed Fixability · OpenVEX 자동 생성 · NIST IR 8547 PQC 준비도 · SKT 3계층 정책 · deps.dev 노후도');
+    // 1. Vulnerability Fixability + VEX-auto download
+    out += heading('1. 취약점 수정 가능성 (Fixability) & OpenVEX 자동 생성', '미패치 취약점은 재스캔 검증 전까지 affected + action_statement로 정직 발행');
+    var fx = g.fixability;
+    if (!fx) { out += note('수정 가능성 계산 중…'); }
+    else if (!fx.ok) { out += note('<b>조회 실패:</b> ' + esc((fx.data && fx.data.error) || ('HTTP ' + fx.status)), 'bad'); }
+    else {
+      var fd = fx.data || {}, fs = fd.summary || {};
+      out += kv([['판정', pill(fd.verdict || '-', fd.verdict === 'clean' ? 'ok' : (fd.verdict === 'no_fix' ? 'bad' : 'warn'))],
+                 ['전체 취약점', val(fs.total)],
+                 ['분류', 'auto_fixable ' + val(fs.auto_fixable) + ' · manual_pin ' + val(fs.manual_pin) + ' · transitive ' + val(fs.transitive) + ' · no_fix ' + val(fs.no_fix)]]);
+      var frows = (fd.findings || []).slice(0, 12).map(function (f) {
+        var tone = f.fixability === 'auto_fixable' ? 'ok' : (f.fixability === 'no_fix' ? 'bad' : 'warn');
+        return [f.id, f.package + ' ' + f.version, sevBadge(f.severity), pill(f.fixability, tone), f.safe_version || '—', f.detail];
+      });
+      out += table(['Advisory', 'Package', 'Severity', 'Fixability', 'Safe Version', 'Detail'], frows, '취약점 없음 (clean).');
+      out += '<div class="bts-actions">' +
+        btn('⬇ OpenVEX 자동 생성 (vex_auto.openvex.json)', 'dl', '', ' data-url="/api/vex-auto/' + n + '" data-fname="' + esc(S.project || 'project') + '.vex-auto.openvex.json"') +
+        '</div>';
+    }
+    // 2. SKT 3-tier Licence Policy & 5-Check SBOM Submission
+    out += heading('2. SKT 3계층 라이선스 정책 & SBOM 제출 전 5체크', '자유 사용 / 조건부 사용 / 금지·검토 필수 — 법무 최종 판정을 대신하지 않음');
+    out += '<div class="bts-actions"><label class="sub" for="rdySktDist">배포 모델:</label>' +
+      '<select id="rdySktDist">' +
+      ['binary', 'saas', 'internal'].map(function (d) {
+        return '<option value="' + d + '"' + (d === dist ? ' selected' : '') + '>' + esc(d) + '</option>';
+      }).join('') + '</select></div>';
+    var sk = g.skt;
+    if (!sk) { out += note('SKT 라이선스 정책 계산 중…'); }
+    else if (!sk.ok) { out += note('<b>SKT 정책 조회 실패:</b> ' + esc((sk.data && sk.data.error) || ('HTTP ' + sk.status)), 'bad'); }
+    else {
+      var sd = sk.data || {}, tr = sd.tiers || {};
+      var cFree = (tr.free && tr.free.count) || 0;
+      var cCond = (tr.conditional && tr.conditional.count) || 0;
+      var cRev = (tr.review_required && tr.review_required.count) || 0;
+      out += kv([['판정', pill(sd.verdict || '-', sd.verdict === 'clean' ? 'ok' : 'warn')],
+                 ['자유 사용', val(cFree)], ['조건부 사용', val(cCond)], ['금지·검토 필수', val(cRev)]]);
+      var srows = (sd.special_flags || []).slice(0, 12).map(function (sf) {
+        return [sf.name || '', pill(sf.flag || '', sf.tier === 'review_required' ? 'bad' : 'warn'), sf.advice || ''];
+      });
+      if (srows.length) {
+        out += table(['Package', '특수 플래그', '검토 사유'], srows, '');
+      }
+      out += note(esc(sd.note || ''));
+    }
+    var sub = g.subcheck;
+    if (!sub) { out += note('제출 전 5체크 계산 중…'); }
+    else if (!sub.ok) { out += note('<b>제출 체크 조회 실패:</b> ' + esc((sub.data && sub.data.error) || ('HTTP ' + sub.status)), 'bad'); }
+    else {
+      var subd = sub.data || {};
+      out += kv([['제출 전 체크', pill((subd.passed || 0) + ' / ' + (subd.total || 0) + ' PASS', subd.pass ? 'ok' : 'warn')]]);
+      var chRows = (subd.checks || []).map(function (c) {
+        return [c.check || c.name || '', pill(c.pass ? 'PASS' : 'FAIL', c.pass ? 'ok' : 'bad'), c.detail || ''];
+      });
+      out += table(['제출 체크', '판정', '상세'], chRows, '체크 결과 없음.');
+      if (subd.note) { out += note(esc(subd.note)); }
+    }
+    // 3. PQC Readiness & Crypto-Agility
+    out += heading('3. PQC 양자내성 준비도 (NIST IR 8547 · FIPS 203/204/205)', 'Shor/Grover 양자 위험 분류 · HNDL 위험도 · 암호 민첩성 재설계 권고');
+    var pq = g.pqc;
+    if (!pq) { out += note('PQC 준비도 측정 중…'); }
+    else if (!pq.ok) { out += note('<b>PQC 측정 실패:</b> ' + esc((pq.data && pq.data.error) || ('HTTP ' + pq.status)), 'bad'); }
+    else {
+      var pd = pq.data || {}, pc = pd.counts || {}, pag = pd.agility || {};
+      var scoreTxt = pd.readiness_score === null || pd.readiness_score === undefined ? '미측정(암호 자산 없음)' : (pd.readiness_score + '%');
+      var hndlTone = (pd.hndl_risk === 'critical' || pd.hndl_risk === 'high') ? 'bad' : (pd.hndl_risk === 'medium' ? 'warn' : 'ok');
+      out += kv([['PQC 준비도', scoreTxt],
+                 ['HNDL 위험도', pill(pd.hndl_risk || 'none', hndlTone)],
+                 ['암호 민첩성', pag.agility_level || 'unmeasured'],
+                 ['분류', '고전취약 ' + val(pc.classically_broken) + ' · Shor ' + val(pc.shor_broken) + ' · Grover ' + val(pc.grover_weakened) + ' · PQC준비 ' + val(pc.pqc_ready)]]);
+      var prows = (pd.assets || []).slice(0, 15).map(function (a) {
+        var tone = (a.quantum_tier === 'classically_broken' || a.quantum_tier === 'shor_broken') ? 'bad' : (a.quantum_tier === 'grover_weakened' ? 'warn' : 'ok');
+        return [a.name, pill(a.quantum_tier, tone), a.target, val(a.file_count)];
+      });
+      if (prows.length) { out += table(['암호 자산', '양자 등급', '목표 표준', '파일 수'], prows, ''); }
+      if (pd.crypto_libraries && pd.crypto_libraries.length) {
+        out += table(['SBOM 암호 라이브러리', '버전', 'PQC 역량', '비고'], pd.crypto_libraries.map(function (lib) {
+          return [lib.component, lib.version || '—', pill(lib.status, lib.pqc_capable ? 'ok' : 'warn'), lib.note];
+        }), '');
+      }
+      (pd.recommendations || []).forEach(function (r) {
+        out += note('<b>[' + esc(r.priority) + '] ' + esc(r.title) + '</b><br>' + esc(r.action), r.priority.indexOf('P0') === 0 || r.priority.indexOf('P1') === 0 ? 'bad' : 'warn');
+      });
+      out += note(esc(pd.note || ''));
+    }
+    // 4. Dependency Age (on-demand deps.dev live check)
+    out += heading('4. 의존성 노후도 (Dep-Age · deps.dev)', 'CVE 착지 전 선제적 공급망 위험 지표 — 직접 의존성 최신 안정 버전 비교');
+    out += '<div class="bts-actions">' + btn('▶ deps.dev 최신 버전 조회 (최대 25개)', 'rdy-depage') + '</div>';
+    var da = g.depage;
+    if (!da) { out += note('버튼을 누르면 deps.dev에서 직접 의존성의 최신 안정 버전을 실시간 조회한다.'); }
+    else if (!da.ok) { out += note('<b>노후도 조회 실패:</b> ' + esc((da.data && da.data.error) || ('HTTP ' + da.status)), 'bad'); }
+    else {
+      var dad = da.data || {}, dg = dad.grades || {};
+      out += kv([['신선도', val(dad.fresh_ratio) + '%'],
+                 ['분포', 'current ' + val(dg.current) + ' · patch ' + val(dg.patch_behind) + ' · minor ' + val(dg.minor_behind) + ' · major ' + val(dg.major_behind) + ' · unknown ' + val(dg.unknown)],
+                 ['전이 의존성 제외', val(dad.skipped_transitive)]]);
+      var drows = (dad.rows || []).slice(0, 25).map(function (r) {
+        var tone = r.grade === 'current' ? 'ok' : (r.grade === 'major_behind' ? 'bad' : (r.grade === 'unknown' ? 'muted' : 'warn'));
+        return [r.name, r.version, r.latest, pill(r.grade, tone), r.ecosystem];
+      });
+      out += table(['컴포넌트', '현재 버전', '최신 안정 버전', '등급', '생태계'], drows, '조회된 의존성 없음.');
+      out += note(esc(dad.note || ''));
+    }
+    return out;
+  }
+  function bindReadinessPane() {
+    var pane = $('#paneReadiness');
+    if (!pane || pane.dataset.rdyBound) { return; }
+    pane.dataset.rdyBound = '1';
+    pane.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || t.id !== 'rdySktDist' || !S.project) { return; }
+      S.gov.sktDist = t.value || 'binary';
+      var seq = S.gov.seq, n = encodeURIComponent(S.project);
+      api('/api/skt/license-policy/' + n + '?distribution=' + encodeURIComponent(S.gov.sktDist)).then(function (r) {
+        if (S.gov.seq !== seq) { return; }
+        S.gov.skt = r;
+        renderGovernance();
+      });
+    });
+    pane.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!t || t.getAttribute('data-act') !== 'rdy-depage' || !S.project) { return; }
+      var seq = S.gov.seq, n = encodeURIComponent(S.project);
+      api('/api/dep-age/' + n + '?max_components=25').then(function (r) {
+        if (S.gov.seq !== seq) { return; }
+        S.gov.depage = r;
+        renderGovernance();
+      });
+    });
   }
   function renderVexPane() {
     var v = S.view, form = $('#paneTriage');
@@ -1322,7 +1514,10 @@
     if (t.classList.contains('rtab')) { activate(t.getAttribute('data-sv')); return; }
     if (t.classList.contains('egchip')) { $('#scaGitUrl').value = t.getAttribute('data-url'); $('#scaGitUrl').focus(); return; }
     var act = t.getAttribute('data-act');
-    if (act === 'goto') { activate(t.getAttribute('data-sv'), t.classList.contains('scan-subchip')); }   // a sub-tab chip opens exactly that member
+    if (act === 'goto') {
+      if (t.classList.contains('bts-rail-chip')) { activate(t.getAttribute('data-sv'), true); }
+      else { activate(t.getAttribute('data-sv'), t.classList.contains('scan-subchip')); }
+    }
     else if (act === 'dl') { download(t.getAttribute('data-url'), t.getAttribute('data-fname')); }
     else if (act === 'triage-save') { saveDecision(); }
     else if (act === 'affected') { searchAffected(); }

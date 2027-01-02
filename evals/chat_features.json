@@ -181,5 +181,12 @@
   "question": "플레이북 상태 보여줘",
   "note": "라이프사이클 루프 상태 보고(읽기 전용)",
   "feature": "chat"
+ },
+ {
+  "tool": "supply_readiness",
+  "question": "이 프로젝트 PQC 양자내성 준비도 알려줘",
+  "project": "demo",
+  "note": "PQC·수정가능성·SKT 제출 준비도 통합 보고(읽기 전용)",
+  "feature": "chat"
  }
 ]

@@ -53,12 +53,17 @@
     ['scan', '스캔 판 열기 (/scan <대상>은 입력까지 채워 ▶ Analyze까지 실행)'],
     ['oss', '📜 OSS 결과 판'], ['report', '📊 리포트 판'], ['risk', '📊 Findings 판'], ['prioritize', '🎯 SSVC 판'],
     ['arch', '🏛 Arch Intel 판'], ['code', '🔎 Code Intel 판'], ['diagrams', '🗺 Diagrams 판'], ['books', '📚 Book KB 판'],
-    ['compliance', '✅ SBOM checks 판'], ['vex', '📋 VEX·결정 판'], ['fix', '🔧 Fix Plan 판'], ['history', '⚙️ CI/CD·이력 판'], ['fleet', '🗂 Fleet 판'],
-    ['reimpl', '🧬 Clean-Room 재구현 워크벤치 판'], ['license-risk', '⚖ License Risk 판']
+    ['compliance', '✅ SBOM checks 판'], ['cra', '🇪🇺 CRA 판'], ['vex', '📋 VEX·결정 판'], ['license-risk', '⚖ License Risk 판'],
+    ['sectors', '🏭 Industry reports 판'], ['supply-chain', '⛓ Supply Chain 판'], ['dep-graph', '🕸 Dep Graph 판'],
+    ['changes', '🔔 What changed 판'], ['fix', '🔧 Fix Plan 판'], ['reimpl', '🧬 Clean-Room 재구현 워크벤치 판'],
+    ['readiness', '🛡 PQC · 수정가능성 · SKT 판'], ['history', '⚙️ CI/CD·이력 판'], ['fleet', '🗂 Fleet 판'], ['ir', '🚨 사고 대응 판']
   ];
-  var SLASH_GO = { scan: 'git', oss: 'oss', report: 'report', risk: 'risk', findings: 'risk', prioritize: 'ssvc',
-                   arch: 'archintel', code: 'code', diagrams: 'diagrams', books: 'books', compliance: 'ntia',
-                   vex: 'vex', fix: 'fix-plan', history: 'more', fleet: 'fleet', reimpl: 'reimpl', 'license-risk': 'license-risk', ir: 'ir' };
+  var SLASH_GO = { scan: 'git', oss: 'oss', lock: 'lock', container: 'container', report: 'report', risk: 'risk', findings: 'risk',
+                   changes: 'changes', prioritize: 'ssvc', ssvc: 'ssvc', epss: 'epss', 'exploit-mat': 'exploit-mat',
+                   'dep-graph': 'dep-graph', arch: 'archintel', architecture: 'arch', code: 'code', db: 'db',
+                   'supply-chain': 'supply-chain', diagrams: 'diagrams', books: 'books', compliance: 'ntia',
+                   conformance: 'conformance', cra: 'cra', vex: 'vex', 'license-risk': 'license-risk', readiness: 'readiness',
+                   sectors: 'sectors', fix: 'fix-plan', patch: 'fix-pr', reimpl: 'reimpl', history: 'more', fleet: 'fleet', ir: 'ir' };
   function openPanel(sv, noteText) {
     document.dispatchEvent(new CustomEvent('bts:activate', { detail: sv }));
     if (noteText) {
@@ -67,7 +72,7 @@
     }
   }
   function runSlash(q) {
-    var m = /^\/([a-z]+)\b\s*(.*)$/i.exec(q);
+    var m = /^\/([a-z][a-z-]*)\b\s*(.*)$/i.exec(q);
     if (!m) { return false; }
     var cmd = m[1].toLowerCase(), arg = (m[2] || '').trim();
     userLine(q);
@@ -111,7 +116,8 @@
     coverage: ['ntia', '✅ SBOM checks 판 보기'], license_risks: ['license-risk', '⚖ License Risk 판 보기'],
     draw_diagram: ['diagrams', '🗺 Diagrams 판 보기'], overview: ['report', '📊 Report 판 보기'],
     ioc_impact: ['ir', '🚨 사고 대응 판 보기'],
-    supply_chain: ['supply-chain', '⛓ Supply Chain 판 보기'], nl2sql: ['db', '🗄 DB 질의 판 보기']
+    supply_chain: ['supply-chain', '⛓ Supply Chain 판 보기'], nl2sql: ['db', '🗄 DB 질의 판 보기'],
+    supply_readiness: ['readiness', '🛡 PQC · 수정가능성 · SKT 판 보기']
   };
 
   /* ---------- DOM ---------- */

@@ -106,3 +106,22 @@ def test_pane_activation_survives_the_ccd_layout_transform():
     assert rtab, "the group-tab lookup must cover the drawer too"
     ccd = _read("bts_ccd.js")
     assert "drawer.appendChild(content)" in ccd                                # the transform is the premise of the fix
+
+
+def test_e2e_regression_fixes_ccd_drawer_rail_exact_cra_and_slash_hyphen():
+    """AC: BSA-AC-1601. Live browser E2E regressions (2027-01-02):
+    1) CCD default nodrawer must auto-open #ccDrawer when any menu/panel activates;
+    2) Explicit .bts-rail-chip clicks must pass exact=true so Scan/Findings are not hijacked by group memory;
+    3) CRA pane must unwrap api() {ok,status,data} response consistently in craPane and craReload;
+    4) Chat slash command parser must accept hyphenated commands like /license-risk and /readiness."""
+    con = _read("bts_console.js")
+    ccd = _read("bts_ccd.js")
+    panel = _read("bts_chat_panel.js")
+    html = _read("index.html")
+    assert "window.BtsCcd = { open: openDrawer }" in ccd
+    assert "body.classList.remove('nodrawer')" in ccd
+    assert "window.BtsCcd.open(" in con
+    assert "t.classList.contains('bts-rail-chip')" in con
+    assert "'data' in res" in con and "S.gov.cra = r;" in con
+    assert r"/^\/([a-z][a-z-]*)\b" in panel
+    assert 'data-sv="readiness"' in html and "paneReadiness" in html
