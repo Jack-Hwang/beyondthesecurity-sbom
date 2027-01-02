@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit", "actions-audit", "license-policy", "sbom-submission-check", "fix-verify", "fix-mttr", "vuln-fixability", "vex-auto")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit", "actions-audit", "license-policy", "sbom-submission-check", "fix-verify", "fix-mttr", "vuln-fixability", "vex-auto", "dep-age")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -655,6 +655,11 @@ def add_commands(sub: Any) -> None:
     va.add_argument("--project", default=None, help="analysed project name (default: the first project)")
     va.add_argument("--out", default=None, help="folder to write vex_auto.md/.json (+ vex_auto.openvex.json) into")
     ev(va)
+    da = sub.add_parser("dep-age", help="dependency age/freshness report (the Snyk dependency freshness convergence, clean-room): each direct dependency's current version compared against the latest available version from deps.dev, graded current/patch_behind/minor_behind/major_behind/unknown - a LEADING indicator of supply-chain risk (outdated dependencies accumulate CVEs before a CVE lands). The check reads deps.dev and mutates nothing - the upgrade decision is the operator's")
+    da.add_argument("--project", default=None, help="analysed project name (default: the first project)")
+    da.add_argument("--max-components", type=int, default=50, help="maximum components to query (default 50)")
+    da.add_argument("--out", default=None, help="folder to write dep_age.md/.json into")
+    ev(da)
     ec = sub.add_parser("euvd-check", help="ENISA EUVD feed check (the third feed consumer closing the gap AC-1245 names explicitly - KEV and EUVD are not wired, clean-room, report-only): the operator supplies their offline copy of the ENISA EU Vulnerability Database export (a JSON array of entries with ENISA ID, CVE ID, base score, description - downloading it is a human step, nothing is fetched), and the record's findings are matched against it by CVE ID and by alias; matches carry the ENISA ID, base score and description preview; findings with no advisory id are counted unmatchable; findings matching neither feed are not_in_feed data; the check is report-only - it mutates nothing and the exploitation column of the ledger stays the operator's call; a missing, unreadable or non-feed file is an error exit rather than a clean bill")
     ec.add_argument("--file", required=True, help="analysed project record (JSON) whose findings are checked")
     ec.add_argument("--feed", required=True, help="operator-supplied ENISA EUVD export JSON (offline copy)")
@@ -2016,6 +2021,16 @@ def run(a: argparse.Namespace) -> int:
             _va_wr(res, a.out)
         _say({"status": res["status"], "statements": len(res.get("statements", [])),
               "summary": res.get("summary", {})}, a.json, _va_md(res))
+        return 0
+    if a.cmd == "dep-age":
+        from .dep_age import check as _da_check, render_md as _da_md, write_report as _da_wr
+        _folder, rec = _record(a.project, _evidence(a))
+        res = _da_check(rec or {}, max_components=a.max_components)
+        res["kind"] = "dep-age"
+        if a.out:
+            _da_wr(res, a.out)
+        _say({"status": res["status"], "total": res["total"], "grades": res["grades"],
+              "fresh_ratio": res["fresh_ratio"]}, a.json, _da_md(res))
         return 0
     if a.cmd == "openchain-readiness":
         from .openchain_readiness import check, render_md, write_report
