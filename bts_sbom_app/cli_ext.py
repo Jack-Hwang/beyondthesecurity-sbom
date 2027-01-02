@@ -23,7 +23,7 @@ COMMANDS = ("exploit", "cra14", "watch", "image-inspect", "reach", "import-sbom"
             "behaviors", "rewrite-candidates", "attest", "notify-event", "vex-apply", "patterns",
             "fixpr", "ci-gate", "priority", "registry-scan", "workflow-gate", "sbom-merge", "publish-dtrack",
             "env-scan", "image-blame", "eol-sync", "garak-scan", "analysis-answer", "image-diff",
-            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit", "actions-audit", "license-policy", "sbom-submission-check", "fix-verify", "fix-mttr")
+            "sarif-export", "sarif-import", "license-matrix", "cert-expiry", "vuln-age", "quality-score", "remediation-order", "component-overlap", "api-diff", "policy-eval", "dep-depth", "entropy-scan", "dep-graph-export", "repo-scorecard", "purl-lint", "name-risk", "triage-coverage", "lock-drift", "format-consistency", "licence-expr", "osv-db-status", "vuln-trend", "sbom-freshness", "severity-consistency", "evidence-manifest", "kev-check", "epss-check", "jvm-lock-drift", "cargo-lock-drift", "provenance-lint", "sbom-substance", "composer-lock-drift", "yarn-lock-drift", "licence-spread", "malware-rollup", "version-hygiene", "pnpm-lock-drift", "dep-introduced", "drift-summary", "spr-register", "provenance-rollup", "cluster-report", "review-checklist", "security-txt-lint", "pipfile-lock-drift", "nuget-lock-drift", "helm-lock-drift", "compose-audit", "swift-lock-drift", "lock-tree", "cra-classify", "gradle-catalog", "openchain-readiness", "cra-report-pack", "cra-doc", "euvd-check", "dockerfile-audit", "conan-lock-drift", "mix-lock-drift", "pubspec-lock-drift", "spdx-verifycode", "openchain-attribution", "understand-catalog", "ea-contracts", "ea-model-verify", "umlprofile-validate", "dep-bloat", "k8s-audit", "cbom-extract", "moss-classify", "sarif-lint", "terraform-audit", "actions-audit", "license-policy", "sbom-submission-check", "fix-verify", "fix-mttr", "vuln-fixability", "vex-auto")
 PROOF_COMMAND_NAMES = ("pytest", "speclint", "doclint", "evalrag")
 
 
@@ -647,6 +647,14 @@ def add_commands(sub: Any) -> None:
     fm.add_argument("--sla-days", type=int, default=30, help="SLA window in days for the compliance ratio (default 30)")
     fm.add_argument("--out", default=None, help="folder to write fix_mttr.md/.json into")
     ev(fm)
+    vf = sub.add_parser("vuln-fixability", help="per-vulnerability fixability classification (the Snyk Computed Fixability convergence, clean-room): every vulnerability in the record classified into auto_fixable (safe version exists + patch lane can apply), manual_pin (safe version exists but requires a manual dependencyManagement override), or no_fix (no fixed version known - evaluate replacement or accept risk), with the classification delegated to the existing remediation lane's OSV re-query")
+    vf.add_argument("--project", default=None, help="analysed project name (default: the first project)")
+    vf.add_argument("--out", default=None, help="folder to write fixability.md/.json into")
+    ev(vf)
+    va = sub.add_parser("vex-auto", help="VEX auto-generation from the fixability classification (the OpenVEX machine-readable output convergence, clean-room): affected findings carry an action_statement naming the fix, no_fix findings carry the honest no-fix-available framing, and the output is a valid OpenVEX JSON that Dependency-Track or any VEX consumer can ingest")
+    va.add_argument("--project", default=None, help="analysed project name (default: the first project)")
+    va.add_argument("--out", default=None, help="folder to write vex_auto.md/.json (+ vex_auto.openvex.json) into")
+    ev(va)
     ec = sub.add_parser("euvd-check", help="ENISA EUVD feed check (the third feed consumer closing the gap AC-1245 names explicitly - KEV and EUVD are not wired, clean-room, report-only): the operator supplies their offline copy of the ENISA EU Vulnerability Database export (a JSON array of entries with ENISA ID, CVE ID, base score, description - downloading it is a human step, nothing is fetched), and the record's findings are matched against it by CVE ID and by alias; matches carry the ENISA ID, base score and description preview; findings with no advisory id are counted unmatchable; findings matching neither feed are not_in_feed data; the check is report-only - it mutates nothing and the exploitation column of the ledger stays the operator's call; a missing, unreadable or non-feed file is an error exit rather than a clean bill")
     ec.add_argument("--file", required=True, help="analysed project record (JSON) whose findings are checked")
     ec.add_argument("--feed", required=True, help="operator-supplied ENISA EUVD export JSON (offline copy)")
@@ -1987,6 +1995,27 @@ def run(a: argparse.Namespace) -> int:
               "mttr_mean_days": (res.get("portfolio") or {}).get("mttr_mean_days"),
               "sla_ratio": (res.get("portfolio") or {}).get("sla_ratio")},
              a.json, render_md(res))
+        return 0
+
+    if a.cmd == "vuln-fixability":
+        from .vex_auto import classify as _vf, render_md as _vf_md, write_report as _vf_wr
+        _folder, rec = _record(a.project, _evidence(a))
+        res = _vf(rec or {})
+        res["kind"] = "fixability"
+        if a.out:
+            _vf_wr(res, a.out)
+        _say({"status": res["status"], "verdict": res["verdict"],
+              "summary": res["summary"]}, a.json, _vf_md(res))
+        return 0
+    if a.cmd == "vex-auto":
+        from .vex_auto import vex_auto as _va, render_md as _va_md, write_report as _va_wr
+        _folder, rec = _record(a.project, _evidence(a))
+        res = _va(rec or {})
+        res["kind"] = "vex-auto"
+        if a.out:
+            _va_wr(res, a.out)
+        _say({"status": res["status"], "statements": len(res.get("statements", [])),
+              "summary": res.get("summary", {})}, a.json, _va_md(res))
         return 0
     if a.cmd == "openchain-readiness":
         from .openchain_readiness import check, render_md, write_report
